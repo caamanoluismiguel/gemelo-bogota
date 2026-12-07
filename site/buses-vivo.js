@@ -44,7 +44,8 @@
     dia: { troncal: '#1f3b57', dual: '#4f7597', borde: '#ffffff' },
     noche: { troncal: '#eef2f6', dual: '#a9c0d6', borde: '#1b212c' }
   };
-  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000 };
+  // inactivoMs: sin tocar la página en 30 min, deja de pedir hasta que vuelvan a tocarla.
+  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000 };
 
   // ── Geometría (la misma cuenta que worker/src/formas.ts y pipelines/tm-buses) ──
   const LAT0 = 4.65, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110574;
@@ -148,7 +149,9 @@
   // «a las 8:28 a. m.» seguido de punto no repite el punto.
   const conHora = (t, h) => t.replace(/\{h\}(\.?)/, (_, p) => h + (p && !/\.$/.test(h) ? p : ''));
   const DUAL = 1, HUECO = 2;
-  const puro = { leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MOSTRAR_TRONCAL, KX, KY };
+  // La versión de los recorridos llega del Worker: solo 8 hex antes de armar una URL con ella.
+  const versionValida = (v) => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
+  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MOSTRAR_TRONCAL, KX, KY };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   // ── Capa ──
@@ -175,15 +178,18 @@
   let formas = null, version = '', datos = null, skew = 0, retraso = null, fuente = 'ok';
   let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
   let reloj = null, sondeo = null, pidiendo = null, ultimoPedido = 0, falla = false, ley = null;
+  let ultimaInteraccion = 0;
   const elev = new Map();   // forma → Float32Array de alturas del relieve por vértice (NaN = sin dato)
 
   const ahoraServidor = () => Date.now() / 1000 + skew;
   const horaDibujo = () => (retraso == null ? 0 : ahoraServidor() - retraso);
   const edadFuente = () => (datos ? ahoraServidor() - datos.hora : Infinity);
   const noche = () => { const api = B.mapaApi; const n = api && api.noche ? api.noche() : 0; return n > 0.5; };
+  const inactiva = () => Date.now() - ultimaInteraccion >= REGLAS.inactivoMs;
   const mostrar = (i) => MOSTRAR_TRONCAL || (datos.banderas[i] & DUAL);
 
   async function traerFormas(v) {
+    if (!versionValida(v)) throw new Error('versión rara');
     for (const base of bases()) {
       try {
         const r = await fetch(base + 'tm-shapes-' + v + '.bin');
@@ -267,7 +273,7 @@
       k++;
     }
     visibles = k;
-    if (gl && vbo) {
+    if (gl && vbo && !gl.isContextLost()) {
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
       gl.bufferData(gl.ARRAY_BUFFER, pos.subarray(0, k * 4), gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
@@ -316,6 +322,29 @@ void main() {
     for (const k of ['u_matriz', 'u_tam', 'u_troncal', 'u_dual', 'u_borde']) u[k] = gl.getUniformLocation(p, k);
     return { p, u };
   }
+  function crearRecursos() {
+    pr = programa();
+    vbo = gl.createBuffer();
+    vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  }
+  function sinWebgl() {
+    gl = null; pr = null; vbo = null; vao = null;
+    const c = caja();
+    if (c) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.sinWebgl }));
+  }
+  // El teléfono puede perder el contexto WebGL (poca memoria, otra app). Lo que se creó en él
+  // ya no vale: se suelta y, cuando vuelve, se crea de nuevo con el mismo contexto.
+  const alPerderContexto = () => { pr = null; vbo = null; vao = null; };
+  const alRecuperarContexto = () => {
+    if (!gl || pr) return;
+    try { crearRecursos(); actualizar(); } catch (e) { sinWebgl(); }
+  };
   const m32 = new Float32Array(16);
   const capa = {
     id: ID,
@@ -323,29 +352,22 @@ void main() {
     renderingMode: '3d',
     onAdd(m, contexto) {
       gl = contexto;
+      m.on('webglcontextlost', alPerderContexto);
+      m.on('webglcontextrestored', alRecuperarContexto);
       try {
         if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
-        pr = programa();
-        vbo = gl.createBuffer();
-        vao = gl.createVertexArray();
-        gl.bindVertexArray(vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
-        gl.bindVertexArray(null);
-        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        if (!pr) crearRecursos();
       } catch (e) {
-        gl = null;
-        const c = caja();
-        if (c) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.sinWebgl }));
+        sinWebgl();
       }
     },
-    onRemove() {
-      if (gl) { if (pr) gl.deleteProgram(pr.p); if (vbo) gl.deleteBuffer(vbo); if (vao) gl.deleteVertexArray(vao); }
+    onRemove(m) {
+      if (m) { m.off('webglcontextlost', alPerderContexto); m.off('webglcontextrestored', alRecuperarContexto); }
+      if (gl && !gl.isContextLost()) { if (pr) gl.deleteProgram(pr.p); if (vbo) gl.deleteBuffer(vbo); if (vao) gl.deleteVertexArray(vao); }
       gl = null; pr = null; vbo = null; vao = null;
     },
     render(glr, args) {
-      if (!gl || !pr || !visibles) return;
+      if (!gl || !pr || !vao || !visibles || gl.isContextLost()) return;
       const z = mapa.getZoom();
       const px = (z < 11 ? 5 : z < 13 ? 7 : z < 15 ? 9 : 12) * (raiz.devicePixelRatio || 1);
       const c = noche() ? COLORES.noche : COLORES.dia;
@@ -468,14 +490,14 @@ void main() {
   function programarReloj() {
     clearInterval(reloj);
     reloj = null;
-    if (!encendida || reducido.matches || document.hidden) return;
+    if (!encendida || reducido.matches || document.hidden || inactiva()) return;
     // 2 veces por segundo de cerca, 1 de lejos: de lejos un bus no avanza ni medio píxel.
     reloj = setInterval(() => { actualizar(); if (Math.floor(Date.now() / 5000) !== programarReloj.t) { programarReloj.t = Math.floor(Date.now() / 5000); pintarLeyenda(); } },
       mapa && mapa.getZoom() >= 13 ? 500 : 1000);
   }
   function alCambiarVista() {
     if (!encendida) return;
-    if (document.hidden) { clearInterval(reloj); reloj = null; return; }
+    if (document.hidden || inactiva()) { clearInterval(reloj); reloj = null; return; }
     if (Date.now() - ultimoPedido >= REGLAS.pedirCadaMs - 1000) pedir();
     actualizar();
     programarReloj();
@@ -484,6 +506,22 @@ void main() {
   // Al terminar de moverse ya cargó más relieve: los buses que esperaban su suelo aparecen.
   const alMovimiento = () => actualizar();
   const alTerreno = () => { elev.clear(); actualizar(); };
+  // Cualquier toque, tecla, rueda o movimiento del mapa cuenta como alguien mirando. Si venía de
+  // 30 min sin nadie, vuelve a pedir enseguida.
+  const alInteractuar = () => {
+    const dormida = inactiva();
+    ultimaInteraccion = Date.now();
+    if (dormida) alCambiarVista();
+  };
+  // Volver a la pestaña también es alguien mirando.
+  const alVisibilidad = () => { if (!document.hidden) ultimaInteraccion = Date.now(); alCambiarVista(); };
+  const INTERACCIONES = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  // Oculta o sin nadie tocando en 30 min: no se pide nada y el reloj del dibujo para.
+  const sondear = () => {
+    if (document.hidden) return;
+    if (inactiva()) { clearInterval(reloj); reloj = null; return; }
+    pedir();
+  };
 
   function prender(m) {
     mapa = m; encendida = true;
@@ -496,11 +534,13 @@ void main() {
       actualizar();
     };
     if (m.isStyleLoaded()) poner(); else m.once('idle', poner);
+    ultimaInteraccion = Date.now();
     pedir();
     clearInterval(sondeo);
-    // Solo con la pestaña a la vista: oculta, no se pide nada.
-    sondeo = setInterval(() => { if (!document.hidden) pedir(); }, REGLAS.pedirCadaMs);
-    document.addEventListener('visibilitychange', alCambiarVista);
+    sondeo = setInterval(sondear, REGLAS.pedirCadaMs);
+    document.addEventListener('visibilitychange', alVisibilidad);
+    for (const t of INTERACCIONES) document.addEventListener(t, alInteractuar, { capture: true, passive: true });
+    m.on('movestart', alInteractuar);
     m.on('zoomend', alZoom);
     m.on('terrain', alTerreno);
     m.on('moveend', alMovimiento);
@@ -510,10 +550,11 @@ void main() {
   function apagar(m) {
     encendida = false;
     clearInterval(reloj); clearInterval(sondeo); reloj = null; sondeo = null;
-    document.removeEventListener('visibilitychange', alCambiarVista);
+    document.removeEventListener('visibilitychange', alVisibilidad);
+    for (const t of INTERACCIONES) document.removeEventListener(t, alInteractuar, { capture: true });
     if (reducido.removeEventListener) reducido.removeEventListener('change', alCambiarVista);
     try {
-      m.off('zoomend', alZoom); m.off('terrain', alTerreno); m.off('moveend', alMovimiento);
+      m.off('zoomend', alZoom); m.off('terrain', alTerreno); m.off('moveend', alMovimiento); m.off('movestart', alInteractuar);
       if (m.getLayer(ID)) m.removeLayer(ID);
       if (m.getLayer(ID + '-credito')) m.removeLayer(ID + '-credito');
       if (m.getSource(ID + '-credito')) m.removeSource(ID + '-credito');
