@@ -13,6 +13,7 @@ on:
       - "mapa-base/teselas-publicadas.json"
       - "mapa-base/sellar-sw.js"
       - ".github/workflows/pages.yml"
+      - "pipelines/ar-mesa/publicadas.json"
   # El commit diario de noches-frias lo hace GITHUB_TOKEN y no dispara push: noches-frias
   # lanza este workflow con workflow_dispatch solo cuando hizo commit.
   workflow_dispatch:
@@ -41,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf publicar && cp -R site publicar
-          rm -f publicar/prueba-sombras.*
+          rm -f publicar/prueba-sombras.* publicar/ar/prueba-aparato.*
           mkdir -p publicar/teselas publicar/datos/noches-frias
           python3 - <<'PY'
           import hashlib, json, os, subprocess, sys, pathlib
@@ -69,6 +70,28 @@ jobs:
           json.dump({"dias": [p.stem for p in dias]},
                     open("publicar/datos/noches-frias/indice.json", "w"))
           print(f"noches frías: {len(dias)} días")
+          # «Bogotwin en tu mesa»: los modelos van en su propio release (pipelines/ar-mesa/publicadas.json).
+          # Mientras no esté publicado, no sale ar/ ni el botón del visor (mapa.js tolera que falte).
+          ar = json.load(open("pipelines/ar-mesa/publicadas.json"))
+          if ar.get("publicado") is True:
+              modelos = pathlib.Path("publicar/ar/modelos"); modelos.mkdir(parents=True, exist_ok=True)
+              for nombre, esperado in ar["archivos"].items():
+                  destino = modelos / nombre
+                  subprocess.run(["gh", "release", "download", ar["release"], "--repo", ar["repo"],
+                                  "--pattern", nombre, "--output", str(destino), "--clobber"], check=True)
+                  h = hashlib.sha256(destino.read_bytes()).hexdigest()
+                  if h != esperado["sha256"] or destino.stat().st_size != esperado["bytes"]:
+                      sys.exit(f"{nombre}: la huella no coincide con publicadas.json; no se publica.")
+                  print(f"ar/modelos/{nombre}: ok")
+          else:
+              import shutil
+              shutil.rmtree("publicar/ar")
+              indice = pathlib.Path("publicar/index.html"); html = indice.read_text()
+              boton = '<a class="boton-edn secundario" id="ir-mesa" href="ar/">Llévalo a tu mesa</a>'
+              if html.count(boton) != 1:
+                  sys.exit("index.html: no encuentro el botón de ar/ para quitarlo")
+              indice.write_text(html.replace(boton, ""))
+              print("ar/: modelos sin publicar; no sale ar/ ni el botón")
           PY
           touch publicar/.nojekyll
           # Service worker: se sella con la versión de lo publicado y la huella de cada tesela.
