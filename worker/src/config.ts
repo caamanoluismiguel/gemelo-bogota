@@ -19,6 +19,10 @@ export interface Config {
   maxTokens: number;
   esfuerzo: Esfuerzo;
   activo: boolean;
+  /** Buses de TransMilenio (/tm/buses): «si» para atender; cualquier otro valor apaga la capa. */
+  busesActivo: boolean;
+  /** Refrescos de posiciones por día (hora de Bogotá) como máximo; al llegar, quedan quietos. */
+  topeRefrescosDia: number;
 }
 
 function numero(valor: string | undefined, porDefecto: number, min: number, max: number): number {
@@ -45,5 +49,9 @@ export function leerConfig(env: Env): Config {
     maxTokens: Math.floor(numero(env.MAX_TOKENS, 3000, 256, 8000)),
     esfuerzo,
     activo: env.ASISTENTE_ACTIVO === "si",
+    // Sin la variable (pruebas viejas, despliegue a medias) los buses quedan prendidos.
+    busesActivo: (env.BUSES_ACTIVO ?? "si") === "si",
+    // 1.440 minutos en un día: 1.500 deja margen para reintentos sin pasar de uno por minuto.
+    topeRefrescosDia: Math.floor(numero(env.TOPE_REFRESCOS_DIA, 1500, 0, 5000)),
   };
 }

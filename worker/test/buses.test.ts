@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,8 +8,12 @@ import {
   decodificar,
   emparejar,
   esperaTras429,
+  esperaTrasFalla,
   FUENTE_POSICIONES,
+  horaCreible,
+  leerConTope,
   olvidarCache,
+  responderBuses,
   REGLAS,
   type Estado,
 } from "../src/buses";
@@ -343,22 +347,121 @@ describe("respuesta binaria", () => {
   });
 });
 
+describe("defensas ante una fuente rara", () => {
+  it("fallas que no son 429: retroceso que dobla de 1 a 15 min", () => {
+    expect(esperaTrasFalla(0)).toBe(60_000);
+    expect(esperaTrasFalla(60_000)).toBe(120_000);
+    expect(esperaTrasFalla(10 * 60_000)).toBe(15 * 60_000);
+  });
+
+  it("la hora del encabezado solo vale en segundos y cerca del reloj", () => {
+    const ahora = H * 1000;
+    expect(horaCreible(H - 120, ahora)).toBe(true);
+    expect(horaCreible(H * 1000, ahora)).toBe(false); // en milisegundos
+    expect(horaCreible(H + 3600, ahora)).toBe(false); // una hora en el futuro
+    expect(horaCreible(H - 3600, ahora)).toBe(false);
+    expect(horaCreible(H + 0.5, ahora)).toBe(false);
+    expect(horaCreible(2 ** 33, ahora)).toBe(false);
+  });
+
+  it("la respuesta binaria no acepta horas que no caben en 32 bits", () => {
+    expect(() => codificar({ hora: H * 1000, horaPrevia: 0, version: "abcdef01", sinRuta: 0, descartados: 0 }, [], () => false)).toThrow(RangeError);
+    expect(() => codificar({ hora: H, horaPrevia: -1, version: "abcdef01", sinRuta: 0, descartados: 0 }, [], () => false)).toThrow(RangeError);
+  });
+
+  it("lee el cuerpo contando bytes y corta al pasar el tope aunque no diga su largo", async () => {
+    const trozo = new Uint8Array(1000);
+    let enviados = 0;
+    const flujo = new ReadableStream<Uint8Array>({
+      pull(c) {
+        enviados++;
+        if (enviados > 50) c.close();
+        else c.enqueue(trozo);
+      },
+    });
+    await expect(leerConTope(new Response(flujo), 5000)).rejects.toThrow(/muy grande/);
+    expect(enviados).toBeLessThan(10);
+    expect((await leerConTope(new Response(new Uint8Array(4000)), 5000)).length).toBe(4000);
+    await expect(leerConTope(new Response("x", { headers: { "content-length": "9999999" } }), 5000)).rejects.toThrow(/muy grande/);
+  });
+});
+
 // ── La ruta del Worker y el Durable Object, con la fuente simulada ──
 interface Sim {
   pedidosFuente: number;
   pedidosFormas: number;
   fuente: () => Response;
+  indice: () => Response;
 }
 let sim: Sim;
 let foto = 1;
 
+/**
+ * Las muestras son de la mañana del 7 dic. El Worker ya no cree encabezados lejos de su reloj,
+ * y las alarmas de miniflare se disparan con el reloj real: un reloj falso en el pasado las haría
+ * saltar solas en medio de las pruebas. Así que las muestras se corren un día hacia adelante del
+ * reloj real (encabezado y marca de cada bus, nada más) y el reloj falso va con ellas.
+ */
+function desplazar(buf: Uint8Array, d: number): Uint8Array {
+  const leer = (b: Uint8Array, p: number): [number, number] => {
+    let r = 0;
+    let s = 0;
+    let x: number;
+    do {
+      x = b[p++]!;
+      r += (x & 127) * 2 ** s;
+      s += 7;
+    } while (x & 128);
+    return [r, p];
+  };
+  const msg = (b: Uint8Array, nivel: string): number[] => {
+    const out: number[] = [];
+    let p = 0;
+    while (p < b.length) {
+      const [k, p1] = leer(b, p);
+      const c = Math.floor(k / 8);
+      const w = k % 8;
+      p = p1;
+      if (w === 0) {
+        const [v, p2] = leer(b, p);
+        const mover = (nivel === "header" && c === 3) || (nivel === "vp" && c === 5);
+        out.push(...varint(k), ...varint(mover ? v + d : v));
+        p = p2;
+      } else if (w === 2) {
+        const [l, p2] = leer(b, p);
+        const sub = b.subarray(p2, p2 + l);
+        p = p2 + l;
+        const hijo = nivel === "raiz" && c === 1 ? "header" : nivel === "raiz" && c === 2 ? "entidad" : nivel === "entidad" && c === 4 ? "vp" : "";
+        const cuerpo = hijo ? msg(sub, hijo) : [...sub];
+        out.push(...varint(k), ...varint(cuerpo.length));
+        for (const x of cuerpo) out.push(x);
+      } else if (w === 5 || w === 1) {
+        const n = w === 5 ? 4 : 8;
+        out.push(...varint(k), ...b.subarray(p, p + n));
+        p += n;
+      } else throw new Error("tipo " + w);
+    }
+    return out;
+  };
+  return Uint8Array.from(msg(buf, "raiz"));
+}
+const H1_REAL = decodificarPosiciones(bytes("MUESTRA_POS_1")).hora;
+const DESPLAZO = Math.floor(Date.now() / 1000) - H1_REAL + 86_400;
+const MUESTRA = { 1: desplazar(bytes("MUESTRA_POS_1"), DESPLAZO), 2: desplazar(bytes("MUESTRA_POS_2"), DESPLAZO) };
+const H1 = H1_REAL + DESPLAZO;
+// El reloj de las pruebas va 20 s después del encabezado de la muestra 1, como en la vida real.
+const T0 = (H1 + 20) * 1000;
+const irA = (ms: number) => vi.setSystemTime(T0 + ms);
+
 beforeEach(() => {
   olvidarCache();
+  irA(0);
   foto = 1;
   sim = {
     pedidosFuente: 0,
     pedidosFormas: 0,
-    fuente: () => new Response(bytes(foto === 1 ? "MUESTRA_POS_1" : "MUESTRA_POS_2")),
+    fuente: () => new Response(foto === 1 ? MUESTRA[1] : MUESTRA[2]),
+    indice: () => new Response(bytes("FORMAS_JSON")),
   };
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const req = new Request(input as RequestInfo, init as RequestInit);
@@ -370,7 +473,7 @@ beforeEach(() => {
     if (url.startsWith("https://vivo.prueba/")) return new Response("no", { status: 404 });
     if (url === "https://sitio.prueba/datos/transporte/tm-shapes.json") {
       sim.pedidosFormas++;
-      return new Response(bytes("FORMAS_JSON"));
+      return sim.indice();
     }
     if (url === `https://sitio.prueba/datos/transporte/${String(datos.NOMBRE_FORMAS)}`) return new Response(bytes("FORMAS_BIN"));
     throw new Error(`fetch inesperado a ${url}`);
@@ -378,10 +481,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 const pedir = (h: Record<string, string> = { origin: ORIGEN, "accept-encoding": "gzip" }) =>
   exports.default.fetch("https://asistente.prueba/tm/buses", { headers: h });
+const objeto = (nombre: string) => env.BUSES_VIVO.get(env.BUSES_VIVO.idFromName(nombre));
+/** Un feed hecho a mano con la hora de encabezado que se quiera (sin buses de las formas reales). */
+const fuenteCon = (hora: number) => () => new Response(pb(hora, [{ id: "a", ruta: "Z9", lat: LAT, lon: lonEn(0), ts: Math.min(hora, 4e9) }]));
 
 describe("GET /tm/buses", () => {
   it("solo para el origen del sitio", async () => {
@@ -393,15 +500,47 @@ describe("GET /tm/buses", () => {
     expect(sim.pedidosFuente).toBe(0);
   });
 
-  it("sin ningún dato y con la fuente caída: 503 claro, nunca inventa", async () => {
+  it("sin ningún dato y con la fuente caída: 503 claro, y N pedidos son 1 solo fetch", async () => {
     sim.fuente = () => new Response("caída", { status: 500 });
     const r = await pedir();
     expect(r.status).toBe(503);
     expect(r.headers.get("access-control-allow-origin")).toBe(ORIGEN);
     expect(((await r.json()) as { mensaje: string }).mensaje).toBe("Buses no disponibles por ahora.");
+    // Más pedidos en el mismo isolate: el 503 queda guardado 15 s.
+    for (let i = 0; i < 5; i++) expect((await pedir()).status).toBe(503);
+    expect(sim.pedidosFuente).toBe(1);
+    expect(sim.pedidosFormas).toBe(1);
+    // Aunque la caché del isolate se borre (otro isolate), el objeto frena: sigue 1 fetch.
+    for (let i = 0; i < 5; i++) {
+      olvidarCache();
+      await pedir();
+    }
+    expect(sim.pedidosFuente).toBe(1);
+    // Pasados 16 s sigue el retroceso de la falla (1 min); al minuto, un intento más.
+    irA(16_000);
+    olvidarCache();
+    await pedir();
+    expect(sim.pedidosFuente).toBe(1);
+    irA(61_000);
+    olvidarCache();
+    await pedir();
+    expect(sim.pedidosFuente).toBe(2);
+  });
+
+  it("con las formas caídas y el objeto en frío, no se le pregunta a Pages en cada pedido", async () => {
+    sim.indice = () => new Response("caído", { status: 502 });
+    const obj = objeto("prueba-sin-formas");
+    for (let i = 0; i < 6; i++) expect(await obj.buses()).toBeNull();
+    expect(sim.pedidosFormas).toBe(1);
+    expect(sim.pedidosFuente).toBe(0);
+    irA(30_000);
+    expect(await obj.buses()).toBeNull();
+    expect(sim.pedidosFormas).toBe(1);
   });
 
   it("responde el binario con CORS, caché corta y la versión de las formas", async () => {
+    // El objeto «bogota» viene de la prueba de la fuente caída: su retroceso ya pasó.
+    irA(200_000);
     const r = await pedir();
     expect(r.status).toBe(200);
     expect(r.headers.get("access-control-allow-origin")).toBe(ORIGEN);
@@ -421,13 +560,12 @@ describe("GET /tm/buses", () => {
   });
 
   it("si la fuente responde 429, espera y sirve lo último que tenía, marcado", async () => {
-    const id = env.BUSES_VIVO.idFromName("prueba-429");
-    const obj = env.BUSES_VIVO.get(id);
+    const obj = objeto("prueba-429");
     const p1 = await obj.buses();
     expect(p1?.fuente).toBe("ok");
     sim.fuente = () => new Response("calma", { status: 429, headers: { "retry-after": "600" } });
     // La alarma intenta, recibe 429 y queda en espera.
-    vi.setSystemTime(Date.now() + 61_000);
+    irA(61_000);
     await runDurableObjectAlarm(obj);
     const antes = sim.pedidosFuente;
     const p2 = await obj.buses();
@@ -435,36 +573,123 @@ describe("GET /tm/buses", () => {
     expect(p2?.hora).toBe(p1?.hora);
     await runDurableObjectAlarm(obj);
     expect(sim.pedidosFuente).toBe(antes);
-    vi.useRealTimers();
   });
 
   it("encabezado igual: no rehace los pares; encabezado nuevo: empareja", async () => {
-    const obj = env.BUSES_VIVO.get(env.BUSES_VIVO.idFromName("prueba-pares"));
+    const obj = objeto("prueba-pares");
     const a = await obj.buses();
-    vi.setSystemTime(Date.now() + 61_000);
+    irA(61_000);
     await runDurableObjectAlarm(obj);
     const b = await obj.buses();
     expect(b?.cuerpo).toEqual(a?.cuerpo);
     foto = 2;
-    vi.setSystemTime(Date.now() + 61_000);
+    irA(122_000);
     await runDurableObjectAlarm(obj);
     const c = await obj.buses();
     const d = decodificar(c!.cuerpo);
     expect(d.horaPrevia).toBe(decodificar(a!.cuerpo).hora);
     expect(d.buses.filter((x) => x.t1 > x.t0).length).toBeGreaterThan(500);
-    vi.useRealTimers();
+  });
+
+  it("un encabezado en milisegundos es una falla, no congela el objeto", async () => {
+    const obj = objeto("prueba-ms");
+    sim.fuente = fuenteCon(H1 * 1000);
+    expect(await obj.buses()).toBeNull();
+    // Cuando la fuente se arregla, pasado el retroceso, vuelve a haber buses.
+    sim.fuente = () => new Response(MUESTRA[1]);
+    irA(61_000);
+    await runDurableObjectAlarm(obj);
+    const p = await obj.buses();
+    expect(p?.hora).toBe(H1);
+    expect(p?.fuente).toBe("ok");
+  });
+
+  it("un encabezado en el futuro se rechaza y el siguiente bueno entra", async () => {
+    const obj = objeto("prueba-futuro");
+    const a = await obj.buses();
+    expect(a?.hora).toBe(H1);
+    sim.fuente = fuenteCon(H1 + 3600);
+    irA(61_000);
+    await runDurableObjectAlarm(obj);
+    const b = await obj.buses();
+    expect(b?.hora).toBe(H1);
+    expect(b?.fuente).toBe("falla");
+    // Con el arreglo anterior, H1 + 3600 habría quedado guardado y la muestra 2 se ignoraría.
+    sim.fuente = () => new Response(MUESTRA[2]);
+    irA(122_000);
+    await runDurableObjectAlarm(obj);
+    const c = await obj.buses();
+    expect(c?.hora).toBeGreaterThan(H1);
+    expect(c?.fuente).toBe("ok");
+  });
+
+  it("un encabezado más viejo se ignora, salvo que lo guardado tenga más de 10 min", async () => {
+    const obj = objeto("prueba-reinicio");
+    const ahoraS = T0 / 1000;
+    sim.fuente = fuenteCon(ahoraS + 590);
+    expect((await obj.buses())?.hora).toBe(ahoraS + 590);
+    sim.fuente = fuenteCon(ahoraS + 50);
+    irA(61_000);
+    await runDurableObjectAlarm(obj);
+    expect((await obj.buses())?.hora).toBe(ahoraS + 590);
+    // La fuente corrigió su reloj: a los 11 min se acepta el encabezado más viejo, sin pares.
+    sim.fuente = fuenteCon(ahoraS + 580);
+    for (let t = 121_000; t <= 661_000; t += 60_000) {
+      irA(t);
+      await runDurableObjectAlarm(obj);
+      await obj.buses();
+    }
+    const p = await obj.buses();
+    expect(p?.hora).toBe(ahoraS + 580);
+    expect(decodificar(p!.cuerpo).horaPrevia).toBe(0);
+  });
+
+  it("al llegar al tope diario de refrescos no le pide más a la fuente", async () => {
+    const obj = objeto("prueba-tope");
+    const dia = new Date(T0 - 5 * 3600_000).toISOString().slice(0, 10);
+    await runInDurableObject(obj, (_i, estado) => {
+      estado.storage.kv.put("refrescos", { dia, n: 1500 });
+    });
+    expect(await obj.buses()).toBeNull();
+    expect(sim.pedidosFuente).toBe(0);
+    // Al día siguiente en Bogotá vuelve a pedir.
+    irA(24 * 3600_000);
+    sim.fuente = fuenteCon(Math.floor(Date.now() / 1000) - 30);
+    await obj.buses();
+    expect(sim.pedidosFuente).toBe(1);
+  });
+
+  it("apagados desde las variables: 503 sin despertar al objeto, y la alarma no se reprograma", async () => {
+    const r = await responderBuses(new Request("https://asistente.prueba/tm/buses", { headers: { origin: ORIGEN } }), env, {
+      origenes: [ORIGEN],
+      busesActivo: false,
+    });
+    expect(r.status).toBe(503);
+    expect(((await r.json()) as { mensaje: string }).mensaje).toBe("Buses no disponibles por ahora.");
+    expect(sim.pedidosFuente).toBe(0);
+
+    const obj = objeto("prueba-apagar");
+    await obj.buses();
+    const n = sim.pedidosFuente;
+    await runInDurableObject(obj, (i) => {
+      (i as unknown as { env: Env }).env = { ...env, BUSES_ACTIVO: "no" } as unknown as Env;
+    });
+    irA(61_000);
+    expect(await runDurableObjectAlarm(obj)).toBe(true);
+    expect(sim.pedidosFuente).toBe(n);
+    expect(await runDurableObjectAlarm(obj)).toBe(false);
+    expect(await obj.buses()).toBeNull();
   });
 
   it("si nadie pide buses en 10 min, la alarma no se vuelve a programar", async () => {
-    const obj = env.BUSES_VIVO.get(env.BUSES_VIVO.idFromName("prueba-dormir"));
+    const obj = objeto("prueba-dormir");
     await obj.buses();
-    vi.setSystemTime(Date.now() + 11 * 60_000);
+    irA(11 * 60_000);
     const n = sim.pedidosFuente;
     expect(await runDurableObjectAlarm(obj)).toBe(true);
     expect(sim.pedidosFuente).toBe(n);
     // Ya no queda alarma.
     expect(await runDurableObjectAlarm(obj)).toBe(false);
-    vi.useRealTimers();
   });
 });
 

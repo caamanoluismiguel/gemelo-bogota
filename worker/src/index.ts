@@ -97,7 +97,7 @@ export default {
           if (request.method !== "GET") return error("metodo", 405, { allow: "GET" });
           return json({ ok: true, activo: config.activo }, 200, cabecerasCors(origenPermitido(request, config.origenes)));
         case "/tm/buses":
-          return await responderBuses(request, env, config.origenes);
+          return await responderBuses(request, env, config);
         case "/mcp": {
           const origen = origenPermitido(request, config.origenes);
           return manejarMcp(cabecerasCors(origen));

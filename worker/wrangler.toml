@@ -44,6 +44,12 @@ ASISTENTE_ACTIVO = "si"
 # Buses de TransMilenio (src/buses.ts): dónde están los recorridos simplificados, en orden de
 # preferencia. Primero el repo vivo (se renueva con el GTFS de cada día), luego la copia del sitio.
 # Cada base debe servir tm-shapes.json y tm-shapes-<version>.bin; el visor busca en las mismas.
+# «si» para mostrar buses; cualquier otro valor apaga /tm/buses (503) y el objeto deja de
+# sondear en su siguiente alarma. Se cambia sin desplegar desde el panel (ver README).
+BUSES_ACTIVO = "si"
+# Tope de refrescos contra TransMilenio por día (hora de Bogotá). Al llegar, los buses quedan
+# quietos en lo último medido hasta el día siguiente.
+TOPE_REFRESCOS_DIA = "1500"
 BASES_TM = "https://caamanoluismiguel.github.io/gemelo-bogota-vivo/tm/,https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/"
 
 [[durable_objects.bindings]]

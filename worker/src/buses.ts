@@ -21,6 +21,7 @@ import { DurableObject } from "cloudflare:workers";
 import { cabecerasCors, origenPermitido } from "./cors";
 import { leerFormas, proyectar, type Formas } from "./formas";
 import { decodificarPosiciones, type Feed } from "./gtfsrt";
+import { leerConfig, type Config } from "./config";
 import { error } from "./respuestas";
 
 export const FUENTE_POSICIONES = "https://gtfs.transmilenio.gov.co/positions.pb";
@@ -41,6 +42,19 @@ export const SIN_PEDIDOS_MS = 10 * 60_000;
 const FORMAS_VIGENCIA_MS = 6 * 3600_000;
 const FORMAS_REINTENTO_MS = 5 * 60_000;
 const MAX_BYTES_FUENTE = 8 * 1024 * 1024;
+const MAX_BYTES_FORMAS = 4 * 1024 * 1024;
+const MAX_BYTES_INDICE = 512 * 1024;
+/** Sin ninguna foto todavía, un pedido solo vuelve a intentar pasado este tiempo. */
+const FRENO_FRIO_MS = 15_000;
+/** Sin formas, cada cuánto se vuelven a pedir (con formas, FORMAS_REINTENTO_MS). */
+const FORMAS_REINTENTO_FRIO_MS = 60_000;
+/** Retroceso ante fallas que no son 429 (5xx, tiempo agotado, red, archivo roto). */
+const ESPERA_FALLA_MIN_MS = 60_000;
+const ESPERA_FALLA_MAX_MS = 15 * 60_000;
+/** Un encabezado que se aleja más que esto del reloj del Worker no se cree (ms, futuro, roto). */
+export const DESFASE_MAX_S = 600;
+/** Si lo último guardado tiene más de esto, se acepta un encabezado más viejo (la fuente se reinició). */
+const VIEJO_ACEPTA_MS = 10 * 60_000;
 const ESPERA_429_MIN_MS = 120_000;
 const ESPERA_429_MAX_MS = 30 * 60_000;
 /** Cuánto guarda cada isolate la última respuesta antes de volver a preguntarle al objeto. */
@@ -165,14 +179,17 @@ export interface Cabecera {
 
 export const CAB_BYTES = 32;
 
+const esU32 = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= 0xffffffff;
+
 export function codificar(c: Cabecera, buses: Estado[], esDual: (ruta: number) => boolean): Uint8Array {
+  if (!esU32(c.hora) || !esU32(c.horaPrevia)) throw new RangeError("hora fuera de rango");
   const lista = [...buses].sort((a, b) => a.ruta - b.ruta || a.m1 - b.m1);
   const n = Math.min(lista.length, 65535);
   const out = new Uint8Array(CAB_BYTES + n * 11);
   const dv = new DataView(out.buffer);
   out.set([0x54, 0x4d, 0x42, 0x31], 0);
-  dv.setUint32(4, c.hora >>> 0, true);
-  dv.setUint32(8, c.horaPrevia >>> 0, true);
+  dv.setUint32(4, c.hora, true);
+  dv.setUint32(8, c.horaPrevia, true);
   for (let i = 0; i < 8; i++) out[12 + i] = (c.version.charCodeAt(i) || 0x30) & 0x7f;
   dv.setUint16(20, n, true);
   dv.setUint16(22, Math.min(c.sinRuta, 65535), true);
@@ -242,6 +259,48 @@ async function sha256hex(b: Uint8Array): Promise<string> {
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/** Espera tras una falla que no es 429: dobla desde 1 min hasta 15 min. */
+export function esperaTrasFalla(anterior: number): number {
+  return Math.min(ESPERA_FALLA_MAX_MS, Math.max(ESPERA_FALLA_MIN_MS, anterior * 2));
+}
+
+/** El encabezado del feed sirve si es un entero en segundos cerca del reloj del Worker. */
+export function horaCreible(hora: number, ahoraMs: number): boolean {
+  return esU32(hora) && Math.abs(hora - ahoraMs / 1000) <= DESFASE_MAX_S;
+}
+
+/** Lee el cuerpo contando bytes y corta apenas pasa de `max` (no confía en content-length). */
+export async function leerConTope(r: Response, max: number): Promise<Uint8Array> {
+  if (Number(r.headers.get("content-length") ?? 0) > max) {
+    await r.body?.cancel();
+    throw new Error("muy grande");
+  }
+  if (!r.body) return new Uint8Array(0);
+  const lector = r.body.getReader();
+  const partes: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) {
+      await lector.cancel();
+      throw new Error("muy grande");
+    }
+    partes.push(value);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of partes) {
+    out.set(p, o);
+    o += p.byteLength;
+  }
+  return out;
+}
+
+/** Día en Bogotá (UTC−5), para el tope diario de refrescos. */
+const diaBogota = (ms: number): string => new Date(ms - 5 * 3600_000).toISOString().slice(0, 10);
+
 export function esperaTras429(retryAfter: string | null, anterior: number): number {
   const s = Number(retryAfter);
   const pedida = Number.isFinite(s) && s > 0 ? s * 1000 : 0;
@@ -267,7 +326,7 @@ export class BusesVivo extends DurableObject<Env> {
   private formasEn = 0;
   private formasIntento = 0;
   private estados = new Map<string, Estado>();
-  private ultimo: { cuerpo: Uint8Array; gz: Uint8Array; hora: number } | null = null;
+  private ultimo: { cuerpo: Uint8Array; gz: Uint8Array; hora: number; en: number } | null = null;
   private ultimoPedido = 0;
   private ultimoIntento = 0;
   private esperaHasta = 0;
@@ -277,20 +336,25 @@ export class BusesVivo extends DurableObject<Env> {
   private enCurso: Promise<void> | null = null;
 
   async buses(): Promise<Paquete | null> {
+    if (!leerConfig(this.env).busesActivo) return null;
     const ahora = Date.now();
     this.ultimoPedido = ahora;
     if (!this.alarmaPuesta) {
       await this.ctx.storage.setAlarm(ahora + CADA_MS);
       this.alarmaPuesta = true;
     }
-    if (!this.ultimo || ahora - this.ultimoIntento >= CADA_MS - 5000) await this.refrescar();
+    // Con datos, como mucho un intento por minuto; sin ninguno, uno cada 15 s. Los pedidos de
+    // en medio reciben lo que haya (o nada) sin tocar la fuente.
+    const freno = this.ultimo ? CADA_MS - 5000 : FRENO_FRIO_MS;
+    if (ahora - this.ultimoIntento >= freno) await this.refrescar();
     const u = this.ultimo;
     return u ? { cuerpo: u.cuerpo, gz: u.gz, hora: u.hora, fuente: this.falla ? "falla" : "ok" } : null;
   }
 
   override async alarm(): Promise<void> {
     this.alarmaPuesta = false;
-    // Nadie pidió buses en 10 min: no se vuelve a programar y el objeto se duerme.
+    // Apagado desde las variables, o nadie pidió buses en 10 min: no se vuelve a programar.
+    if (!leerConfig(this.env).busesActivo) return;
     if (Date.now() - this.ultimoPedido > SIN_PEDIDOS_MS) return;
     await this.refrescar();
     await this.ctx.storage.setAlarm(Date.now() + CADA_MS);
@@ -302,10 +366,31 @@ export class BusesVivo extends DurableObject<Env> {
     return this.enCurso;
   }
 
+  /**
+   * Cuenta un refresco del día (hora de Bogotá) y dice si todavía cabe en el tope.
+   * Es lo único que este objeto guarda en almacenamiento: una fila con el día y la cuenta.
+   */
+  private contarRefresco(ahora: number): boolean {
+    const tope = leerConfig(this.env).topeRefrescosDia;
+    const dia = diaBogota(ahora);
+    const c = this.ctx.storage.kv.get<{ dia: string; n: number }>("refrescos");
+    const n = c && c.dia === dia ? c.n : 0;
+    if (n >= tope) return false;
+    this.ctx.storage.kv.put("refrescos", { dia, n: n + 1 });
+    return true;
+  }
+
   private async refrescarYa(): Promise<void> {
     const ahora = Date.now();
     if (ahora < this.esperaHasta) return;
     this.ultimoIntento = ahora;
+    if (!this.contarRefresco(ahora)) {
+      this.falla = true;
+      // Hasta mañana en Bogotá no hay más; se vuelve a mirar cada 15 min por si suben el tope.
+      this.esperaHasta = ahora + ESPERA_FALLA_MAX_MS;
+      console.warn(JSON.stringify({ evento: "tm_tope_dia" }));
+      return;
+    }
     try {
       await this.asegurarFormas(ahora);
       const r = await fetch(FUENTE_POSICIONES, {
@@ -313,42 +398,65 @@ export class BusesVivo extends DurableObject<Env> {
         signal: AbortSignal.timeout(15_000),
       });
       if (r.status === 429) {
+        await r.body?.cancel();
         this.espera = esperaTras429(r.headers.get("retry-after"), this.espera);
         this.esperaHasta = ahora + this.espera;
         this.falla = true;
         console.warn(JSON.stringify({ evento: "tm_429", espera_s: Math.round(this.espera / 1000) }));
         return;
       }
-      if (!r.ok) throw new Error("estado " + r.status);
-      if (Number(r.headers.get("content-length") ?? 0) > MAX_BYTES_FUENTE) throw new Error("muy grande");
-      const buf = new Uint8Array(await r.arrayBuffer());
-      if (buf.length > MAX_BYTES_FUENTE) throw new Error("muy grande");
-      const feed = decodificarPosiciones(buf);
+      if (!r.ok) {
+        await r.body?.cancel();
+        throw new Error("estado " + r.status);
+      }
+      const feed = decodificarPosiciones(await leerConTope(r, MAX_BYTES_FUENTE));
+      // Un encabezado en milisegundos, en el futuro o roto congelaría el objeto: es una falla.
+      if (!horaCreible(feed.hora, ahora)) throw new Error("hora del encabezado");
       this.espera = 0;
       this.falla = false;
+      const u = this.ultimo;
       // Encabezado igual: la fuente no avanzó; no se rehacen los pares.
-      if (this.ultimo && feed.hora === this.ultimo.hora) return;
-      if (this.ultimo && feed.hora < this.ultimo.hora) return;
+      if (u && feed.hora === u.hora) return;
+      // Más viejo que lo guardado: se ignora, salvo que lo guardado ya tenga más de 10 min
+      // (la fuente se reinició o corrigió su reloj). Entonces se empieza de cero, sin pares.
+      const reinicio = !!u && feed.hora < u.hora;
+      if (reinicio && ahora - u.en < VIEJO_ACEPTA_MS) return;
+      if (reinicio) this.estados.clear();
       const f = this.formas!;
       const r2 = emparejar(feed, f, this.otras, this.estados);
       this.estados = r2.estados;
       if (r2.sinRuta > 50 && ahora - this.formasEn > 30 * 60_000) this.formasEn = 0;
       const cuerpo = codificar(
-        { hora: feed.hora, horaPrevia: this.ultimo?.hora ?? 0, version: this.version, sinRuta: r2.sinRuta, descartados: r2.descartados },
+        { hora: feed.hora, horaPrevia: u && !reinicio ? u.hora : 0, version: this.version, sinRuta: r2.sinRuta, descartados: r2.descartados },
         [...r2.estados.values(), ...r2.sueltos],
         (ri) => f.formas[f.rutas[ri]!.forma]!.tipo === 2,
       );
-      this.ultimo = { cuerpo, gz: await gzip(cuerpo), hora: feed.hora };
+      this.ultimo = { cuerpo, gz: await gzip(cuerpo), hora: feed.hora, en: ahora };
     } catch (e) {
+      // 5xx, tiempo agotado, red, archivo roto, hora increíble o sin formas: retroceso que dobla.
       this.falla = true;
-      console.warn(JSON.stringify({ evento: "tm_falla", tipo: (e as Error)?.name ?? "desconocido", msg: String((e as Error)?.message ?? "").slice(0, 80) }));
+      this.espera = esperaTrasFalla(this.espera);
+      this.esperaHasta = ahora + this.espera;
+      console.warn(
+        JSON.stringify({
+          evento: "tm_falla",
+          tipo: (e as Error)?.name ?? "desconocido",
+          msg: String((e as Error)?.message ?? "").slice(0, 80),
+          espera_s: Math.round(this.espera / 1000),
+        }),
+      );
     }
   }
 
   /** Baja el índice y el binario de formas de la primera base que responda. */
   private async asegurarFormas(ahora: number): Promise<void> {
     if (this.formas && ahora - this.formasEn < FORMAS_VIGENCIA_MS) return;
-    if (this.formas && ahora - this.formasIntento < FORMAS_REINTENTO_MS) return;
+    // Freno también sin formas: si Pages está caído no se le pregunta en cada pedido.
+    const reintento = this.formas ? FORMAS_REINTENTO_MS : FORMAS_REINTENTO_FRIO_MS;
+    if (this.formasIntento && ahora - this.formasIntento < reintento) {
+      if (this.formas) return;
+      throw new Error("sin formas");
+    }
     this.formasIntento = ahora;
     const bases = (this.env.BASES_TM ?? "")
       .split(",")
@@ -357,20 +465,34 @@ export class BusesVivo extends DurableObject<Env> {
     for (const base of bases) {
       try {
         const ri = await fetch(base + "tm-shapes.json", { headers: { "user-agent": AGENTE }, signal: AbortSignal.timeout(10_000) });
-        if (!ri.ok) continue;
-        const idx = (await ri.json()) as { version?: string; archivo?: string; sha256?: string; otras_rutas?: string[] };
-        if (!idx.version || !/^[0-9a-f]{8}$/.test(idx.version) || !idx.sha256) continue;
-        this.otras = new Set(Array.isArray(idx.otras_rutas) ? idx.otras_rutas.map(String) : []);
+        if (!ri.ok) {
+          await ri.body?.cancel();
+          continue;
+        }
+        const idx = JSON.parse(new TextDecoder().decode(await leerConTope(ri, MAX_BYTES_INDICE))) as {
+          version?: string;
+          sha256?: string;
+          otras_rutas?: unknown;
+        };
+        if (typeof idx.version !== "string" || !/^[0-9a-f]{8}$/.test(idx.version) || typeof idx.sha256 !== "string") continue;
+        const otras = new Set(Array.isArray(idx.otras_rutas) ? idx.otras_rutas.map(String) : []);
         if (idx.version === this.version && this.formas) {
+          this.otras = otras;
           this.formasEn = ahora;
           return;
         }
         const rb = await fetch(`${base}tm-shapes-${idx.version}.bin`, { headers: { "user-agent": AGENTE }, signal: AbortSignal.timeout(10_000) });
-        if (!rb.ok) continue;
-        const bin = new Uint8Array(await rb.arrayBuffer());
+        if (!rb.ok) {
+          await rb.body?.cancel();
+          continue;
+        }
+        const bin = await leerConTope(rb, MAX_BYTES_FORMAS);
         if ((await sha256hex(bin)) !== idx.sha256) continue;
-        this.formas = leerFormas(bin);
+        const formas = leerFormas(bin);
+        // Todo junto y solo después de comprobar el sha: formas, versión y rutas «otras».
+        this.formas = formas;
         this.version = idx.version;
+        this.otras = otras;
         this.formasEn = ahora;
         // Con formas nuevas los metros de antes ya no valen: se empieza sin pares.
         this.estados.clear();
@@ -385,23 +507,27 @@ export class BusesVivo extends DurableObject<Env> {
 
 // ── Ruta del Worker ──
 
-let cacheIsolate: { vence: number; p: Paquete } | null = null;
+/** Lo último que respondió el objeto en este isolate, también «nada» (el 503), por 15 s. */
+let cacheIsolate: { vence: number; p: Paquete | null } | null = null;
 
 /** Solo para pruebas: olvida la respuesta guardada en este isolate. */
 export function olvidarCache(): void {
   cacheIsolate = null;
 }
 
-export async function responderBuses(request: Request, env: Env, origenes: string[]): Promise<Response> {
-  const origen = origenPermitido(request, origenes);
+export async function responderBuses(request: Request, env: Env, config: Pick<Config, "origenes" | "busesActivo">): Promise<Response> {
+  const origen = origenPermitido(request, config.origenes);
   const cors = cabecerasCors(origen);
   if (!origen) return error("origen", 403, cors);
   if (request.method !== "GET") return error("metodo", 405, { allow: "GET, OPTIONS" });
+  // Apagado desde las variables: ni se despierta al objeto.
+  if (!config.busesActivo) return error("tmNoDisponible", 503, cors);
   const ahora = Date.now();
-  let p = cacheIsolate && ahora < cacheIsolate.vence ? cacheIsolate.p : null;
-  if (!p) {
+  let p: Paquete | null;
+  if (cacheIsolate && ahora < cacheIsolate.vence) p = cacheIsolate.p;
+  else {
     p = await env.BUSES_VIVO.getByName("bogota").buses();
-    if (p) cacheIsolate = { vence: ahora + CACHE_ISOLATE_MS, p };
+    cacheIsolate = { vence: ahora + CACHE_ISOLATE_MS, p };
   }
   if (!p) return error("tmNoDisponible", 503, cors);
   const h = new Headers(cors);
