@@ -151,7 +151,7 @@ const muestras = ['worker/test/posiciones-muestra-1.pb', 'worker/test/posiciones
 const idsMuestra = muestras.map((f) => (fs.readFileSync(path.join(raiz, f)).toString('latin1').match(/v\d+/g) || []).length);
 revisar('las muestras del Worker traen ids de orden («v1», «v2»…), no códigos de bus', idsMuestra.every((n) => n > 5000));
 const lector = leer('worker/src/gtfsrt.ts');
-revisar('el lector del Worker solo lee vehicle.id, nunca la placa ni la etiqueta', /k4 >>> 3 === 1 && \(k4 & 7\) === 2\) v\.id = texto\(\)/.test(lector) && !/license_plate\s*=|v\.placa|v\.label/.test(lector));
+revisar('el lector del Worker solo lee vehicle.id, nunca la placa ni la etiqueta', /campoDe\(k4\) === 1 && tipoDe\(k4\) === 2\) v\.id = texto\(f4\)/.test(lector) && !/license_plate\s*=|v\.placa|v\.label/.test(lector));
 revisar('la respuesta del Worker no lleva textos del bus (solo números)', !/texto|TextEncoder/.test(src.split('export function codificar')[1].split('export interface BusLeido')[0]));
 
 // ── 9. Cableado, CSP, service worker y peso ──
@@ -164,13 +164,26 @@ const meta = (html.match(/<meta name="bogotwin-worker" content="([^"]*)">/) || [
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
 const connect = (csp.match(/connect-src ([^;]+)/) || [])[1] || '';
 revisar('la dirección del Worker está en un solo lugar (meta bogotwin-worker)', meta !== undefined);
-revisar('si hay Worker, su origen está en connect-src; si no, la casilla se esconde', meta ? connect.split(/\s+/).includes(new URL(meta).origin) : /casillaBuses\.closest\('label'\)\.hidden = true/.test(mapa), meta || '(vacía)');
+// Con la meta llena, la CSP tiene que dejar conectar a ese origen exacto; vacía, la casilla se esconde.
+function cspDejaWorker(h) {
+  const me = (h.match(/<meta name="bogotwin-worker" content="([^"]*)">/) || [])[1];
+  const cs = (h.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  const co = (cs.match(/connect-src ([^;]+)/) || [])[1] || '';
+  if (!me) return /casillaBuses\.closest\('label'\)\.hidden = true/.test(mapa);
+  let origen; try { origen = new URL(me).origin; } catch { return false; }
+  return co.split(/\s+/).includes(origen);
+}
+revisar('si hay Worker, su origen está en connect-src; si no, la casilla se esconde', cspDejaWorker(html), meta || '(vacía)');
+const W = 'https://gemelo-bogota-asistente.ejemplo.workers.dev';
+const conMeta = (h, url) => h.replace(/<meta name="bogotwin-worker" content="[^"]*">/, `<meta name="bogotwin-worker" content="${url}">`);
+const conConnect = (h, extra) => h.replace(/connect-src ([^;]+)/, (_, c) => 'connect-src ' + c + extra);
+revisar('la prueba de la CSP muerde: meta llena sin su origen en connect-src falla', !cspDejaWorker(conMeta(html, W)) && cspDejaWorker(conConnect(conMeta(html, W), ' ' + W)) && !cspDejaWorker(conConnect(conMeta(html, W + '/'), ' https://otro.workers.dev')));
 revisar('la dirección del Worker es https o está vacía', !meta || /^https:\/\//.test(meta));
 const sw = require('../site/sw.js');
 const ctx = { origen: 'https://caamanoluismiguel.github.io', base: 'https://caamanoluismiguel.github.io/gemelo-bogota/', version: 'c8e307957490', teselas: {} };
 revisar('el service worker no guarda /tm/buses (ni de otro origen ni del mismo)', sw.clasificar('GET', 'https://gemelo-bogota-asistente.ejemplo.workers.dev/tm/buses', ctx) === null && sw.clasificar('GET', 'https://caamanoluismiguel.github.io/gemelo-bogota/tm/buses', ctx) === null);
 const js = leer('site/buses-vivo.js');
-revisar('pide cada 60 s y solo con la pestaña a la vista', /pedirCadaMs: 60000/.test(js) && /if \(!document\.hidden\) pedir\(\)/.test(js));
+revisar('pide cada 60 s, solo con la pestaña a la vista y alguien tocando en los últimos 30 min', /pedirCadaMs: 60000/.test(js) && /inactivoMs: 30 \* 60000/.test(js) && /if \(document\.hidden\) return;\s*if \(inactiva\(\)\)/.test(js));
 revisar('repinta 1 o 2 veces por segundo, no a 60 cuadros', /\? 500 : 1000\)/.test(js) && !/requestAnimationFrame/.test(js));
 revisar('respeta «reducir movimiento»', /prefers-reduced-motion: reduce/.test(js) && /reducido\.matches/.test(js));
 revisar('capa WebGL propia (custom) con atribución en el mapa', /type: 'custom'/.test(js) && /attribution: TEXTOS\.credito/.test(js));
