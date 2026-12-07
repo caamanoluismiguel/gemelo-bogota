@@ -115,7 +115,7 @@ revisar('nada de «en vivo» ni «tiempo real»', !/en vivo|tiempo real/i.test(v
 revisar('sin rayas largas en los textos', !/—|–/.test(visibles));
 revisar('la troncal se puede apagar en un solo lugar', (leer('site/buses-vivo.js').match(/MOSTRAR_TRONCAL = /g) || []).length === 1 && typeof P.MOSTRAR_TRONCAL === 'boolean');
 
-// ── 7. Colores: planos, neutros, sin el rojo de la marca ──
+// ── 7. Colores y modelos: planos, rojo propio, sin el rojo de la marca ──
 const hex = [...Object.values(P.COLORES.dia), ...Object.values(P.COLORES.noche)];
 const cssBuses = leer('site/estilo.css').split('buses-vivo.js')[1] || '';
 const todos = hex.concat(cssBuses.match(/#[0-9a-f]{6}\b/gi) || []);
@@ -127,8 +127,23 @@ function hsl(h) {
   if (d) hue = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
   return { h: (hue + 360) % 360, s, l };
 }
-const rojos = todos.filter((c) => { const x = hsl(c); return x.s > 0.3 && (x.h < 30 || x.h > 330); });
-revisar('ningún rojo ni naranja rojizo en la capa (marca de TransMilenio fuera)', rojos.length === 0 && !/b8312f|b82020|dc212c|c60c30|e30613|ff0000/i.test(leer('site/buses-vivo.js') + cssBuses), rojos.join());
+// LM (2026-12-07): buses rojos, pero un rojo propio. Ningún color de la capa queda cerca (distancia
+// RGB < 40) de los rojos de la marca ni del rojo de estaciones que se quitó en la Fase 0.
+const MARCA = ['#b8312f', '#b82020', '#dc212c', '#c60c30', '#e30613', '#ff0000'];
+const dist = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
+const cercaMarca = todos.filter((c) => MARCA.some((m) => dist(c, m) < 40));
+revisar('rojo propio: ningún color cerca del rojo de la marca de TransMilenio', cercaMarca.length === 0 && !new RegExp(MARCA.map((m) => m.slice(1)).join('|'), 'i').test(leer('site/buses-vivo.js') + cssBuses), cercaMarca.join());
+revisar('los buses son rojos (decisión de LM)', [P.COLORES.dia.troncal, P.COLORES.dia.dual].every((c) => { const x = hsl(c); return x.s > 0.3 && (x.h < 20 || x.h > 340); }));
+revisar('todos los colores son #rrggbb', hex.every((c) => /^#[0-9a-f]{6}$/i.test(c)));
+// Modelos 3D: articulado de 18 m y dual de 12 m, mallas cerradas de triángulos con normal unitaria.
+const mT = P.mallaBus(true), mD = P.mallaBus(false);
+const largo = (m) => { let a = Infinity, b = -Infinity; for (let i = 0; i < m.length; i += 7) { a = Math.min(a, m[i]); b = Math.max(b, m[i]); } return b - a; };
+revisar('malla: triángulos completos de 7 números por vértice', mT.length % 21 === 0 && mD.length % 21 === 0);
+revisar('troncal articulado de unos 18 m y dual de unos 12 m', Math.abs(largo(mT) - 18) < 0.1 && Math.abs(largo(mD) - 12) < 0.1, largo(mT) + ' ' + largo(mD));
+revisar('normales unitarias y materiales válidos', [mT, mD].every((m) => { for (let i = 0; i < m.length; i += 7) { if (Math.abs(Math.hypot(m[i + 3], m[i + 4], m[i + 5]) - 1) > 1e-6 || !(m[i + 6] >= 0 && m[i + 6] <= 4)) return false; } return true; }));
+revisar('el troncal trae fuelle y el dual no', [...Array(mT.length / 7).keys()].some((v) => mT[7 * v + 6] === 4) && ![...Array(mD.length / 7).keys()].some((v) => mD[7 * v + 6] === 4));
+revisar('mallas livianas (menos de 600 vértices)', mT.length / 7 < 600 && mD.length / 7 < 600);
+revisar('el agrandado solo cambia tamaño, nunca posición', /vec4\(a_i\.xyz \+ o, 1\.0\)/.test(leer('site/buses-vivo.js')) && P.MODELO.LARGO_MIN_PX > 0);
 revisar('sin degradados', !/gradient/i.test(leer('site/buses-vivo.js') + cssBuses));
 revisar('troncal y dual se distinguen por forma (círculo y rombo) y por tono', /abs\(p\.x\) \+ abs\(p\.y\)/.test(leer('site/buses-vivo.js')) && P.COLORES.dia.troncal !== P.COLORES.dia.dual && P.COLORES.noche.troncal !== P.COLORES.noche.dual);
 
@@ -191,7 +206,7 @@ revisar('capa WebGL propia (custom) con atribución en el mapa', /type: 'custom'
 revisar('ficha y sello con marca «medido», licencia y fuente', (js.match(/B\.meta\(\{ tipo: 'medido'/g) || []).length >= 2);
 const gzJs = zlib.gzipSync(fs.readFileSync(path.join(raiz, 'site/buses-vivo.js')), { level: 9 }).length;
 const dicho = Number((html.match(/hace unos 2 min <span class="nota-inline">\((\d+) KB/) || [])[1]);
-revisar('script liviano: menos de 12 KB comprimido', gzJs < 12000, `${gzJs} B`);
+revisar('script liviano: menos de 14 KB comprimido (con los modelos 3D)', gzJs < 14000, `${gzJs} B`);
 revisar('el peso de la casilla se parece a script + recorridos', Math.abs(dicho * 1000 - (gzJs + gzBin)) / (gzJs + gzBin) < 0.15, `${dicho} KB / ${((gzJs + gzBin) / 1000).toFixed(1)} KB`);
 revisar('no se baja antes de prender la capa', !/buses-vivo\.js/.test(html));
 

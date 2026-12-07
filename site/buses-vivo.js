@@ -38,12 +38,46 @@
     fuente: 'TransMilenio S.A., GTFS Realtime'
   };
   const LICENCIA = { nombre: 'CC BY‑SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' };
-  // Colores planos, neutros y lejos del rojo de la marca. Troncal: círculo; dual: rombo y un tono
-  // más claro. Borde que separa del fondo de día (claro) o de noche (oscuro).
+  // Rojo ladrillo propio (decisión de LM, 2026-12-07): se reconoce como bus rojo sin copiar el
+  // rojo de la marca de TransMilenio. Lejos, troncal: círculo; dual: rombo y un tono más claro.
+  // Cerca, modelos 3D: vidrio, techo y chasis planos, sin degradados. De noche, ventanas con luz.
   const COLORES = {
-    dia: { troncal: '#1f3b57', dual: '#4f7597', borde: '#ffffff' },
-    noche: { troncal: '#eef2f6', dual: '#a9c0d6', borde: '#1b212c' }
+    dia: { troncal: '#8a3324', dual: '#b5573f', borde: '#ffffff', vidrio: '#25303a', techo: '#d8d2c8', chasis: '#1c2127', fuelle: '#3a3d42' },
+    noche: { troncal: '#e0806a', dual: '#f2b3a2', borde: '#1b212c', vidrio: '#f1d48a', techo: '#9a948c', chasis: '#14171b', fuelle: '#2c2f33' }
   };
+  // Modelos 3D (metros; +x es el frente, centro en 0). Troncal: articulado de 18 m con fuelle;
+  // dual: padrón de 12 m. Cajas sencillas, iluminación plana. Desde el zoom ZOOM_3D se dibujan en
+  // 3D; más lejos, puntos. Si el bus queda más corto que LARGO_MIN_PX en pantalla, se agranda
+  // (solo de tamaño, nunca de posición) para que se vea.
+  const MODELO = { ZOOM_3D: 15, LARGO_MIN_PX: 30, ANCHO: 2.55, ALTO: 3.15 };
+  const MAT = { cuerpo: 0, vidrio: 1, techo: 2, chasis: 3, fuelle: 4 };
+  function mallaBus(articulado) {
+    const v = [];
+    const cara = (p, n, mat) => { for (const i of [0, 1, 2, 0, 2, 3]) v.push(p[i][0], p[i][1], p[i][2], n[0], n[1], n[2], mat); };
+    const caja = (x0, x1, y0, y1, z0, z1, mat) => {
+      cara([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0], mat);
+      cara([[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], [-1, 0, 0], mat);
+      cara([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], mat);
+      cara([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], mat);
+      cara([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], mat);
+      cara([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1], mat);
+    };
+    const a = MODELO.ANCHO / 2, h = MODELO.ALTO;
+    const tramo = (x0, x1, frente) => {
+      caja(x0 + 0.6, x1 - 0.6, -a + 0.15, a - 0.15, 0.05, 0.55, MAT.chasis);
+      caja(x0, x1, -a, a, 0.55, h, MAT.cuerpo);
+      caja(x0 + 0.4, frente ? x1 + 0.02 : x1 - 0.4, -a - 0.02, a + 0.02, 1.65, 2.65, MAT.vidrio);
+      caja(x0 + 1.8, x1 - 1.8, -a + 0.75, a - 0.75, h, h + 0.3, MAT.techo);   // equipo del techo; el techo es rojo
+    };
+    if (articulado) {
+      tramo(-0.4, 9, true);
+      caja(-1.3, -0.4, -a + 0.12, a - 0.12, 0.6, h - 0.1, MAT.fuelle);
+      tramo(-9, -1.3, false);
+    } else {
+      tramo(-6, 6, true);
+    }
+    return new Float32Array(v);
+  }
   // inactivoMs: sin tocar la página en 30 min, deja de pedir hasta que vuelvan a tocarla.
   const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000 };
 
@@ -151,7 +185,7 @@
   const DUAL = 1, HUECO = 2;
   // La versión de los recorridos llega del Worker: solo 8 hex antes de armar una URL con ella.
   const versionValida = (v) => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
-  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MOSTRAR_TRONCAL, KX, KY };
+  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MODELO, mallaBus, MOSTRAR_TRONCAL, KX, KY };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   // ── Capa ──
@@ -174,9 +208,13 @@
     return b;
   }
 
+  let pr3 = null, mallas = null;
   let mapa = null, gl = null, pr = null, vao = null, vbo = null, encendida = false, popup = null;
   let formas = null, version = '', datos = null, skew = 0, retraso = null, fuente = 'ok';
   let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
+  // Por bus visible, para los modelos 3D: x, y, z de Mercator (doble precisión), unidades de
+  // Mercator por metro, rumbo (coseno y seno sobre el plano de Mercator) y tipo (1 troncal, 2 dual).
+  let inst = new Float64Array(0);
   let reloj = null, sondeo = null, pidiendo = null, ultimoPedido = 0, falla = false, ley = null;
   let ultimaInteraccion = 0;
   const elev = new Map();   // forma → Float32Array de alturas del relieve por vértice (NaN = sin dato)
@@ -229,6 +267,8 @@
 
   // Relieve: con 3D, cada bus va a la altura del suelo bajo su ruta (vértice por vértice, una vez).
   const CIRC = 40075016.686;
+  const mercX = (lon) => (lon + 180) / 360;
+  const mercY = (lat) => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   function alturaEn(fi, f, i) {
     let a = elev.get(fi);
     if (!a) { a = new Float32Array(f.lon.length).fill(NaN); elev.set(fi, a); }
@@ -246,7 +286,7 @@
     const T = horaDibujo();
     const conRelieve = !!(mapa.getTerrain && mapa.getTerrain());
     const n = datos.n;
-    if (pos.length < n * 4) { pos = new Float32Array(n * 4); lonlat = new Float64Array(n * 2); }
+    if (pos.length < n * 4) { pos = new Float32Array(n * 4); lonlat = new Float64Array(n * 2); inst = new Float64Array(n * 7); }
     let k = 0;
     cuantosTipo = [0, 0];
     for (let i = 0; i < n; i++) {
@@ -263,11 +303,18 @@
         if (Number.isNaN(a) || Number.isNaN(b)) continue;   // sin suelo todavía: no se dibuja flotando
         z = a + (b - a) * u;
       }
-      const s = Math.sin(lat * Math.PI / 180);
-      pos[4 * k] = (lon + 180) / 360;
-      pos[4 * k + 1] = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
-      pos[4 * k + 2] = (z + 2) / (CIRC * Math.cos(lat * Math.PI / 180));
+      const mx = mercX(lon), my = mercY(lat), kz = 1 / (CIRC * Math.cos(lat * Math.PI / 180));
+      pos[4 * k] = mx;
+      pos[4 * k + 1] = my;
+      pos[4 * k + 2] = (z + 2) * kz;
       pos[4 * k + 3] = datos.banderas[i] & DUAL ? 2 : 1;
+      // Rumbo: el del tramo de la ruta donde va (la forma ya va en el sentido del viaje).
+      const s1 = Math.min(seg + 1, f.lon.length - 1), s0 = s1 > seg ? seg : Math.max(0, seg - 1);
+      let dx = mercX(f.lon[s1]) - mercX(f.lon[s0]), dy = mercY(f.lat[s1]) - mercY(f.lat[s0]);
+      const dl = Math.hypot(dx, dy) || 1;
+      dx /= dl; dy /= dl;
+      if (!(Math.abs(dx) + Math.abs(dy) > 0)) { dx = 1; dy = 0; }
+      inst.set([mx, my, z * kz, kz, dx, dy, pos[4 * k + 3]], 7 * k);
       lonlat[2 * i] = lon; lonlat[2 * i + 1] = lat;
       cuantosTipo[datos.banderas[i] & DUAL ? 1 : 0]++;
       k++;
@@ -304,6 +351,39 @@ void main() {
   if (r > 1.0) discard;
   gl_FragColor = vec4(r > 0.62 ? u_borde : (v_tipo > 1.5 ? u_dual : u_troncal), 1.0);
 }`;
+  // Modelos 3D: cada bus es una instancia de la malla de su tipo. La posición llega relativa al
+  // centro del mapa (la matriz lleva el centro en doble precisión), así float32 no deforma la malla.
+  const VERTICE_3D = `
+attribute vec3 a_v;
+attribute vec3 a_n;
+attribute float a_mat;
+attribute vec4 a_i;
+attribute vec2 a_d;
+uniform mat4 u_matriz;
+uniform float u_exag;
+uniform float u_noche;
+uniform vec3 u_cuerpo;
+uniform vec3 u_vidrio;
+uniform vec3 u_techo;
+uniform vec3 u_chasis;
+uniform vec3 u_fuelle;
+varying vec3 v_color;
+void main() {
+  vec2 f = a_d;
+  vec2 l = vec2(-a_d.y, a_d.x);
+  vec3 o = vec3(f * a_v.x + l * a_v.y, a_v.z) * (a_i.w * u_exag);
+  gl_Position = u_matriz * vec4(a_i.xyz + o, 1.0);
+  vec3 n = vec3(f * a_n.x + l * a_n.y, a_n.z);
+  vec3 c = a_mat < 0.5 ? u_cuerpo : a_mat < 1.5 ? u_vidrio : a_mat < 2.5 ? u_techo : a_mat < 3.5 ? u_chasis : u_fuelle;
+  float luz = 0.62 + 0.38 * max(dot(n, normalize(vec3(-0.35, -0.55, 0.76))), 0.0);
+  bool encendida = u_noche > 0.5 && a_mat > 0.5 && a_mat < 1.5;
+  v_color = encendida ? c : c * luz;
+}`;
+  const FRAGMENTO_3D = `
+precision mediump float;
+varying vec3 v_color;
+void main() { gl_FragColor = vec4(v_color, 1.0); }`;
+  const UNIF_3D = ['u_matriz', 'u_exag', 'u_noche', 'u_cuerpo', 'u_vidrio', 'u_techo', 'u_chasis', 'u_fuelle'];
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   function compilar(tipo, src) {
     const s = gl.createShader(tipo);
@@ -311,19 +391,43 @@ void main() {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('sombreador: ' + gl.getShaderInfoLog(s));
     return s;
   }
-  function programa() {
+  function programa(vs, fs, atributos, uniformes) {
     const p = gl.createProgram();
-    gl.attachShader(p, compilar(gl.VERTEX_SHADER, VERTICE));
-    gl.attachShader(p, compilar(gl.FRAGMENT_SHADER, FRAGMENTO));
-    gl.bindAttribLocation(p, 0, 'a_pos');
+    gl.attachShader(p, compilar(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compilar(gl.FRAGMENT_SHADER, fs));
+    atributos.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('programa: ' + gl.getProgramInfoLog(p));
     const u = {};
-    for (const k of ['u_matriz', 'u_tam', 'u_troncal', 'u_dual', 'u_borde']) u[k] = gl.getUniformLocation(p, k);
+    for (const k of uniformes) u[k] = gl.getUniformLocation(p, k);
     return { p, u };
   }
+  // Una malla por tipo (troncal, dual): su VBO, el de sus instancias y el VAO que los une.
+  function crearMalla(articulado) {
+    const datosMalla = mallaBus(articulado);
+    const vboM = gl.createBuffer(), vboI = gl.createBuffer(), va = gl.createVertexArray();
+    gl.bindVertexArray(va);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboM);
+    gl.bufferData(gl.ARRAY_BUFFER, datosMalla, gl.STATIC_DRAW);
+    for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboI);
+    gl.enableVertexAttribArray(3);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16);
+    gl.vertexAttribDivisor(3, 1);
+    gl.vertexAttribDivisor(4, 1);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    return { vboM, vboI, va, vertices: datosMalla.length / 7, n: 0, buf: new Float32Array(0) };
+  }
   function crearRecursos() {
-    pr = programa();
+    pr = programa(VERTICE, FRAGMENTO, ['a_pos'], ['u_matriz', 'u_tam', 'u_troncal', 'u_dual', 'u_borde']);
+    pr3 = programa(VERTICE_3D, FRAGMENTO_3D, ['a_v', 'a_n', 'a_mat', 'a_i', 'a_d'], UNIF_3D);
+    mallas = [crearMalla(true), crearMalla(false)];
     vbo = gl.createBuffer();
     vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -334,13 +438,13 @@ void main() {
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
   function sinWebgl() {
-    gl = null; pr = null; vbo = null; vao = null;
+    gl = null; pr = null; vbo = null; vao = null; pr3 = null; mallas = null;
     const c = caja();
     if (c) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.sinWebgl }));
   }
   // El teléfono puede perder el contexto WebGL (poca memoria, otra app). Lo que se creó en él
   // ya no vale: se suelta y, cuando vuelve, se crea de nuevo con el mismo contexto.
-  const alPerderContexto = () => { pr = null; vbo = null; vao = null; };
+  const alPerderContexto = () => { pr = null; vbo = null; vao = null; pr3 = null; mallas = null; };
   const alRecuperarContexto = () => {
     if (!gl || pr) return;
     try { crearRecursos(); actualizar(); } catch (e) { sinWebgl(); }
@@ -363,12 +467,17 @@ void main() {
     },
     onRemove(m) {
       if (m) { m.off('webglcontextlost', alPerderContexto); m.off('webglcontextrestored', alRecuperarContexto); }
-      if (gl && !gl.isContextLost()) { if (pr) gl.deleteProgram(pr.p); if (vbo) gl.deleteBuffer(vbo); if (vao) gl.deleteVertexArray(vao); }
-      gl = null; pr = null; vbo = null; vao = null;
+      if (gl && !gl.isContextLost()) {
+        if (pr) gl.deleteProgram(pr.p); if (vbo) gl.deleteBuffer(vbo); if (vao) gl.deleteVertexArray(vao);
+        if (pr3) gl.deleteProgram(pr3.p);
+        for (const ms of mallas || []) { gl.deleteBuffer(ms.vboM); gl.deleteBuffer(ms.vboI); gl.deleteVertexArray(ms.va); }
+      }
+      gl = null; pr = null; vbo = null; vao = null; pr3 = null; mallas = null;
     },
     render(glr, args) {
       if (!gl || !pr || !vao || !visibles || gl.isContextLost()) return;
       const z = mapa.getZoom();
+      if (z >= MODELO.ZOOM_3D && pr3 && mallas && mapa.getCenter) { dibujar3D(z, args); return; }
       const px = (z < 11 ? 5 : z < 13 ? 7 : z < 15 ? 9 : 12) * (raiz.devicePixelRatio || 1);
       const c = noche() ? COLORES.noche : COLORES.dia;
       gl.useProgram(pr.p);
@@ -388,6 +497,53 @@ void main() {
       gl.enable(gl.BLEND);
     }
   };
+
+  // Cerca: modelos 3D con profundidad (se esconden tras los edificios y el relieve).
+  const m64 = new Float64Array(16);
+  function dibujar3D(z, args) {
+    const ctr = mapa.getCenter();
+    const rx = mercX(ctr.lng), ry = mercY(ctr.lat);
+    const mPorPx = CIRC * Math.cos(ctr.lat * Math.PI / 180) / (512 * Math.pow(2, z));
+    const exag = Math.max(1, MODELO.LARGO_MIN_PX * mPorPx / 18);
+    for (const ms of mallas) ms.n = 0;
+    for (const ms of mallas) if (ms.buf.length < visibles * 6) ms.buf = new Float32Array(visibles * 6);
+    for (let k = 0; k < visibles; k++) {
+      const o = 7 * k, ms = mallas[inst[o + 6] > 1.5 ? 1 : 0], b = ms.buf, j = 6 * ms.n++;
+      b[j] = inst[o] - rx; b[j + 1] = inst[o + 1] - ry; b[j + 2] = inst[o + 2]; b[j + 3] = inst[o + 3];
+      b[j + 4] = inst[o + 4]; b[j + 5] = inst[o + 5];
+    }
+    // Matriz con el centro adentro, en doble precisión: M · traslación(rx, ry, 0).
+    const M = args.defaultProjectionData.mainMatrix;
+    for (let i = 0; i < 12; i++) m64[i] = M[i];
+    for (let i = 0; i < 4; i++) m64[12 + i] = M[i] * rx + M[4 + i] * ry + M[12 + i];
+    m32.set(m64);
+    const c = noche() ? COLORES.noche : COLORES.dia;
+    gl.useProgram(pr3.p);
+    gl.uniformMatrix4fv(pr3.u.u_matriz, false, m32);
+    gl.uniform1f(pr3.u.u_exag, exag);
+    gl.uniform1f(pr3.u.u_noche, noche() ? 1 : 0);
+    gl.uniform3fv(pr3.u.u_vidrio, rgb(c.vidrio));
+    gl.uniform3fv(pr3.u.u_techo, rgb(c.techo));
+    gl.uniform3fv(pr3.u.u_chasis, rgb(c.chasis));
+    gl.uniform3fv(pr3.u.u_fuelle, rgb(c.fuelle));
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(true);
+    gl.disable(gl.STENCIL_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    mallas.forEach((ms, t) => {
+      if (!ms.n) return;
+      gl.uniform3fv(pr3.u.u_cuerpo, rgb(t ? c.dual : c.troncal));
+      gl.bindBuffer(gl.ARRAY_BUFFER, ms.vboI);
+      gl.bufferData(gl.ARRAY_BUFFER, ms.buf.subarray(0, ms.n * 6), gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(ms.va);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, ms.vertices, ms.n);
+    });
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.enable(gl.BLEND);
+  }
 
   // ── Leyenda ──
   function armarLeyenda(c) {

@@ -76,10 +76,11 @@ const disparar = (t) => { for (const [k, s] of escuchasDoc) if (k.startsWith(t +
 
 // ── WebGL de mentira ──
 class WebGL2RenderingContext {
-  constructor() { this.perdido = false; this.programas = 0; this.dibujos = 0; }
+  constructor() { this.perdido = false; this.programas = 0; this.dibujos = 0; this.dibujos3d = 0; }
   isContextLost() { return this.perdido; }
   createProgram() { this.programas++; return {}; }
   drawArrays() { if (this.perdido) throw new Error('dibujo con el contexto perdido'); this.dibujos++; }
+  drawArraysInstanced() { if (this.perdido) throw new Error('dibujo con el contexto perdido'); this.dibujos3d++; }
 }
 const gl = new Proxy(new WebGL2RenderingContext(), {
   get(t, k) { if (k in t) return typeof t[k] === 'function' ? t[k].bind(t) : t[k]; return typeof k === 'string' && /^[A-Z_]+$/.test(k) ? 1 : () => ({}); },
@@ -104,7 +105,9 @@ const mapa = {
   getSource: (id) => fuentes.get(id),
   addSource(id, s) { fuentes.set(id, s); },
   removeSource(id) { fuentes.delete(id); },
-  getZoom: () => 12,
+  zoom: 12,
+  getZoom: () => mapa.zoom,
+  getCenter: () => ({ lng: -74.08, lat: 4.65 }),
   getTerrain: () => null,
   triggerRepaint() {},
   getContainer: () => ({ clientWidth: 1200 }),
@@ -149,6 +152,7 @@ const fotografia = () => ({ doc: nEscuchasDoc(), mapa: nManejadores(), relojes: 
   revisar('prender: dos relojes (pedir cada minuto y repintar)', p1.relojes === 2);
   revisar('prender: escucha pestaña y toques (5) y el mapa (6)', p1.doc === 5 && p1.mapa === 6, `${p1.doc} / ${p1.mapa}`);
   const programas1 = gl.programas;
+  const PROG = 2;   // puntos (lejos) y modelos 3D (cerca)
 
   // ── 2. Apagar ──
   capa.apagar(mapa);
@@ -162,7 +166,7 @@ const fotografia = () => ({ doc: nEscuchasDoc(), mapa: nManejadores(), relojes: 
   await esperar();
   const p2 = fotografia();
   revisar('prender otra vez: lo mismo que la primera, nada repetido', JSON.stringify(p2) === JSON.stringify(p1), JSON.stringify(p2));
-  revisar('prender otra vez: el WebGL se vuelve a crear y los recorridos no se bajan de nuevo', gl.programas === programas1 + 1 && pedidos.filter((u) => u.endsWith(idx.archivo)).length === binsAntes);
+  revisar('prender otra vez: el WebGL se vuelve a crear y los recorridos no se bajan de nuevo', gl.programas === programas1 + PROG && pedidos.filter((u) => u.endsWith(idx.archivo)).length === binsAntes);
   revisar('prender otra vez: pide de nuevo y dibuja', pedidosBuses() === 2 && capa.estado().visibles === 2);
 
   // ── 4. Contexto WebGL perdido y recuperado ──
@@ -176,7 +180,11 @@ const fotografia = () => ({ doc: nEscuchasDoc(), mapa: nManejadores(), relojes: 
   gl.perdido = false;
   mapa.fire('webglcontextrestored');
   c.render(gl, args);
-  revisar('al recuperarlo arma de nuevo programa y búferes y vuelve a dibujar', gl.programas === programas1 + 2 && gl.dibujos === 1, `${gl.programas} programas, ${gl.dibujos} dibujos`);
+  revisar('al recuperarlo arma de nuevo programa y búferes y vuelve a dibujar', gl.programas === programas1 + 2 * PROG && gl.dibujos === 1, `${gl.programas} programas, ${gl.dibujos} dibujos`);
+  mapa.zoom = 16;
+  c.render(gl, args);
+  revisar('de cerca dibuja modelos 3D por instancias y no puntos', gl.dibujos === 1 && gl.dibujos3d >= 1, `${gl.dibujos} puntos, ${gl.dibujos3d} 3D`);
+  mapa.zoom = 12;
 
   // ── 5. Sin nadie tocando en 30 min ──
   const sondeo = [...intervalos.values()].find((x) => x.ms === 60000);
