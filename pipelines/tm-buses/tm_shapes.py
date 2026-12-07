@@ -26,6 +26,10 @@ Formato del binario (little-endian), versión de formato 1:
   …   relleno con ceros hasta múltiplo de 4
   …   por cada punto, dos i32: lon y lat en cienmilésimas de grado (1e-5), como diferencia con
       el punto anterior (el primero de todos, con 0). Las formas van una tras otra.
+  …   u16   r, número de rutas; luego por cada ruta, en orden de route_id:
+            u16 forma, u8 largo + route_id en UTF-8, u8 largo + nombre corto en UTF-8
+      La respuesta del Worker nombra cada bus por su índice de ruta en esta lista: así el
+      visor dice «Ruta B10» con el mismo binario, sin otro archivo.
 
 Metros sobre la forma: x = lon·KX, y = lat·KY con LAT0 = 4,65 (KX = 111 320·cos LAT0,
 KY = 110 574), sumando la distancia recta entre puntos. El Worker y el visor usan la misma cuenta.
@@ -142,13 +146,19 @@ def calcular(ruta_zip: Path, tol: float = TOLERANCIA_M) -> dict:
         tipos = {agencia[r] for r, ss in formas_de_ruta.items() if s in ss}
         nombres = sorted({corto[r] for r, ss in formas_de_ruta.items() if s in ss and corto[r]})
         formas.append({"id": s, "tipo": min(tipos), "puntos": q, "rutas": nombres})
-    rutas = {r: sorted(indice[s] for s in ss if s in indice) for r, ss in sorted(formas_de_ruta.items(), key=lambda kv: _orden(kv[0]))}
-    rutas = {r: v for r, v in rutas.items() if v}
+    # Cada ruta troncal y dual tiene una sola forma (medido el 4 dic: 153 y 153). Si un día trae
+    # varias, queda la de más puntos y la prueba del pipeline lo avisa.
+    rutas = []
+    for r, ss in sorted(formas_de_ruta.items(), key=lambda kv: _orden(kv[0])):
+        cand = [indice[s] for s in ss if s in indice]
+        if cand:
+            rutas.append({"id": r, "nombre": corto[r] or r, "forma": max(cand, key=lambda i: len(formas[i]["puntos"])),
+                          "formas": len(cand)})
     return {"formas": formas, "rutas": rutas, "otras_rutas": sorted(otras, key=_orden), "sha256_shapes_txt": sha_shapes,
             "tolerancia_m": tol, "vigencia": [feed.get("feed_start_date"), feed.get("feed_end_date")]}
 
 
-def binario(formas: list, tol: float = TOLERANCIA_M) -> bytes:
+def binario(formas: list, rutas: list, tol: float = TOLERANCIA_M) -> bytes:
     n = len(formas)
     if n > 65535:
         raise ValueError("demasiadas formas")
@@ -164,11 +174,17 @@ def binario(formas: list, tol: float = TOLERANCIA_M) -> bytes:
             vals += [x - px, y - py]
             px, py = x, y
     partes.append(struct.pack(f"<{len(vals)}i", *vals))
+    if len(rutas) > 65535:
+        raise ValueError("demasiadas rutas")
+    partes.append(struct.pack("<H", len(rutas)))
+    for r in rutas:
+        rid, nom = r["id"].encode("utf-8")[:255], r["nombre"].encode("utf-8")[:255]
+        partes.append(struct.pack("<HB", r["forma"], len(rid)) + rid + struct.pack("<B", len(nom)) + nom)
     return b"".join(partes)
 
 
-def leer_binario(b: bytes) -> list:
-    """Lo inverso de binario(): lista de {tipo, puntos} con puntos en enteros 1e-5. Para pruebas."""
+def leer_binario(b: bytes) -> tuple[list, list]:
+    """Lo inverso de binario(): (formas {tipo, puntos en enteros 1e-5}, rutas {id, nombre, forma}). Para pruebas."""
     if b[:4] != MAGIA:
         raise ValueError("no es un TMS1")
     n, _ = struct.unpack_from("<HH", b, 4)
@@ -187,7 +203,21 @@ def leer_binario(b: bytes) -> list:
             py += dy
             pts.append((px, py))
         out.append({"tipo": tipos[k], "puntos": pts})
-    return out
+    (nr,) = struct.unpack_from("<H", b, o)
+    o += 2
+    rutas = []
+    for _ in range(nr):
+        forma, li = struct.unpack_from("<HB", b, o)
+        o += 3
+        rid = b[o:o + li].decode("utf-8")
+        o += li
+        ln = b[o]
+        o += 1
+        rutas.append({"id": rid, "nombre": b[o:o + ln].decode("utf-8"), "forma": forma})
+        o += ln
+    if o != len(b):
+        raise ValueError("sobran bytes")
+    return out, rutas
 
 
 def largo_m(puntos: list) -> float:
@@ -206,7 +236,9 @@ def indice(datos: dict, version: str, bin_: bytes, fuente: dict, licencia: dict)
         "sha256": hashlib.sha256(bin_).hexdigest(),
         "generado": comun.iso(comun.ahora_utc()),
         "que": "Recorrido simplificado a 5 m de cada ruta troncal y dual de TransMilenio, para ubicar sobre él "
-               "los buses que reporta el GTFS Realtime. Formato en pipelines/tm-buses/tm_shapes.py.",
+               "los buses que reporta el GTFS Realtime. Formato en pipelines/tm-buses/tm_shapes.py. "
+               "otras_rutas son las demás rutas del mismo GTFS (zonal, alimentador, cable): el Worker las usa solo "
+               "para contar aparte los buses cuya ruta no está en el horario publicado.",
         "fuente": dict(fuente, nombre="GTFS de TransMilenio S.A.", sha256_shapes_txt=datos["sha256_shapes_txt"],
                        vigencia=datos["vigencia"]),
         "licencia": {"id": "CC-BY-SA-4.0", "nombre": "CC BY-SA 4.0", "url": F.LICENCIA_URL["CC-BY-SA-4.0"],
@@ -214,7 +246,8 @@ def indice(datos: dict, version: str, bin_: bytes, fuente: dict, licencia: dict)
         "tolerancia_m": datos["tolerancia_m"],
         "tipos": {"1": "troncal", "2": "dual"},
         "formas": [{"tipo": NOMBRE_TIPO[f["tipo"]], "rutas": f["rutas"], "m": round(largo_m(f["puntos"]))} for f in datos["formas"]],
-        "rutas": datos["rutas"],
+        "rutas": len(datos["rutas"]),
+        "rutas_con_varias_formas": [r["id"] for r in datos["rutas"] if r["formas"] > 1],
         "otras_rutas": datos["otras_rutas"],
     }
 
@@ -224,7 +257,7 @@ def escribir(salida: Path, datos: dict, fuente: dict, licencia: dict) -> tuple[s
 
     Si las formas no cambiaron, el binario queda igual y el índice solo actualiza de qué GTFS
     salió, para que la corrida siguiente no vuelva a bajar el mismo zip."""
-    b = binario(datos["formas"], datos["tolerancia_m"])
+    b = binario(datos["formas"], datos["rutas"], datos["tolerancia_m"])
     version = hashlib.sha256(b).hexdigest()[:8]
     salida.mkdir(parents=True, exist_ok=True)
     destino = salida / f"tm-shapes-{version}.bin"
