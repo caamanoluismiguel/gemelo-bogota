@@ -76,6 +76,9 @@ function clasificar(metodo, urlTexto, ctx) {
   }
   // Lo que el servidor cambia solo (noches frías) y este mismo archivo nunca se guardan.
   if (ruta.startsWith('datos/noches-frias/') || ruta === 'sw.js') return null;
+  // Las maquetas de la mesa (GLB y USDZ de varios MB) van a la red sin intermediarios: no se sabe si
+  // Quick Look pasa por aquí, y no deben llenar el caché del sitio (panel/ar/SINTESIS.md §0.5).
+  if (ruta.startsWith('ar/modelos/')) return null;
   return 'sitio';
 }
 
