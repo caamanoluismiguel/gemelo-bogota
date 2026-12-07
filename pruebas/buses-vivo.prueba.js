@@ -138,7 +138,8 @@ revisar('troncal y dual se distinguen por forma (círculo y rombo) y por tono', 
 // y binarios de terceros (fuentes del mapa, hashes de npm, tipos generados).
 const PLACA = /[A-Z]{3}\d{3}/g;
 const NO_PLACA = /^(FEW|SCT|BKN|OVC)\d{3}$|^(EGM|COL)200$/;
-const SALTAR = /^mapa-base\/salida|^site\/fuentes\/.*\.pbf$|package-lock\.json$|worker-configuration\.d\.ts$|\.(png|jpg|jpeg|webp|pmtiles|gz|glb|ico)$/;
+// site/ar/vendor: three sin modificar (sus colores en hexadecimal y nombres de espacios de color parecen placas)
+const SALTAR = /^mapa-base\/salida|^site\/ar\/vendor\/|^site\/fuentes\/.*\.pbf$|package-lock\.json$|worker-configuration\.d\.ts$|\.(png|jpg|jpeg|webp|pmtiles|gz|glb|ico)$/;
 const archivos = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: raiz, encoding: 'utf8' }).stdout.split('\n').filter((f) => f && !SALTAR.test(f));
 const conPlaca = [];
 for (const f of archivos) {
