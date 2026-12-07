@@ -490,6 +490,9 @@
   // En el teléfono la leyenda de pisos arranca plegada, como la de techos: tapa menos mapa.
   const leyPisos = document.getElementById('ley-pisos');
   if (leyPisos && movil.matches) leyPisos.open = false;
+  // La de los buses también: abierta tapaba media pantalla a 390 px.
+  const leyBuses = document.getElementById('ley-buses');
+  if (leyBuses && movil.matches) leyBuses.open = false;
   function ponerLeyenda() {
     if (!leyMapa) return;
     let alguno = false;

@@ -403,6 +403,12 @@ void main() {
     c.replaceChildren(sello, aviso, filas, cuenta, meta, el('p', { clase: 'nota buses-credito', texto: TEXTOS.credito }));
     ley = { caja: c, sello, aviso, cuenta, meta, hora: null };
   }
+  // Con la leyenda plegada (en el teléfono arranca así) el subtítulo dice el estado de ahora,
+  // para que «no disponibles» o «sin posiciones nuevas» se vean sin abrirla.
+  function resumen(texto) {
+    const s = document.querySelector('#ley-buses .ley-sub');
+    if (s && s.textContent !== texto) s.textContent = texto;
+  }
   function pintarLeyenda() {
     const c = caja();
     if (!c || !encendida) return;
@@ -410,6 +416,7 @@ void main() {
     if (!datos) {
       if (falla) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.noDisponible }));
       else if (!c.firstChild) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.trayendo }));
+      resumen(falla ? TEXTOS.noDisponible : TEXTOS.trayendo);
       ley = null;
       return;
     }
@@ -421,6 +428,7 @@ void main() {
     ley.sello.hidden = est === 'apagada';
     ley.aviso.hidden = est === 'ok';
     ley.aviso.textContent = est === 'apagada' ? TEXTOS.noDisponible : conHora(TEXTOS.fuenteQuieta, horaDe(datos.hora));
+    resumen(est === 'ok' ? ley.sello.textContent : ley.aviso.textContent);
     const total = (MOSTRAR_TRONCAL ? cuantosTipo[0] : 0) + cuantosTipo[1];
     ley.cuenta.replaceChildren();
     if (est !== 'apagada') {
