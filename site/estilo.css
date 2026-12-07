@@ -223,6 +223,7 @@ details.mas summary { cursor: pointer; font-weight: 600; margin-top: 10px; min-h
 .boton-edn { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 14px; margin: 6px 6px 0 0; border: 1px solid var(--acento);
   border-radius: 8px; background: var(--acento); color: #fff; cursor: pointer; }
 .boton-edn.secundario { background: var(--papel); color: var(--acento); }
+a.boton-edn { display: inline-flex; align-items: center; text-decoration: none; }
 .boton-edn:hover { filter: brightness(1.08); }
 .edn-paso { margin-top: 10px; }
 .edn-paso[hidden] { display: none; }
