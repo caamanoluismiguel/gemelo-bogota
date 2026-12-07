@@ -1,8 +1,10 @@
-// Escrito por pipelines/ar-mesa/qr.mjs a partir de pipelines/ar-mesa/zonas.json. No editar a mano.
+// Escrito por pipelines/ar-mesa/qr.mjs a partir de pipelines/ar-mesa/zonas.json y nombres.json. No editar a mano.
 export const ZONAS = [
  {
   "id": "centro",
+  "tipo": "cerca",
   "nombre": "Centro de Bogotá",
+  "lista": "Centro, de cerca",
   "titulo": "El Centro en tu mesa",
   "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 12 cm.",
   "escala": 5000,
@@ -20,12 +22,23 @@ export const ZONAS = [
    -74.054482,
    4.613583
   ],
-  "momento_inicial": "1221-0700"
+  "momentos": [
+   "1221-0700",
+   "1221-1200",
+   "1221-1630",
+   "0621-0700",
+   "0621-1200",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-0700",
+  "modelos": "modelos/"
  },
  {
-  "id": "chapinero",
-  "nombre": "Chapinero por la Calle 72",
-  "titulo": "Chapinero en tu mesa",
+  "id": "calle72",
+  "tipo": "cerca",
+  "nombre": "Calle 72, de cerca",
+  "lista": "Calle 72, de cerca",
+  "titulo": "La Calle 72 en tu mesa",
   "bajada": "La maqueta mide 50 por 50 cm, a escala 1:2000. Un piso mide 1,5 mm.",
   "escala": 2000,
   "base_cm": [
@@ -42,11 +55,25 @@ export const ZONAS = [
    -74.050494,
    4.657992
   ],
-  "momento_inicial": "1221-1630"
+  "momentos": [
+   "1221-0700",
+   "1221-1200",
+   "1221-1630",
+   "0621-0700",
+   "0621-1200",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "alias": [
+   "chapinero"
+  ]
  },
  {
   "id": "bogota",
+  "tipo": "ciudad",
   "nombre": "Bogotá entera",
+  "lista": "Bogotá entera",
   "titulo": "Bogotá entera en tu mesa",
   "bajada": "La maqueta mide 52 por 80 cm, a escala 1:50000. Las alturas son las reales, sin exagerar: los cerros suben unos 2 cm sobre la ciudad y la torre más alta, 4 mm. Solo van los edificios de 10 pisos o más; lo demás se ve en la foto. Por eso la sombra del sol aquí solo es fiel en los cerros.",
   "escala": 50000,
@@ -64,7 +91,115 @@ export const ZONAS = [
    -73.990333,
    4.832163
   ],
-  "momento_inicial": "1221-0700"
+  "momentos": [
+   "1221-0700",
+   "1221-1200",
+   "1221-1630",
+   "0621-0700",
+   "0621-1200",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-0700",
+  "modelos": "modelos/"
+ },
+ {
+  "id": "la-candelaria",
+  "tipo": "localidad",
+  "nombre": "La Candelaria",
+  "lista": "La Candelaria",
+  "titulo": "La Candelaria en tu mesa",
+  "bajada": "La Candelaria en tu mesa. Mide 71 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
+  "escala": 5000,
+  "base_cm": [
+   71,
+   50
+  ],
+  "centro": [
+   -74.069366,
+   4.595912
+  ],
+  "caja": [
+   -74.085363,
+   4.584683,
+   -74.053369,
+   4.607141
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 17,
+  "nivel": "E"
+ },
+ {
+  "id": "kennedy",
+  "tipo": "localidad",
+  "nombre": "Kennedy",
+  "lista": "Kennedy",
+  "titulo": "Kennedy en tu mesa",
+  "bajada": "Kennedy en tu mesa. Mide 71 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Kennedy la foto se ve más clara y solo quedan las torres.",
+  "escala": 10000,
+  "base_cm": [
+   71,
+   76
+  ],
+  "centro": [
+   -74.153947,
+   4.626474
+  ],
+  "caja": [
+   -74.185941,
+   4.592338,
+   -74.121953,
+   4.66061
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 8,
+  "nivel": "M2"
+ },
+ {
+  "id": "usaquen",
+  "tipo": "localidad",
+  "nombre": "Usaquén",
+  "lista": "Usaquén",
+  "titulo": "Usaquén en tu mesa",
+  "bajada": "Usaquén en tu mesa. Mide 31 por 63 cm, a escala 1:25000, y un piso mide 0,12 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
+  "escala": 25000,
+  "base_cm": [
+   31,
+   63
+  ],
+  "centro": [
+   -74.024868,
+   4.741502
+  ],
+  "caja": [
+   -74.059797,
+   4.67076,
+   -73.989939,
+   4.812244
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 1,
+  "nivel": "M1"
  }
 ];
 export const MOMENTOS = [
@@ -105,3 +240,4 @@ export const MOMENTOS = [
   "texto": "21 jun, 4:30 p. m."
  }
 ];
+export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":true},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":false},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":false},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":false},{"numero":5,"id":"usme","nombre":"Usme","maqueta":false},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":false},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":false},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":false},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":false},{"numero":11,"id":"suba","nombre":"Suba","maqueta":false},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":false},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":false},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":false},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":false},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":false},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":false},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];

@@ -23,14 +23,26 @@ $('ua').textContent = navigator.userAgent;
 })();
 
 // ---------- iPhone ----------
-for (const z of ZONAS) for (const m of MOMENTOS) {
+for (const z of ZONAS) for (const m of MOMENTOS.filter((x) => z.momentos.includes(x.id))) {
   const li = document.createElement('li');
   li.innerHTML = '<a rel="ar"><img alt="" width="120" height="80"></a>';
-  li.firstChild.href = `modelos/${z.id}-${m.id}.usdz#allowsContentScaling=0`;
+  li.firstChild.href = `${z.modelos}${z.id}-${m.id}.usdz#allowsContentScaling=0`;
   li.querySelector('img').src = `vista/${z.id}.jpg`;
   li.append(` ${z.nombre} · ${m.texto}`);
   $('usdz').append(li);
 }
+// Prueba de variantes (SINTESIS-LOCALIDADES.md §1.4): un solo USDZ de La Candelaria con los cuatro momentos
+// como variantes. Solo está en el kit: no va a la página pública ni al release.
+{
+  const li = document.createElement('li');
+  li.innerHTML = '<a rel="ar"><img alt="" width="120" height="80"></a>';
+  li.firstChild.href = 'modelos/la-candelaria-variantes.usdz#allowsContentScaling=0';
+  li.querySelector('img').src = 'vista/la-candelaria.jpg';
+  li.append(' La Candelaria · los cuatro momentos como variantes (¿sale el selector?, ¿abre en 8 s o menos?)');
+  $('usdz').append(li);
+}
+// Selector de zona del Android: todas las que tienen GLB
+$('zona').innerHTML = ZONAS.map((z) => `<option value="${z.id}">${z.lista}</option>`).join('');
 {
   const li = document.createElement('li');
   li.innerHTML = '<a rel="ar"><img alt="" width="120" height="80"></a>';
@@ -74,7 +86,7 @@ $('abrir').addEventListener('click', async () => {
   sesion.addEventListener('end', () => { E.renderer.setAnimationLoop(null); document.body.classList.remove('con-escena', 'en-mesa'); fila('Resultado', $('cuadros').textContent); });
   aviso('Cargando la maqueta…');
   E.maqueta.visible = false;
-  if (!E.estado.cargado) await E.cargar(`modelos/${$('zona').value}.glb`);
+  if (!E.estado.cargado) { const z = ZONAS.find((x) => x.id === $('zona').value); await E.cargar(`${z.modelos}${z.id}.glb`); }
   const ahora = Date.now(); E.ponerSol(ahora);
   aviso(`Maqueta cargada en ${fmt(performance.now() - t0)}. Toca para ponerla.`);
   let planos = 0;

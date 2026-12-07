@@ -7,7 +7,7 @@
 // La escala es fija y está escrita. Nada de la cámara sale del teléfono.
 import * as THREE from 'three';
 import { crearEscena } from './escena.js';
-import { ZONAS, MOMENTOS } from './zonas.js';
+import { ZONAS, MOMENTOS, LOCALIDADES } from './zonas.js';
 
 const $ = (id) => document.getElementById(id);
 const B = window.Bogotwin;
@@ -19,30 +19,102 @@ const ua = navigator.userAgent;
 const tactil = matchMedia('(pointer: coarse)').matches;
 
 // ---------- zona ----------
-let zona = ZONAS.find((z) => z.id === params.get('zona')) || null;
+// ?zona=<id> abre esa maqueta. Los ids viejos siguen sirviendo: ?zona=chapinero era la Calle 72 de cerca
+// y abre la Calle 72 mientras la localidad de Chapinero no tenga maqueta (SINTESIS-LOCALIDADES.md §1.9).
+// ?en=lon,lat[&z=zoom] viene del visor: con zoom 15 o más dentro del Centro o de la Calle 72 propone la
+// de cerca; si no, la localidad donde cae el punto (si ya tiene maqueta) y si no, Bogotá entera. Sin
+// zoom (enlaces viejos) gana la de cerca, como antes.
+const porId = (id) => ZONAS.find((z) => z.id === id) || ZONAS.find((z) => z.alias?.includes(id) && !ZONAS.some((x) => x.id === id)) || null;
 const en = (params.get('en') || '').split(',').map(Number);
-if (!zona && en.length === 2 && en.every(Number.isFinite)) {
-  // Si el punto cae en varias (Bogotá entera las contiene a todas), gana la de más detalle.
-  zona = ZONAS.filter((z) => en[0] >= z.caja[0] && en[0] <= z.caja[2] && en[1] >= z.caja[1] && en[1] <= z.caja[3]).sort((a, b) => a.escala - b.escala)[0] || null;
+const hayEn = en.length === 2 && en.every(Number.isFinite);
+const zoom = Number(params.get('z'));
+const enCaja = (z, [lon, lat]) => lon >= z.caja[0] && lon <= z.caja[2] && lat >= z.caja[1] && lat <= z.caja[3];
+// Punto en polígono (par-impar) con los límites simplificados de site/ar/localidades.json.
+function enPoligono(tipo, coords, [lon, lat]) {
+  const polis = tipo === 'Polygon' ? [coords] : coords;
+  let d = false;
+  for (const p of polis) for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) d = !d;
+  }
+  return d;
 }
+let limites = null;
+async function cargarLimites() {
+  if (!limites) limites = fetch('localidades.json').then((r) => { if (!r.ok) throw new Error('localidades.json ' + r.status); return r.json(); }).then((j) => j.localidades);
+  return limites;
+}
+async function localidadEn(p) {
+  try { return (await cargarLimites()).find((l) => enPoligono(l.tipo, l.coordenadas, p)) || null; } catch { return null; }
+}
+async function resolverZona() {
+  const pedida = params.get('zona');
+  if (pedida) { const z = porId(pedida); estado.alias = z && z.id !== pedida ? pedida : null; return z; }
+  if (!hayEn) return null;
+  const cerca = ZONAS.filter((z) => z.tipo === 'cerca' && enCaja(z, en)).sort((a, b) => a.escala - b.escala)[0];
+  if (cerca && (!Number.isFinite(zoom) || !params.get('z') || zoom >= 15)) return cerca;
+  const loc = await localidadEn(en);
+  estado.localidad = loc?.id ?? null;
+  if (loc) { const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === loc.id); if (z) return z; }
+  return ZONAS.find((z) => z.tipo === 'ciudad' && enCaja(z, en)) || null;
+}
+let zona = await resolverZona();
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
 // que empiece con ? o # (queda relativo a ../, nunca otra página ni otro sitio).
 const volver = params.get('volver');
 if (volver && /^[?#][^\s]*$/.test(volver) && !/^[?#]*\/\//.test(volver)) $('volver').href = '../' + volver;
 estado.volver = $('volver').getAttribute('href');
 estado.zona = zona?.id ?? null;
+const extra = volver ? '&volver=' + encodeURIComponent(volver) : '';
+const conTilde = (id) => LOCALIDADES.find((l) => l.id === id)?.nombre;
 
 if (!zona) {
   $('zonas').hidden = false;
-  $('bajada').textContent = en.length === 2 && en.every(Number.isFinite)
-    ? 'Por ahora hay maqueta de dos lugares, y el centro del mapa no cae en ninguno. Elige uno.'
+  $('bajada').textContent = hayEn
+    ? 'El centro del mapa no cae en ninguna maqueta. Elige una.'
     : 'Una maqueta de Bogotá a escala, con la sombra del sol y de los cerros.';
-  const extra = volver ? '&volver=' + encodeURIComponent(volver) : '';
-  $('lista-zonas').innerHTML = ZONAS.map((z) => `<li><a href="?zona=${z.id}${extra}"><strong>${z.titulo}</strong>${z.bajada}</a></li>`).join('');
+  pintarSelector();
 } else {
   $('titulo').textContent = zona.titulo;
   document.title = `${zona.titulo} · Bogotwin`;
   $('bajada').textContent = zona.bajada;
+  // De dónde venías: el visor (con ?en=) o un enlace viejo
+  const loc = estado.localidad && conTilde(estado.localidad);
+  if (hayEn && zona.tipo === 'localidad') $('venias').textContent = `Estabas mirando ${zona.nombre}.`;
+  else if (hayEn && zona.tipo === 'ciudad' && loc) $('venias').textContent = `Estabas mirando ${loc}. Su maqueta todavía no está; por ahora puedes poner Bogotá entera.`;
+  $('venias').hidden = !$('venias').textContent;
+}
+
+// ---------- selector: de cerca, Bogotá entera y las 20 localidades ----------
+function fila(z) {
+  return `<li><a href="?zona=${z.id}${extra}"><strong>${z.tipo === 'localidad' ? `${z.numero} · ${z.nombre}` : z.lista}</strong><span>${z.base_cm[0]} por ${z.base_cm[1]} cm, escala 1:${z.escala}</span></a></li>`;
+}
+function pintarSelector() {
+  $('lista-cerca').innerHTML = ZONAS.filter((z) => z.tipo !== 'localidad').map(fila).join('');
+  $('lista-localidades').innerHTML = LOCALIDADES.map((l) => {
+    const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === l.id);
+    if (z) return fila(z);
+    if (l.numero === 20) return `<li class="sin-maqueta"><strong>20 · Sumapaz</strong><span>Es casi la mitad de Bogotá y casi toda es páramo. Por ahora no tiene maqueta y no cabe en la de Bogotá entera.</span></li>`;
+    return `<li class="sin-maqueta"><strong>${l.numero} · ${l.nombre}</strong><span>Todavía sin maqueta.</span></li>`;
+  }).join('');
+  pintarMapa();
+}
+// Mapa de las 19 localidades (sin Sumapaz) en SVG: las que tienen maqueta se pueden tocar.
+async function pintarMapa() {
+  let ls;
+  try { ls = (await cargarLimites()).filter((l) => l.numero !== 20); } catch { $('mapa-localidades').hidden = true; return; }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const c = Math.cos(4.65 * RAD);
+  const P = ([lon, lat]) => [lon * c, -lat];
+  for (const l of ls) for (const p of (l.tipo === 'Polygon' ? [l.coordenadas] : l.coordenadas)) for (const q of p[0]) { const [x, y] = P(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const W = 300, k = W / (x1 - x0), H = Math.round((y1 - y0) * k);
+  const d = (l) => (l.tipo === 'Polygon' ? [l.coordenadas] : l.coordenadas).map((p) => p.map((r) => 'M' + r.map((q) => { const [x, y] = P(q); return `${((x - x0) * k).toFixed(1)} ${((y - y0) * k).toFixed(1)}`; }).join('L') + 'Z').join('')).join('');
+  const partes = ls.map((l) => {
+    const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === l.id);
+    const path = `<path d="${d(l)}" class="${z ? 'con-maqueta' : 'sin-maqueta'}"><title>${l.numero} · ${l.nombre}</title></path>`;
+    return z ? `<a href="?zona=${z.id}${extra}" aria-label="${l.numero} · ${l.nombre}">${path}</a>` : path;
+  });
+  $('mapa-localidades').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Mapa de las localidades de Bogotá">${partes.join('')}</svg>`;
 }
 
 // ---------- navegador dentro de una aplicación ----------
@@ -68,10 +140,10 @@ async function capacidad() {
 // ---------- iPhone: momentos y Quick Look ----------
 function prepararIphone() {
   const lista = $('lista-momentos');
-  lista.innerHTML = MOMENTOS.map((m) => `<label><input type="radio" name="momento" value="${m.id}"${m.id === zona.momento_inicial ? ' checked' : ''}> ${m.texto}</label>`).join('');
+  lista.innerHTML = MOMENTOS.filter((m) => zona.momentos.includes(m.id)).map((m) => `<label><input type="radio" name="momento" value="${m.id}"${m.id === zona.momento_inicial ? ' checked' : ''}> ${m.texto}</label>`).join('');
   const poner = () => {
     const m = lista.querySelector('input:checked')?.value || zona.momento_inicial;
-    $('quicklook').href = `modelos/${zona.id}-${m}.usdz#allowsContentScaling=0`;
+    $('quicklook').href = `${zona.modelos}${zona.id}-${m}.usdz#allowsContentScaling=0`;
     estado.quicklook = $('quicklook').getAttribute('href');
   };
   lista.addEventListener('change', poner);
@@ -149,7 +221,7 @@ function escena() {
   return E;
 }
 function cargar() {
-  cargaModelo ??= escena().cargar(`modelos/${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); actualizar(); return info; })
+  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); actualizar(); return info; })
     .catch((e) => { cargaModelo = null; throw e; });
   return cargaModelo;
 }

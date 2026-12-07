@@ -5,6 +5,8 @@
 // Uso: node pruebas/ar-mesa-cerca.mjs [--modelos=carpeta] [--capturas=carpeta] [--sufijo=despues]
 //   --modelos   de dónde salen los GLB (por omisión pipelines/ar-mesa/salida)
 //   --capturas  guarda arreglo-<zona>-<vista>-<sufijo>.png para mirarlas
+//   --capturas-piloto  guarda piloto-<localidad>-<cenital|oblicua|rasante>.png de las localidades
+//   --solo=id,id  solo esas zonas o localidades
 // Revisa que cada vista cargue sin errores, que no salga en blanco y que las construcciones ocupen
 // parte de la imagen. La forma de las huellas se revisa en ar-mesa.prueba.js (prueba G).
 import http from 'node:http';
@@ -18,13 +20,20 @@ const require = createRequire(path.join(raiz, 'pipelines', 'ar-mesa', 'package.j
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
 const modelos = path.resolve(arg('modelos', path.join(raiz, 'pipelines', 'ar-mesa', 'salida')));
 const capturas = arg('capturas', null), sufijo = arg('sufijo', 'despues');
-const ZONAS = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'zonas.json'), 'utf8')).zonas;
+const ZJ = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'zonas.json'), 'utf8'));
+const pedidas = (arg('solo', '') || '').split(',').filter(Boolean);
+const ZONAS = ZJ.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id));
+// Localidades (SINTESIS-LOCALIDADES.md §5.4): tres vistas fijas en metros de mesa. Cenital a 30 cm sobre el
+// centro, oblicua a 25 cm de la torre más alta y rasante desde el borde de los cerros (oriente) o, si no
+// hay cerros, desde el borde sur. Las capturas van a --capturas-piloto como piloto-<id>-<vista>.png.
+const LOCALIDADES = ZJ.localidades.filter((z) => !pedidas.length || pedidas.includes(z.id));
+const capturasPiloto = arg('capturas-piloto', null);
 let pasan = 0, fallan = 0;
 const res = (ok, txt, det = '') => { console.log(`${ok ? 'PASA ' : 'FALLA'}  ${txt}${det ? `  (${det})` : ''}`); ok ? pasan++ : fallan++; };
 
 let pw;
 try { pw = require('playwright'); } catch { console.log('SALTA  falta playwright (npm ci en pipelines/ar-mesa)'); process.exit(0); }
-const faltan = ZONAS.filter((z) => !fs.existsSync(path.join(modelos, `${z.id}.glb`)));
+const faltan = [...ZONAS, ...LOCALIDADES].filter((z) => !fs.existsSync(path.join(modelos, `${z.id}.glb`)));
 if (faltan.length) { console.log(`SALTA  faltan modelos en ${modelos}: ${faltan.map((z) => z.id).join(', ')}`); process.exit(0); }
 
 // Vistas en fracciones de la base (x hacia el este, z hacia el sur; y en fracciones del lado mayor).
@@ -46,7 +55,10 @@ window.ver = async (glb, cam, obj, ms) => {
   const [W, H] = E.info.base_m, L = Math.max(W, H);
   E.ponerSol(ms);
   const k = new THREE.PerspectiveCamera(35, 1.6, 0.002, 10);
-  k.position.set(cam[0] * W, cam[1] * L, cam[2] * H); k.lookAt(new THREE.Vector3(obj[0] * W, obj[1] * L, obj[2] * H));
+  // cam y obj en fracciones de la base, o en metros de mesa si vienen como { m: [x, y, z] }
+  const aV = (v) => v.m ? new THREE.Vector3(...v.m) : new THREE.Vector3(v[0] * W, v[1] * L, v[2] * H);
+  if (cam.m && Math.abs(cam.m[0] - obj.m[0]) < 1e-6 && Math.abs(cam.m[2] - obj.m[2]) < 1e-6) k.up.set(0, 0, -1);
+  k.position.copy(aV(cam)); k.lookAt(aV(obj));
   E.antesDeDibujar(); E.renderer.render(E.scene, k);
   const gl = E.renderer.getContext(), px = new Uint8Array(1600 * 1000 * 4);
   gl.readPixels(0, 0, 1600, 1000, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -58,7 +70,7 @@ window.ver = async (glb, cam, obj, ms) => {
     if (a > 0 && y > 120 && Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) < 40) claros++;
   }
   const n = px.length / 16, m = suma / Math.max(1, llenos);
-  return { llenos: llenos / n, claros: claros / n, desviacion: Math.sqrt(Math.max(0, suma2 / Math.max(1, llenos) - m * m)), renderer: (() => { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); })() };
+  return { info: { base_m: E.info.base_m, mas_alta: E.info.mas_alta || null }, llenos: llenos / n, claros: claros / n, desviacion: Math.sqrt(Math.max(0, suma2 / Math.max(1, llenos) - m * m)), renderer: (() => { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); })() };
 };
 </script></body></html>`;
 
@@ -88,6 +100,27 @@ for (const z of ZONAS) {
     res(r.llenos > 0.6 && r.desviacion > 10 && r.claros > 0.01, `${z.id}, de cerca (${nombre}): la maqueta se dibuja y las construcciones se ven`,
       `${(r.llenos * 100).toFixed(0)} % dibujado, ${(r.claros * 100).toFixed(1)} % de muros y techos claros`);
     if (capturas) await p.screenshot({ path: path.join(capturas, `arreglo-${z.id}-${nombre}-${sufijo}.png`) });
+  }
+}
+if (capturasPiloto) fs.mkdirSync(capturasPiloto, { recursive: true });
+for (const z of LOCALIDADES) {
+  const glb = `/modelos/${z.id}.glb`;
+  // primero se carga para saber la base y la torre más alta
+  const r0 = await p.evaluate(([g]) => window.ver(g, [0, 0.5, 0.01], [0, 0, 0], Date.parse('2026-12-07T09:40:00-05:00')), [glb]);
+  const [W, H] = r0.info.base_m, t = r0.info.mas_alta?.posicion_m || [0, 0.01, 0];
+  const cerros = ['usaquen', 'chapinero', 'santa-fe', 'san-cristobal', 'la-candelaria'].includes(z.id);
+  const ob = [t[0] - 0.13, t[1] + 0.12, t[2] + 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
+  const vistas = {
+    cenital: [{ m: [0, 0.30, 0] }, { m: [0, 0, 0] }],
+    oblicua: [{ m: [t[0] + (ob[0] - t[0]) * 0.25 / d, t[1] + (ob[1] - t[1]) * 0.25 / d, t[2] + (ob[2] - t[2]) * 0.25 / d] }, { m: t }],
+    rasante: cerros ? [{ m: [W / 2 - 0.02, 0.06, 0.05] }, { m: [0, 0.01, 0] }] : [{ m: [0, 0.05, H / 2 + 0.02] }, { m: [0, 0.005, 0] }],
+  };
+  for (const [nombre, [cam, obj]] of Object.entries(vistas)) {
+    const r = await p.evaluate(([g, c, o]) => window.ver(g, c, o, Date.parse('2026-12-21T16:30:00-05:00')), [glb, cam, obj]);
+    gpu = r.renderer;
+    res(r.llenos > 0.6 && r.desviacion > 10 && r.claros > 0.005, `${z.id}, ${nombre}: la maqueta se dibuja y las construcciones se ven`,
+      `${(r.llenos * 100).toFixed(0)} % dibujado, ${(r.claros * 100).toFixed(1)} % de muros y techos claros`);
+    if (capturasPiloto) await p.screenshot({ path: path.join(capturasPiloto, `piloto-${z.id}-${nombre}.png`) });
   }
 }
 res(errores.length === 0, 'render de cerca: cero errores de consola', errores.slice(0, 3).join(' | '));
