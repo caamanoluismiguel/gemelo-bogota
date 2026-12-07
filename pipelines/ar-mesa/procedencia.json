@@ -1,13 +1,13 @@
 {
  "_nota": "Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.",
- "generado": "2026-12-07T14:25:24.439Z",
+ "generado": "2026-12-07T15:12:05.240Z",
  "script": {
   "archivos": {
-   "generar.mjs": "d957364bf71c6f13327d2e74a8b694e80852a05cfc830d0113e39219f4079a05",
+   "generar.mjs": "6c4a1958a1ccf6d1dae75345ca49f385b12df5770316f7c4f31d37b8b0c42dd7",
    "sombras.mjs": "be25a13dc69c8b9e1e052dfd9cebdf6eec66060fdce23c8bdafca8ad63a5b12a",
-   "textura.py": "7b06c133ebf683713af091dae0b5cf053735dd8d1b469138f7bdd9d5d8f5d059",
+   "textura.py": "c367ebc044ba7ed14352fc8ff4c8b2bbcf04827b05a62a88aba99bb461ea0d4d",
    "empacar.sh": "7054159ef3a31765ae73b19b9cca2fc25d07bbb0884b628fdfff067cdc20cf5c",
-   "zonas.json": "7e52e3c63a1b64d0cbf5a95ac36310d84f20d7e6d9b0dd500cd35d807927e35b",
+   "zonas.json": "e6c603ff588d1846eaaddddd34bf1af871ab6709475613f085c1848b8199c149",
    "package.json": "088e23a7bf8bd5706cc9989f3d856546004b8e08305a3cbf130c4db77e6392c5"
   },
   "node": "v22.16.0",
@@ -44,6 +44,13 @@
    "release": "teselas-2026-11-25",
    "licencia": "CC BY 4.0"
   },
+  "ortoLejos": {
+   "ruta": "pipelines/ar-mesa/entrada/orto-lejos-bogota.pmtiles",
+   "sha256": "ef39bd2055ed4696dd888da70460457b1e9988eb4bcef7cd5b055a9af1ea9426",
+   "bytes": 14296199,
+   "release": "teselas-2026-11-25",
+   "licencia": "CC BY 4.0"
+  },
   "ortoUrbana": {
    "ruta": "~/projects/gemelo-bogota/mapa-base/salida/orto-urbana-bogota.pmtiles",
    "sha256": "9a21296cf298c8a694d6e436cd0ff60827e36f60ddbbd792d930a36ee359b788",
@@ -75,7 +82,7 @@
    "zona": "centro",
    "nombre": "Centro de Bogotá",
    "escala": 5000,
-   "zoom_catastro": 15,
+   "zoom_catastro": 16,
    "caja_lonlat": [
     -74.08151836062966,
     4.595616847158804,
@@ -90,7 +97,7 @@
     0.6000000238418579,
     0.4000000059604645
    ],
-   "alto_m": 0.1507052779197693,
+   "alto_m": 0.15122272214016047,
    "hbase": 2453.157958984375,
    "terreno": {
     "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
@@ -109,12 +116,63 @@
     "error_simplificacion_mm": 0.4
    },
    "construcciones": {
-    "teselas": 12,
-    "objetos": 5756,
-    "objetos_mvt_js": 5756,
-    "piezas": 5455,
-    "cajas_de_hitos_quitadas": 6,
-    "cajas_de_hitos_en_el_modelo": []
+    "teselas": 24,
+    "objetos": 22463,
+    "objetos_mvt_js": 22463,
+    "piezas": 9727,
+    "cajas_de_hitos_quitadas": 19,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "descartadas": 40,
+     "menores_que_minimo": 5158,
+     "huecos": 1,
+     "invalidas": 0,
+     "bajo_pisos_min": 0
+    },
+    "simplificacion": {
+     "tolerancia_m": 1,
+     "vertices_antes": 67927,
+     "vertices_despues": 64470,
+     "anillos_revertidos": 7
+    },
+    "medianeras": {
+     "bordes_compartidos": 16906,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 5457
+    },
+    "techo_de_z15": {
+     "piezas": 9727,
+     "coloreadas": 4154,
+     "fraccion": 0.427
+    },
+    "techo_por_ladera": 3062,
+    "sin_techo_no_dibujadas": 1,
+    "pisos_max": 67,
+    "alto_max_m": 201,
+    "techo_por_ladera_mas_de_1m": 505,
+    "revision": {
+     "huellas": 9727,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 83,
+     "huellas_con_esquina_menor_30": 256,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 103006,
+       "area0": 0,
+       "astillas": 42,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 45126,
+       "area0": 0,
+       "astillas": 204,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    }
    },
    "hitos": [
     {
@@ -145,7 +203,7 @@
      "triangulos": 326,
      "licencia": "CC BY 4.0",
      "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
-     "ids_quitados": 1
+     "ids_quitados": 4
     },
     {
      "id": "capitolio",
@@ -160,7 +218,7 @@
      "triangulos": 1259,
      "licencia": "CC BY 4.0",
      "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
-     "ids_quitados": 2
+     "ids_quitados": 9
     },
     {
      "id": "santamaria",
@@ -194,19 +252,19 @@
     ],
     "sin_foto": 0
    },
-   "triangulos": 60181,
+   "triangulos": 160327,
    "triangulos_por_fuente": {
     "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 8626,
-    "catastro-uaecd": 38732,
-    "catastro-uaecd (color: ortoimagen-ideca-2025)": 9254,
+    "catastro-uaecd": 103006,
+    "catastro-uaecd (color: ortoimagen-ideca-2025)": 45126,
     "hitos-bogotwin (huella catastro-uaecd)": 3569
    },
    "glb": {
     "archivo": "centro.glb",
-    "bytes": 2014028,
-    "sha256": "81b558902c8ff0ee86bbf3a2f1d29407848b7d80c35f69c419b04c1b63f842c3",
+    "bytes": 4107592,
+    "sha256": "c6d3c45048073d2630012c38d6ac905237544078ad70df0e2413395e33cf9358",
     "textura": {
-     "bytes": 917929,
+     "bytes": 799461,
      "px": [
       2048,
       1458
@@ -222,13 +280,13 @@
     {
      "momento": "1221-0700",
      "archivo": "centro-1221-0700.usdz",
-     "bytes": 3574669,
-     "sha256": "916ae2d6394e6e501a3f4cf6f98aa8c21f89f6c6a6199b11b7b56b47b46f7abd",
-     "triangulos": 60181,
+     "bytes": 7683079,
+     "sha256": "ce168ec965e5d7f78e7521cef88adc32f31f16c692e8cecd044ce680484953c5",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 3914,
+     "techos_a_la_sombra": 7163,
      "textura": {
-      "bytes": 671113,
+      "bytes": 567961,
       "px": [
        2048,
        1458
@@ -238,7 +296,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.871,
+      "fraccion_sombra": 0.8828,
       "fraccion_sombra_cerros": 0.603
      },
      "sol": {
@@ -255,13 +313,13 @@
     {
      "momento": "1221-1200",
      "archivo": "centro-1221-1200.usdz",
-     "bytes": 3758917,
-     "sha256": "eb4903c689629bd9f4c97aa06e3dc6c3274f860ed92df8f6bdf7215d30ff22bd",
-     "triangulos": 60181,
+     "bytes": 7816868,
+     "sha256": "be09f4ab30ea8bda7663b1fd840e61eae340f8f8adf3e70f22fa4ce70b1673ff",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 876,
+     "techos_a_la_sombra": 1342,
      "textura": {
-      "bytes": 855568,
+      "bytes": 703133,
       "px": [
        2048,
        1458
@@ -271,7 +329,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.2973,
+      "fraccion_sombra": 0.3637,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -288,13 +346,13 @@
     {
      "momento": "1221-1630",
      "archivo": "centro-1221-1630.usdz",
-     "bytes": 3672457,
-     "sha256": "9bfbee31d24c3dd8cb4ce72129e00a7577cebee3a39a7745283a9642688815de",
-     "triangulos": 60181,
+     "bytes": 7761958,
+     "sha256": "e5b43b636d6bb92dc78bb6612821d75a8257f6ca1b33f520956d490edaf90e8d",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 2425,
+     "techos_a_la_sombra": 4509,
      "textura": {
-      "bytes": 768565,
+      "bytes": 646542,
       "px": [
        2048,
        1458
@@ -304,7 +362,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.4788,
+      "fraccion_sombra": 0.5055,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -321,13 +379,13 @@
     {
      "momento": "0621-0700",
      "archivo": "centro-0621-0700.usdz",
-     "bytes": 3600264,
-     "sha256": "a53e6892b0aad4d307d88c533fd6063a52c7b46e136fc4a3b76db078b52ec8ac",
-     "triangulos": 60181,
+     "bytes": 7701510,
+     "sha256": "0e6cb3870c91307d299375276323dedd3d52a3b0f26e435bc7a2b1ba79dafd34",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 3060,
+     "techos_a_la_sombra": 5586,
      "textura": {
-      "bytes": 696349,
+      "bytes": 585909,
       "px": [
        2048,
        1458
@@ -337,7 +395,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.7801,
+      "fraccion_sombra": 0.7986,
       "fraccion_sombra_cerros": 0.3633
      },
      "sol": {
@@ -354,13 +412,13 @@
     {
      "momento": "0621-1200",
      "archivo": "centro-0621-1200.usdz",
-     "bytes": 3765834,
-     "sha256": "a89ec13ab10e9e7b592f193f4b8bbcf6d7dae8d18ae9a94787a510b3eac76345",
-     "triangulos": 60181,
+     "bytes": 7820350,
+     "sha256": "6198255296b7eb82155bb6befb3def779a42121bb4a1db47671b51ada8618755",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 791,
+     "techos_a_la_sombra": 943,
      "textura": {
-      "bytes": 862462,
+      "bytes": 707053,
       "px": [
        2048,
        1458
@@ -370,7 +428,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.2783,
+      "fraccion_sombra": 0.3467,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -387,13 +445,13 @@
     {
      "momento": "0621-1630",
      "archivo": "centro-0621-1630.usdz",
-     "bytes": 3703787,
-     "sha256": "5e1b33f09e1d54c62ba818aab6110910af63c681a417db1b18b2722a9fee601f",
-     "triangulos": 60181,
+     "bytes": 7786562,
+     "sha256": "dd741fb64742c0448da3d96af90281157b08deaa7f8c1a16eaf91b5a516dec6e",
+     "triangulos": 160327,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 2029,
+     "techos_a_la_sombra": 3760,
      "textura": {
-      "bytes": 799989,
+      "bytes": 671240,
       "px": [
        2048,
        1458
@@ -403,7 +461,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 24,
-      "fraccion_sombra": 0.4284,
+      "fraccion_sombra": 0.4634,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -420,17 +478,17 @@
    ],
    "rotulo_vivo": "Centro de Bogotá · sol en vivo · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
    "tiempos_ms": {
-    "terreno": 555,
-    "construcciones": 65,
-    "malla_terreno": 53,
-    "orto": 1796,
-    "sombras": 142,
-    "atlas": 655,
-    "glb": 70,
-    "usdz": 1349,
-    "total": 4737
+    "terreno": 585,
+    "construcciones": 457,
+    "malla_terreno": 50,
+    "orto": 1651,
+    "sombras": 381,
+    "atlas": 1065,
+    "glb": 112,
+    "usdz": 2652,
+    "total": 7049
    },
-   "memoria_mb": 395,
+   "memoria_mb": 721,
    "cumple_topes": true
   },
   {
@@ -452,7 +510,7 @@
     0.5,
     0.5
    ],
-   "alto_m": 0.0838486559712992,
+   "alto_m": 0.08437340469783566,
    "hbase": 2516.722900390625,
    "terreno": {
     "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
@@ -474,9 +532,60 @@
     "teselas": 6,
     "objetos": 9101,
     "objetos_mvt_js": 9101,
-    "piezas": 3702,
+    "piezas": 3437,
     "cajas_de_hitos_quitadas": 0,
-    "cajas_de_hitos_en_el_modelo": []
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "descartadas": 18,
+     "menores_que_minimo": 265,
+     "huecos": 0,
+     "invalidas": 0,
+     "bajo_pisos_min": 0
+    },
+    "simplificacion": {
+     "tolerancia_m": 0.4,
+     "vertices_antes": 23825,
+     "vertices_despues": 23427,
+     "anillos_revertidos": 1
+    },
+    "medianeras": {
+     "bordes_compartidos": 7864,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 1628
+    },
+    "techo_de_z15": {
+     "piezas": 3437,
+     "coloreadas": 1060,
+     "fraccion": 0.308
+    },
+    "techo_por_ladera": 1219,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 28,
+    "alto_max_m": 84,
+    "techo_por_ladera_mas_de_1m": 148,
+    "revision": {
+     "huellas": 3437,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 67,
+     "huellas_con_esquina_menor_30": 43,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 36164,
+       "area0": 0,
+       "astillas": 6,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 16547,
+       "area0": 0,
+       "astillas": 157,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    }
    },
    "hitos": [],
    "orto": {
@@ -495,16 +604,16 @@
     ],
     "sin_foto": 0
    },
-   "triangulos": 71036,
+   "triangulos": 56539,
    "triangulos_por_fuente": {
     "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 3828,
-    "catastro-uaecd": 49470,
-    "catastro-uaecd (color: ortoimagen-ideca-2025)": 17738
+    "catastro-uaecd": 36164,
+    "catastro-uaecd (color: ortoimagen-ideca-2025)": 16547
    },
    "glb": {
     "archivo": "chapinero.glb",
-    "bytes": 2231500,
-    "sha256": "c1f860a5bab3b67fca0b24d2fdb89f3418223150f6c29123b012c4a9d3c2059c",
+    "bytes": 2071492,
+    "sha256": "ffc498da549dd751378df0afb6696a138b0ffc6abee17c643a141db957e4ee23",
     "textura": {
      "bytes": 1138505,
      "px": [
@@ -522,13 +631,13 @@
     {
      "momento": "1221-0700",
      "archivo": "chapinero-1221-0700.usdz",
-     "bytes": 3964068,
-     "sha256": "48de917dbae43b697e220287bde59bf31e49f1384aa07859a9770169821d7c66",
-     "triangulos": 71036,
+     "bytes": 3275031,
+     "sha256": "69ea766664ba7e33925008f15add02a62432212f83784678ec787b4771cbe8cb",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 3464,
+     "techos_a_la_sombra": 3214,
      "textura": {
-      "bytes": 783718,
+      "bytes": 783603,
       "px": [
        1936,
        2041
@@ -538,7 +647,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.9677,
+      "fraccion_sombra": 0.9678,
       "fraccion_sombra_cerros": 0.8344
      },
      "sol": {
@@ -555,13 +664,13 @@
     {
      "momento": "1221-1200",
      "archivo": "chapinero-1221-1200.usdz",
-     "bytes": 4161596,
-     "sha256": "ee1702030bd703bd879fc0b77af551a62a66d35bcf9f09b6646da954f4c58e41",
-     "triangulos": 71036,
+     "bytes": 3472954,
+     "sha256": "c0af026b4877c364bcdd3cbd116cacadcd6a49e386ab6ecf0390e383596b32b2",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 1105,
+     "techos_a_la_sombra": 978,
      "textura": {
-      "bytes": 980827,
+      "bytes": 980038,
       "px": [
        1936,
        2041
@@ -571,7 +680,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.5438,
+      "fraccion_sombra": 0.5455,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -588,13 +697,13 @@
     {
      "momento": "1221-1630",
      "archivo": "chapinero-1221-1630.usdz",
-     "bytes": 4025939,
-     "sha256": "b28c62ffee26a83d08bda1c266333c091ffadc28edffa5d4ad560fb61be9f97a",
-     "triangulos": 71036,
+     "bytes": 3337266,
+     "sha256": "c4443b73424464209c6ca2fc0ec0335d9952f91f5dc1771de8ca150dab60a815",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 2166,
+     "techos_a_la_sombra": 1983,
      "textura": {
-      "bytes": 845222,
+      "bytes": 844112,
       "px": [
        1936,
        2041
@@ -604,7 +713,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.8576,
+      "fraccion_sombra": 0.8606,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -621,13 +730,13 @@
     {
      "momento": "0621-0700",
      "archivo": "chapinero-0621-0700.usdz",
-     "bytes": 4009195,
-     "sha256": "63824f6c1815b9a07460f47c0814315e0a35290f75a7405056532a5c4fc5fb91",
-     "triangulos": 71036,
+     "bytes": 3320174,
+     "sha256": "c7b93c632fc8cd61604aae3b242b4bc18ad72eb5a0caa5b34b3c4ccf40f438e8",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 2386,
+     "techos_a_la_sombra": 2196,
      "textura": {
-      "bytes": 828246,
+      "bytes": 827029,
       "px": [
        1936,
        2041
@@ -637,7 +746,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.8905,
+      "fraccion_sombra": 0.8923,
       "fraccion_sombra_cerros": 0.0652
      },
      "sol": {
@@ -654,13 +763,13 @@
     {
      "momento": "0621-1200",
      "archivo": "chapinero-0621-1200.usdz",
-     "bytes": 4172849,
-     "sha256": "8cdd8895d00ed74a6a27f34fbfce2bfbf794b5a0ff749a5307f54c2191bad3fb",
-     "triangulos": 71036,
+     "bytes": 3484661,
+     "sha256": "120977d542dd8abd6aa5f5db15eca51b250ab0b15a1b1d8e705b8c99570d6341",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 871,
+     "techos_a_la_sombra": 756,
      "textura": {
-      "bytes": 992235,
+      "bytes": 991656,
       "px": [
        1936,
        2041
@@ -670,7 +779,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.5073,
+      "fraccion_sombra": 0.5083,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -687,13 +796,13 @@
     {
      "momento": "0621-1630",
      "archivo": "chapinero-0621-1630.usdz",
-     "bytes": 4081791,
-     "sha256": "a710226ce8dc80235aeffa31d8ac9e2f65bd65d3b701a5e9a8ea7183641de2a6",
-     "triangulos": 71036,
+     "bytes": 3392619,
+     "sha256": "f35be878e53232c13cdf5bbe588f2fe83aaaaa770a28ff69580fa9d247f84c97",
+     "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
-     "techos_a_la_sombra": 1891,
+     "techos_a_la_sombra": 1746,
      "textura": {
-      "bytes": 900835,
+      "bytes": 899495,
       "px": [
        1936,
        2041
@@ -703,7 +812,7 @@
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
-      "fraccion_sombra": 0.7333,
+      "fraccion_sombra": 0.7357,
       "fraccion_sombra_cerros": 0
      },
      "sol": {
@@ -720,17 +829,397 @@
    ],
    "rotulo_vivo": "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
    "tiempos_ms": {
-    "terreno": 501,
-    "construcciones": 61,
-    "malla_terreno": 6,
-    "orto": 1286,
-    "sombras": 148,
-    "atlas": 864,
-    "glb": 47,
-    "usdz": 1395,
-    "total": 4341
+    "terreno": 530,
+    "construcciones": 177,
+    "malla_terreno": 7,
+    "orto": 1293,
+    "sombras": 155,
+    "atlas": 847,
+    "glb": 44,
+    "usdz": 1222,
+    "total": 4319
    },
-   "memoria_mb": 537,
+   "memoria_mb": 708,
+   "cumple_topes": true
+  },
+  {
+   "zona": "bogota",
+   "nombre": "Bogotá entera",
+   "escala": 50000,
+   "zoom_catastro": 16,
+   "caja_lonlat": [
+    -74.22466705543947,
+    4.4728369431760955,
+    -73.99033294456054,
+    4.832163056823904
+   ],
+   "tamano_m": [
+    26000,
+    40000
+   ],
+   "base_m": [
+    0.52,
+    0.800000011920929
+   ],
+   "alto_m": 0.04493223503232002,
+   "hbase": 1418.4091796875,
+   "terreno": {
+    "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/terreno/mosaico.npy",
+     "sha256": "1e3fc77e3b4a5b0c6bbf03e207a54b344069edafb82cae7816005397da4de401",
+     "bytes": 85536128,
+     "nota": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30"
+    },
+    "paso_fuente_m": 30,
+    "cabecera": "{'descr': '<f4', 'fortran_order': False, 'shape': (3600, 594",
+    "nx": 261,
+    "ny": 401,
+    "min": 2418.4091796875,
+    "max": 3665.02099609375,
+    "triangulos": 21132,
+    "error_simplificacion_mm": 0.3
+   },
+   "construcciones": {
+    "teselas": 1522,
+    "objetos": 2679673,
+    "objetos_mvt_js": 2679673,
+    "piezas": 5316,
+    "cajas_de_hitos_quitadas": 9,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "descartadas": 23,
+     "menores_que_minimo": 2260,
+     "huecos": 149,
+     "invalidas": 0,
+     "bajo_pisos_min": 2671436
+    },
+    "simplificacion": {
+     "tolerancia_m": 5,
+     "vertices_antes": 148201,
+     "vertices_despues": 48125,
+     "anillos_revertidos": 20
+    },
+    "medianeras": {
+     "bordes_compartidos": 3223,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 249
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 0,
+    "sin_techo_no_dibujadas": 7,
+    "pisos_max": 67,
+    "alto_max_m": 201,
+    "techo_por_ladera_mas_de_1m": 15,
+    "revision": {
+     "huellas": 5316,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 120,
+     "huellas_con_esquina_menor_30": 413,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 18.857,
+     "triangulos": {
+      "muros": {
+       "n": 74316,
+       "area0": 0,
+       "astillas": 0,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 24962,
+       "area0": 0,
+       "astillas": 0,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    }
+   },
+   "hitos": [
+    {
+     "id": "colpatria",
+     "nombre": "Torre Colpatria",
+     "alto": 196,
+     "x": 4134.452284245059,
+     "n": -4624.9018283955,
+     "suelo": 2598.7873818867315,
+     "origenY": 0.023607564043984633,
+     "archivo": "site/hitos/colpatria.glb",
+     "sha256": "efee5905ce15e77d427c25ca44e01ceceb06475230991bf1379cff3384c51457",
+     "triangulos": 307,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 2
+    },
+    {
+     "id": "catedral-primada",
+     "nombre": "Catedral Primada de Colombia",
+     "alto": 52,
+     "x": 3602.7669929635313,
+     "n": -6090.222549605535,
+     "suelo": 2607.217082809403,
+     "origenY": 0.023776158062438064,
+     "archivo": "site/hitos/catedral-primada.glb",
+     "sha256": "7c7518bed8847929dfac01dd81e4bd4eba1559c88f19c18b29648583d283e83e",
+     "triangulos": 326,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 4
+    }
+   ],
+   "orto": {
+    "zoom": 14,
+    "teselas": {
+     "cerros": 142,
+     "urbana": 142
+    },
+    "px_nativo": [
+     2730,
+     4201
+    ],
+    "px": [
+     1280,
+     1969
+    ],
+    "sin_foto": 0.37248
+   },
+   "triangulos": 124205,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025 + copernicus-dem-glo30 (relieve fuera del Distrito)": 24294,
+    "catastro-uaecd": 74316,
+    "catastro-uaecd (color: ortoimagen-ideca-2025)": 24962,
+    "hitos-bogotwin (huella catastro-uaecd)": 633
+   },
+   "glb": {
+    "archivo": "bogota.glb",
+    "bytes": 3125388,
+    "sha256": "995767cf4fe72544330be65250212311011109e65217f6780a1b34677a9792a5",
+    "textura": {
+     "bytes": 472436,
+     "px": [
+      1280,
+      2026
+     ],
+     "rotulo_dibujado": [
+      "Bogotá entera · sol en vivo · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+      "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+     ],
+     "letra_px": 14
+    }
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "bogota-1221-0700.usdz",
+     "bytes": 6004051,
+     "sha256": "134d920d4ca7c9c37ff6c9faf3e90322089ba6ee92f26dc525070ab55f2672c3",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1113,
+     "textura": {
+      "bytes": 465636,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 dic, 7:00 a. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.1252,
+      "fraccion_sombra_cerros": 0.1036
+     },
+     "sol": {
+      "altura": 13.083491807055612,
+      "alturaGeometrica": 13.033563427709069,
+      "azimut": 115.36930219408737
+     },
+     "vector_sombra": [
+      -3.887913248604672,
+      1.8435648696763924
+     ],
+     "rotulo": "Bogotá entera · 21 dic, 7:00 a. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    },
+    {
+     "momento": "1221-1200",
+     "archivo": "bogota-1221-1200.usdz",
+     "bytes": 6014416,
+     "sha256": "0e21143a1071878d7a42c9d878df68dfe23d390b0e3fcb4300b52d819ab60621",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 161,
+     "textura": {
+      "bytes": 476494,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 dic, 12:00 m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.0106,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 61.88532042458726,
+      "alturaGeometrica": 61.879007184029234,
+      "azimut": 182.62356124849077
+     },
+     "vector_sombra": [
+      0.02445599676487346,
+      0.5337195554106882
+     ],
+     "rotulo": "Bogotá entera · 21 dic, 12:00 m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "bogota-1221-1630.usdz",
+     "bytes": 6016478,
+     "sha256": "8526c41aaf76e289dcfdd91cceaf4185089fd543a74179b4c8aa7421e1397721",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 269,
+     "textura": {
+      "bytes": 478390,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 dic, 4:30 p. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.0341,
+      "fraccion_sombra_cerros": 0.0119
+     },
+     "sol": {
+      "altura": 17.37920349167276,
+      "alturaGeometrica": 17.34182153824463,
+      "azimut": 243.67353283130433
+     },
+     "vector_sombra": [
+      2.863680388179297,
+      1.4169653478938171
+     ],
+     "rotulo": "Bogotá entera · 21 dic, 4:30 p. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "bogota-0621-0700.usdz",
+     "bytes": 6011980,
+     "sha256": "619b9859024efb0e33be49d57c5e36e7ac1c5e782b5f1c90be46ea2d24628751",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 420,
+     "textura": {
+      "bytes": 473724,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 jun, 7:00 a. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.0684,
+      "fraccion_sombra_cerros": 0.0459
+     },
+     "sol": {
+      "altura": 16.042316354646065,
+      "alturaGeometrica": 16.001703834530034,
+      "azimut": 66.93219993843996
+     },
+     "vector_sombra": [
+      -3.199646492883289,
+      -1.3626400586782963
+     ],
+     "rotulo": "Bogotá entera · 21 jun, 7:00 a. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    },
+    {
+     "momento": "0621-1200",
+     "archivo": "bogota-0621-1200.usdz",
+     "bytes": 6014223,
+     "sha256": "15513487fedff88febefde99611561849589719621d6472ccbc1fcbbf76d58ab",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 131,
+     "textura": {
+      "bytes": 476277,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 jun, 12:00 m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.0095,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 71.21435889310071,
+      "alturaGeometrica": 71.21033889791514,
+      "azimut": 358.7889932603771
+     },
+     "vector_sombra": [
+      0.007188854452364096,
+      -0.34007216415448005
+     ],
+     "rotulo": "Bogotá entera · 21 jun, 12:00 m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "bogota-0621-1630.usdz",
+     "bytes": 6016852,
+     "sha256": "a28579a599f2f424988c7bfcc126fc127581d9d7b078789b4e20cceb6d586eb9",
+     "triangulos": 124205,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 220,
+     "textura": {
+      "bytes": 478828,
+      "px": [
+       1280,
+       2026
+      ],
+      "rotulo_dibujado": [
+       "Bogotá entera · 21 jun, 4:30 p. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+      ],
+      "letra_px": 14,
+      "fraccion_sombra": 0.022,
+      "fraccion_sombra_cerros": 0.0032
+     },
+     "sol": {
+      "altura": 22.120501230698924,
+      "alturaGeometrica": 22.091597832103602,
+      "azimut": 293.4309894741202
+     },
+     "vector_sombra": [
+      2.2573103350373476,
+      -0.9782752872569561
+     ],
+     "rotulo": "Bogotá entera · 21 jun, 4:30 p. m. · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
+    }
+   ],
+   "rotulo_vivo": "Bogotá entera · sol en vivo · escala 1:50000 · N ↑ · Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30",
+   "tiempos_ms": {
+    "terreno": 585,
+    "construcciones": 4780,
+    "malla_terreno": 63,
+    "orto": 6029,
+    "sombras": 356,
+    "atlas": 854,
+    "glb": 69,
+    "usdz": 2067,
+    "total": 14886
+   },
+   "memoria_mb": 708,
    "cumple_topes": true
   }
  ]
