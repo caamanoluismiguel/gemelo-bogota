@@ -1,0 +1,25 @@
+{
+  "_nota": "Nombres visibles de las 20 localidades de Bogotá con tilde y su número oficial (Acuerdo 8 de 1977 y siguientes). El GPKG de la SDP los trae en mayúsculas; la página y las maquetas usan esta tabla. El id es el nombre sin tildes, en minúsculas y con guiones (panel/ar/SINTESIS-LOCALIDADES.md §1.9).",
+  "localidades": [
+    { "numero": 1, "codigo": "01", "id": "usaquen", "nombre": "Usaquén" },
+    { "numero": 2, "codigo": "02", "id": "chapinero", "nombre": "Chapinero" },
+    { "numero": 3, "codigo": "03", "id": "santa-fe", "nombre": "Santa Fe" },
+    { "numero": 4, "codigo": "04", "id": "san-cristobal", "nombre": "San Cristóbal" },
+    { "numero": 5, "codigo": "05", "id": "usme", "nombre": "Usme" },
+    { "numero": 6, "codigo": "06", "id": "tunjuelito", "nombre": "Tunjuelito" },
+    { "numero": 7, "codigo": "07", "id": "bosa", "nombre": "Bosa" },
+    { "numero": 8, "codigo": "08", "id": "kennedy", "nombre": "Kennedy" },
+    { "numero": 9, "codigo": "09", "id": "fontibon", "nombre": "Fontibón" },
+    { "numero": 10, "codigo": "10", "id": "engativa", "nombre": "Engativá" },
+    { "numero": 11, "codigo": "11", "id": "suba", "nombre": "Suba" },
+    { "numero": 12, "codigo": "12", "id": "barrios-unidos", "nombre": "Barrios Unidos" },
+    { "numero": 13, "codigo": "13", "id": "teusaquillo", "nombre": "Teusaquillo" },
+    { "numero": 14, "codigo": "14", "id": "los-martires", "nombre": "Los Mártires" },
+    { "numero": 15, "codigo": "15", "id": "antonio-narino", "nombre": "Antonio Nariño" },
+    { "numero": 16, "codigo": "16", "id": "puente-aranda", "nombre": "Puente Aranda" },
+    { "numero": 17, "codigo": "17", "id": "la-candelaria", "nombre": "La Candelaria" },
+    { "numero": 18, "codigo": "18", "id": "rafael-uribe-uribe", "nombre": "Rafael Uribe Uribe" },
+    { "numero": 19, "codigo": "19", "id": "ciudad-bolivar", "nombre": "Ciudad Bolívar" },
+    { "numero": 20, "codigo": "20", "id": "sumapaz", "nombre": "Sumapaz" }
+  ]
+}

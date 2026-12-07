@@ -20,66 +20,7 @@ const ZONAS = JSON.parse(leer('pipelines/ar-mesa/zonas.json'));
 const ANCLA = JSON.parse(leer('mapa-base/teselas-publicadas.json'));
 const RAD = Math.PI / 180;
 
-// ── Lector de GLB con KHR_mesh_quantization (sin dependencias) ────────────
-function leerGlb(ruta) {
-  const b = fs.readFileSync(ruta);
-  if (b.readUInt32LE(0) !== 0x46546c67) throw new Error('no es GLB');
-  let p = 12, json = null, bin = null;
-  while (p < b.length) {
-    const n = b.readUInt32LE(p), t = b.readUInt32LE(p + 4);
-    if (t === 0x4e4f534a) json = JSON.parse(b.subarray(p + 8, p + 8 + n).toString('utf8'));
-    else if (t === 0x004e4942) bin = b.subarray(p + 8, p + 8 + n);
-    p += 8 + n;
-  }
-  const comp = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-  const lect = { 5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767], 5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 1], 5126: ['readFloatLE', 4, 1] };
-  function accesor(i) {
-    const a = json.accessors[i], v = json.bufferViews[a.bufferView], [fn, tam, maxv] = lect[a.componentType], n = comp[a.type];
-    const paso = v.byteStride || tam * n, ini = (v.byteOffset || 0) + (a.byteOffset || 0), out = new Float64Array(a.count * n);
-    for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) {
-      let x = bin[fn](ini + k * paso + c * tam);
-      if (a.normalized) x = Math.max(x / maxv, -1);
-      out[k * n + c] = x;
-    }
-    return out;
-  }
-  const mat = (nodo) => {
-    if (nodo.matrix) return nodo.matrix;
-    const [tx, ty, tz] = nodo.translation || [0, 0, 0], [sx, sy, sz] = nodo.scale || [1, 1, 1], [x, y, z, w] = nodo.rotation || [0, 0, 0, 1];
-    return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
-      2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
-      2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
-  };
-  const mallas = {};
-  for (const nodo of json.nodes) {
-    if (nodo.mesh === undefined) continue;
-    const m = mat(nodo), malla = json.meshes[nodo.mesh], pr = malla.primitives[0];
-    const P = accesor(pr.attributes.POSITION), I = accesor(pr.indices);
-    for (let k = 0; k < P.length; k += 3) {
-      const [x, y, z] = [P[k], P[k + 1], P[k + 2]];
-      P[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[k + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[k + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
-    }
-    mallas[nodo.name] = { P, I, extras: { nodo: nodo.extras, malla: malla.extras }, escala: nodo.scale || [1, 1, 1], material: json.materials[pr.material], tieneNormal: 'NORMAL' in pr.attributes };
-  }
-  return { json, mallas, bytes: b.length, escena: json.scenes[0].extras || {}, imagenes: json.images || [] };
-}
-function cajaDe(P, filtro) {
-  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-  for (let k = 0; k < P.length; k += 3) { if (filtro && !filtro(k)) continue; for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], P[k + c]); mx[c] = Math.max(mx[c], P[k + c]); } }
-  return { mn, mx };
-}
-// Entradas de un zip guardado sin comprimir (como exige USDZ).
-function entradasZip(b) {
-  const out = [];
-  let p = 0;
-  while (p + 30 <= b.length && b.readUInt32LE(p) === 0x04034b50) {
-    const metodo = b.readUInt16LE(p + 8), tam = b.readUInt32LE(p + 18), nl = b.readUInt16LE(p + 26), el = b.readUInt16LE(p + 28);
-    const nombre = b.subarray(p + 30, p + 30 + nl).toString(), ini = p + 30 + nl + el;
-    out.push({ nombre, metodo, tam, ini, datos: b.subarray(ini, ini + tam) });
-    p = ini + tam;
-  }
-  return out;
-}
+const { leerGlb, cajaDe, entradasZip } = require('./ar-mesa-glb.js');
 
 // ── 9. Textos (corre siempre) ─────────────────────────────────────────────
 // Voseo: formas con tilde final (tenés, mirá, poné) y enclíticos sin tilde (ponela, tocala); \b de JS no sirve con letras con tilde.
@@ -87,7 +28,7 @@ const VOSEO = /(?<!\p{L})(tenés|sabés|podés|querés|mirá|tocá|abrí|movés|
 const textoDe = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
 const cadenasJs = (js) => [...js.matchAll(/(['`])((?:(?!\1)[^\\\n]|\\.)*?)\1/g)].map((m) => m[2]).filter((t) => /[a-záéíóúñ]{3,}\s[a-záéíóúñ]{2,}/i.test(t));
 const htmlAr = leer('site/ar/index.html'), jsAr = leer('site/ar/ar.js'), escenaJs = leer('site/ar/escena.js'), zonasJs = leer('site/ar/zonas.js');
-const visibles = [textoDe(htmlAr), ...cadenasJs(jsAr), ...ZONAS.zonas.flatMap((z) => [z.titulo, z.bajada, z.nombre]), ...ZONAS.momentos.map((m) => m.texto)];
+const visibles = [textoDe(htmlAr), ...cadenasJs(jsAr), ...[...ZONAS.zonas, ...ZONAS.localidades].flatMap((z) => [z.titulo, z.bajada, z.nombre, z.lista].filter(Boolean)), ...ZONAS.momentos.map((m) => m.texto)];
 revisar('9. textos de site/ar/: cero rayas (— ni –)', visibles.every((t) => !/[—–]/.test(t)) && !/[—–]/.test(htmlAr));
 const conVoseo = visibles.filter((t) => VOSEO.test(t));
 revisar('9. textos de site/ar/: cero voseo', conVoseo.length === 0, conVoseo.slice(0, 3).join(' | '));
@@ -108,9 +49,12 @@ revisar('9. aviso y exención de Copernicus DEM GLO-30 en la página (la sombra 
 {
   const m = /export const ZONAS = (\[[\s\S]*?\]);\nexport const MOMENTOS = (\[[\s\S]*?\]);/.exec(zonasJs);
   const zj = m && JSON.parse(m[1]), mj = m && JSON.parse(m[2]);
-  revisar('zonas.js de la página sale de zonas.json (ids, títulos, escalas, momentos)', !!zj && zj.length === ZONAS.zonas.length
-    && zj.every((z, i) => z.id === ZONAS.zonas[i].id && z.titulo === ZONAS.zonas[i].titulo && z.escala === ZONAS.zonas[i].escala && z.bajada === ZONAS.zonas[i].bajada)
+  const todas = [...ZONAS.zonas, ...ZONAS.localidades];
+  revisar('zonas.js de la página sale de zonas.json (ids, títulos, escalas, momentos; zonas y localidades)', !!zj && zj.length === todas.length
+    && zj.every((z, i) => z.id === todas[i].id && z.titulo === todas[i].titulo && z.escala === todas[i].escala && z.bajada === todas[i].bajada)
     && JSON.stringify(mj) === JSON.stringify(ZONAS.momentos));
+  revisar('zonas.js: cada zona dice de dónde bajar sus modelos (URL base configurable en zonas.json)', !!zj && zj.every((z) => z.modelos === (z.tipo === 'localidad' ? ZONAS.modelos_base_localidades : ZONAS.modelos_base)));
+  revisar('la Calle 72 de cerca se llama calle72 y ?zona=chapinero sigue llevando a ella', !!zj && zj.some((z) => z.id === 'calle72' && z.alias?.includes('chapinero')) && !zj.some((z) => z.id === 'chapinero'));
 }
 
 // ── CSP de ar/: sin unpkg, sin wasm; el hash cubre el importmap ───────────
@@ -302,10 +246,13 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
 {
   const pub = JSON.parse(fs.readFileSync(path.join(AR, 'publicadas.json'), 'utf8'));
   const crypto = require('crypto');
-  const esperados = ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]).sort();
+  const esperados = [...ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]),
+    ...ZONAS.localidades.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)])].sort();
   revisar(`publicadas.json nombra los ${esperados.length} modelos, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(esperados)
     && Object.values(pub.archivos).every((a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia)) && typeof pub.publicado === 'boolean');
-  if (!faltan.length) {
+  revisar('publicadas.json: release nuevo ar-mesa-2026-12-07c sin publicar (la v1.1 sigue en el release b hasta el «publica»)', pub.release === 'ar-mesa-2026-12-07c' && pub.publicado === false);
+  revisar('publicadas.json: la prueba de variantes no va al release (es del kit de aparato)', !Object.keys(pub.archivos).some((f) => /variantes/.test(f)));
+  if (!faltan.length && ZONAS.localidades.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
     const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !pub.archivos[f] || b.length !== pub.archivos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== pub.archivos[f].sha256; });
     revisar('publicadas.json tiene las huellas de los modelos de salida/', distintos.length === 0, distintos.join(', ') || 'iguales');
   }

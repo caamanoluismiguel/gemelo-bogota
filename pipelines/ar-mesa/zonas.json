@@ -1,6 +1,9 @@
 {
   "_nota": "Zonas de «Bogotwin en tu mesa» (panel/ar/SINTESIS.md §1.5). El centro va en grados; el tamaño en metros reales. La caja en lon y lat sale de ahí con la proyección local de generar.mjs, así la base mide exacto lo que dice base_cm. Los momentos son los del iPhone: un USDZ por fecha y hora (hora de Bogotá, UTC-5). La mañana va a las 7:00 y no a las 6:30 de la síntesis: a las 6:30 del 21 de diciembre los cerros tapan el 100 % de la base del Centro (medido con horizonte.js), y a las 7:00 tapan el 61 %, que es donde se ve la línea de la sombra cruzando la ciudad. El Centro va 67 m más al norte que la caja de la síntesis (4,5956 a 4,6136 N) para que la Plaza de toros quepa entera.",
   "url_publica": "https://caamanoluismiguel.github.io/gemelo-bogota/ar/",
+  "_nota_modelos": "modelos_base: de dónde baja la página los modelos, relativo a site/ar/index.html o absoluto en el mismo origen (la CSP de ar/ es connect-src 'self'). Las zonas de cerca y Bogotá entera van siempre en modelos/. Las localidades usan modelos_base_localidades: hoy modelos/ del sitio actual (el piloto cabe); si LM crea el repo de modelos, se cambia a /bogotwin-mesa/modelos/ y qr.mjs lo escribe en zonas.js. Nada más cambia.",
+  "modelos_base": "modelos/",
+  "modelos_base_localidades": "modelos/",
   "momentos": [
     { "id": "1221-0700", "fecha": "2026-12-21", "hora": "07:00", "texto": "21 dic, 7:00 a. m." },
     { "id": "1221-1200", "fecha": "2026-12-21", "hora": "12:00", "texto": "21 dic, 12:00 m." },
@@ -19,6 +22,7 @@
     {
       "id": "centro",
       "nombre": "Centro de Bogotá",
+      "lista": "Centro, de cerca",
       "titulo": "El Centro en tu mesa",
       "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 12 cm.",
       "centro": [-74.068, 4.6046],
@@ -39,9 +43,11 @@
       "calidad_jpeg": 74
     },
     {
-      "id": "chapinero",
-      "nombre": "Chapinero por la Calle 72",
-      "titulo": "Chapinero en tu mesa",
+      "id": "calle72",
+      "alias": ["chapinero"],
+      "nombre": "Calle 72, de cerca",
+      "lista": "Calle 72, de cerca",
+      "titulo": "La Calle 72 en tu mesa",
       "bajada": "La maqueta mide 50 por 50 cm, a escala 1:2000. Un piso mide 1,5 mm.",
       "centro": [-74.055, 4.6535],
       "tamano_m": [1000, 1000],
@@ -63,6 +69,7 @@
     {
       "id": "bogota",
       "nombre": "Bogotá entera",
+      "lista": "Bogotá entera",
       "titulo": "Bogotá entera en tu mesa",
       "bajada": "La maqueta mide 52 por 80 cm, a escala 1:50000. Las alturas son las reales, sin exagerar: los cerros suben unos 2 cm sobre la ciudad y la torre más alta, 4 mm. Solo van los edificios de 10 pisos o más; lo demás se ve en la foto. Por eso la sombra del sol aquí solo es fiel en los cerros.",
       "centro": [-74.1075, 4.6525],
@@ -88,5 +95,46 @@
       "rotulo_creditos": "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
     }
   ],
-  "_nota_arreglo": "Arreglo del 7 dic 2026 (panel/ar/ARREGLO.md): el Centro pasa a Catastro z16 como Chapinero (z15 son huellas unidas y simplificadas: el 63 % de 3 puntos, de cerca se veían como cuñas). techo_de_z15 toma el color del techo de la huella unida de z15 que contiene cada construcción. simplificar_mm y minimo_mm2 van en milímetros de la mesa. Topes subidos para S25+ y iPhone de gama alta: GLB 5 MB, USDZ 8 MB, 300.000 triángulos. Bogotá entera: caja de 26 × 40 km (área urbana de las 19 localidades sin Sumapaz y los cerros orientales), 1:50000, alturas reales sin exagerar, solo construcciones de 10 pisos o más (pisos_min), foto de la vista lejana publicada (orto «lejos», z14), relieve del mosaico de 30 m (fuera del Distrito, Copernicus DEM GLO-30) y barra de escala de 5 km."
+  "_nota_arreglo": "Arreglo del 7 dic 2026 (panel/ar/ARREGLO.md): el Centro pasa a Catastro z16 como Chapinero (z15 son huellas unidas y simplificadas: el 63 % de 3 puntos, de cerca se veían como cuñas). techo_de_z15 toma el color del techo de la huella unida de z15 que contiene cada construcción. simplificar_mm y minimo_mm2 van en milímetros de la mesa. Topes subidos para S25+ y iPhone de gama alta: GLB 5 MB, USDZ 8 MB, 300.000 triángulos. Bogotá entera: caja de 26 × 40 km (área urbana de las 19 localidades sin Sumapaz y los cerros orientales), 1:50000, alturas reales sin exagerar, solo construcciones de 10 pisos o más (pisos_min), foto de la vista lejana publicada (orto «lejos», z14), relieve del mosaico de 30 m (fuera del Distrito, Copernicus DEM GLO-30) y barra de escala de 5 km.",
+  "_nota_localidades": "Piloto de localidades (panel/ar/SINTESIS-LOCALIDADES.md, decisión del crítico). Las piezas salen de CONST.gpkg corte 10.26 con generalizar.sql (DuckDB), no de teselas. Caja, escala y tamaño los propuso cajas.sql (node generalizar.mjs cajas, 7 dic 2026) y se copiaron aquí a mano. Kennedy sale a 1:10000 (71 × 76 cm) y no a 1:15000 como suponía la tabla inferida de la síntesis: su mancha urbana con 500 m por lado cabe en 80 cm a 1:10000, así que va en nivel M2. La Candelaria baja la falda de los cerros a 500 m para quedarse en 1:5000. Los parámetros de la receta van en milímetros de mesa; generalizar.mjs los pasa a metros con la escala.",
+  "momentos_localidades": ["1221-0700", "1221-1630", "0621-0700", "0621-1630"],
+  "topes_localidades": { "glb_bytes": 6000000, "usdz_bytes": 8000000, "triangulos": 200000, "triangulos_meta": 150000, "textura_usdz_lado": 2048, "textura_glb_lado": 4096, "textura_glb_lado_respaldo": 3072 },
+  "generalizacion": {
+    "c_mm": 0.15, "r_mm": 0.2, "patio_mm2": 2, "tol_mm": 0.2, "prec_mm": 0.02, "minimo_mm2": 1, "afuera_pisos": 10,
+    "umbral": { "M2": { "pisos": 6, "area_m2": 900 }, "M1": { "pisos": 8, "area_m2": 1600 } },
+    "escalera": {
+      "M2": [{ "umbral_pisos": 6 }, { "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "umbral_pisos": 10, "tol_mm": 0.3 }],
+      "M1": [{ "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "umbral_pisos": 10, "tol_mm": 0.3 }],
+      "E": [{}]
+    },
+    "velo_afuera": 0.55, "limite_mm": 0.6
+  },
+  "localidades": [
+    {
+      "id": "la-candelaria", "codigo": "17", "numero": 17, "nombre": "La Candelaria",
+      "titulo": "La Candelaria en tu mesa",
+      "bajada": "La Candelaria en tu mesa. Mide 71 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
+      "nivel": "E", "escala": 5000, "base_cm": [71, 50], "tamano_m": [3550, 2500], "centro": [-74.069366, 4.595912],
+      "zocalo_cm": 2, "zoom_orto": 18, "terreno_paso_m": 10, "terreno_error_mm": 0.4, "oscuridad_sombra": 0.5,
+      "hitos": ["catedral-primada", "capitolio"], "simplificar_mm": 0.2, "minimo_mm2": 1, "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100,
+      "rotulo_detalle": "Cada construcción, una por una",
+      "variantes": true
+    },
+    {
+      "id": "kennedy", "codigo": "08", "numero": 8, "nombre": "Kennedy",
+      "titulo": "Kennedy en tu mesa",
+      "bajada": "Kennedy en tu mesa. Mide 71 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Kennedy la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M2", "escala": 10000, "base_cm": [71, 76], "tamano_m": [7100, 7600], "centro": [-74.153947, 4.626474],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "usaquen", "codigo": "01", "numero": 1, "nombre": "Usaquén",
+      "titulo": "Usaquén en tu mesa",
+      "bajada": "Usaquén en tu mesa. Mide 31 por 63 cm, a escala 1:25000, y un piso mide 0,12 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
+      "nivel": "M1", "escala": 25000, "base_cm": [31, 63], "tamano_m": [7750, 15750], "centro": [-74.024868, 4.741502],
+      "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000
+    }
+  ]
 }

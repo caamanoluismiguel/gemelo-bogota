@@ -9,7 +9,9 @@ generar.mjs en pipelines/ar-mesa/trabajo/<zona>/ y escribe su salida al lado:
   textura.py orto <carpeta>      mosaico de la ortoimagen IDECA 2025 recortado a la caja
                                  (cerros z16 ampliado debajo, urbana z17 o z18 encima)
   textura.py atlas <carpeta>     una textura JPEG por momento: el piso con la sombra horneada
-                                 arriba y la franja de papel con el rótulo abajo
+                                 arriba y la franja de papel con el rótulo abajo (en las
+                                 localidades, además el atlas del GLB en WebP al doble de lado)
+  textura.py techos <carpeta>    localidades: color de techo de cada pieza (mediana de la orto)
 
 Pillow y numpy, como el resto de mapa-base. Las teselas de la orto se leen con la herramienta
 `pmtiles` (pmtiles tile archivo z x y), la misma que usó el experto en datos para medir.
@@ -30,6 +32,7 @@ RAD = math.pi / 180
 PAPEL = (239, 233, 222)       # #efe9de
 TINTA = (29, 29, 27)          # #1d1d1b
 VACIO = (200, 200, 190)       # donde no hay foto (se cuenta y se dice)
+LINEA = (43, 43, 40)          # límite de la localidad
 
 
 def leer_json(p):
@@ -148,10 +151,78 @@ def orto(carpeta):
     im = im.resize((ancho, alto), Image.LANCZOS)
     a = np.asarray(im).astype(int)
     vacio = float((np.abs(a - np.array(VACIO)).sum(axis=2) < 3).mean())
-    im.save(carpeta / "orto.png")
     info = {"zoom": z, "teselas": usadas, "px_nativo": list(nativo), "px": [ancho, alto], "sin_foto": round(vacio, 5)}
+    if t.get("mascara"):
+        im, extra = mascara_localidad(im, t["mascara"])
+        info.update(extra)
+    im.save(carpeta / "orto.png")
     escribir_json(carpeta / "orto.json", info)
     print(f"orto: z{z} · {usadas} · nativo {nativo} · {ancho} × {alto} · sin foto {vacio:.2%}")
+
+
+def mascara_localidad(im, m):
+    """Localidades (SINTESIS-LOCALIDADES.md §1.1): fuera de la localidad, velo de papel; fuera del Distrito,
+    papel liso sin foto; el límite de la SDP como una línea oscura de limite_px. Polígonos ya en píxeles."""
+    ancho, alto = im.size
+    loc = Image.new("L", (ancho, alto), 0)
+    dist = Image.new("L", (ancho, alto), 0)
+    dl, dd = ImageDraw.Draw(loc), ImageDraw.Draw(dist)
+    # par-impar por anillo: el exterior suma y los huecos restan
+    for poli in m["localidad"]:
+        for k, anillo in enumerate(poli):
+            dl.polygon([tuple(p) for p in anillo], fill=255 if k == 0 else 0)
+    for poli in m["distrito"]:
+        for k, anillo in enumerate(poli):
+            dd.polygon([tuple(p) for p in anillo], fill=255 if k == 0 else 0)
+    a = np.asarray(im).astype(np.float32)
+    L = np.asarray(loc).astype(np.float32)[:, :, None] / 255
+    D = np.asarray(dist).astype(np.float32)[:, :, None] / 255
+    papel = np.array(PAPEL, dtype=np.float32)
+    velo = float(m["velo"])
+    afuera = a * (1 - velo) + papel * velo
+    a = a * L + afuera * (1 - L)
+    a = a * D + papel * (1 - D)
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(out)
+    w = max(1, round(m["limite_px"]))
+    for poli in m["localidad"]:
+        for anillo in poli:
+            pts = [tuple(p) for p in anillo]
+            d.line(pts + [pts[0]], fill=LINEA, width=w, joint="curve")
+    return out, {"velo": velo, "limite_px": w, "dentro_de_la_localidad": round(float(L.mean()), 4),
+                 "fuera_del_distrito": round(float(1 - D.mean()), 4)}
+
+
+def techos(carpeta):
+    """Color de techo de cada pieza: la mediana de la orto dentro de su huella, llevada al color más
+    cercano de la paleta de techos del visor (site/comun.js TECHO_COLOR)."""
+    t = leer_json(carpeta / "techos-trabajo.json")
+    im = Image.open(carpeta / "orto.png").convert("RGB")
+    esc = t["escala_px"]
+    if esc != 1:
+        im = im.resize((round(im.width * esc), round(im.height * esc)), Image.BILINEAR)
+    lab = Image.new("I", im.size, 0)
+    d = ImageDraw.Draw(lab)
+    for i, anillo in enumerate(t["piezas"]):
+        if len(anillo) >= 3:
+            d.polygon([(x * esc, y * esc) for x, y in anillo], fill=i + 1)
+    L = np.asarray(lab).ravel()
+    A = np.asarray(im).reshape(-1, 3)
+    orden = np.argsort(L, kind="stable")
+    Ls = L[orden]
+    cortes = np.searchsorted(Ls, np.arange(1, len(t["piezas"]) + 2))
+    paleta = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in t["paleta"]], dtype=np.float32)
+    salida, medidas = [], 0
+    for i in range(len(t["piezas"])):
+        a, b = cortes[i], cortes[i + 1]
+        if b - a < 1:
+            salida.append(None)
+            continue
+        med = np.median(A[orden[a:b]], axis=0)
+        salida.append(int(np.argmin(((paleta - med) ** 2).sum(axis=1))))
+        medidas += 1
+    escribir_json(carpeta / "techos.json", {"indices": salida, "medidas": medidas, "piezas": len(t["piezas"])})
+    print(f"techos: {medidas} de {len(t['piezas'])} piezas con color medido en la foto")
 
 
 # ── Atlas: piso con sombra + franja de papel ──────────────────────────────
@@ -233,12 +304,18 @@ def cerros(t, ancho, alto):
 
 def atlas(carpeta):
     t = leer_json(carpeta / "atlas-trabajo.json")
-    piso = Image.open(carpeta / "orto.png").convert("RGB")
-    ancho, alto_piso = piso.size
-    alto_franja = t["franja_px"]
-    alto_total = alto_piso + alto_franja + t["papel_px"]
+    piso_orto = Image.open(carpeta / "orto.png").convert("RGB")
     salidas = {}
     for trabajo in t["atlas"]:
+        # Localidades: el atlas del GLB va a k veces el lado (WebP de 4096) y los del USDZ con el piso
+        # reducido al tamaño de la textura del iPhone (JPEG de 2048). Mismas proporciones: mismas UV.
+        k = trabajo.get("escala", 1)
+        ancho, alto_piso = t.get("piso_px", piso_orto.size)
+        ancho, alto_piso = ancho * k, alto_piso * k
+        piso = piso_orto if piso_orto.size == (ancho, alto_piso) else piso_orto.resize((ancho, alto_piso), Image.LANCZOS)
+        alto_franja = t["franja_px"] * k
+        alto_total = alto_piso + alto_franja + t["papel_px"] * k
+        tk = dict(t, px_por_m=t["px_por_m"] * k)
         base = np.asarray(piso).astype(np.float32)
         sombra = None
         if trabajo.get("sombras"):
@@ -249,11 +326,14 @@ def atlas(carpeta):
             base = base * (1 - t["oscuridad"] * sombra[:, :, None])
         im = Image.new("RGB", (ancho, alto_total), PAPEL)
         pi = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
-        dibujar_norte_escala(pi, t)
+        dibujar_norte_escala(pi, tk)
         im.paste(pi, (0, 0))
         franja, tam = dibujar_franja(t, ancho, alto_franja, trabajo["rotulo"])
         im.paste(franja, (0, alto_piso))
-        im.save(carpeta / trabajo["salida"], "JPEG", quality=t["calidad"], optimize=True, progressive=False)
+        if trabajo["salida"].endswith(".webp"):
+            im.save(carpeta / trabajo["salida"], "WEBP", quality=t.get("calidad_webp", 80), method=6)
+        else:
+            im.save(carpeta / trabajo["salida"], "JPEG", quality=t["calidad"], optimize=True, progressive=False)
         info = {"bytes": (carpeta / trabajo["salida"]).stat().st_size, "px": [ancho, alto_total], "rotulo_dibujado": trabajo["rotulo"],
                 "letra_px": tam}
         if sombra is not None:
@@ -266,4 +346,4 @@ def atlas(carpeta):
 
 if __name__ == "__main__":
     paso, carpeta = sys.argv[1], Path(sys.argv[2])
-    {"terreno": terreno, "orto": orto, "atlas": atlas}[paso](carpeta)
+    {"terreno": terreno, "orto": orto, "atlas": atlas, "techos": techos}[paso](carpeta)

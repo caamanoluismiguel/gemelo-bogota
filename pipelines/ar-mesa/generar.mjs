@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
 import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe } from './geometria.mjs';
+import { generalizar, procedenciaCorte, versionDuckdb, LIMITES, CORTE } from './generalizar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -38,10 +39,18 @@ const horizonte = require('../../site/horizonte.js');
 const hitosPuro = require('../../site/hitos.js');
 const mvt = require('../../site/mvt.js');
 const { objetosConId } = require('../hitos/catastro-ids.js');
-const { abrir } = require('../../pruebas/pmtiles-leer.js');
+const { abrir: abrirPmtiles } = require('../../pruebas/pmtiles-leer.js');
+// Lector de PMTiles instrumentado (SINTESIS-LOCALIDADES.md §5.1 n.º 5): cuenta cada tesela pedida del
+// archivo de construcciones. Las localidades no deben pedir ninguna.
+const PETICIONES = { construcciones: 0 };
+const abrir = (ruta) => {
+  const pm = abrirPmtiles(ruta);
+  if (!/catastro/.test(path.basename(ruta))) return pm;
+  return { ...pm, tesela: (...a) => { PETICIONES.construcciones++; return pm.tesela(...a); }, cerrar: () => pm.cerrar() };
+};
 const { ShapeUtils, Vector2 } = await import('three');
 const { Document, NodeIO } = await import('@gltf-transform/core');
-const { KHRMeshQuantization } = await import('@gltf-transform/extensions');
+const { KHRMeshQuantization, EXTTextureWebP } = await import('@gltf-transform/extensions');
 const { quantize, prune, dedup, weld } = await import('@gltf-transform/functions');
 const { MeshoptSimplifier } = await import('meshoptimizer');
 await MeshoptSimplifier.ready;
@@ -60,6 +69,8 @@ const FALDA_M = 6;          // los muros bajan 6 m bajo el punto más bajo de la
 const PASO_CERROS_VIVO = 100, PASO_CERROS_HORNEADO = 25;
 const COLORES = {
   muro: '#d9d1c3', 'techo-gris': '#9a958f', hito: '#efe7d8', papel: '#efe9de',
+  // localidades: las torres de afuera de la localidad, en gris neutro (SINTESIS-LOCALIDADES.md §1.1)
+  afuera: '#a4a4a4',
   // site/comun.js TECHO_COLOR: color mediano de techo medido en la foto 2025 (campo «techo» de z12 a z15)
   techo: ['#494549', '#5c5658', '#6f6a6b', '#858082', '#a19b9e', '#bebabd', '#6d4c4d', '#916a67', '#914954', '#466191', '#6e7f9b'],
 };
@@ -390,7 +401,7 @@ function levantar(p, zona, ter, grupos, hbase) {
   const q = Math.max(zona.Wm, zona.Hm) * s / 65535;   // paso de la cuantización de posiciones (16 bits) en la mesa
   const yAbajo = (suelo - FALDA_M - hbase) * s, yArriba = (techoM - hbase) * s;
   const P = (x, n, y) => [x * s, y, -n * s];
-  const muro = grupos.muro, techo = grupos[p.material];
+  const muro = p.afuera ? grupos['muro-afuera'] : grupos.muro, techo = grupos[p.material];
   const m0 = muro.pos.length / 3, mt0 = muro.idx.length / 3, t0 = techo.pos.length / 3, tt0 = techo.idx.length / 3;
   for (let ri = 0; ri < p.anillos.length; ri++) {
     const r = p.anillos[ri];
@@ -554,16 +565,22 @@ function hitosDeZona(zona, ter, hbase, grupos) {
 }
 
 // ── GLB (gltf-transform, cuantizado) ──────────────────────────────────────
-const FUENTE = { terreno: 'mdt2025-sdp-uaecd + ortoimagen-ideca-2025', muro: 'catastro-uaecd', techo: 'catastro-uaecd (color: ortoimagen-ideca-2025)', hito: 'hitos-bogotwin (huella catastro-uaecd)' };
-const esConstruccion = (n) => n === 'muros' || n.startsWith('techo');
-const fuenteDe = (nombre) => nombre === 'terreno' ? (ZONA_ACTUAL?.conGlo30 ? FUENTE.terreno + ' + copernicus-dem-glo30 (relieve fuera del Distrito)' : FUENTE.terreno) : nombre === 'muros' ? FUENTE.muro : nombre.startsWith('techo') ? FUENTE.techo : nombre.startsWith('hito') ? FUENTE.hito : null;
+const FUENTE = { terreno: 'mdt2025-sdp-uaecd + ortoimagen-ideca-2025', muro: 'catastro-uaecd', techo: 'catastro-uaecd (color: ortoimagen-ideca-2025)', hito: 'hitos-bogotwin (huella catastro-uaecd)',
+  muroConst: 'catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)', techoConst: 'catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)' };
+const esConstruccion = (n) => n.startsWith('muros') || n.startsWith('techo');
+const fuenteDe = (nombre) => nombre === 'terreno' ? (ZONA_ACTUAL?.conGlo30 ? FUENTE.terreno + ' + copernicus-dem-glo30 (relieve fuera del Distrito)' : FUENTE.terreno)
+  : nombre.startsWith('muros') ? (ZONA_ACTUAL?.tipo === 'localidad' ? FUENTE.muroConst : FUENTE.muro)
+  : nombre.startsWith('techo') ? (ZONA_ACTUAL?.tipo === 'localidad' ? FUENTE.techoConst : FUENTE.techo) : nombre.startsWith('hito') ? FUENTE.hito : null;
 
-async function escribirGlb(mallas, texturaJpg, extras, salida) {
+async function escribirGlb(mallas, texturaJpg, extras, salida, mime = 'image/jpeg') {
   const doc = new Document();
   doc.createExtension(KHRMeshQuantization);
+  // Localidades: una textura WebP de 4096 px (EXT_texture_webp). La leen Chrome en Android y Safari y
+  // Chrome en el Mac sin WebAssembly. Sin respaldo JPEG: la extensión va como requerida.
+  if (mime === 'image/webp') doc.createExtension(EXTTextureWebP).setRequired(true);
   const buffer = doc.createBuffer();
   const escena = doc.createScene('maqueta');
-  const tex = doc.createTexture('piso').setImage(texturaJpg).setMimeType('image/jpeg');
+  const tex = doc.createTexture('piso').setImage(texturaJpg).setMimeType(mime);
   const materiales = new Map();
   const material = (clave) => {
     if (materiales.has(clave)) return materiales.get(clave);
@@ -578,7 +595,7 @@ async function escribirGlb(mallas, texturaJpg, extras, salida) {
     const prim = doc.createPrimitive()
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(g.pos)).setBuffer(buffer))
       .setIndices(doc.createAccessor().setType('SCALAR').setArray(n < 65536 ? new Uint16Array(g.idx) : new Uint32Array(g.idx)).setBuffer(buffer))
-      .setMaterial(material(nombre === 'terreno' ? 'piso' : nombre.startsWith('hito') ? 'hito' : nombre === 'muros' ? 'muro' : nombre));
+      .setMaterial(material(nombre === 'terreno' ? 'piso' : nombre.startsWith('hito') ? 'hito' : nombre.endsWith('-afuera') ? 'afuera' : nombre === 'muros' ? 'muro' : nombre));
     // Las construcciones van sin normales: el visor las sombrea plano (glTF pide normales planas
     // cuando faltan) y así los vértices se comparten entre caras. Terreno e hitos llevan las suyas.
     if (!esConstruccion(nombre)) prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(g.nor)).setBuffer(buffer));
@@ -593,12 +610,14 @@ async function escribirGlb(mallas, texturaJpg, extras, salida) {
   asset.generator = 'Bogotwin pipelines/ar-mesa/generar.mjs (gltf-transform 4.5.1)';
   asset.extras = extras.asset;
   await doc.transform(weld(), dedup(), prune(), quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 }));
-  const bytes = await new NodeIO().registerExtensions([KHRMeshQuantization]).writeBinary(doc);
+  const bytes = await new NodeIO().registerExtensions([KHRMeshQuantization, EXTTextureWebP]).writeBinary(doc);
   fs.writeFileSync(salida, bytes);
   return bytes.byteLength;
 }
 function colorDe(clave) {
   if (clave === 'muro') return COLORES.muro;
+  if (clave === 'afuera' || clave === 'techo-afuera') return COLORES.afuera;
+  if (clave === 'techo-afuera-sombra') return oscurecer(COLORES.afuera, ZONA_ACTUAL.oscuridad_sombra);
   if (clave === 'hito') return COLORES.hito;
   if (clave === 'techo-gris') return COLORES['techo-gris'];
   const m = /^techo-(\d+)(-sombra)?$/.exec(clave) || /^techo-gris(-sombra)$/.exec(clave);
@@ -663,14 +682,135 @@ function escribirUsda(mallas, materialDe, textura, meta, salida) {
   fs.writeFileSync(salida, L.join('\n'));
 }
 
+// ── Localidades: piezas de CONST.gpkg 10.26 generalizadas (generalizar.sql) ──
+// Lee trabajo/<id>/piezas.geojsonseq (lon y lat) a metros locales. Las piezas ya salen limpias y como
+// cobertura (bordes compartidos exactos) de DuckDB: aquí solo se quitan puntos repetidos y se orienta
+// cada anillo. Ninguna tesela de construcciones se abre en este camino.
+function leerPiezas(zona, gen) {
+  const piezas = [], limpieza = { invalidas: 0, menos_de_3_puntos: 0 };
+  let objetos = 0;
+  for (const l of fs.readFileSync(gen.piezas, 'utf8').split('\n')) {
+    if (!l.trim()) continue;
+    const f = JSON.parse(l.replace(/^\x1e/, '')), pr = f.properties;
+    objetos++;
+    const polis = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poli of polis) {
+      const anillos = poli.map((r) => dedupe(r.map(([lon, lat]) => zona.aM(lon, lat)))).filter((r, i) => i === 0 || r.length >= 3);
+      if (anillos[0].length < 3) { limpieza.menos_de_3_puntos++; continue; }
+      for (let i = 0; i < anillos.length; i++) { const ccw = areaFirmada(anillos[i]) > 0; if ((i === 0) !== ccw) anillos[i] = anillos[i].slice().reverse(); }
+      if (anillos.some((r) => anilloInvalido(revisarAnillo(r, { areaMin: 0 })))) { limpieza.invalidas++; continue; }
+      piezas.push({ id: 'p' + pr.id, pisos: Math.max(1, pr.pisos), alto: Math.max(1, pr.pisos) * PISO_M, material: pr.afuera ? 'techo-afuera' : 'techo-gris', anillos,
+        corte: anillos.map((r) => r.map(() => false)), tipo: pr.tipo, afuera: !!pr.afuera, manzana: pr.manzana, origen: pr.origen });
+    }
+  }
+  return { piezas, objetos, limpieza };
+}
+// Color de techo por pieza: la mediana de la orto dentro de su huella (textura.py techos).
+function colorearTechos(zona, carpeta, piezas, ortoPx) {
+  const pxm = ortoPx[0] / zona.Wm;
+  const adentro = piezas.filter((p) => !p.afuera);
+  fs.writeFileSync(path.join(carpeta, 'techos-trabajo.json'), JSON.stringify({
+    escala_px: 0.5, paleta: COLORES.techo,
+    piezas: adentro.map((p) => p.anillos[0].map(([x, n]) => [Math.round((x + zona.Wm / 2) * pxm * 10) / 10, Math.round((zona.Hm / 2 - n) * pxm * 10) / 10])),
+  }));
+  python('techos', carpeta);
+  const t = JSON.parse(fs.readFileSync(path.join(carpeta, 'techos.json'), 'utf8'));
+  adentro.forEach((p, i) => { p.material = t.indices[i] == null ? 'techo-gris' : 'techo-' + t.indices[i]; });
+  return { piezas: adentro.length, con_color: t.medidas, fraccion: +(t.medidas / Math.max(1, adentro.length)).toFixed(3) };
+}
+// Polígonos de la localidad y del Distrito (las 20 localidades) en píxeles de la orto, para el velo y el límite.
+function mascaraLocalidad(zona, ortoPx) {
+  const pxm = ortoPx[0] / zona.Wm, px = ([lon, lat]) => { const [x, n] = zona.aM(lon, lat); return [Math.round((x + zona.Wm / 2) * pxm * 10) / 10, Math.round((zona.Hm / 2 - n) * pxm * 10) / 10]; };
+  const feats = fs.readFileSync(LIMITES, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l.replace(/^\x1e/, '')));
+  const polis = (f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((p) => p.map((r) => r.map(px)));
+  const G = ZONAS.generalizacion;
+  return {
+    localidad: polis(feats.find((f) => f.properties.codigo === zona.codigo)), distrito: feats.flatMap(polis),
+    velo: G.velo_afuera, limite_px: G.limite_mm * ortoPx[0] / (zona.base_cm[0] * 10),
+  };
+}
+const dentroDe = (anillo, x, n) => enAnillo(anillo, x, n);
+
+// ── Prueba de variantes (SINTESIS-LOCALIDADES.md §1.4) ─────────────────────
+// Un solo USDZ con los momentos como variantes del prim por defecto: los techos en una malla con un
+// GeomSubset por material, cuyas caras cambian en cada variante, y la sombra del piso en la textura de
+// cada variante. Va al kit de aparato, no a la página.
+function escribirUsdaVariantes(base, techos, momentos, materialDe, meta, salida) {
+  const L = [];
+  const prim = (m) => m.replace(/-/g, '_');
+  const vid = (id) => 'm' + id.replace(/-/g, '_');
+  L.push('#usda 1.0', '(', '    customLayerData = {');
+  for (const [k, v] of Object.entries(meta.capa)) L.push(`        string ${k} = "${esc(v)}"`);
+  L.push('    }', '    defaultPrim = "Maqueta"', '    metersPerUnit = 1', '    upAxis = "Y"', ')', '');
+  L.push('def Xform "Maqueta" (', `    assetInfo = { string name = "${esc(meta.nombre)}" }`, '    kind = "component"',
+    `    variants = { string momento = "${vid(momentos[0].id)}" }`, '    prepend variantSets = "momento"', ')', '{');
+  L.push('    token preliminary:anchoring:type = "plane"', '    token preliminary:planeAnchoring:alignment = "horizontal"', '');
+  const mats = new Set([...base.keys()].map(materialDe));
+  const claves = new Set(); for (const m of momentos) for (const k of m.subsets.keys()) claves.add(k);
+  for (const k of claves) mats.add(k);
+  L.push('    def Scope "Materiales"', '    {');
+  for (const m of mats) {
+    L.push(`        def Material "${prim(m)}"`, '        {', `            token outputs:surface.connect = </Maqueta/Materiales/${prim(m)}/Superficie.outputs:surface>`);
+    L.push('            def Shader "Superficie"', '            {', '                uniform token info:id = "UsdPreviewSurface"');
+    if (m === 'piso') L.push('                color3f inputs:diffuseColor.connect = </Maqueta/Materiales/piso/Textura.outputs:rgb>');
+    else L.push(`                color3f inputs:diffuseColor = (${hexLineal(colorDe(m)).map(f3).join(', ')})`);
+    L.push('                float inputs:metallic = 0', '                float inputs:roughness = 1', '                token outputs:surface', '            }');
+    if (m === 'piso') {
+      L.push('            def Shader "Lector"', '            {', '                uniform token info:id = "UsdPrimvarReader_float2"', '                string inputs:varname = "st"', '                float2 outputs:result', '            }');
+      L.push('            def Shader "Textura"', '            {', '                uniform token info:id = "UsdUVTexture"', `                asset inputs:file = @${momentos[0].textura}@`,
+        '                float2 inputs:st.connect = </Maqueta/Materiales/piso/Lector.outputs:result>', '                token inputs:sourceColorSpace = "sRGB"',
+        '                token inputs:wrapS = "clamp"', '                token inputs:wrapT = "clamp"', '                float3 outputs:rgb', '            }');
+    }
+    L.push('        }');
+  }
+  L.push('    }', '');
+  const malla = (nombre, g, mat, subsets) => {
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < g.pos.length; i += 3) { x0 = Math.min(x0, g.pos[i]); x1 = Math.max(x1, g.pos[i]); y0 = Math.min(y0, g.pos[i + 1]); y1 = Math.max(y1, g.pos[i + 1]); z0 = Math.min(z0, g.pos[i + 2]); z1 = Math.max(z1, g.pos[i + 2]); }
+    const pts = [], nrm = [], st = [];
+    for (let i = 0; i < g.pos.length; i += 3) { pts.push(`(${f5(g.pos[i])}, ${f5(g.pos[i + 1])}, ${f5(g.pos[i + 2])})`); nrm.push(`(${f3(g.nor[i])}, ${f3(g.nor[i + 1])}, ${f3(g.nor[i + 2])})`); }
+    for (let i = 0; i < g.uv.length; i += 2) st.push(`(${f5(g.uv[i])}, ${f5(1 - g.uv[i + 1])})`);
+    L.push(`    def Mesh "${prim(nombre)}" (`, '        prepend apiSchemas = ["MaterialBindingAPI"]', `        customData = { string fuente = "${esc(fuenteDe(nombre))}" }`, '    )', '    {');
+    L.push('        uniform bool doubleSided = 0', `        float3[] extent = [(${f5(x0)}, ${f5(y0)}, ${f5(z0)}), (${f5(x1)}, ${f5(y1)}, ${f5(z1)})]`);
+    L.push(`        int[] faceVertexCounts = [${new Array(g.idx.length / 3).fill(3).join(', ')}]`, `        int[] faceVertexIndices = [${g.idx.join(', ')}]`);
+    if (mat) L.push(`        rel material:binding = </Maqueta/Materiales/${prim(mat)}>`);
+    L.push(`        normal3f[] normals = [${nrm.join(', ')}] (`, '            interpolation = "vertex"', '        )', `        point3f[] points = [${pts.join(', ')}]`);
+    if (st.length) L.push(`        texCoord2f[] primvars:st = [${st.join(', ')}] (`, '            interpolation = "vertex"', '        )');
+    L.push('        uniform token subdivisionScheme = "none"');
+    if (subsets) {
+      L.push('        uniform token subsetFamily:materialBind:familyType = "nonOverlapping"');
+      for (const k of subsets) L.push(`        def GeomSubset "${prim(k)}" (`, '            prepend apiSchemas = ["MaterialBindingAPI"]', '        )', '        {',
+        '            uniform token elementType = "face"', '            uniform token familyName = "materialBind"', `            int[] indices = [${(momentos[0].subsets.get(k) || []).join(', ')}]`,
+        `            rel material:binding = </Maqueta/Materiales/${prim(k)}>`, '        }');
+    }
+    L.push('    }', '');
+  };
+  for (const [n, g] of base) if (g.idx.length) malla(n, g, materialDe(n), null);
+  malla('techos', techos, null, [...claves].sort());
+  L.push('    variantSet "momento" = {');
+  for (const m of momentos) {
+    L.push(`        "${vid(m.id)}" {`, '            over "Materiales"', '            {', '                over "piso"', '                {', '                    over "Textura"', '                    {',
+      `                        asset inputs:file = @${m.textura}@`, '                    }', '                }', '            }', '            over "techos"', '            {');
+    for (const k of [...claves].sort()) L.push(`                over "${prim(k)}"`, '                {', `                    int[] indices = [${(m.subsets.get(k) || []).join(', ')}]`, '                }');
+    L.push('            }', '        }');
+  }
+  L.push('    }', '}', '');
+  fs.writeFileSync(salida, L.join('\n'));
+}
+
 // ── Una zona ──────────────────────────────────────────────────────────────
 async function generarZona(zBase, entradas, zoomForzado) {
   const zona = prepararZona(zoomForzado ? { ...zBase, zoom_catastro: zoomForzado } : zBase);
   ZONA_ACTUAL = zona;
+  const esLoc = zona.tipo === 'localidad';
+  // Localidades: cuatro momentos, sin mediodía (SINTESIS-LOCALIDADES.md §1.4)
+  const MOMS = esLoc ? ZONAS.momentos.filter((m) => ZONAS.momentos_localidades.includes(m.id)) : ZONAS.momentos;
+  const TOPES = esLoc ? { glb_bytes: ZONAS.topes_localidades.glb_bytes, usdz_bytes: ZONAS.topes_localidades.usdz_bytes, triangulos: ZONAS.topes_localidades.triangulos, textura_lado: ZONAS.topes_localidades.textura_usdz_lado } : ZONAS.topes;
+  const peticiones0 = PETICIONES.construcciones;
   const t0 = performance.now(), tiempos = {};
   const carpeta = path.join(TRABAJO, zona.id);
   fs.mkdirSync(carpeta, { recursive: true });
-  console.log(`\n== ${zona.nombre} (${zona.id}) · 1:${zona.escala} · Catastro z${zona.zoom_catastro}`);
+  console.log(`\n== ${zona.nombre} (${zona.id}) · 1:${zona.escala} · ${esLoc ? `localidad ${zona.numero}, nivel ${zona.nivel}, CONST.gpkg ${CORTE.id}` : `Catastro z${zona.zoom_catastro}`}`);
 
   // Terreno
   const ter = prepararTerreno(zona, carpeta);
@@ -678,20 +818,79 @@ async function generarZona(zBase, entradas, zoomForzado) {
   let hmin = Infinity, hmax = -Infinity; for (const v of ter.h) { if (v < hmin) hmin = v; if (v > hmax) hmax = v; }
   // Con el mosaico de 30 m (Bogotá entera) el relieve fuera del Distrito es Copernicus DEM GLO-30: se dice.
   zona.conGlo30 = ter.info.paso_fuente_m === 30;
-  const creditosZona = CREDITOS + (zona.conGlo30 ? ' Relieve fuera del Distrito: Copernicus DEM GLO-30, con el mismo aviso y la misma exención.' : '');
+  const creditosZona = (esLoc ? CREDITOS.replace('Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá.', `Construcciones: Catastro Bogotá (UAECD), ${CORTE.texto} (CONST.gpkg ${CORTE.id}), Datos Abiertos Bogotá, generalizadas por manzana por Bogotwin.`)
+      + ' Límites de localidades: Secretaría Distrital de Planeación (SDP), Datos Abiertos Bogotá, CC BY 4.0.' : CREDITOS)
+    + (zona.conGlo30 ? ' Relieve fuera del Distrito: Copernicus DEM GLO-30, con el mismo aviso y la misma exención.' : '');
   const licenciaZona = zona.conGlo30 ? LICENCIA.replace('en la sombra de los cerros', 'en la sombra de los cerros y en el relieve fuera del Distrito') : LICENCIA;
   const hbase = hmin - zona.zocaloM;
 
   // Hitos (antes de leer Catastro: dan los ids de las cajas que se quitan)
   const grupos = { muro: grupo(), 'techo-gris': grupo() };
   COLORES.techo.forEach((_, i) => { grupos['techo-' + i] = grupo(); });
+  if (esLoc) { grupos['muro-afuera'] = grupo(); grupos['techo-afuera'] = grupo(); }
   const hitos = hitosDeZona(zona, ter, hbase, grupos);
   const ocultos = new Set(hitos.flatMap((h) => h.ocultar));
 
+  // Atlas: piso + franja + papel
+  // Todo el atlas (piso + franja + papel) cabe en el tope de lado: en las zonas cuadradas el ancho baja (múltiplo de 16).
+  const lado = TOPES.textura_lado, papelPx = 8;
+  const altoPorAncho = zona.Hm / zona.Wm + zona.zocalo_cm / zona.base_cm[0];
+  const ancho = Math.min(lado, Math.floor((lado - papelPx) / altoPorAncho / 16) * 16);
+  const altoPiso = Math.round(ancho * zona.Hm / zona.Wm);
+  const altoFranja = Math.round(ancho * zona.zocalo_cm / zona.base_cm[0]);
+  const atlasInfo = { altoPiso, altoFranja, altoTotal: altoPiso + altoFranja + papelPx, papelU: 0.5, papelV: (altoPiso + altoFranja + papelPx / 2) / (altoPiso + altoFranja + papelPx) };
+  // Localidades: la orto va al doble de lado (la textura WebP de 4096 del GLB); el USDZ la reduce a 2048.
+  const kVivo = esLoc ? ZONAS.topes_localidades.textura_glb_lado / ZONAS.topes_localidades.textura_usdz_lado : 1;
+  const ortoPx = [ancho * kVivo, altoPiso * kVivo];
+
+  // Terreno y zócalo
+  const t2 = performance.now();
+  const terr = terreno(zona, ter, hbase, atlasInfo);
+  tiempos.malla_terreno = performance.now() - t2;
+
+  // Ortoimagen
+  const hacerOrto = () => {
+    const t3 = performance.now();
+    fs.writeFileSync(path.join(carpeta, 'orto-trabajo.json'), JSON.stringify({
+      // orto «lejos» (Bogotá entera): la vista lejana publicada (urbana, cerros y rural de IDECA reducidas, z10 a z15)
+      caja: zona.caja, zoom: zona.zoom_orto, zoom_max_cerros: zona.orto === 'lejos' ? zona.zoom_orto : 16, salida_px: ortoPx,
+      cerros: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoCerros.ruta, urbana: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoUrbana.ruta,
+      mascara: esLoc ? mascaraLocalidad(zona, ortoPx) : null,
+    }));
+    python('orto', carpeta);
+    tiempos.orto = performance.now() - t3;
+    return JSON.parse(fs.readFileSync(path.join(carpeta, 'orto.json'), 'utf8'));
+  };
+  const ortoInfo = esLoc ? hacerOrto() : null;
+
   // Construcciones
   const t1 = performance.now();
+  let cons;
+  if (esLoc) {
+    // Escalera de §1.3: si el modelo pasa de 150 mil triángulos se sube el umbral de «una por una» y
+    // luego la tolerancia, en ese orden, y queda escrito. Nunca se bajan las pruebas.
+    const escalera = ZONAS.generalizacion.escalera[zona.nivel];
+    const historia = [];
+    const triHitos = Object.entries(grupos).filter(([k]) => k.startsWith('hito-')).reduce((a, [, g]) => a + g.idx.length / 3, 0);
+    for (const [i, peldano] of escalera.entries()) {
+      const gen = generalizar(zBase, peldano);
+      const leidas = leerPiezas(zona, gen);
+      const color = colorearTechos(zona, carpeta, leidas.piezas, ortoPx);
+      for (const p of leidas.piezas) alturas(p, ter);
+      const med = medianeras(leidas.piezas);
+      for (const [k, g] of Object.entries(grupos)) if (!k.startsWith('hito-')) grupos[k] = grupo();
+      for (const p of leidas.piezas) levantar(p, zona, ter, grupos, hbase);
+      const triCons = Object.entries(grupos).filter(([k]) => !k.startsWith('hito-')).reduce((a, [, g]) => a + g.idx.length / 3, 0);
+      const total = triCons + triHitos + terr.g.idx.length / 3;
+      historia.push({ peldano: i, ...peldano, umbral_pisos: gen.parametros_m.umbral_pisos, tol_mm: gen.parametros_m.tol_mm, piezas: leidas.piezas.length, triangulos: total, ms: gen.ms });
+      console.log(`peldaño ${i}: ${JSON.stringify(peldano)} → ${leidas.piezas.length} piezas, ${total} triángulos`);
+      cons = { piezas: leidas.piezas, objetos: leidas.objetos, conMvt: leidas.objetos, quitados: gen.resumen.quitadas_por_hito, teselas: 0, limpieza: leidas.limpieza,
+        simplificacion: null, medianeras: med, color, generalizacion: gen, historia };
+      if (total <= ZONAS.topes_localidades.triangulos_meta) break;
+    }
+  } else {
   const pm = abrir(entradas.catastro.ruta);
-  const cons = leerConstrucciones(zona, pm, zona.zoom_catastro, ocultos);
+  cons = leerConstrucciones(zona, pm, zona.zoom_catastro, ocultos);
   // z16 no trae el color de techo: se toma de la huella unida de z15 que contiene el centro de cada
   // construcción (el color es un dato de la foto 2025 por grupo; ver mapa-base/FUENTES.md, «techo»).
   if (zona.zoom_catastro === 16 && zona.techo_de_z15) cons.techoDeZ15 = techoDesdeZ15(zona, pm, cons.piezas);
@@ -708,11 +907,12 @@ async function generarZona(zBase, entradas, zoomForzado) {
   }
   cons.medianeras = medianeras(cons.piezas);
   for (const p of cons.piezas) levantar(p, zona, ter, grupos, hbase);
+  }
   tiempos.construcciones = performance.now() - t1;
   // Revisión geométrica (ARREGLO.md): huellas válidas, muros verticales, techos planos, astillas y techos
   // por encima del terreno.
   const revisionGeometrica = (() => {
-    const tri = { muros: revisarTriangulos(grupos.muro.pos, grupos.muro.idx, { verticales: true, razon: 0.01, ladoMin: 0.002 }) };
+    const tri = { muros: revisarTriangulos([...grupos.muro.pos, ...(grupos['muro-afuera']?.pos || [])], [...grupos.muro.idx, ...(grupos['muro-afuera']?.idx || []).map((i) => i + grupos.muro.pos.length / 3)], { verticales: true, razon: 0.01, ladoMin: 0.002 }) };
     const techos = Object.entries(grupos).filter(([k]) => k.startsWith('techo'));
     const t = techos.reduce((a, [, g]) => { const r = revisarTriangulos(g.pos, g.idx, { horizontales: true, razon: 0.01, ladoMin: 0.002 }); for (const k in r) a[k] = (a[k] || 0) + r[k]; return a; }, {});
     tri.techos = t;
@@ -731,35 +931,13 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const idsEnModelo = new Set(cons.piezas.map((p) => p.id));
   const cajasHitoEnModelo = [...ocultos].filter((id) => idsEnModelo.has(id));
 
-  // Atlas: piso + franja + papel
-  // Todo el atlas (piso + franja + papel) cabe en el tope de lado: en las zonas cuadradas el ancho baja (múltiplo de 16).
-  const lado = ZONAS.topes.textura_lado, papelPx = 8;
-  const altoPorAncho = zona.Hm / zona.Wm + zona.zocalo_cm / zona.base_cm[0];
-  const ancho = Math.min(lado, Math.floor((lado - papelPx) / altoPorAncho / 16) * 16);
-  const altoPiso = Math.round(ancho * zona.Hm / zona.Wm);
-  const altoFranja = Math.round(ancho * zona.zocalo_cm / zona.base_cm[0]);
-  const atlasInfo = { altoPiso, altoFranja, altoTotal: altoPiso + altoFranja + papelPx, papelU: 0.5, papelV: (altoPiso + altoFranja + papelPx / 2) / (altoPiso + altoFranja + papelPx) };
-
-  // Terreno y zócalo
-  const t2 = performance.now();
-  const terr = terreno(zona, ter, hbase, atlasInfo);
-  tiempos.malla_terreno = performance.now() - t2;
 
   // Cerros: horizonte publicado
   const hzn = horizonte.leer(await horizonte.descomprimir(fs.readFileSync(entradas.horizonte.ruta)));
   const consultarEn = (lon, lat) => horizonte.consultar(hzn, lon, lat);
   const vivo = campoVivo(zona, consultarEn, zona.cerros_paso_vivo_m || PASO_CERROS_VIVO);
 
-  // Ortoimagen
-  const t3 = performance.now();
-  fs.writeFileSync(path.join(carpeta, 'orto-trabajo.json'), JSON.stringify({
-    // orto «lejos» (Bogotá entera): la vista lejana publicada (urbana, cerros y rural de IDECA reducidas, z10 a z15)
-    caja: zona.caja, zoom: zona.zoom_orto, zoom_max_cerros: zona.orto === 'lejos' ? zona.zoom_orto : 16, salida_px: [ancho, altoPiso],
-    cerros: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoCerros.ruta, urbana: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoUrbana.ruta,
-  }));
-  python('orto', carpeta);
-  const ortoInfo = JSON.parse(fs.readFileSync(path.join(carpeta, 'orto.json'), 'utf8'));
-  tiempos.orto = performance.now() - t3;
+  const ortoFin = ortoInfo || hacerOrto();
 
   // Sombras de cada momento (iPhone)
   const pxm = ancho / zona.Wm;
@@ -770,7 +948,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   ];
   const momentos = [];
   const t4 = performance.now();
-  for (const m of ZONAS.momentos) {
+  for (const m of MOMS) {
     const fecha = new Date(`${m.fecha}T${m.hora}:00-05:00`);
     const pos = sol.posicion(fecha, zona.centro[1], zona.centro[0]);
     const r = sombraMomento({ zona, piezas: piezasSombra, sol: pos, consultarEn, aPx, pasoCerros: zona.cerros_paso_horneado_m || PASO_CERROS_HORNEADO });
@@ -781,23 +959,32 @@ async function generarZona(zBase, entradas, zoomForzado) {
   tiempos.sombras = performance.now() - t4;
 
   // Rótulos y atlas
-  const rotulo = (m) => [
+  const umbralFinal = esLoc ? cons.generalizacion.parametros_m.umbral_pisos : null;
+  const rotulo = (m) => esLoc ? [
+    `${zona.nombre} · localidad ${zona.numero} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.nivel === 'E' ? zona.rotulo_detalle : `Casas juntadas por manzana; torres de ${umbralFinal} pisos o más, una por una`}`,
+    `Catastro Bogotá (UAECD), ${CORTE.texto}, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente`,
+  ] : [
     `${zona.nombre} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.rotulo_alturas || 'Alturas a 3 m por piso'} · Bogotwin, gemelo abierto e independiente`,
     zona.rotulo_creditos || 'Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0',
   ];
-  fs.writeFileSync(path.join(carpeta, 'atlas-trabajo.json'), JSON.stringify({
-    franja_px: altoFranja, papel_px: papelPx, barra_m: zona.barra_m || 100, oscuridad: zona.oscuridad_sombra, calidad: zona.calidad_jpeg || 80, px_por_m: pxm,
-    fuente: entradas.fuente.ruta,
-    atlas: [{ salida: 'atlas-vivo.jpg', sombras: null, rotulo: rotulo(null) },
-      ...momentos.map((m) => ({ salida: `atlas-${m.id}.jpg`, sombras: `sombras-${m.id}.json`, rotulo: rotulo(m) }))],
-  }));
-  const t5 = performance.now();
-  python('atlas', carpeta);
-  tiempos.atlas = performance.now() - t5;
-  const atlasSal = JSON.parse(fs.readFileSync(path.join(carpeta, 'atlas.json'), 'utf8'));
+  const vivoNombre = esLoc ? 'atlas-vivo.webp' : 'atlas-vivo.jpg';
+  const escribirAtlas = (kv) => {
+    fs.writeFileSync(path.join(carpeta, 'atlas-trabajo.json'), JSON.stringify({
+      franja_px: altoFranja, papel_px: papelPx, barra_m: zona.barra_m || 100, oscuridad: zona.oscuridad_sombra, calidad: zona.calidad_jpeg || 80, px_por_m: pxm,
+      calidad_webp: zona.calidad_webp || 80, piso_px: esLoc ? [ancho, altoPiso] : undefined,
+      fuente: entradas.fuente.ruta,
+      atlas: [{ salida: vivoNombre, sombras: null, rotulo: rotulo(null), escala: kv },
+        ...momentos.map((m) => ({ salida: `atlas-${m.id}.jpg`, sombras: `sombras-${m.id}.json`, rotulo: rotulo(m), escala: 1 }))],
+    }));
+    const t5 = performance.now();
+    python('atlas', carpeta);
+    tiempos.atlas = performance.now() - t5;
+    return JSON.parse(fs.readFileSync(path.join(carpeta, 'atlas.json'), 'utf8'));
+  };
+  let atlasSal = escribirAtlas(kVivo);
 
   // Centrar en la caja real de lo generado (x, z al origen; lo más bajo en y = 0)
-  const todas = [['terreno', terr.g], ['muros', grupos.muro], ...Object.entries(grupos).filter(([k]) => k !== 'muro')];
+  const todas = [['terreno', terr.g], ['muros', grupos.muro], ...Object.entries(grupos).filter(([k]) => k !== 'muro' && k !== 'muro-afuera'), ...(grupos['muro-afuera'] ? [['muros-afuera', grupos['muro-afuera']]] : [])];
   let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
   for (const [, g] of todas) for (let i = 0; i < g.pos.length; i += 3) { x0 = Math.min(x0, g.pos[i]); x1 = Math.max(x1, g.pos[i]); y0 = Math.min(y0, g.pos[i + 1]); y1 = Math.max(y1, g.pos[i + 1]); z0 = Math.min(z0, g.pos[i + 2]); z1 = Math.max(z1, g.pos[i + 2]); }
   const corr = [-(x0 + x1) / 2, -y0, -(z0 + z1) / 2];
@@ -815,7 +1002,15 @@ async function generarZona(zBase, entradas, zoomForzado) {
     muestra.push({ id: p.id, pisos: p.pisos, suelo_centro_sobre_min_m: p.sueloCentro - p.suelo, suelo_max_sobre_min_m: p.sueloMax - p.suelo, regla: p.techoRegla, techo: { malla: p.material, tri_desde: p.rango.techo.t[0], tri_n: p.rango.techo.t[1] }, muro: { malla: 'muros', tri_desde: p.rango.muro.t[0], tri_n: p.rango.muro.t[1] } });
   }
 
-  const mallasBase = [['terreno', terr.g], ['muros', grupos.muro], ...Object.entries(grupos).filter(([k, g]) => k !== 'muro' && g.idx.length)];
+  // La construcción más alta del modelo (localidades): la prueba 11 la mide en el GLB.
+  const masAlta = (() => {
+    const c = cons.piezas.filter((p) => p.rango && !p.afuera && p.rango.muro.t[1]).sort((a, b) => b.pisos - a.pisos || b.techoM - a.techoM)[0];
+    const posicion = (() => { const g = grupos[c.material], [v0, vn] = c.rango.techo.v; let x = 0, z = 0, y = -Infinity; for (let v = v0; v < v0 + vn; v++) { x += g.pos[3 * v]; z += g.pos[3 * v + 2]; y = Math.max(y, g.pos[3 * v + 1]); } return [x / vn, y, z / vn]; })();
+    return c ? { id: c.id, pisos: c.pisos, posicion_m: posicion, suelo_centro_sobre_min_m: c.sueloCentro - c.suelo, suelo_max_sobre_min_m: c.sueloMax - c.suelo, regla: c.techoRegla,
+      techo: { malla: c.material, tri_desde: c.rango.techo.t[0], tri_n: c.rango.techo.t[1] }, muro: { malla: 'muros', tri_desde: c.rango.muro.t[0], tri_n: c.rango.muro.t[1] } } : null;
+  })();
+  const mallasBase = [['terreno', terr.g], ['muros', grupos.muro], ...(grupos['muro-afuera']?.idx.length ? [['muros-afuera', grupos['muro-afuera']]] : []),
+    ...Object.entries(grupos).filter(([k, g]) => k !== 'muro' && k !== 'muro-afuera' && g.idx.length)];
   const triangulos = mallasBase.reduce((a, [, g]) => a + g.idx.length / 3, 0);
   const porFuente = {};
   for (const [n, g] of mallasBase) { const f = fuenteDe(n); porFuente[f] = (porFuente[f] || 0) + g.idx.length / 3; }
@@ -832,9 +1027,17 @@ async function generarZona(zBase, entradas, zoomForzado) {
       alturas: zona.rotulo_alturas || 'Alturas a 3 m por piso', pisos_min: zona.pisos_min || 1,
       cerros: vivo, edificios_muestra: muestra,
       hitos: hitos.map((h) => ({ id: h.id, alto_m: h.alto, origenY: h.origenY, malla: 'hito-' + h.id })),
+      ...(esLoc ? { localidad: { numero: zona.numero, nombre: zona.nombre, nivel: zona.nivel, umbral_pisos: umbralFinal }, corte: CORTE.id, mas_alta: masAlta } : {}),
     },
   };
-  const glbBytes = await escribirGlb(mallasBase, fs.readFileSync(path.join(carpeta, 'atlas-vivo.jpg')), extras, glbRuta);
+  let glbBytes = await escribirGlb(mallasBase, fs.readFileSync(path.join(carpeta, vivoNombre)), extras, glbRuta, esLoc ? 'image/webp' : 'image/jpeg');
+  // Si el GLB pasa de 6 MB, la textura del GLB baja a 3072 px (SINTESIS-LOCALIDADES.md §1.3)
+  let texturaGlbRespaldo = false;
+  if (esLoc && glbBytes > TOPES.glb_bytes) {
+    atlasSal = escribirAtlas(ZONAS.topes_localidades.textura_glb_lado_respaldo / ZONAS.topes_localidades.textura_usdz_lado);
+    glbBytes = await escribirGlb(mallasBase, fs.readFileSync(path.join(carpeta, vivoNombre)), extras, glbRuta, 'image/webp');
+    texturaGlbRespaldo = true;
+  }
   tiempos.glb = performance.now() - t6;
 
   // USDZ por momento
@@ -842,6 +1045,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const usdz = [];
   for (const m of momentos) {
     const mallas = new Map([['terreno', terr.g], ['muros', grupos.muro]]);
+    if (grupos['muro-afuera']?.idx.length) mallas.set('muros-afuera', grupos['muro-afuera']);
     for (const [k, g] of Object.entries(grupos)) if (k.startsWith('hito-') && g.idx.length) mallas.set(k, g);
     // techos repartidos entre sol y sombra
     const techos = new Map();
@@ -858,7 +1062,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
     fs.copyFileSync(path.join(carpeta, `atlas-${m.id}.jpg`), path.join(dir, 'textura.jpg'));
     const texto = rotulo(m).join(' · ');
-    escribirUsda(mallas, (n) => n === 'terreno' ? 'piso' : n === 'muros' ? 'muro' : n.startsWith('hito') ? 'hito' : n, 'textura.jpg', {
+    escribirUsda(mallas, (n) => n === 'terreno' ? 'piso' : n === 'muros' ? 'muro' : n === 'muros-afuera' ? 'afuera' : n.startsWith('hito') ? 'hito' : n, 'textura.jpg', {
       nombre: `${zona.nombre}, ${m.texto}`,
       capa: { creditos: creditosZona, licencia: licenciaZona, rotulo: texto, escala: `1:${zona.escala}`, momento: `${m.fecha} ${m.hora} (hora de Bogotá)`,
         sombra: 'Sombra del sol horneada en la textura del piso y en los techos; cielo despejado supuesto', generador: 'Bogotwin pipelines/ar-mesa/generar.mjs' },
@@ -870,25 +1074,78 @@ async function generarZona(zBase, entradas, zoomForzado) {
       techos_a_la_sombra: m.techosSombra.size, textura: atlasSal[`atlas-${m.id}.jpg`], sol: m.sol, vector_sombra: m.vector, rotulo: texto });
   }
   tiempos.usdz = performance.now() - t7;
+
+  // Prueba de variantes (solo donde zonas.json lo pide): kit de aparato, no la página.
+  let variantes = null;
+  if (zona.variantes) {
+    const dir = path.join(carpeta, 'usd-variantes');
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+    const base = new Map([['terreno', terr.g], ['muros', grupos.muro]]);
+    if (grupos['muro-afuera']?.idx.length) base.set('muros-afuera', grupos['muro-afuera']);
+    for (const [k, g] of Object.entries(grupos)) if (k.startsWith('hito-') && g.idx.length) base.set(k, g);
+    const techos = grupo(), caras = [];   // caras[i] = [índice de pieza, primera cara, n caras]
+    for (const [i, p] of cons.piezas.entries()) {
+      if (!p.rango) continue;
+      const src = grupos[p.material], [v0, vn] = p.rango.techo.v, [q0, qn] = p.rango.techo.t, k0 = techos.pos.length / 3, f0 = techos.idx.length / 3;
+      for (let v = v0; v < v0 + vn; v++) { techos.pos.push(src.pos[3 * v], src.pos[3 * v + 1], src.pos[3 * v + 2]); techos.nor.push(src.nor[3 * v], src.nor[3 * v + 1], src.nor[3 * v + 2]); }
+      for (let q = 3 * q0; q < 3 * (q0 + qn); q++) techos.idx.push(src.idx[q] - v0 + k0);
+      caras.push([i, f0, qn]);
+    }
+    const ms = momentos.map((m) => {
+      const subsets = new Map();
+      for (const [i, f0, n] of caras) {
+        const k = cons.piezas[i].material + (m.techosSombra.has(i) ? '-sombra' : '');
+        if (!subsets.has(k)) subsets.set(k, []);
+        for (let f = f0; f < f0 + n; f++) subsets.get(k).push(f);
+      }
+      fs.copyFileSync(path.join(carpeta, `atlas-${m.id}.jpg`), path.join(dir, `textura-${m.id}.jpg`));
+      return { id: m.id, textura: `textura-${m.id}.jpg`, subsets };
+    });
+    escribirUsdaVariantes(base, techos, ms, (n) => n === 'terreno' ? 'piso' : n === 'muros' ? 'muro' : n === 'muros-afuera' ? 'afuera' : n.startsWith('hito') ? 'hito' : n, {
+      nombre: `${zona.nombre}, cuatro momentos`,
+      capa: { creditos: creditosZona, licencia: licenciaZona, rotulo: rotulo(null).join(' · '), escala: `1:${zona.escala}`, momentos: MOMS.map((m) => `${m.fecha} ${m.hora}`).join(', '),
+        sombra: 'Variantes «momento»: la sombra del sol de cada momento horneada en la textura del piso y en los techos; cielo despejado supuesto', generador: 'Bogotwin pipelines/ar-mesa/generar.mjs (prueba de variantes, kit de aparato)' },
+    }, path.join(dir, 'modelo.usda'));
+    const sal = path.join(SALIDA, `${zona.id}-variantes.usdz`);
+    const chk = execFileSync('bash', [path.join(AQUI, 'empacar.sh'), '--variantes', dir, sal], { encoding: 'utf8' });
+    variantes = { archivo: path.basename(sal), bytes: fs.statSync(sal).size, sha256: shaArchivo(sal), usdchecker: chk.trim().split('\n').slice(-1)[0], momentos: ms.map((m) => m.id), destino: 'kit de aparato (site/ar/prueba-aparato.html), no la página ni el release' };
+  }
   tiempos.total = performance.now() - t0;
 
   const vista = path.join(RAIZ, 'site', 'ar', 'vista', `${zona.id}.jpg`);
   fs.mkdirSync(path.dirname(vista), { recursive: true });
-  execFileSync('sips', ['-Z', '480', '-s', 'format', 'jpeg', '-s', 'formatOptions', '55', path.join(carpeta, 'atlas-vivo.jpg'), '--out', vista], { stdio: 'ignore' });
+  execFileSync('sips', ['-Z', '480', '-s', 'format', 'jpeg', '-s', 'formatOptions', '55', path.join(carpeta, esLoc ? `atlas-${MOMS[1].id}.jpg` : 'atlas-vivo.jpg'), '--out', vista], { stdio: 'ignore' });
 
+  // Procedencia propia de las localidades
+  function localidadProc() {
+    const enHito = cons.piezas.filter((p) => hitos.some((h) => enAnillo(h.contorno, p.centro[0], p.centro[1]))).length;
+    const af = cons.piezas.filter((p) => p.afuera);
+    Object.assign(cons, { piezas_en_hitos: enHito, afuera: af.length, afuera_pisos_min: af.length ? Math.min(...af.map((p) => p.pisos)) : null });
+    return {
+      tipo: 'localidad', localidad: { numero: zona.numero, codigo: zona.codigo, nombre: zona.nombre, nivel: zona.nivel },
+      corte: procedenciaCorte(), duckdb: versionDuckdb(),
+      generalizacion: { escalera: cons.historia, elegido: cons.generalizacion.peldano, parametros_m: cons.generalizacion.parametros_m, resumen: cons.generalizacion.resumen,
+        receta: 'pipelines/ar-mesa/generalizar.sql', ms: cons.generalizacion.ms },
+      techos: cons.color,
+    };
+  }
+  const locProc = esLoc ? localidadProc() : {};
   return {
-    zona: zona.id, nombre: zona.nombre, escala: zona.escala, zoom_catastro: zona.zoom_catastro, caja_lonlat: zona.caja, tamano_m: zona.tamano_m,
+    zona: zona.id, nombre: zona.nombre, escala: zona.escala, zoom_catastro: esLoc ? null : zona.zoom_catastro, caja_lonlat: zona.caja, tamano_m: zona.tamano_m,
     base_m: [caja.max[0] - caja.min[0], caja.max[2] - caja.min[2]], alto_m: caja.max[1], hbase, terreno: { ...ter.info, min: hmin, max: hmax, archivo: ter.archivo,
       triangulos: terr.triTerreno, error_simplificacion_mm: +(terr.errorSimplificacion * 1000).toFixed(3) },
     construcciones: { teselas: cons.teselas, objetos: cons.objetos, objetos_mvt_js: cons.conMvt, piezas: cons.piezas.length, cajas_de_hitos_quitadas: cons.quitados, cajas_de_hitos_en_el_modelo: cajasHitoEnModelo,
       limpieza: cons.limpieza, simplificacion: cons.simplificacion, medianeras: cons.medianeras, techo_de_z15: cons.techoDeZ15 || null, techo_por_ladera: cons.piezas.filter((p) => p.techoRegla === 'ladera').length,
       sin_techo_no_dibujadas: cons.piezas.filter((p) => p.sinTecho).length,
       pisos_max: Math.max(...cons.piezas.map((p) => p.pisos)), alto_max_m: +Math.max(...cons.piezas.map((p) => p.techoM - p.sueloCentro)).toFixed(1),
-      techo_por_ladera_mas_de_1m: cons.piezas.filter((p) => p.techoM - (p.sueloCentro + p.alto) > 1).length, revision: revisionGeometrica },
+      techo_por_ladera_mas_de_1m: cons.piezas.filter((p) => p.techoM - (p.sueloCentro + p.alto) > 1).length, revision: revisionGeometrica,
+      peticiones_teselas_construcciones: PETICIONES.construcciones - peticiones0,
+      ...(esLoc ? { origen: [...new Set(cons.piezas.map((p) => p.origen))], piezas_en_hitos: cons.piezas_en_hitos ?? null, afuera: cons.afuera ?? null, afuera_pisos_min: cons.afuera_pisos_min ?? null } : {}) },
     hitos: hitos.map(({ contorno, ocultar, ...h }) => ({ ...h, ids_quitados: ocultar.length })),
-    orto: ortoInfo, triangulos, triangulos_por_fuente: porFuente,
-    glb: { archivo: path.basename(glbRuta), bytes: glbBytes, sha256: shaArchivo(glbRuta), textura: atlasSal['atlas-vivo.jpg'] },
-    usdz, rotulo_vivo: rotulo(null).join(' · '),
+    orto: ortoFin, triangulos, triangulos_por_fuente: porFuente,
+    glb: { archivo: path.basename(glbRuta), bytes: glbBytes, sha256: shaArchivo(glbRuta), textura: atlasSal[vivoNombre], textura_respaldo_3072: texturaGlbRespaldo },
+    ...locProc,
+    usdz, rotulo_vivo: rotulo(null).join(' · '), ...(variantes ? { variantes } : {}),
     tiempos_ms: Object.fromEntries(Object.entries(tiempos).map(([k, v]) => [k, Math.round(v)])),
     memoria_mb: Math.round(process.memoryUsage().rss / 1048576),
   };
@@ -925,9 +1182,11 @@ const entradas = {
   fuente: entradaLocal(path.join(ENTRADA, 'NotoSans-Medium.ttf'), 'Noto Sans Medium, SIL Open Font License 1.1 (notofonts/notofonts.github.io), para el rótulo'),
 };
 const resultados = [];
-for (const z of ZONAS.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id))) {
+const TODAS = [...ZONAS.zonas, ...ZONAS.localidades.map((l) => ({ ...l, tipo: 'localidad' }))];
+for (const z of TODAS.filter((z) => !pedidas.length || pedidas.includes(z.id))) {
   let r = await generarZona(z, entradas);
-  const pasa = (x) => x.glb.bytes <= ZONAS.topes.glb_bytes && x.usdz.every((u) => u.bytes <= ZONAS.topes.usdz_bytes) && x.triangulos <= ZONAS.topes.triangulos;
+  const T = z.tipo === 'localidad' ? ZONAS.topes_localidades : ZONAS.topes;
+  const pasa = (x) => x.glb.bytes <= T.glb_bytes && x.usdz.every((u) => u.bytes <= T.usdz_bytes) && x.triangulos <= T.triangulos;
   if (!pasa(r) && z.zoom_catastro_respaldo) {
     const antes = { zoom: r.zoom_catastro, glb: r.glb.bytes, usdz_max: Math.max(...r.usdz.map((u) => u.bytes)), triangulos: r.triangulos };
     console.log(`${z.id}: z${z.zoom_catastro} se pasa de un tope (${JSON.stringify(antes)}); se rehace con z${z.zoom_catastro_respaldo}`);
@@ -937,7 +1196,7 @@ for (const z of ZONAS.zonas.filter((z) => !pedidas.length || pedidas.includes(z.
   r.cumple_topes = pasa(r);
   resultados.push(r);
   fs.mkdirSync(SITIO_MODELOS, { recursive: true });
-  for (const f of [r.glb.archivo, ...r.usdz.map((u) => u.archivo)]) fs.copyFileSync(path.join(SALIDA, f), path.join(SITIO_MODELOS, f));
+  for (const f of [r.glb.archivo, ...r.usdz.map((u) => u.archivo), ...(r.variantes ? [r.variantes.archivo] : [])]) fs.copyFileSync(path.join(SALIDA, f), path.join(SITIO_MODELOS, f));
   console.log(`${r.zona}: GLB ${r.glb.bytes} B · USDZ máx ${Math.max(...r.usdz.map((u) => u.bytes))} B · ${r.triangulos} triángulos · ${r.tiempos_ms.total} ms`);
 }
 
@@ -945,12 +1204,13 @@ for (const z of ZONAS.zonas.filter((z) => !pedidas.length || pedidas.includes(z.
 const procRuta = path.join(AQUI, 'procedencia.json');
 const previa = fs.existsSync(procRuta) ? JSON.parse(fs.readFileSync(procRuta, 'utf8')) : { zonas: [] };
 const zonasProc = [...previa.zonas.filter((z) => !resultados.some((r) => r.zona === z.zona)), ...resultados]
-  .sort((a, b) => ZONAS.zonas.findIndex((z) => z.id === a.zona) - ZONAS.zonas.findIndex((z) => z.id === b.zona));
+  .filter((z) => TODAS.some((t) => t.id === z.zona))
+  .sort((a, b) => TODAS.findIndex((z) => z.id === a.zona) - TODAS.findIndex((z) => z.id === b.zona));
 const pkg = JSON.parse(fs.readFileSync(path.join(AQUI, 'package.json'), 'utf8'));
 const proc = {
   _nota: 'Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.',
   generado: new Date().toISOString(),
-  script: { archivos: Object.fromEntries(['generar.mjs', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
+  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
     node: process.version, dependencias: pkg.devDependencies, usd: (() => { try { return execFileSync('usdcat', ['--version'], { encoding: 'utf8' }).trim(); } catch { return 'usdcat, usdzip y usdchecker de macOS (/usr/bin)'; } })() },
   entradas: Object.fromEntries(Object.entries(entradas).map(([k, v]) => [k, { ...v, ruta: path.relative(RAIZ, v.ruta).startsWith('..') ? v.ruta.replace(process.env.HOME, '~') : path.relative(RAIZ, v.ruta) }])),
   hitos_catalogo: { archivo: 'site/hitos/catalogo.json', sha256: shaArchivo(path.join(RAIZ, 'site', 'hitos', 'catalogo.json')) },
