@@ -160,9 +160,29 @@ if (faltan.length || !PROC) {
       const tri = (m, d, n) => { const out = []; const M = g.mallas[m]; for (let q = 3 * d; q < 3 * (d + n); q++) out.push(M.I[q]); return out.map((i) => M.P[3 * i + 1]); };
       const techoY = Math.max(...tri(e.techo.malla, e.techo.tri_desde, e.techo.tri_n));
       const sueloY = Math.min(...tri('muros', e.muro.tri_desde, e.muro.tri_n)) + g.escena.falda_m * s;
-      return { id: e.id, pisos: e.pisos, err: Math.abs(techoY - sueloY - e.pisos * 3 * s) * 1000 };
+      // Techo a pisos × 3 m sobre el suelo del centro de la huella, y al menos un piso sobre su punto más
+      // alto (regla de ladera, panel/ar/ARREGLO.md). Las alturas del suelo van en metros sobre el más bajo.
+      const esperado = Math.max(e.suelo_centro_sobre_min_m + e.pisos * 3, e.suelo_max_sobre_min_m + 3) * s;
+      return { id: e.id, pisos: e.pisos, regla: e.regla, err: Math.abs(techoY - sueloY - esperado) * 1000 };
     });
-    revisar(`2. ${z.id}: tres construcciones al azar miden pisos × 3 m / ${z.escala} ± 0,1 mm`, errs.every((e) => e.err <= 0.1), errs.map((e) => `${e.pisos} pisos: ${e.err.toFixed(3)} mm`).join(', '));
+    revisar(`2. ${z.id}: tres construcciones al azar miden pisos × 3 m / ${z.escala} ± 0,1 mm (sobre el suelo del centro, o un piso sobre el más alto en ladera)`, errs.every((e) => e.err <= 0.1), errs.map((e) => `${e.pisos} pisos (${e.regla}): ${e.err.toFixed(3)} mm`).join(', '));
+    // Geometría (ARREGLO.md): lo que dejó cuñas y astillas en el Centro con z15.
+    {
+      const G = require('../pipelines/ar-mesa/geometria.mjs');
+      const rv = pz.construcciones.revision, n = rv.huellas;
+      revisar(`G. ${z.id}: Catastro z16 (cada construcción, no las huellas unidas y simplificadas de z15)`, pz.zoom_catastro === 16, `z${pz.zoom_catastro}`);
+      revisar(`G. ${z.id}: cero huellas inválidas (autointersección, menos de 3 puntos o sin área)`, rv.huellas_invalidas === 0, `${rv.huellas_invalidas} de ${n}`);
+      revisar(`G. ${z.id}: huellas de 3 puntos ≤ 5 % (en z15 eran el 63 %)`, rv.huellas_triangulares / n <= 0.05, `${(100 * rv.huellas_triangulares / n).toFixed(1)} %`);
+      revisar(`G. ${z.id}: huellas con una esquina de menos de 30° ≤ 10 % (en z15, el 35 %; las torres de Catastro traen balcones en punta)`, rv.huellas_con_esquina_menor_30 / n <= 0.10, `${(100 * rv.huellas_con_esquina_menor_30 / n).toFixed(1)} %`);
+      revisar(`G. ${z.id}: ningún techo a menos de un piso del terreno (nada medio enterrado en la ladera)`, rv.techo_a_menos_de_un_piso_del_terreno === 0 && rv.holgura_min_m >= 3 - 1e-6, `holgura mínima ${rv.holgura_min_m} m`);
+      // Independiente del generador: los triángulos del GLB tal como llegan al teléfono.
+      const mu = G.revisarTriangulos(g.mallas.muros.P, g.mallas.muros.I, { verticales: true, tolVertical: 0.02 });
+      revisar(`G. ${z.id}: ningún triángulo de muro inclinado en el GLB (|ny| ≤ 0,02)`, mu.noVerticales === 0 && mu.area0 === 0, `${mu.noVerticales} inclinados, ${mu.area0} sin área de ${mu.n}`);
+      const te = Object.entries(g.mallas).filter(([k]) => k.startsWith('techo')).map(([, m]) => G.revisarTriangulos(m.P, m.I, { horizontales: true, tolVertical: 0.02, razon: 0.01, ladoMin: 0.002 }))
+        .reduce((a, r) => ({ n: a.n + r.n, area0: a.area0 + r.area0, astillas: a.astillas + r.astillas, noH: a.noH + r.noHorizontales }), { n: 0, area0: 0, astillas: 0, noH: 0 });
+      revisar(`G. ${z.id}: techos planos, sin triángulos sin área y astillas ≤ 3 % (alto < 1 % del lado mayor, lado > 2 mm)`, te.noH === 0 && te.area0 === 0 && te.astillas / te.n <= 0.03,
+        `${te.noH} no planos, ${te.area0} sin área, ${te.astillas} astillas de ${te.n} (${(100 * te.astillas / te.n).toFixed(1)} %)`);
+    }
     if (z.hitos.includes('colpatria')) {
       const h = g.escena.hitos.find((x) => x.id === 'colpatria'), M = g.mallas['hito-colpatria'];
       const alto = cajaDe(M.P).mx[1] - h.origenY, esperado = 196 / z.escala;
@@ -253,9 +273,10 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
       && pz.rotulo_vivo === atlas['atlas-vivo.jpg'].rotulo_dibujado.join(' · ') && pzU.every((u) => /Catastro Bogotá \(UAECD\)/.test(u.rotulo) && /independiente/.test(u.rotulo)));
     // 7. pesos y topes
     const T = ZONAS.topes;
-    revisar(`7. ${z.id}: GLB ≤ 2,5 MB`, g.bytes <= T.glb_bytes, `${(g.bytes / 1e6).toFixed(2)} MB`);
+    const mb = (b) => String(b / 1e6).replace('.', ',');
+    revisar(`7. ${z.id}: GLB ≤ ${mb(T.glb_bytes)} MB`, g.bytes <= T.glb_bytes, `${(g.bytes / 1e6).toFixed(2)} MB`);
     const tri = Object.values(g.mallas).reduce((a, m) => a + m.I.length / 3, 0);
-    revisar(`7. ${z.id}: triángulos ≤ 150.000`, tri <= T.triangulos, `${tri}`);
+    revisar(`7. ${z.id}: triángulos ≤ ${T.triangulos.toLocaleString('es-CO')}`, tri <= T.triangulos, `${tri}`);
     revisar(`7. ${z.id}: GLB cuantizado sin decodificador (KHR_mesh_quantization, sin meshopt ni draco)`, (g.json.extensionsRequired || []).includes('KHR_mesh_quantization')
       && !(g.json.extensionsUsed || []).some((e) => /meshopt|draco/i.test(e)));
     let usdOk = true, maxU = 0, texOk = true;
@@ -271,7 +292,7 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
       while (q < tex.datos.length) { if (tex.datos[q] !== 0xff) break; const mk = tex.datos[q + 1], L = tex.datos.readUInt16BE(q + 2); if (mk === 0xc0 || mk === 0xc2) { lado = Math.max(tex.datos.readUInt16BE(q + 5), tex.datos.readUInt16BE(q + 7)); break; } q += 2 + L; }
       if (!(lado > 0 && lado <= T.textura_lado)) texOk = false;
     }
-    revisar(`7. ${z.id}: seis USDZ ≤ 5 MB, binarios (usdc primero) y sin comprimir dentro del zip`, usdOk, `máx ${(maxU / 1e6).toFixed(2)} MB`);
+    revisar(`7. ${z.id}: seis USDZ ≤ ${mb(T.usdz_bytes)} MB, binarios (usdc primero) y sin comprimir dentro del zip`, usdOk, `máx ${(maxU / 1e6).toFixed(2)} MB`);
     revisar(`7. ${z.id}: la textura dentro del USDZ es JPEG de 2048 px o menos de lado`, texOk);
     const img = g.imagenes[0];
     revisar(`7. ${z.id}: la textura del GLB es JPEG`, img && img.mimeType === 'image/jpeg');
@@ -282,10 +303,10 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   const pub = JSON.parse(fs.readFileSync(path.join(AR, 'publicadas.json'), 'utf8'));
   const crypto = require('crypto');
   const esperados = ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]).sort();
-  revisar('publicadas.json nombra los 14 modelos, cada uno con bytes, sha256 y licencia CC BY 4.0', JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(esperados)
+  revisar(`publicadas.json nombra los ${esperados.length} modelos, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(esperados)
     && Object.values(pub.archivos).every((a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia)) && typeof pub.publicado === 'boolean');
   if (!faltan.length) {
-    const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return b.length !== pub.archivos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== pub.archivos[f].sha256; });
+    const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !pub.archivos[f] || b.length !== pub.archivos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== pub.archivos[f].sha256; });
     revisar('publicadas.json tiene las huellas de los modelos de salida/', distintos.length === 0, distintos.join(', ') || 'iguales');
   }
 }

@@ -10,9 +10,9 @@
     { "id": "0621-1630", "fecha": "2026-06-21", "hora": "16:30", "texto": "21 jun, 4:30 p. m." }
   ],
   "topes": {
-    "glb_bytes": 2500000,
-    "usdz_bytes": 5000000,
-    "triangulos": 150000,
+    "glb_bytes": 5000000,
+    "usdz_bytes": 8000000,
+    "triangulos": 300000,
     "textura_lado": 2048
   },
   "zonas": [
@@ -26,13 +26,17 @@
       "escala": 5000,
       "base_cm": [60, 40],
       "zocalo_cm": 2.5,
-      "zoom_catastro": 15,
+      "zoom_catastro": 16,
       "zoom_orto": 17,
       "hitos": ["colpatria", "catedral-primada", "capitolio", "santamaria"],
       "terreno_paso_m": 10,
       "terreno_error_mm": 0.4,
       "oscuridad_sombra": 0.5,
-      "momento_manana": "1221-0700"
+      "momento_manana": "1221-0700",
+      "techo_de_z15": true,
+      "simplificar_mm": 0.2,
+      "minimo_mm2": 1,
+      "calidad_jpeg": 74
     },
     {
       "id": "chapinero",
@@ -51,7 +55,11 @@
       "terreno_paso_m": 10,
       "terreno_error_mm": 0.3,
       "oscuridad_sombra": 0.5,
-      "momento_manana": null
+      "momento_manana": null,
+      "simplificar_mm": 0.2,
+      "minimo_mm2": 1,
+      "techo_de_z15": true
     }
-  ]
+  ],
+  "_nota_arreglo": "Arreglo del 7 dic 2026 (panel/ar/ARREGLO.md): el Centro pasa a Catastro z16 como Chapinero (z15 son huellas unidas y simplificadas: el 63 % de 3 puntos, de cerca se veían como cuñas). techo_de_z15 toma el color del techo de la huella unida de z15 que contiene cada construcción. simplificar_mm y minimo_mm2 van en milímetros de la mesa. Topes subidos para S25+ y iPhone de gama alta: GLB 5 MB, USDZ 8 MB, 300.000 triángulos."
 }

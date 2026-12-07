@@ -28,6 +28,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
+import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe } from './geometria.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -132,11 +133,15 @@ const areaFirmada = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { con
 // Las construcciones se recortan 1,5 m (reales) por dentro de la caja: así su corte no queda en el
 // mismo plano que la cara del zócalo y no pelean por la profundidad.
 const RETIRO_M = 1.5;
+// Limpieza de huellas (ARREGLO.md): puntos a menos de 5 cm de la recta de sus vecinos y picos de menos de
+// 3° se quitan; huellas y huecos de menos de 0,5 m² no entran.
+const LIMPIEZA = { colinealM: 0.05, picoGrados: 3, areaMinM2: 0.5 };
 function leerConstrucciones(zona, pm, zoom, ocultos) {
   const [W] = zona.deM(-zona.Wm / 2 + RETIRO_M, 0), [E] = zona.deM(zona.Wm / 2 - RETIRO_M, 0);
   const [, S] = zona.deM(0, -zona.Hm / 2 + RETIRO_M), [, N] = zona.deM(0, zona.Hm / 2 - RETIRO_M);
   const [fx0, fy0] = teselaXY(W, N, zoom), [fx1, fy1] = teselaXY(E, S, zoom);
   const piezas = [];
+  const limpieza = { descartadas: 0, menores_que_minimo: 0, huecos: 0, invalidas: 0, bajo_pisos_min: 0 };
   let objetos = 0, quitados = 0, teselas = 0, conMvt = 0;
   for (let x = Math.floor(fx0); x <= Math.floor(fx1); x++) for (let y = Math.floor(fy0); y <= Math.floor(fy1); y++) {
     const b = pm.tesela(zoom, x, y);
@@ -150,6 +155,8 @@ function leerConstrucciones(zona, pm, zoom, ocultos) {
       if (o.anillos.length === 0) continue;
       objetos++;
       if (ocultos.has(o.id)) { quitados++; continue; }
+      // Bogotá entera: solo desde pisos_min (lo bajo mide décimas de milímetro y se ve en la foto)
+      if (zona.pisos_min && Math.max(1, Number(o.props.pisos) || 1) < zona.pisos_min) { limpieza.bajo_pisos_min++; continue; }
       const ext = o.ext;
       const rx0 = Math.max(0, (fx0 - x) * ext), rx1 = Math.min(ext, (fx1 - x) * ext);
       const ry0 = Math.max(0, (fy0 - y) * ext), ry1 = Math.min(ext, (fy1 - y) * ext);
@@ -161,10 +168,13 @@ function leerConstrucciones(zona, pm, zoom, ocultos) {
         return zona.aM(lon, lat);
       };
       const polis = [];
+      // m por unidad de tesela (para limpiar en unidades de tesela con umbrales en metros)
+      const mU = 40075016.686 * Math.cos(zona.centro[1] * RAD) / n / ext;
       for (const an of o.anillos) {
         if (an.length < 3) continue;
         const ext0 = areaFirmada(an) > 0;
-        const r = recortar(an, rx0, ry0, rx1, ry1);
+        // Huella limpia: sin puntos repetidos, sin colineales y sin picos de ida y vuelta (ARREGLO.md).
+        const r = limpiarAnillo(recortar(limpiarAnillo(an, { colinealM: LIMPIEZA.colinealM / mU }), rx0, ry0, rx1, ry1), { colinealM: LIMPIEZA.colinealM / mU });
         if (r.length < 3) continue;
         // Bordes que van sobre el corte de la tesela (no de la caja): muros internos que no se ven.
         const enCorte = r.map((p, i) => {
@@ -186,12 +196,120 @@ function leerConstrucciones(zona, pm, zoom, ocultos) {
           if ((i === 0) !== ccw) { p.corte[i] = rotarCorte(p.corte[i]); return r.slice().reverse(); }
           return r;
         });
-        if (Math.abs(areaFirmada(p.anillos[0])) < 0.5) continue;   // astillas del recorte
+        if (Math.abs(areaFirmada(p.anillos[0])) < LIMPIEZA.areaMinM2) { limpieza.descartadas++; continue; }   // astillas del recorte
+        // Lo que en la mesa mide menos de minimo_mm2 (ni se ve ni se puede tocar) no entra: ahorra muros.
+        if (zona.minimo_mm2 && Math.abs(areaFirmada(p.anillos[0])) < zona.minimo_mm2 * 1e-6 * zona.escala ** 2) { limpieza.menores_que_minimo++; continue; }
+        // huecos sin área o que no caben: fuera
+        for (let i = p.anillos.length - 1; i > 0; i--) if (Math.abs(areaFirmada(p.anillos[i])) < LIMPIEZA.areaMinM2) { p.anillos.splice(i, 1); p.corte.splice(i, 1); limpieza.huecos++; }
+        const malas = p.anillos.map((r) => revisarAnillo(r, { areaMin: 0 })).filter(anilloInvalido).length;
+        if (malas) { limpieza.invalidas++; continue; }
         piezas.push({ id: o.id, pisos, alto: pisos * PISO_M, material: techo, anillos: p.anillos, corte: p.corte, tipo: 'catastro' });
       }
     }
   }
-  return { piezas, objetos, quitados, teselas, conMvt };
+  return { piezas, objetos, quitados, teselas, conMvt, limpieza };
+}
+// Simplifica las huellas (Douglas-Peucker a tol metros) sin mover los vértices que comparten con otra
+// huella ni los del corte de tesela, para que las medianeras sigan casando. Si un anillo simplificado
+// sale inválido, se queda el original.
+function simplificarHuellas(piezas, tol) {
+  const usos = new Map();
+  for (const [k, p] of piezas.entries()) for (const r of p.anillos) for (const q of r) { const c = clavePunto(q); const u = usos.get(c); if (!u) usos.set(c, k); else if (u !== k) usos.set(c, -1); }
+  let antes = 0, despues = 0, revertidos = 0;
+  for (const p of piezas) for (let ri = 0; ri < p.anillos.length; ri++) {
+    const r = p.anillos[ri], c = p.corte[ri], n = r.length;
+    antes += n;
+    const fijo = r.map((q, i) => usos.get(clavePunto(q)) === -1 || c[i] || c[(i + n - 1) % n]);
+    const idx = simplificarAnillo(r, fijo, tol);
+    if (idx.length < n && idx.length >= 3) {
+      const nr = idx.map((i) => r[i]);
+      const nc = idx.map((i, q) => c[i] && idx[(q + 1) % idx.length] === (i + 1) % n);
+      if (!anilloInvalido(revisarAnillo(nr, { areaMin: ri === 0 ? LIMPIEZA.areaMinM2 : 0 }))) { p.anillos[ri] = nr; p.corte[ri] = nc; despues += nr.length; continue; }
+      revertidos++;
+    }
+    despues += n;
+  }
+  return { tolerancia_m: tol, vertices_antes: antes, vertices_despues: despues, anillos_revertidos: revertidos };
+}
+// Medianeras: un borde a→b de una huella que en otra huella va b→a. Cada borde guarda el techo más alto
+// de las vecinas que lo comparten.
+function medianeras(piezas) {
+  const bordes = new Map();
+  for (const [k, p] of piezas.entries()) for (const r of p.anillos) for (let i = 0; i < r.length; i++) {
+    const c = clavePunto(r[i]) + '>' + clavePunto(r[(i + 1) % r.length]);
+    if (!bordes.has(c)) bordes.set(c, []); bordes.get(c).push(k);
+  }
+  // Índice de bordes por celda de 20 m para hallar bordes vecinos colineales (la vecina puede tener un
+  // vértice de más en el mismo lado: el borde queda tapado si cae entero sobre un borde de ella, en
+  // sentido contrario y a menos de 5 cm).
+  const CEL = 20, celdas = new Map(), TOL = 0.05;
+  const lista = [];
+  for (const [k, p] of piezas.entries()) for (const r of p.anillos) for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length]; const e = lista.length; lista.push([k, a, b]);
+    for (let x = Math.floor(Math.min(a[0], b[0]) / CEL); x <= Math.floor(Math.max(a[0], b[0]) / CEL); x++)
+      for (let y = Math.floor(Math.min(a[1], b[1]) / CEL); y <= Math.floor(Math.max(a[1], b[1]) / CEL); y++) {
+        const c = x + ',' + y; if (!celdas.has(c)) celdas.set(c, []); celdas.get(c).push(e);
+      }
+  }
+  const tapa = (a, b, c, d) => {   // ¿el borde a→b cae entero sobre d→c (sentido contrario)?
+    const ux = d[0] - c[0], uy = d[1] - c[1], L = Math.hypot(ux, uy); if (L < 1e-6) return false;
+    const vx = b[0] - a[0], vy = b[1] - a[1], M = Math.hypot(vx, vy); if (M < 1e-6) return false;
+    if ((ux * vx + uy * vy) / (L * M) > -0.995) return false;
+    const dist = (p) => Math.abs(ux * (c[1] - p[1]) - (c[0] - p[0]) * uy) / L, pr = (p) => ((p[0] - c[0]) * ux + (p[1] - c[1]) * uy) / L;
+    return dist(a) < TOL && dist(b) < TOL && Math.min(pr(a), pr(b)) > -TOL && Math.max(pr(a), pr(b)) < L + TOL;
+  };
+  let compartidos = 0, colineales = 0;
+  for (const [k, p] of piezas.entries()) {
+    p.vecino = p.anillos.map((r) => r.map((a, i) => {
+      const b = r[(i + 1) % r.length];
+      const otros = bordes.get(clavePunto(b) + '>' + clavePunto(a));
+      let t = otros ? Math.max(-Infinity, ...otros.filter((o) => o !== k).map((o) => piezas[o].techoM)) : -Infinity;
+      if (t > -Infinity) { compartidos++; return t; }
+      const vistos = new Set();
+      for (let x = Math.floor(Math.min(a[0], b[0]) / CEL); x <= Math.floor(Math.max(a[0], b[0]) / CEL); x++)
+        for (let y = Math.floor(Math.min(a[1], b[1]) / CEL); y <= Math.floor(Math.max(a[1], b[1]) / CEL); y++)
+          for (const e of celdas.get(x + ',' + y) || []) {
+            if (vistos.has(e)) continue; vistos.add(e);
+            const [q, c, d] = lista[e];
+            if (q === k || !tapa(a, b, c, d)) continue;
+            // y la vecina de verdad queda del otro lado (no otra huella recortada en el mismo borde de la caja)
+            const L = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) / L * 0.3, mn = (a[1] + b[1]) / 2 - (b[0] - a[0]) / L * 0.3;
+            if (enAnillo(piezas[q].anillos[0], mx, mn)) t = Math.max(t, piezas[q].techoM);
+          }
+      if (t > -Infinity) { colineales++; return t; }
+      return null;
+    }));
+  }
+  return { bordes_compartidos: compartidos, bordes_tapados_por_un_borde_vecino_mas_largo: colineales };
+}
+function enAnillo(r, x, n) {
+  let dentro = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, ni] = r[i], [xj, nj] = r[j];
+    if ((ni > n) !== (nj > n) && x < (xj - xi) * (n - ni) / (nj - ni) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+function techoDesdeZ15(zona, pm, piezas) {
+  const lec = leerConstrucciones(zona, pm, 15, new Set());
+  const conColor = lec.piezas.filter((q) => q.material !== 'techo-gris');
+  const CEL = 50, celdas = new Map();
+  for (const [k, q] of conColor.entries()) {
+    let x0 = Infinity, n0 = Infinity, x1 = -Infinity, n1 = -Infinity;
+    for (const [x, n] of q.anillos[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+    for (let i = Math.floor(x0 / CEL); i <= Math.floor(x1 / CEL); i++) for (let j = Math.floor(n0 / CEL); j <= Math.floor(n1 / CEL); j++) {
+      const c = i + ',' + j; if (!celdas.has(c)) celdas.set(c, []); celdas.get(c).push(k);
+    }
+  }
+  let coloreadas = 0;
+  for (const p of piezas) {
+    let sx = 0, sn = 0; for (const [x, n] of p.anillos[0]) { sx += x; sn += n; }
+    const cx = sx / p.anillos[0].length, cn = sn / p.anillos[0].length;
+    const cand = celdas.get(Math.floor(cx / CEL) + ',' + Math.floor(cn / CEL)) || [];
+    const q = cand.map((k) => conColor[k]).find((q) => enAnillo(q.anillos[0], cx, cn) && !q.anillos.slice(1).some((h) => enAnillo(h, cx, cn)));
+    if (q) { p.material = q.material; coloreadas++; }
+  }
+  return { piezas: piezas.length, coloreadas, fraccion: +(coloreadas / Math.max(1, piezas.length)).toFixed(3) };
 }
 // Al invertir un anillo, el borde i (de p_i a p_i+1) pasa a ser el borde n-2-i.
 function rotarCorte(c) { const n = c.length, o = new Array(n); for (let i = 0; i < n; i++) o[(n - 2 - i + n) % n] = c[i]; return o; }
@@ -243,16 +361,34 @@ function triangulo(g, a, b, c, nDeseada, uvs) {
   return 1;
 }
 
-// Una pieza de Catastro (o la huella de un hito) levantada sobre el terreno.
-function levantar(p, zona, ter, grupos, hbase) {
-  const s = zona.s;
-  let suelo = Infinity, sx = 0, sn = 0, cnt = 0;
-  for (const r of p.anillos) for (const [x, n] of r) { suelo = Math.min(suelo, ter.altura(x, n)); }
+// Alturas de una pieza sobre el terreno (suelo bajo la huella y techo).
+function alturas(p, ter) {
+  let suelo = Infinity, sueloMax = -Infinity, sx = 0, sn = 0, cnt = 0;
+  // Suelo bajo la huella: vértices y puntos medios de cada borde (cada 10 m como mucho).
+  const verSuelo = (x, n) => { const h = ter.altura(x, n); suelo = Math.min(suelo, h); sueloMax = Math.max(sueloMax, h); };
+  for (const r of p.anillos) for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10));
+    for (let q = 0; q < k; q++) verSuelo(a[0] + (b[0] - a[0]) * q / k, a[1] + (b[1] - a[1]) * q / k);
+  }
   for (const [x, n] of p.anillos[0]) { sx += x; sn += n; cnt++; }
   p.centro = [sx / cnt, sn / cnt];
-  suelo = Math.min(suelo, ter.altura(p.centro[0], p.centro[1]));
+  const sueloCentro = ter.altura(p.centro[0], p.centro[1]);
+  verSuelo(p.centro[0], p.centro[1]);
   p.suelo = suelo;
-  const yAbajo = (suelo - FALDA_M - hbase) * s, yArriba = (suelo + p.alto - hbase) * s;
+  // Ladera (ARREGLO.md): el techo va a pisos × 3 m sobre el suelo del centro de la huella, y nunca a menos
+  // de un piso sobre el punto más alto del suelo. Así ninguna construcción queda medio enterrada en la
+  // ladera (antes el techo iba a pisos × 3 m sobre el punto MÁS BAJO y, en la falda de los cerros, el
+  // terreno lo cortaba en cuñas). Los muros siguen verticales y bajan FALDA_M bajo el punto más bajo.
+  const techoM = Math.max(sueloCentro + p.alto, sueloMax + PISO_M);
+  p.techoRegla = techoM === sueloCentro + p.alto ? 'centro' : 'ladera';
+  p.sueloCentro = sueloCentro; p.sueloMax = sueloMax; p.techoM = techoM;
+}
+// Una pieza de Catastro levantada sobre el terreno (alturas() ya corrió). p.vecino[ri][i] es el techo (m)
+// de la construcción pegada a ese borde, o null: la medianera solo se dibuja por encima del techo vecino.
+function levantar(p, zona, ter, grupos, hbase) {
+  const s = zona.s, suelo = p.suelo, techoM = p.techoM;
+  const q = Math.max(zona.Wm, zona.Hm) * s / 65535;   // paso de la cuantización de posiciones (16 bits) en la mesa
+  const yAbajo = (suelo - FALDA_M - hbase) * s, yArriba = (techoM - hbase) * s;
   const P = (x, n, y) => [x * s, y, -n * s];
   const muro = grupos.muro, techo = grupos[p.material];
   const m0 = muro.pos.length / 3, mt0 = muro.idx.length / 3, t0 = techo.pos.length / 3, tt0 = techo.idx.length / 3;
@@ -261,9 +397,14 @@ function levantar(p, zona, ter, grupos, hbase) {
     for (let i = 0; i < r.length; i++) {
       if (p.corte && p.corte[ri][i]) continue;
       const a = r[i], b = r[(i + 1) % r.length], dx = b[0] - a[0], dn = b[1] - a[1];
-      if (Math.hypot(dx, dn) < 1e-6) continue;
+      // Lo que cuantizado a 16 bits (paso q en la mesa) queda sin área no se dibuja: ni se ve.
+      if (Math.hypot(dx, dn) * s < 3 * q) continue;
       const nd = [dn, 0, dx];   // normal hacia afuera en ejes three (anillo antihorario en x-n)
-      cuadro(muro, P(a[0], a[1], yAbajo), P(b[0], b[1], yAbajo), P(b[0], b[1], yArriba), P(a[0], a[1], yArriba), nd);
+      const v = p.vecino && p.vecino[ri][i];
+      let y0 = yAbajo;
+      // menos de 30 cm de medianera a la vista: ni se ve, y cuantizada queda sin área
+      if (v != null) { if (techoM <= v + 0.3 || (techoM - v) * s < 3 * q) continue; y0 = Math.max(yAbajo, (v - hbase) * s); }
+      cuadro(muro, P(a[0], a[1], y0), P(b[0], b[1], y0), P(b[0], b[1], yArriba), P(a[0], a[1], yArriba), nd);
     }
   }
   // Techo: los vértices de la huella una sola vez (normal hacia arriba) y los triángulos de earcut.
@@ -274,8 +415,17 @@ function levantar(p, zona, ter, grupos, hbase) {
     const A = todos[i], B = todos[j], C = todos[k];
     // en x-n, antihorario visto desde arriba = normal +Y en three
     const cr = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
-    if (Math.abs(cr) < 1e-12) continue;
+    if (Math.abs(cr) < 0.02) continue;   // menos de 100 cm² reales: triángulo sin área (puntos casi alineados)
+    // más angosto que 3 pasos de la cuantización en la mesa: cuantizado queda sin área
+    const lmax = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(C[0] - A[0], C[1] - A[1]), Math.hypot(C[0] - B[0], C[1] - B[1]));
+    if (Math.abs(cr) / lmax * s < 3 * q) continue;
     if (cr > 0) techo.idx.push(t0 + i, t0 + j, t0 + k); else techo.idx.push(t0 + i, t0 + k, t0 + j);
+  }
+  // Sin un solo triángulo de techo (pieza angostísima) la pieza no se dibuja: sería una caja abierta.
+  if (techo.idx.length / 3 === tt0) {
+    muro.pos.length = muro.nor.length = 3 * m0; muro.idx.length = 3 * mt0;
+    techo.pos.length = techo.nor.length = 3 * t0;
+    p.sinTecho = true; p.rango = null; return;
   }
   p.rango = { muro: { v: [m0, muro.pos.length / 3 - m0], t: [mt0, muro.idx.length / 3 - mt0] },
     techo: { v: [t0, techo.pos.length / 3 - t0], t: [tt0, techo.idx.length / 3 - tt0] } };
@@ -290,7 +440,7 @@ function cuadro(g, A, B, C, D, nDeseada) {
   const k = g.pos.length / 3;
   const al = nx * nDeseada[0] + ny * nDeseada[1] + nz * nDeseada[2] < 0 ? -1 : 1;
   for (const q of [A, B, C, D]) { g.pos.push(...q); g.nor.push(al * nx, al * ny, al * nz); }
-  if (al > 0) g.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); else g.idx.push(k, k + 2, k + 1, k, k + 3, k + 2);
+  if (al > 0) g.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); else g.idx.push(k, k + 3, k + 2, k, k + 2, k + 1);
 }
 
 // Terreno simplificado + zócalo con la franja + fondo. UV en el atlas (origen arriba a la izquierda).
@@ -406,7 +556,7 @@ function hitosDeZona(zona, ter, hbase, grupos) {
 // ── GLB (gltf-transform, cuantizado) ──────────────────────────────────────
 const FUENTE = { terreno: 'mdt2025-sdp-uaecd + ortoimagen-ideca-2025', muro: 'catastro-uaecd', techo: 'catastro-uaecd (color: ortoimagen-ideca-2025)', hito: 'hitos-bogotwin (huella catastro-uaecd)' };
 const esConstruccion = (n) => n === 'muros' || n.startsWith('techo');
-const fuenteDe = (nombre) => nombre === 'terreno' ? FUENTE.terreno : nombre === 'muros' ? FUENTE.muro : nombre.startsWith('techo') ? FUENTE.techo : nombre.startsWith('hito') ? FUENTE.hito : null;
+const fuenteDe = (nombre) => nombre === 'terreno' ? (ZONA_ACTUAL?.conGlo30 ? FUENTE.terreno + ' + copernicus-dem-glo30 (relieve fuera del Distrito)' : FUENTE.terreno) : nombre === 'muros' ? FUENTE.muro : nombre.startsWith('techo') ? FUENTE.techo : nombre.startsWith('hito') ? FUENTE.hito : null;
 
 async function escribirGlb(mallas, texturaJpg, extras, salida) {
   const doc = new Document();
@@ -492,16 +642,19 @@ function escribirUsda(mallas, materialDe, textura, meta, salida) {
     if (!g.idx.length) continue;
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < g.pos.length; i += 3) { x0 = Math.min(x0, g.pos[i]); x1 = Math.max(x1, g.pos[i]); y0 = Math.min(y0, g.pos[i + 1]); y1 = Math.max(y1, g.pos[i + 1]); z0 = Math.min(z0, g.pos[i + 2]); z1 = Math.max(z1, g.pos[i + 2]); }
-    const pts = [], nrm = [], st = [];
-    for (let i = 0; i < g.pos.length; i += 3) { pts.push(`(${f5(g.pos[i])}, ${f5(g.pos[i + 1])}, ${f5(g.pos[i + 2])})`); nrm.push(`(${f3(g.nor[i])}, ${f3(g.nor[i + 1])}, ${f3(g.nor[i + 2])})`); }
+    let pts = [], nrm = [], st = [], indices = g.idx;
+    const interp = 'vertex';
+    {
+      for (let i = 0; i < g.pos.length; i += 3) { pts.push(`(${f5(g.pos[i])}, ${f5(g.pos[i + 1])}, ${f5(g.pos[i + 2])})`); nrm.push(`(${f3(g.nor[i])}, ${f3(g.nor[i + 1])}, ${f3(g.nor[i + 2])})`); }
+    }
     for (let i = 0; i < g.uv.length; i += 2) st.push(`(${f5(g.uv[i])}, ${f5(1 - g.uv[i + 1])})`);
     L.push(`    def Mesh "${nombre.replace(/-/g, '_')}" (`, '        prepend apiSchemas = ["MaterialBindingAPI"]', `        customData = { string fuente = "${esc(fuenteDe(nombre))}" }`, '    )', '    {');
     L.push('        uniform bool doubleSided = 0');
     L.push(`        float3[] extent = [(${f5(x0)}, ${f5(y0)}, ${f5(z0)}), (${f5(x1)}, ${f5(y1)}, ${f5(z1)})]`);
-    L.push(`        int[] faceVertexCounts = [${new Array(g.idx.length / 3).fill(3).join(', ')}]`);
-    L.push(`        int[] faceVertexIndices = [${g.idx.join(', ')}]`);
+    L.push(`        int[] faceVertexCounts = [${new Array(indices.length / 3).fill(3).join(', ')}]`);
+    L.push(`        int[] faceVertexIndices = [${indices.join(', ')}]`);
     L.push(`        rel material:binding = </Maqueta/Materiales/${prim(materialDe(nombre))}>`);
-    L.push(`        normal3f[] normals = [${nrm.join(', ')}] (`, '            interpolation = "vertex"', '        )');
+    L.push(`        normal3f[] normals = [${nrm.join(', ')}] (`, `            interpolation = "${interp}"`, '        )');
     L.push(`        point3f[] points = [${pts.join(', ')}]`);
     if (st.length) L.push(`        texCoord2f[] primvars:st = [${st.join(', ')}] (`, '            interpolation = "vertex"', '        )');
     L.push('        uniform token subdivisionScheme = "none"', '    }', '');
@@ -522,7 +675,11 @@ async function generarZona(zBase, entradas, zoomForzado) {
   // Terreno
   const ter = prepararTerreno(zona, carpeta);
   tiempos.terreno = performance.now() - t0;
-  const hmin = Math.min(...ter.h), hmax = Math.max(...ter.h);
+  let hmin = Infinity, hmax = -Infinity; for (const v of ter.h) { if (v < hmin) hmin = v; if (v > hmax) hmax = v; }
+  // Con el mosaico de 30 m (Bogotá entera) el relieve fuera del Distrito es Copernicus DEM GLO-30: se dice.
+  zona.conGlo30 = ter.info.paso_fuente_m === 30;
+  const creditosZona = CREDITOS + (zona.conGlo30 ? ' Relieve fuera del Distrito: Copernicus DEM GLO-30, con el mismo aviso y la misma exención.' : '');
+  const licenciaZona = zona.conGlo30 ? LICENCIA.replace('en la sombra de los cerros', 'en la sombra de los cerros y en el relieve fuera del Distrito') : LICENCIA;
   const hbase = hmin - zona.zocaloM;
 
   // Hitos (antes de leer Catastro: dan los ids de las cajas que se quitan)
@@ -535,9 +692,41 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const t1 = performance.now();
   const pm = abrir(entradas.catastro.ruta);
   const cons = leerConstrucciones(zona, pm, zona.zoom_catastro, ocultos);
+  // z16 no trae el color de techo: se toma de la huella unida de z15 que contiene el centro de cada
+  // construcción (el color es un dato de la foto 2025 por grupo; ver mapa-base/FUENTES.md, «techo»).
+  if (zona.zoom_catastro === 16 && zona.techo_de_z15) cons.techoDeZ15 = techoDesdeZ15(zona, pm, cons.piezas);
   pm.cerrar();
+  cons.simplificacion = simplificarHuellas(cons.piezas, (zona.simplificar_mm / 1000) * zona.escala);
+  for (const p of cons.piezas) alturas(p, ter);
+  // Una construcción partida por el borde de tesela queda en dos piezas con el mismo id: van al mismo
+  // techo (el más alto de las dos), porque el muro sobre el corte no se dibuja.
+  const porId = new Map();
+  for (const p of cons.piezas) { if (!porId.has(p.id)) porId.set(p.id, []); porId.get(p.id).push(p); }
+  for (const grupoId of porId.values()) if (grupoId.length > 1) {
+    const t = Math.max(...grupoId.map((p) => p.techoM));
+    for (const p of grupoId) { if (p.techoM !== t) p.techoRegla = 'partida'; p.techoM = t; p.partida = true; }
+  }
+  cons.medianeras = medianeras(cons.piezas);
   for (const p of cons.piezas) levantar(p, zona, ter, grupos, hbase);
   tiempos.construcciones = performance.now() - t1;
+  // Revisión geométrica (ARREGLO.md): huellas válidas, muros verticales, techos planos, astillas y techos
+  // por encima del terreno.
+  const revisionGeometrica = (() => {
+    const tri = { muros: revisarTriangulos(grupos.muro.pos, grupos.muro.idx, { verticales: true, razon: 0.01, ladoMin: 0.002 }) };
+    const techos = Object.entries(grupos).filter(([k]) => k.startsWith('techo'));
+    const t = techos.reduce((a, [, g]) => { const r = revisarTriangulos(g.pos, g.idx, { horizontales: true, razon: 0.01, ladoMin: 0.002 }); for (const k in r) a[k] = (a[k] || 0) + r[k]; return a; }, {});
+    tri.techos = t;
+    let huellasInvalidas = 0, techoBajoTerreno = 0, holguraMin = Infinity, triangulares = 0, agudas = 0;
+    for (const p of cons.piezas) {
+      // huellas de 3 puntos o con una esquina de menos de 30°: en z15 eran el 63 % y el 35 % (las cuñas)
+      if (dedupe(p.anillos[0]).length === 3) triangulares++;
+      if (anguloMinimo(p.anillos[0]) < 30) agudas++;
+      if (p.anillos.some((r) => anilloInvalido(revisarAnillo(r, { areaMin: 0 })))) huellasInvalidas++;
+      for (const r of p.anillos) for (const [x, n] of r) { const hol = p.techoM - ter.altura(x, n); holguraMin = Math.min(holguraMin, hol); if (hol < PISO_M - 1e-6) techoBajoTerreno++; }
+    }
+    return { huellas: cons.piezas.length, huellas_invalidas: huellasInvalidas, huellas_triangulares: triangulares, huellas_con_esquina_menor_30: agudas, techo_a_menos_de_un_piso_del_terreno: techoBajoTerreno, holgura_min_m: +holguraMin.toFixed(3), triangulos: tri };
+  })();
+  console.log('revisión geométrica', JSON.stringify(revisionGeometrica));
   // ¿Quedó alguna caja de los hitos? (no debe: se quitaron por id)
   const idsEnModelo = new Set(cons.piezas.map((p) => p.id));
   const cajasHitoEnModelo = [...ocultos].filter((id) => idsEnModelo.has(id));
@@ -559,13 +748,14 @@ async function generarZona(zBase, entradas, zoomForzado) {
   // Cerros: horizonte publicado
   const hzn = horizonte.leer(await horizonte.descomprimir(fs.readFileSync(entradas.horizonte.ruta)));
   const consultarEn = (lon, lat) => horizonte.consultar(hzn, lon, lat);
-  const vivo = campoVivo(zona, consultarEn);
+  const vivo = campoVivo(zona, consultarEn, zona.cerros_paso_vivo_m || PASO_CERROS_VIVO);
 
   // Ortoimagen
   const t3 = performance.now();
   fs.writeFileSync(path.join(carpeta, 'orto-trabajo.json'), JSON.stringify({
-    caja: zona.caja, zoom: zona.zoom_orto, zoom_max_cerros: 16, salida_px: [ancho, altoPiso],
-    cerros: entradas.ortoCerros.ruta, urbana: entradas.ortoUrbana.ruta,
+    // orto «lejos» (Bogotá entera): la vista lejana publicada (urbana, cerros y rural de IDECA reducidas, z10 a z15)
+    caja: zona.caja, zoom: zona.zoom_orto, zoom_max_cerros: zona.orto === 'lejos' ? zona.zoom_orto : 16, salida_px: [ancho, altoPiso],
+    cerros: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoCerros.ruta, urbana: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoUrbana.ruta,
   }));
   python('orto', carpeta);
   const ortoInfo = JSON.parse(fs.readFileSync(path.join(carpeta, 'orto.json'), 'utf8'));
@@ -575,7 +765,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const pxm = ancho / zona.Wm;
   const aPx = (x, n) => [Math.round((x + zona.Wm / 2) * pxm * 10) / 10, Math.round((zona.Hm / 2 - n) * pxm * 10) / 10];
   const piezasSombra = [
-    ...cons.piezas.map((p) => ({ anillos: p.anillos, alto: p.alto, centro: p.centro, techo: true })),
+    ...cons.piezas.map((p) => ({ anillos: p.anillos, alto: p.techoM - p.sueloCentro, centro: p.centro, techo: true })),
     ...hitos.map((h) => ({ anillos: [h.contorno], alto: h.alto, centro: [h.x, h.n], techo: false })),
   ];
   const momentos = [];
@@ -583,7 +773,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   for (const m of ZONAS.momentos) {
     const fecha = new Date(`${m.fecha}T${m.hora}:00-05:00`);
     const pos = sol.posicion(fecha, zona.centro[1], zona.centro[0]);
-    const r = sombraMomento({ zona, piezas: piezasSombra, sol: pos, consultarEn, aPx, pasoCerros: PASO_CERROS_HORNEADO });
+    const r = sombraMomento({ zona, piezas: piezasSombra, sol: pos, consultarEn, aPx, pasoCerros: zona.cerros_paso_horneado_m || PASO_CERROS_HORNEADO });
     fs.writeFileSync(path.join(carpeta, `sombras-${m.id}.json`), JSON.stringify({ poligonos: r.poligonos, cerros: r.cerros }));
     momentos.push({ ...m, sol: { altura: pos.altura, alturaGeometrica: pos.alturaGeometrica, azimut: pos.azimut }, vector: r.vector,
       techosSombra: new Set(r.techosSombra), cerros: r.cerros });
@@ -592,11 +782,11 @@ async function generarZona(zBase, entradas, zoomForzado) {
 
   // Rótulos y atlas
   const rotulo = (m) => [
-    `${zona.nombre} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente`,
-    'Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0',
+    `${zona.nombre} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.rotulo_alturas || 'Alturas a 3 m por piso'} · Bogotwin, gemelo abierto e independiente`,
+    zona.rotulo_creditos || 'Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0',
   ];
   fs.writeFileSync(path.join(carpeta, 'atlas-trabajo.json'), JSON.stringify({
-    franja_px: altoFranja, papel_px: papelPx, oscuridad: zona.oscuridad_sombra, calidad: 80, px_por_m: pxm,
+    franja_px: altoFranja, papel_px: papelPx, barra_m: zona.barra_m || 100, oscuridad: zona.oscuridad_sombra, calidad: zona.calidad_jpeg || 80, px_por_m: pxm,
     fuente: entradas.fuente.ruta,
     atlas: [{ salida: 'atlas-vivo.jpg', sombras: null, rotulo: rotulo(null) },
       ...momentos.map((m) => ({ salida: `atlas-${m.id}.jpg`, sombras: `sombras-${m.id}.json`, rotulo: rotulo(m) }))],
@@ -619,9 +809,10 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const muestra = [];
   let semilla = 7;
   const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
-  for (let i = 0; i < 40 && cons.piezas.length; i++) {
+  for (let i = 0, intentos = 0; i < 40 && cons.piezas.length && intentos < 4000; i++, intentos++) {
     const p = cons.piezas[Math.floor(azar() * cons.piezas.length)];
-    muestra.push({ id: p.id, pisos: p.pisos, techo: { malla: p.material, tri_desde: p.rango.techo.t[0], tri_n: p.rango.techo.t[1] }, muro: { malla: 'muros', tri_desde: p.rango.muro.t[0], tri_n: p.rango.muro.t[1] } });
+    if (p.partida || !p.rango || !p.rango.muro.t[1]) { i--; continue; }   // las partidas por el borde de tesela llevan el techo de su otra mitad
+    muestra.push({ id: p.id, pisos: p.pisos, suelo_centro_sobre_min_m: p.sueloCentro - p.suelo, suelo_max_sobre_min_m: p.sueloMax - p.suelo, regla: p.techoRegla, techo: { malla: p.material, tri_desde: p.rango.techo.t[0], tri_n: p.rango.techo.t[1] }, muro: { malla: 'muros', tri_desde: p.rango.muro.t[0], tri_n: p.rango.muro.t[1] } });
   }
 
   const mallasBase = [['terreno', terr.g], ['muros', grupos.muro], ...Object.entries(grupos).filter(([k, g]) => k !== 'muro' && g.idx.length)];
@@ -634,10 +825,11 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const t6 = performance.now();
   const glbRuta = path.join(SALIDA, `${zona.id}.glb`);
   const extras = {
-    asset: { creditos: CREDITOS, licencia: LICENCIA, rotulo: rotulo(null).join(' · '), independencia: 'Bogotwin es un proyecto independiente.' },
+    asset: { creditos: creditosZona, licencia: licenciaZona, rotulo: rotulo(null).join(' · '), independencia: 'Bogotwin es un proyecto independiente.' },
     escena: {
       zona: zona.id, nombre: zona.nombre, escala: zona.escala, base_m: [zona.Wm * zona.s, zona.Hm * zona.s], tamano_real_m: zona.tamano_m,
-      centro_lonlat: zona.centro, caja_lonlat: zona.caja, norte: '-Z', piso_m: PISO_M, falda_m: FALDA_M,
+      centro_lonlat: zona.centro, caja_lonlat: zona.caja, norte: '-Z', piso_m: PISO_M, falda_m: FALDA_M, barra_m: zona.barra_m || 100,
+      alturas: zona.rotulo_alturas || 'Alturas a 3 m por piso', pisos_min: zona.pisos_min || 1,
       cerros: vivo, edificios_muestra: muestra,
       hitos: hitos.map((h) => ({ id: h.id, alto_m: h.alto, origenY: h.origenY, malla: 'hito-' + h.id })),
     },
@@ -654,6 +846,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
     // techos repartidos entre sol y sombra
     const techos = new Map();
     for (const [i, p] of cons.piezas.entries()) {
+      if (!p.rango) continue;
       const clave = p.material + (m.techosSombra.has(i) ? '-sombra' : '');
       if (!techos.has(clave)) techos.set(clave, grupo());
       const src = grupos[p.material], dst = techos.get(clave), [v0, vn] = p.rango.techo.v, [q0, qn] = p.rango.techo.t, k0 = dst.pos.length / 3;
@@ -667,7 +860,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
     const texto = rotulo(m).join(' · ');
     escribirUsda(mallas, (n) => n === 'terreno' ? 'piso' : n === 'muros' ? 'muro' : n.startsWith('hito') ? 'hito' : n, 'textura.jpg', {
       nombre: `${zona.nombre}, ${m.texto}`,
-      capa: { creditos: CREDITOS, licencia: LICENCIA, rotulo: texto, escala: `1:${zona.escala}`, momento: `${m.fecha} ${m.hora} (hora de Bogotá)`,
+      capa: { creditos: creditosZona, licencia: licenciaZona, rotulo: texto, escala: `1:${zona.escala}`, momento: `${m.fecha} ${m.hora} (hora de Bogotá)`,
         sombra: 'Sombra del sol horneada en la textura del piso y en los techos; cielo despejado supuesto', generador: 'Bogotwin pipelines/ar-mesa/generar.mjs' },
     }, path.join(dir, 'modelo.usda'));
     const sal = path.join(SALIDA, `${zona.id}-${m.id}.usdz`);
@@ -687,7 +880,11 @@ async function generarZona(zBase, entradas, zoomForzado) {
     zona: zona.id, nombre: zona.nombre, escala: zona.escala, zoom_catastro: zona.zoom_catastro, caja_lonlat: zona.caja, tamano_m: zona.tamano_m,
     base_m: [caja.max[0] - caja.min[0], caja.max[2] - caja.min[2]], alto_m: caja.max[1], hbase, terreno: { ...ter.info, min: hmin, max: hmax, archivo: ter.archivo,
       triangulos: terr.triTerreno, error_simplificacion_mm: +(terr.errorSimplificacion * 1000).toFixed(3) },
-    construcciones: { teselas: cons.teselas, objetos: cons.objetos, objetos_mvt_js: cons.conMvt, piezas: cons.piezas.length, cajas_de_hitos_quitadas: cons.quitados, cajas_de_hitos_en_el_modelo: cajasHitoEnModelo },
+    construcciones: { teselas: cons.teselas, objetos: cons.objetos, objetos_mvt_js: cons.conMvt, piezas: cons.piezas.length, cajas_de_hitos_quitadas: cons.quitados, cajas_de_hitos_en_el_modelo: cajasHitoEnModelo,
+      limpieza: cons.limpieza, simplificacion: cons.simplificacion, medianeras: cons.medianeras, techo_de_z15: cons.techoDeZ15 || null, techo_por_ladera: cons.piezas.filter((p) => p.techoRegla === 'ladera').length,
+      sin_techo_no_dibujadas: cons.piezas.filter((p) => p.sinTecho).length,
+      pisos_max: Math.max(...cons.piezas.map((p) => p.pisos)), alto_max_m: +Math.max(...cons.piezas.map((p) => p.techoM - p.sueloCentro)).toFixed(1),
+      techo_por_ladera_mas_de_1m: cons.piezas.filter((p) => p.techoM - (p.sueloCentro + p.alto) > 1).length, revision: revisionGeometrica },
     hitos: hitos.map(({ contorno, ocultar, ...h }) => ({ ...h, ids_quitados: ocultar.length })),
     orto: ortoInfo, triangulos, triangulos_por_fuente: porFuente,
     glb: { archivo: path.basename(glbRuta), bytes: glbBytes, sha256: shaArchivo(glbRuta), textura: atlasSal['atlas-vivo.jpg'] },
@@ -700,8 +897,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
 // Rejilla de horizonte para el sol en vivo (Android y Mac): ángulos en nodos cada 100 m alineados
 // con la caja, cuantizados a un byte como HZN2 (255 = sin dato). escena.js arma con eso el campo
 // de horizonte.alfas() sin bajar los 219 KB del horizonte entero.
-function campoVivo(zona, consultarEn) {
-  const paso = PASO_CERROS_VIVO;
+function campoVivo(zona, consultarEn, paso) {
   const nx = Math.round(zona.Wm / paso) + 1, ny = Math.round(zona.Hm / paso) + 1;
   let az = null; const filas = [];
   let lo = Infinity, hi = -Infinity;
@@ -724,6 +920,7 @@ const entradas = {
   catastro: entradaPublicada('catastro-pisos-bogota.pmtiles'),
   horizonte: entradaPublicada('horizonte-bogota.hzn.gz'),
   ortoCerros: entradaPublicada('orto-cerros-bogota.pmtiles'),
+  ortoLejos: entradaPublicada('orto-lejos-bogota.pmtiles'),
   ortoUrbana: entradaLocal(path.join(SALIDA_MAPA, 'orto-urbana-bogota.pmtiles'), 'Ortoimagen urbana IDECA 2025, z16 a z18, copia local de mapa-base (la publicada va partida en 8 archivos; esta no se comparó byte a byte con ellos)'),
   fuente: entradaLocal(path.join(ENTRADA, 'NotoSans-Medium.ttf'), 'Noto Sans Medium, SIL Open Font License 1.1 (notofonts/notofonts.github.io), para el rótulo'),
 };
