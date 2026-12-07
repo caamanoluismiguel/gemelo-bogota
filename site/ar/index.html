@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gh7NRJ7MEWdYUGMcXx0SUMJY93gUi2UqlztG1amlvwA='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Bogotwin en tu mesa</title>
+<meta name="description" content="Una maqueta de Bogotá sobre tu mesa, a escala, con la sombra del sol y de los cerros. Bogotwin, gemelo digital abierto e independiente.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ar.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script defer src="../sol.js"></script>
+<script defer src="../horizonte.js"></script>
+<script type="module" src="ar.js"></script>
+</head>
+<body>
+<main id="inicio">
+  <p class="arriba"><a id="volver" href="../">Volver al visor</a></p>
+  <h1 id="titulo">Bogotwin en tu mesa</h1>
+  <p id="bajada" class="bajada"></p>
+
+  <div id="en-app" class="aviso-app" hidden>
+    <p>Desde aquí no se puede abrir la cámara. Abre esta página en Chrome o en Safari.</p>
+    <button type="button" id="copiar">Copiar el enlace</button>
+    <p id="copiado" class="nota" hidden>Enlace copiado.</p>
+  </div>
+
+  <nav id="zonas" class="zonas" aria-labelledby="t-zonas" hidden>
+    <h2 id="t-zonas">Elige qué poner en tu mesa</h2>
+    <ul id="lista-zonas"></ul>
+  </nav>
+
+  <section id="android" hidden>
+    <p>El teléfono te va a pedir la cámara. La imagen se queda en tu teléfono: esta página no la guarda ni la envía.</p>
+    <div class="botones">
+      <button type="button" id="abrir-camara" class="principal">Abrir la cámara</button>
+      <button type="button" id="sin-camara">Verla sin cámara</button>
+    </div>
+  </section>
+
+  <section id="iphone" hidden>
+    <p>En el iPhone la sombra no cambia una vez abierta. Elige el momento y luego ábrela.</p>
+    <fieldset class="momentos">
+      <legend>Momento</legend>
+      <div id="lista-momentos"></div>
+    </fieldset>
+    <div class="ql">
+      <!-- Quick Look exige que el enlace tenga un solo hijo: la imagen. Safari le pone encima el ícono de AR. -->
+      <a id="quicklook" rel="ar" href="#"><img id="ql-img" src="vista/centro.jpg" alt="" width="240" height="160"></a>
+      <p class="ql-pie">Toca la imagen para ponerla en tu mesa.</p>
+    </div>
+    <p class="nota">Quick Look pone su propia luz y una sombra suave debajo. La sombra de los edificios es la del sol a esa hora, ya pintada en la maqueta.</p>
+    <p class="nota" id="ql-escala"></p>
+    <button type="button" id="sin-camara-ios">Verla sin cámara</button>
+  </section>
+
+  <section id="escritorio" hidden>
+    <div class="qr"><img id="qr" src="qr/centro.svg" alt="Código QR de esta maqueta" width="180" height="180"></div>
+    <p>Escanéalo con tu teléfono para ponerla en tu mesa.</p>
+    <button type="button" id="ver-aqui" class="principal">Verla aquí</button>
+  </section>
+
+  <section id="android-sin-ar" hidden>
+    <p>Este teléfono no puede poner la maqueta sobre la mesa desde el navegador (Chrome lo hace en los teléfonos compatibles con ARCore). Puedes verla sin cámara.</p>
+    <button type="button" id="sin-camara-2" class="principal">Verla sin cámara</button>
+  </section>
+
+  <p id="error" class="error" tabindex="-1" hidden></p>
+
+  <footer class="pie">
+    <p class="nota">Cada piso se dibuja de 3 m. Es una aproximación, no una medida.</p>
+    <p class="nota">Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Sol: cálculo de la NOAA; sombra de los cerros: horizonte de Bogotwin con el MDT 2025.</p>
+    <p class="nota">Proyecto independiente. No es de la Alcaldía de Bogotá ni de sus entidades, ni el programa «Gemelo Digital de Bogotá» de la Secretaría Distrital de Planeación. Tampoco tiene aval de TransMilenio S.A. Los nombres de las entidades aparecen solo para dar crédito a sus datos; no usamos sus logos, colores ni marcas.</p>
+  </footer>
+</main>
+
+<div id="escena" aria-hidden="true"></div>
+
+<div id="capa">
+  <p id="aviso" class="aviso" role="status" hidden><span id="aviso-txt"></span></p>
+  <button type="button" id="b-cerrar" class="cerrar" hidden>Salir</button>
+  <div id="paso-norte" class="tarjeta-norte" hidden>
+    <p>Gira la maqueta hasta que la flecha N mire al norte.</p>
+    <p id="norte-txt" class="nota"></p>
+    <div class="botones">
+      <button type="button" id="b-brujula" class="principal">Usar la brújula</button>
+      <button type="button" id="b-giro">La giro yo</button>
+    </div>
+  </div>
+  <div id="barra" class="barra" hidden>
+    <p id="linea" class="linea" aria-live="polite"></p>
+    <div class="controles-hora">
+      <label class="oculto" for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+      <label class="oculto" for="hora">Hora</label>
+      <input type="range" id="hora" min="330" max="1110" step="5" value="960">
+    </div>
+    <div class="botones">
+      <button type="button" id="b-ahora">Ahora</button>
+      <button type="button" id="b-correr" aria-pressed="false">Correr el día</button>
+      <button type="button" id="b-salir">Salir</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

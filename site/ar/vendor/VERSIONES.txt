@@ -1,0 +1,2 @@
+three 0.187.0 (npm), copias sin modificar de build/ y examples/jsm/. Licencia MIT en LICENSE.
+Sin decodificadores WebAssembly: la CSP de ar/index.html no deja wasm.

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gh7NRJ7MEWdYUGMcXx0SUMJY93gUi2UqlztG1amlvwA='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Kit de prueba en aparato · Bogotwin en tu mesa</title>
+<link rel="stylesheet" href="ar.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script defer src="../sol.js"></script>
+<script defer src="../horizonte.js"></script>
+<script type="module" src="prueba-aparato.js"></script>
+</head>
+<body>
+<!-- Kit de prueba (panel/ar/SINTESIS.md, sección 6). pages.yml no lo publica. Se abre con localhost por USB
+     (Android, chrome://inspect) o como decida LM en el iPhone. -->
+<main id="inicio">
+  <h1>Kit de prueba en aparato</h1>
+  <p class="bajada">Mide lo que solo se ve en el teléfono. Anota los números en panel/ar/CONSTRUCCION.md.</p>
+
+  <h2>Qué entrega este aparato</h2>
+  <table id="tabla" class="tabla-kit"><tbody></tbody></table>
+  <p class="nota" id="ua"></p>
+
+  <h2>Android: maqueta con contador de cuadros</h2>
+  <p>
+    <label for="zona">Zona</label>
+    <select id="zona"><option value="centro">Centro</option><option value="chapinero">Chapinero</option></select>
+  </p>
+  <div class="botones"><button type="button" id="abrir" class="principal">Abrir la cámara con todo lo opcional</button></div>
+  <p class="nota">Pide hit-test y, como opcionales, anchors, plane-detection, light-estimation, depth-sensing y dom-overlay. Toca para poner la maqueta. El cronómetro corre desde que tocas el botón hasta que la maqueta queda puesta.</p>
+
+  <h2>iPhone: Quick Look</h2>
+  <ul id="usdz" class="zonas"></ul>
+  <p class="nota">El último enlace abre el mismo USDZ desde un blob, con el fragmento #allowsContentScaling=0 (prueba para la v2).</p>
+
+  <h2>Cronómetro a mano</h2>
+  <p id="crono" class="linea">0,0 s</p>
+  <div class="botones"><button type="button" id="crono-b">Empezar</button><button type="button" id="crono-0">A cero</button></div>
+</main>
+<div id="escena" aria-hidden="true"></div>
+<div id="capa">
+  <p id="aviso" class="aviso" role="status"><span id="aviso-txt"></span></p>
+  <div class="barra"><p id="cuadros" class="linea"></p><div class="botones"><button type="button" id="salir">Salir</button></div></div>
+</div>
+</body>
+</html>
