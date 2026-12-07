@@ -5,6 +5,7 @@
  *   POST /preguntar  pregunta del visitante → respuesta en vivo (NDJSON)
  *   GET  /salud      estado simple, sin cifras de gasto
  *   POST /mcp        esqueleto documentado (501)
+ *   GET  /tm/buses   buses troncales y duales de TransMilenio de hace unos 2 min, binario (src/buses.ts)
  *
  * Disparador programado (cada 10 min): lanza la cosecha de datos vivos en GitHub
  * Actions (src/cosecha.ts). Solo usa GITHUB_TOKEN_COSECHA, nada del asistente.
@@ -14,6 +15,7 @@
  *   Turnstile → límite por visitante → reserva en el tope mensual → modelo.
  */
 import { responderEnVivo } from "./asistente";
+import { responderBuses } from "./buses";
 import { cosechar } from "./cosecha";
 import { leerConfig, MODELO, VENTANA_LIMITE_MS } from "./config";
 import { cotaReserva, usdAMicro } from "./costo";
@@ -27,6 +29,7 @@ import { verificarTurnstile } from "./turnstile";
 
 export { ContadorGasto } from "./presupuesto";
 export { LimiteVisitante } from "./limite";
+export { BusesVivo } from "./buses";
 
 async function preguntar(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const config = leerConfig(env);
@@ -93,6 +96,8 @@ export default {
         case "/salud":
           if (request.method !== "GET") return error("metodo", 405, { allow: "GET" });
           return json({ ok: true, activo: config.activo }, 200, cabecerasCors(origenPermitido(request, config.origenes)));
+        case "/tm/buses":
+          return await responderBuses(request, env, config.origenes);
         case "/mcp": {
           const origen = origenPermitido(request, config.origenes);
           return manejarMcp(cabecerasCors(origen));

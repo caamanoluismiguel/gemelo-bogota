@@ -11,6 +11,7 @@ Licencia AGPL-3.0, como el resto del repositorio.
 | `/preguntar` | POST | La respuesta en vivo, una línea JSON por trozo (NDJSON) |
 | `/salud` | GET | `{"ok":true,"activo":true}`, sin cifras de gasto |
 | `/mcp` | POST | 501 por ahora. Es un esqueleto documentado en `src/mcp.ts` |
+| `/tm/buses` | GET | Buses troncales y duales de TransMilenio de hace unos 2 min, binario (ver abajo) |
 
 Cuerpo de `/preguntar`:
 
@@ -130,3 +131,16 @@ Para apagar el asistente sin desplegar código: cambiar `ASISTENTE_ACTIVO` en el
 | `src/prompt.ts` | Instrucciones fijas del asistente |
 | `src/mcp.ts` | Esqueleto del servidor MCP |
 | `test/worker.test.ts` | Pruebas |
+
+## Buses de TransMilenio (`GET /tm/buses`)
+
+Código en `src/buses.ts`, `src/gtfsrt.ts` y `src/formas.ts`; pruebas en `test/buses.test.ts`.
+
+* **Un solo Durable Object** (`BusesVivo`, nombre `bogota`) le pide `https://gtfs.transmilenio.gov.co/positions.pb` a TransMilenio, como mucho una vez por minuto para todo el mundo. Mientras alguien haya pedido buses en los últimos 10 min, una alarma lo despierta cada 60 s; si nadie pidió, la alarma no se vuelve a programar y el objeto se duerme. Así no gasta duración de Durable Objects (el tope gratis se comparte con el asistente) cuando nadie mira.
+* **Recorridos:** el objeto baja `tm-shapes.json` y `tm-shapes-<version>.bin` de la primera base de `BASES_TM` que responda (repo vivo, luego la copia del sitio), comprueba el sha256 y los guarda en memoria 6 h. Son los mismos archivos que baja el visor; la respuesta lleva la versión, así los dos usan la misma geometría. Se eligió bajarlos y no empacarlos en el Worker para no tener que desplegar cada vez que cambia el GTFS (lo genera `pipelines/tm-buses/tm_shapes.py`).
+* **Cada foto:** decodifica (lector propio, sin dependencias), deja solo rutas troncales y duales, descarta posiciones con más de 300 s, fuera de Bogotá o a más de 50 m de su forma, pega cada bus a su forma y lo empareja con su foto anterior. Reglas (panel/transmilenio/07): marca de tiempo de cada bus, no se empareja si el hueco pasa de 95 s, nunca se extrapola, un salto hacia atrás de más de 30 m o a más de 80 km/h no se anima. Si el encabezado no cambió, no rehace nada.
+* **Privacidad:** `vehicle.id` vive solo en la memoria del objeto para emparejar y se olvida en la foto siguiente; placa, etiqueta, `trip_id` e id de la entidad ni se leen. Nada va a almacenamiento (el objeto solo guarda su alarma) ni a la respuesta, que nombra cada bus por el índice de su ruta.
+* **Fuente caída:** sirve el último dato con `x-tm-fuente: falla` (el visor muestra la edad, deja los buses quietos a los 3 min y apaga la capa a los 10). Sin ningún dato: 503 con «Buses no disponibles por ahora.». Un 429 de TransMilenio se respeta: espera `Retry-After` o 2, 4, 8… min, hasta 30.
+* **Respuesta:** binario `TMB1` en columnas (formato en `src/buses.ts`), `Content-Encoding: gzip`, `Cache-Control: max-age=15`, CORS solo para `ORIGENES_PERMITIDOS` (otro origen o sin origen: 403). Cada isolate guarda la respuesta 15 s para no tocar el objeto en cada pedido. Cabeceras expuestas: `x-tm-ahora` (hora del servidor, para que el visor no dependa del reloj del teléfono) y `x-tm-fuente`.
+* **Cifras medidas** (lunes 7 dic, 7:57, hora pico; Node 22 en el Mac): `positions.pb` de 736 KB con 6.361 vehículos, decodificar 3,2 ms, emparejar 0,6 ms, codificar 0,6 ms. 1.457 buses troncales y duales, 1.427 con pareja, 35 con ruta fuera del GTFS. Respuesta 16,1 KB, **7,5 KB gzip**.
+* Las muestras `test/posiciones-muestra-*.pb` son dos fotos reales seguidas, limpiadas con `scripts/limpiar-muestra.mjs`: sin placas, sin códigos de bus (cada id real se cambió por un número de orden) y sin `trip_id`.

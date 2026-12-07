@@ -1,0 +1,419 @@
+/**
+ * Buses troncales y duales de TransMilenio de hace unos 2 minutos (GET /tm/buses).
+ *
+ * Un solo Durable Object (BusesVivo, nombre «bogota») es el único que le pide
+ * positions.pb a TransMilenio: como mucho una vez por minuto para todo el mundo. Mientras
+ * alguien haya pedido buses en los últimos 10 min, una alarma lo despierta cada 60 s; si
+ * nadie pidió, deja de sondear y se duerme (ahorra duración, que se comparte con el asistente).
+ *
+ * Por cada foto: decodifica, deja solo rutas troncales y duales, pega cada bus a la forma de
+ * su ruta (el mismo binario que baja el visor) y lo empareja con su foto anterior para dar un
+ * par (metro antes, metro ahora, hora antes, hora ahora) con la marca de tiempo DE CADA BUS.
+ * Reglas del científico (panel/transmilenio/07): no se empareja si entre las dos marcas del
+ * bus pasan más de 95 s, nunca se extrapola, un salto hacia atrás de más de 30 m o a más de
+ * 80 km/h no se anima. El bus queda quieto en su última posición medida.
+ *
+ * Privacidad: vehicle.id vive solo en la memoria del objeto para emparejar y se descarta con
+ * la foto siguiente. La placa ni se lee. Nada de esto va a almacenamiento ni a la respuesta:
+ * la respuesta nombra cada bus por el índice de su ruta.
+ */
+import { DurableObject } from "cloudflare:workers";
+import { cabecerasCors, origenPermitido } from "./cors";
+import { leerFormas, proyectar, type Formas } from "./formas";
+import { decodificarPosiciones, type Feed } from "./gtfsrt";
+import { error } from "./respuestas";
+
+export const FUENTE_POSICIONES = "https://gtfs.transmilenio.gov.co/positions.pb";
+const AGENTE = "Bogotwin/1 (+https://github.com/caamanoluismiguel/gemelo-bogota)";
+
+export const REGLAS = {
+  huecoMaxS: 95,
+  atrasMaxM: 30,
+  velMaxMS: 80 / 3.6,
+  edadMaxS: 300,
+  distMaxM: 50,
+  adelantoMaxS: 60,
+  caja: { latMin: 4.4, latMax: 4.9, lonMin: -74.3, lonMax: -73.95 },
+} as const;
+
+export const CADA_MS = 60_000;
+export const SIN_PEDIDOS_MS = 10 * 60_000;
+const FORMAS_VIGENCIA_MS = 6 * 3600_000;
+const FORMAS_REINTENTO_MS = 5 * 60_000;
+const MAX_BYTES_FUENTE = 8 * 1024 * 1024;
+const ESPERA_429_MIN_MS = 120_000;
+const ESPERA_429_MAX_MS = 30 * 60_000;
+/** Cuánto guarda cada isolate la última respuesta antes de volver a preguntarle al objeto. */
+const CACHE_ISOLATE_MS = 15_000;
+
+// ── Lógica pura (probada en test/buses.test.ts) ──
+
+export interface Estado {
+  ruta: number;
+  m0: number;
+  t0: number;
+  m1: number;
+  t1: number;
+  /** Quieto porque su última posición nueva llegó más de 95 s después de la anterior. */
+  hueco: boolean;
+}
+
+export interface Emparejado {
+  estados: Map<string, Estado>;
+  /** Sin id de vehículo: se muestran quietos, no se pueden emparejar. */
+  sueltos: Estado[];
+  sinRuta: number;
+  descartados: number;
+}
+
+const enCaja = (lat: number, lon: number): boolean =>
+  lat > REGLAS.caja.latMin && lat < REGLAS.caja.latMax && lon > REGLAS.caja.lonMin && lon < REGLAS.caja.lonMax;
+
+/**
+ * Pega cada bus troncal o dual a su forma y lo empareja con su estado anterior.
+ * `otras` son las demás rutas del GTFS (zonal, alimentador): se ignoran sin contarlas.
+ * Una ruta que no está en ninguna de las dos listas cuenta como «sin ruta».
+ */
+export function emparejar(feed: Feed, f: Formas, otras: Set<string>, previo: Map<string, Estado>): Emparejado {
+  const estados = new Map<string, Estado>();
+  const sueltos: Estado[] = [];
+  let sinRuta = 0;
+  let descartados = 0;
+  // Si un id viene dos veces, vale la marca más nueva.
+  const ultimos = new Map<string, Feed["vehiculos"][number]>();
+  const sinId: Feed["vehiculos"] = [];
+  for (const v of feed.vehiculos) {
+    const ri = f.porRuta.get(v.ruta);
+    if (ri === undefined) {
+      if (!otras.has(v.ruta)) sinRuta++;
+      continue;
+    }
+    if (!v.id) {
+      sinId.push(v);
+      continue;
+    }
+    const a = ultimos.get(v.id);
+    if (!a || v.ts > a.ts) ultimos.set(v.id, v);
+  }
+  const ajustar = (v: Feed["vehiculos"][number]): { ruta: number; m: number; ts: number } | null => {
+    if (!Number.isFinite(v.lat) || !Number.isFinite(v.lon) || !enCaja(v.lat, v.lon)) return null;
+    if (!v.ts || feed.hora - v.ts > REGLAS.edadMaxS || v.ts - feed.hora > REGLAS.adelantoMaxS) return null;
+    const ruta = f.porRuta.get(v.ruta)!;
+    const p = proyectar(f.formas[f.rutas[ruta]!.forma]!, v.lon, v.lat);
+    if (p.d > REGLAS.distMaxM) return null;
+    const m = Math.round(p.m);
+    if (m < 0 || m > 65535) return null;
+    return { ruta, m, ts: Math.min(v.ts, feed.hora) };
+  };
+  for (const v of sinId) {
+    const a = ajustar(v);
+    if (!a) descartados++;
+    else sueltos.push({ ruta: a.ruta, m0: a.m, t0: a.ts, m1: a.m, t1: a.ts, hueco: false });
+  }
+  for (const [id, v] of ultimos) {
+    const a = ajustar(v);
+    if (!a) {
+      descartados++;
+      continue;
+    }
+    const p = previo.get(id);
+    const quieto: Estado = { ruta: a.ruta, m0: a.m, t0: a.ts, m1: a.m, t1: a.ts, hueco: false };
+    if (!p || p.ruta !== a.ruta) {
+      estados.set(id, quieto);
+    } else if (a.ts <= p.t1) {
+      // Sin marca nueva del bus (o una vieja que llega tarde): sigue el par de antes.
+      estados.set(id, p);
+    } else if (a.ts - p.t1 > REGLAS.huecoMaxS) {
+      estados.set(id, { ...quieto, hueco: true });
+    } else if (a.m < p.m1 - REGLAS.atrasMaxM) {
+      estados.set(id, quieto);
+    } else {
+      const m0 = Math.min(p.m1, a.m);
+      const vel = (a.m - m0) / (a.ts - p.t1);
+      estados.set(id, vel > REGLAS.velMaxMS ? quieto : { ruta: a.ruta, m0, t0: p.t1, m1: a.m, t1: a.ts, hueco: false });
+    }
+  }
+  return { estados, sueltos, sinRuta, descartados };
+}
+
+/**
+ * Respuesta binaria, little-endian, en columnas (comprime mejor):
+ *   0  «TMB1»
+ *   4  u32 hora del encabezado del feed (s)
+ *   8  u32 hora del encabezado anterior (s, 0 si no hay)
+ *   12 8 B versión de las formas (ASCII)
+ *   20 u16 n buses
+ *   22 u16 buses con ruta que no está en el GTFS publicado («sin_ruta»)
+ *   24 u16 buses troncales o duales descartados (viejos, fuera de Bogotá o lejos de su forma)
+ *   26 6 B reservado (ceros)
+ *   32 n×u16 ruta (índice en la lista de rutas del binario de formas); van en orden de ruta y de m1
+ *      n×u16 m1 como diferencia con el bus anterior de la misma ruta (el primero, tal cual)
+ *      n×u16 m1 − m0 (cuánto avanzó; 0 = quieto)
+ *      n×u16 e1, segundos de la marca del bus antes de la hora del encabezado
+ *      n×u16 e0 − e1 (cuánto duró el par; 0 = quieto)
+ *      n×u8  banderas: 1 dual, 2 quieto por hueco de más de 95 s
+ *   Las diferencias son números chicos y repetidos: así comprime mejor que con los valores sueltos.
+ */
+export interface Cabecera {
+  hora: number;
+  horaPrevia: number;
+  version: string;
+  sinRuta: number;
+  descartados: number;
+}
+
+export const CAB_BYTES = 32;
+
+export function codificar(c: Cabecera, buses: Estado[], esDual: (ruta: number) => boolean): Uint8Array {
+  const lista = [...buses].sort((a, b) => a.ruta - b.ruta || a.m1 - b.m1);
+  const n = Math.min(lista.length, 65535);
+  const out = new Uint8Array(CAB_BYTES + n * 11);
+  const dv = new DataView(out.buffer);
+  out.set([0x54, 0x4d, 0x42, 0x31], 0);
+  dv.setUint32(4, c.hora >>> 0, true);
+  dv.setUint32(8, c.horaPrevia >>> 0, true);
+  for (let i = 0; i < 8; i++) out[12 + i] = (c.version.charCodeAt(i) || 0x30) & 0x7f;
+  dv.setUint16(20, n, true);
+  dv.setUint16(22, Math.min(c.sinRuta, 65535), true);
+  dv.setUint16(24, Math.min(c.descartados, 65535), true);
+  const e = (t: number): number => Math.max(0, Math.min(65535, c.hora - t));
+  for (let i = 0; i < n; i++) {
+    const b = lista[i]!;
+    const antes = i > 0 && lista[i - 1]!.ruta === b.ruta ? lista[i - 1]!.m1 : 0;
+    dv.setUint16(CAB_BYTES + 2 * i, b.ruta, true);
+    dv.setUint16(CAB_BYTES + 2 * n + 2 * i, b.m1 - antes, true);
+    dv.setUint16(CAB_BYTES + 4 * n + 2 * i, b.m1 - b.m0, true);
+    dv.setUint16(CAB_BYTES + 6 * n + 2 * i, e(b.t1), true);
+    dv.setUint16(CAB_BYTES + 8 * n + 2 * i, e(b.t0) - e(b.t1), true);
+    out[CAB_BYTES + 10 * n + i] = (esDual(b.ruta) ? 1 : 0) | (b.hueco ? 2 : 0);
+  }
+  return out;
+}
+
+export interface BusLeido {
+  ruta: number;
+  m0: number;
+  m1: number;
+  t0: number;
+  t1: number;
+  banderas: number;
+}
+
+/** Lo inverso de codificar (para pruebas; el visor tiene su propia copia en buses-vivo.js). */
+export function decodificar(buf: Uint8Array): Cabecera & { buses: BusLeido[] } {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (String.fromCharCode(buf[0]!, buf[1]!, buf[2]!, buf[3]!) !== "TMB1") throw new Error("no es TMB1");
+  const hora = dv.getUint32(4, true);
+  const n = dv.getUint16(20, true);
+  if (buf.length !== CAB_BYTES + 11 * n) throw new Error("largo");
+  const buses: BusLeido[] = [];
+  for (let i = 0; i < n; i++) {
+    const ruta = dv.getUint16(CAB_BYTES + 2 * i, true);
+    const antes = i > 0 && buses[i - 1]!.ruta === ruta ? buses[i - 1]!.m1 : 0;
+    const m1 = antes + dv.getUint16(CAB_BYTES + 2 * n + 2 * i, true);
+    const e1 = dv.getUint16(CAB_BYTES + 6 * n + 2 * i, true);
+    buses.push({
+      ruta,
+      m0: m1 - dv.getUint16(CAB_BYTES + 4 * n + 2 * i, true),
+      m1,
+      t0: hora - e1 - dv.getUint16(CAB_BYTES + 8 * n + 2 * i, true),
+      t1: hora - e1,
+      banderas: buf[CAB_BYTES + 10 * n + i]!,
+    });
+  }
+  return {
+    hora,
+    horaPrevia: dv.getUint32(8, true),
+    version: String.fromCharCode(...buf.subarray(12, 20)),
+    sinRuta: dv.getUint16(22, true),
+    descartados: dv.getUint16(24, true),
+    buses,
+  };
+}
+
+async function gzip(b: Uint8Array): Promise<Uint8Array> {
+  const s = new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+async function sha256hex(b: Uint8Array): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", b);
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+export function esperaTras429(retryAfter: string | null, anterior: number): number {
+  const s = Number(retryAfter);
+  const pedida = Number.isFinite(s) && s > 0 ? s * 1000 : 0;
+  const doble = anterior ? anterior * 2 : ESPERA_429_MIN_MS;
+  return Math.min(ESPERA_429_MAX_MS, Math.max(ESPERA_429_MIN_MS, pedida, doble));
+}
+
+// ── Durable Object ──
+
+export interface Paquete {
+  cuerpo: Uint8Array;
+  gz: Uint8Array;
+  /** Hora del encabezado del feed, en segundos. */
+  hora: number;
+  /** «ok» si el último intento contra la fuente salió bien; «falla» si no. */
+  fuente: "ok" | "falla";
+}
+
+export class BusesVivo extends DurableObject<Env> {
+  private formas: Formas | null = null;
+  private version = "";
+  private otras = new Set<string>();
+  private formasEn = 0;
+  private formasIntento = 0;
+  private estados = new Map<string, Estado>();
+  private ultimo: { cuerpo: Uint8Array; gz: Uint8Array; hora: number } | null = null;
+  private ultimoPedido = 0;
+  private ultimoIntento = 0;
+  private esperaHasta = 0;
+  private espera = 0;
+  private falla = false;
+  private alarmaPuesta = false;
+  private enCurso: Promise<void> | null = null;
+
+  async buses(): Promise<Paquete | null> {
+    const ahora = Date.now();
+    this.ultimoPedido = ahora;
+    if (!this.alarmaPuesta) {
+      await this.ctx.storage.setAlarm(ahora + CADA_MS);
+      this.alarmaPuesta = true;
+    }
+    if (!this.ultimo || ahora - this.ultimoIntento >= CADA_MS - 5000) await this.refrescar();
+    const u = this.ultimo;
+    return u ? { cuerpo: u.cuerpo, gz: u.gz, hora: u.hora, fuente: this.falla ? "falla" : "ok" } : null;
+  }
+
+  override async alarm(): Promise<void> {
+    this.alarmaPuesta = false;
+    // Nadie pidió buses en 10 min: no se vuelve a programar y el objeto se duerme.
+    if (Date.now() - this.ultimoPedido > SIN_PEDIDOS_MS) return;
+    await this.refrescar();
+    await this.ctx.storage.setAlarm(Date.now() + CADA_MS);
+    this.alarmaPuesta = true;
+  }
+
+  private refrescar(): Promise<void> {
+    if (!this.enCurso) this.enCurso = this.refrescarYa().finally(() => (this.enCurso = null));
+    return this.enCurso;
+  }
+
+  private async refrescarYa(): Promise<void> {
+    const ahora = Date.now();
+    if (ahora < this.esperaHasta) return;
+    this.ultimoIntento = ahora;
+    try {
+      await this.asegurarFormas(ahora);
+      const r = await fetch(FUENTE_POSICIONES, {
+        headers: { "user-agent": AGENTE, accept: "application/x-protobuf, application/octet-stream" },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (r.status === 429) {
+        this.espera = esperaTras429(r.headers.get("retry-after"), this.espera);
+        this.esperaHasta = ahora + this.espera;
+        this.falla = true;
+        console.warn(JSON.stringify({ evento: "tm_429", espera_s: Math.round(this.espera / 1000) }));
+        return;
+      }
+      if (!r.ok) throw new Error("estado " + r.status);
+      if (Number(r.headers.get("content-length") ?? 0) > MAX_BYTES_FUENTE) throw new Error("muy grande");
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (buf.length > MAX_BYTES_FUENTE) throw new Error("muy grande");
+      const feed = decodificarPosiciones(buf);
+      this.espera = 0;
+      this.falla = false;
+      // Encabezado igual: la fuente no avanzó; no se rehacen los pares.
+      if (this.ultimo && feed.hora === this.ultimo.hora) return;
+      if (this.ultimo && feed.hora < this.ultimo.hora) return;
+      const f = this.formas!;
+      const r2 = emparejar(feed, f, this.otras, this.estados);
+      this.estados = r2.estados;
+      if (r2.sinRuta > 50 && ahora - this.formasEn > 30 * 60_000) this.formasEn = 0;
+      const cuerpo = codificar(
+        { hora: feed.hora, horaPrevia: this.ultimo?.hora ?? 0, version: this.version, sinRuta: r2.sinRuta, descartados: r2.descartados },
+        [...r2.estados.values(), ...r2.sueltos],
+        (ri) => f.formas[f.rutas[ri]!.forma]!.tipo === 2,
+      );
+      this.ultimo = { cuerpo, gz: await gzip(cuerpo), hora: feed.hora };
+    } catch (e) {
+      this.falla = true;
+      console.warn(JSON.stringify({ evento: "tm_falla", tipo: (e as Error)?.name ?? "desconocido", msg: String((e as Error)?.message ?? "").slice(0, 80) }));
+    }
+  }
+
+  /** Baja el índice y el binario de formas de la primera base que responda. */
+  private async asegurarFormas(ahora: number): Promise<void> {
+    if (this.formas && ahora - this.formasEn < FORMAS_VIGENCIA_MS) return;
+    if (this.formas && ahora - this.formasIntento < FORMAS_REINTENTO_MS) return;
+    this.formasIntento = ahora;
+    const bases = (this.env.BASES_TM ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const base of bases) {
+      try {
+        const ri = await fetch(base + "tm-shapes.json", { headers: { "user-agent": AGENTE }, signal: AbortSignal.timeout(10_000) });
+        if (!ri.ok) continue;
+        const idx = (await ri.json()) as { version?: string; archivo?: string; sha256?: string; otras_rutas?: string[] };
+        if (!idx.version || !/^[0-9a-f]{8}$/.test(idx.version) || !idx.sha256) continue;
+        this.otras = new Set(Array.isArray(idx.otras_rutas) ? idx.otras_rutas.map(String) : []);
+        if (idx.version === this.version && this.formas) {
+          this.formasEn = ahora;
+          return;
+        }
+        const rb = await fetch(`${base}tm-shapes-${idx.version}.bin`, { headers: { "user-agent": AGENTE }, signal: AbortSignal.timeout(10_000) });
+        if (!rb.ok) continue;
+        const bin = new Uint8Array(await rb.arrayBuffer());
+        if ((await sha256hex(bin)) !== idx.sha256) continue;
+        this.formas = leerFormas(bin);
+        this.version = idx.version;
+        this.formasEn = ahora;
+        // Con formas nuevas los metros de antes ya no valen: se empieza sin pares.
+        this.estados.clear();
+        return;
+      } catch {
+        /* sigue con la otra base */
+      }
+    }
+    if (!this.formas) throw new Error("sin formas");
+  }
+}
+
+// ── Ruta del Worker ──
+
+let cacheIsolate: { vence: number; p: Paquete } | null = null;
+
+/** Solo para pruebas: olvida la respuesta guardada en este isolate. */
+export function olvidarCache(): void {
+  cacheIsolate = null;
+}
+
+export async function responderBuses(request: Request, env: Env, origenes: string[]): Promise<Response> {
+  const origen = origenPermitido(request, origenes);
+  const cors = cabecerasCors(origen);
+  if (!origen) return error("origen", 403, cors);
+  if (request.method !== "GET") return error("metodo", 405, { allow: "GET, OPTIONS" });
+  const ahora = Date.now();
+  let p = cacheIsolate && ahora < cacheIsolate.vence ? cacheIsolate.p : null;
+  if (!p) {
+    p = await env.BUSES_VIVO.getByName("bogota").buses();
+    if (p) cacheIsolate = { vence: ahora + CACHE_ISOLATE_MS, p };
+  }
+  if (!p) return error("tmNoDisponible", 503, cors);
+  const h = new Headers(cors);
+  h.set("content-type", "application/octet-stream");
+  h.set("cache-control", "public, max-age=15");
+  h.set("x-content-type-options", "nosniff");
+  h.set("x-tm-ahora", String(Math.floor(ahora / 1000)));
+  h.set("x-tm-fuente", p.fuente);
+  h.set("access-control-expose-headers", "x-tm-ahora, x-tm-fuente");
+  h.append("vary", "Accept-Encoding");
+  if (/\bgzip\b/.test(request.headers.get("accept-encoding") ?? "")) {
+    h.set("content-encoding", "gzip");
+    return new Response(p.gz, { status: 200, headers: h, encodeBody: "manual" });
+  }
+  return new Response(p.cuerpo, { status: 200, headers: h });
+}

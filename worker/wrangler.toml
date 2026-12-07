@@ -41,6 +41,10 @@ MAX_TOKENS = "3000"
 ESFUERZO = "medium"
 # «si» para atender; cualquier otro valor apaga el asistente sin desplegar código.
 ASISTENTE_ACTIVO = "si"
+# Buses de TransMilenio (src/buses.ts): dónde están los recorridos simplificados, en orden de
+# preferencia. Primero el repo vivo (se renueva con el GTFS de cada día), luego la copia del sitio.
+# Cada base debe servir tm-shapes.json y tm-shapes-<version>.bin; el visor busca en las mismas.
+BASES_TM = "https://caamanoluismiguel.github.io/gemelo-bogota-vivo/tm/,https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/"
 
 [[durable_objects.bindings]]
 name = "CONTADOR_GASTO"
@@ -50,6 +54,16 @@ class_name = "ContadorGasto"
 name = "LIMITE_VISITANTE"
 class_name = "LimiteVisitante"
 
+[[durable_objects.bindings]]
+name = "BUSES_VIVO"
+class_name = "BusesVivo"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ContadorGasto", "LimiteVisitante"]
+
+# BusesVivo: un solo objeto que sondea TransMilenio cada 60 s mientras alguien mira.
+# No guarda nada en almacenamiento (solo su alarma); todo vive en memoria.
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["BusesVivo"]

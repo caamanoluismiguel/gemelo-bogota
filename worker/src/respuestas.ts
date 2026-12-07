@@ -14,6 +14,7 @@ export const MENSAJES = {
   noDisponible: "El asistente no está disponible en este momento.",
   error: "Algo falló al responder. Inténtalo de nuevo en unos minutos.",
   rechazo: "El asistente no puede responder esa pregunta. Prueba con otra sobre los datos de Bogotá.",
+  tmNoDisponible: "Buses no disponibles por ahora.",
 } as const;
 
 export type ClaveMensaje = keyof typeof MENSAJES;
