@@ -25,6 +25,7 @@ for f in "${archivos[@]}"; do
   a="$tmp/m.usda"
   grep -q 'metersPerUnit = 1$' "$a" && grep -q 'upAxis = "Y"' "$a"; res $? "$n: metersPerUnit = 1 y upAxis = Y"
   grep -q 'customLayerData' "$a" && grep -q 'Catastro Bogotá (UAECD)' "$a" && grep -q 'IDECA' "$a" && grep -q 'CC BY 4.0' "$a"; res $? "$n: créditos de Catastro e IDECA (CC BY 4.0) en customLayerData"
+  grep -q 'produced using Copernicus WorldDEM-30' "$a" && grep -q 'do not incur any liability' "$a"; res $? "$n: aviso y exención de Copernicus en customLayerData"
   ! grep -q 'doubleSided = 1' "$a"; res $? "$n: ninguna malla con doubleSided = 1"
   mallas=$(grep -c 'def Mesh' "$a"); sinSub=$(grep -c 'subdivisionScheme = "none"' "$a")
   [ "$mallas" -gt 0 ] && [ "$mallas" = "$sinSub" ]; res $? "$n: subdivisionScheme = none en las $mallas mallas" "$sinSub de $mallas"

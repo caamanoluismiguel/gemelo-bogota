@@ -102,6 +102,7 @@ revisar('9. las frases clave de la síntesis están tal cual', ['Abrir la cámar
 const avisoVisor = (leer('site/index.html').match(/<p class="nota">(Proyecto independiente\.[^<]+)<\/p>/) || [])[1];
 revisar('9. el aviso de independencia es el mismo del visor, sin cambios', !!avisoVisor && htmlAr.includes(avisoVisor));
 revisar('9. créditos CC BY de Catastro e IDECA en la página', /Catastro Bogotá \(UAECD\)/.test(htmlAr) && /IDECA, SDP y UAECD/.test(htmlAr) && /CC BY 4\.0/.test(htmlAr));
+revisar('9. aviso y exención de Copernicus DEM GLO-30 en la página (la sombra de los cerros los usa)', /produced using Copernicus WorldDEM-30/.test(htmlAr) && /do not incur any liability/.test(htmlAr));
 
 // ── Zonas de la página = zonas.json (una sola fuente) ─────────────────────
 {
@@ -246,6 +247,7 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
     revisar(`6. ${z.id}: cero mallas de OSM y de TransMilenio`, fuentes.every(([, f]) => !/osm|openstreetmap|odbl|transmilenio|by-sa/i.test(f)), JSON.stringify(cuenta));
     const cr = g.json.asset.copyright || '';
     revisar(`6. ${z.id}: asset.copyright nombra a Catastro Bogotá (UAECD), IDECA, SDP y CC BY 4.0`, ['Catastro Bogotá (UAECD)', 'IDECA', 'SDP', 'CC BY 4.0'].every((x) => cr.includes(x)), cr);
+    revisar(`6. ${z.id}: asset.copyright lleva el aviso de Copernicus (relieve de la sombra de los cerros)`, cr.includes('produced using Copernicus WorldDEM-30'), cr);
     const atlas = JSON.parse(fs.readFileSync(path.join(AR, 'trabajo', z.id, 'atlas.json'), 'utf8'));
     revisar(`6. ${z.id}: el rótulo de procedencia.json es el que se dibujó`, pzU.every((u) => u.rotulo === atlas[`atlas-${u.momento}.jpg`].rotulo_dibujado.join(' · '))
       && pz.rotulo_vivo === atlas['atlas-vivo.jpg'].rotulo_dibujado.join(' · ') && pzU.every((u) => /Catastro Bogotá \(UAECD\)/.test(u.rotulo) && /independiente/.test(u.rotulo)));

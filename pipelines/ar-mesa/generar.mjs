@@ -62,8 +62,12 @@ const COLORES = {
   // site/comun.js TECHO_COLOR: color mediano de techo medido en la foto 2025 (campo «techo» de z12 a z15)
   techo: ['#494549', '#5c5658', '#6f6a6b', '#858082', '#a19b9e', '#bebabd', '#6d4c4d', '#916a67', '#914954', '#466191', '#6e7f9b'],
 };
-const CREDITOS = 'Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). Licencia CC BY 4.0. Hitos: Bogotwin con la huella de Catastro, CC BY 4.0. Alturas a 3 m por piso, una aproximación. Bogotwin es un gemelo digital abierto e independiente: no es de la Alcaldía de Bogotá ni de sus entidades.';
-const COPYRIGHT = 'Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Modelo: Bogotwin (independiente), CC BY 4.0';
+const CREDITOS = 'Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). Licencia CC BY 4.0. Sombra de los cerros: horizonte de Bogotwin con el MDT 2025 y, fuera del Distrito, Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. El programa Copernicus no respalda Bogotwin. Hitos: Bogotwin con la huella de Catastro, CC BY 4.0. Alturas a 3 m por piso, una aproximación. Bogotwin es un gemelo digital abierto e independiente: no es de la Alcaldía de Bogotá ni de sus entidades.';
+const COPYRIGHT = 'Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Modelo: Bogotwin (independiente), CC BY 4.0. Sombra de los cerros: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved';
+// La rejilla de horizonte mezcla el MDT 2025 (CC BY 4.0) con Copernicus DEM GLO-30 fuera del Distrito
+// (mapa-base/terreno/PROCEDENCIA.md, «Licencia de los productos»): la sombra horneada y el campo de
+// cerros que va en el GLB llevan también el aviso y la exención de Copernicus.
+const LICENCIA = 'CC BY 4.0 (Catastro, IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, la licencia de Copernicus DEM GLO-30';
 
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const shaArchivo = (p) => {
@@ -630,7 +634,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const t6 = performance.now();
   const glbRuta = path.join(SALIDA, `${zona.id}.glb`);
   const extras = {
-    asset: { creditos: CREDITOS, licencia: 'CC BY 4.0', rotulo: rotulo(null).join(' · '), independencia: 'Bogotwin es un proyecto independiente.' },
+    asset: { creditos: CREDITOS, licencia: LICENCIA, rotulo: rotulo(null).join(' · '), independencia: 'Bogotwin es un proyecto independiente.' },
     escena: {
       zona: zona.id, nombre: zona.nombre, escala: zona.escala, base_m: [zona.Wm * zona.s, zona.Hm * zona.s], tamano_real_m: zona.tamano_m,
       centro_lonlat: zona.centro, caja_lonlat: zona.caja, norte: '-Z', piso_m: PISO_M, falda_m: FALDA_M,
@@ -663,7 +667,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
     const texto = rotulo(m).join(' · ');
     escribirUsda(mallas, (n) => n === 'terreno' ? 'piso' : n === 'muros' ? 'muro' : n.startsWith('hito') ? 'hito' : n, 'textura.jpg', {
       nombre: `${zona.nombre}, ${m.texto}`,
-      capa: { creditos: CREDITOS, licencia: 'CC BY 4.0', rotulo: texto, escala: `1:${zona.escala}`, momento: `${m.fecha} ${m.hora} (hora de Bogotá)`,
+      capa: { creditos: CREDITOS, licencia: LICENCIA, rotulo: texto, escala: `1:${zona.escala}`, momento: `${m.fecha} ${m.hora} (hora de Bogotá)`,
         sombra: 'Sombra del sol horneada en la textura del piso y en los techos; cielo despejado supuesto', generador: 'Bogotwin pipelines/ar-mesa/generar.mjs' },
     }, path.join(dir, 'modelo.usda'));
     const sal = path.join(SALIDA, `${zona.id}-${m.id}.usdz`);
@@ -711,7 +715,7 @@ function campoVivo(zona, consultarEn) {
   const q = new Uint8Array(nd * tam);
   for (let i = 0; i < tam; i++) for (let d = 0; d < nd; d++) q[d * tam + i] = filas[i] ? Math.round((filas[i][d] - lo) / escH) : 255;
   return { nx, ny, paso_m: paso, az, escala: escH, desplazamiento: lo, datos: Buffer.from(q).toString('base64'),
-    nota: 'Ángulo del horizonte (grados) = byte × escala + desplazamiento; 255 = sin dato. Orden: dirección, fila (de norte a sur), columna (de oeste a este). Fuente: horizonte-bogota.hzn.gz publicado (MDT 2025 SDP/UAECD, CC BY 4.0).' };
+    nota: 'Ángulo del horizonte (grados) = byte × escala + desplazamiento; 255 = sin dato. Orden: dirección, fila (de norte a sur), columna (de oeste a este). Fuente: horizonte-bogota.hzn.gz publicado (MDT 2025 SDP/UAECD, CC BY 4.0; fuera del Distrito, Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30).' };
 }
 
 // ── Principal ─────────────────────────────────────────────────────────────

@@ -1,9 +1,9 @@
 {
  "_nota": "Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.",
- "generado": "2026-12-07T14:14:02.018Z",
+ "generado": "2026-12-07T14:25:24.439Z",
  "script": {
   "archivos": {
-   "generar.mjs": "4fde1c18da995613777ba66538a0d52d5db07a3f987ff605fca6078e531a900b",
+   "generar.mjs": "d957364bf71c6f13327d2e74a8b694e80852a05cfc830d0113e39219f4079a05",
    "sombras.mjs": "be25a13dc69c8b9e1e052dfd9cebdf6eec66060fdce23c8bdafca8ad63a5b12a",
    "textura.py": "7b06c133ebf683713af091dae0b5cf053735dd8d1b469138f7bdd9d5d8f5d059",
    "empacar.sh": "7054159ef3a31765ae73b19b9cca2fc25d07bbb0884b628fdfff067cdc20cf5c",
@@ -61,8 +61,8 @@
   "archivo": "site/hitos/catalogo.json",
   "sha256": "f1f8a243c726fdcd1ddebcc20ef6eeaada7d8336e210039fa4c459fc84cce235"
  },
- "creditos": "Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). Licencia CC BY 4.0. Hitos: Bogotwin con la huella de Catastro, CC BY 4.0. Alturas a 3 m por piso, una aproximación. Bogotwin es un gemelo digital abierto e independiente: no es de la Alcaldía de Bogotá ni de sus entidades.",
- "copyright_glb": "Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Modelo: Bogotwin (independiente), CC BY 4.0",
+ "creditos": "Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). Licencia CC BY 4.0. Sombra de los cerros: horizonte de Bogotwin con el MDT 2025 y, fuera del Distrito, Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. El programa Copernicus no respalda Bogotwin. Hitos: Bogotwin con la huella de Catastro, CC BY 4.0. Alturas a 3 m por piso, una aproximación. Bogotwin es un gemelo digital abierto e independiente: no es de la Alcaldía de Bogotá ni de sus entidades.",
+ "copyright_glb": "Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Modelo: Bogotwin (independiente), CC BY 4.0. Sombra de los cerros: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
  "fuera_del_modelo": "OSM (ODbL), TransMilenio (CC BY-SA), árboles, capas de color, ventanas, persona y cielo: no se abren ni se incluyen.",
  "supuestos": [
   "Alto de cada construcción = pisos × 3 m (como el visor).",
@@ -203,8 +203,8 @@
    },
    "glb": {
     "archivo": "centro.glb",
-    "bytes": 2012840,
-    "sha256": "4aad8455178dbf6ce2a4cc76eab57844e33fea6e095a99514df1eb147124e5dc",
+    "bytes": 2014028,
+    "sha256": "81b558902c8ff0ee86bbf3a2f1d29407848b7d80c35f69c419b04c1b63f842c3",
     "textura": {
      "bytes": 917929,
      "px": [
@@ -222,8 +222,8 @@
     {
      "momento": "1221-0700",
      "archivo": "centro-1221-0700.usdz",
-     "bytes": 3574191,
-     "sha256": "fdc2fb39458d349366d2021bf66482df4768a404dd9ff5211783aa421f1e6acd",
+     "bytes": 3574669,
+     "sha256": "916ae2d6394e6e501a3f4cf6f98aa8c21f89f6c6a6199b11b7b56b47b46f7abd",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 3914,
@@ -255,8 +255,8 @@
     {
      "momento": "1221-1200",
      "archivo": "centro-1221-1200.usdz",
-     "bytes": 3758569,
-     "sha256": "df36b7e24612c5d6c78a1da8321d7d749fe732cfd9bc2264c6b2c66445d7baf1",
+     "bytes": 3758917,
+     "sha256": "eb4903c689629bd9f4c97aa06e3dc6c3274f860ed92df8f6bdf7215d30ff22bd",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 876,
@@ -288,8 +288,8 @@
     {
      "momento": "1221-1630",
      "archivo": "centro-1221-1630.usdz",
-     "bytes": 3671979,
-     "sha256": "bb92b0ed5dec9ed11f25b5c871c4070c5bcbf36685201822605f9e6c77ffe358",
+     "bytes": 3672457,
+     "sha256": "9bfbee31d24c3dd8cb4ce72129e00a7577cebee3a39a7745283a9642688815de",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 2425,
@@ -321,8 +321,8 @@
     {
      "momento": "0621-0700",
      "archivo": "centro-0621-0700.usdz",
-     "bytes": 3599914,
-     "sha256": "a786544a8063ba1a2b05ec0d1dae373bd70c5c5ad25aa1ca4a6f1d81fe45968a",
+     "bytes": 3600264,
+     "sha256": "a53e6892b0aad4d307d88c533fd6063a52c7b46e136fc4a3b76db078b52ec8ac",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 3060,
@@ -354,8 +354,8 @@
     {
      "momento": "0621-1200",
      "archivo": "centro-0621-1200.usdz",
-     "bytes": 3765358,
-     "sha256": "97ad23b96663381df91a123ba3f525f183d2412fc8ae939adf89be113cd3e392",
+     "bytes": 3765834,
+     "sha256": "a89ec13ab10e9e7b592f193f4b8bbcf6d7dae8d18ae9a94787a510b3eac76345",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 791,
@@ -387,8 +387,8 @@
     {
      "momento": "0621-1630",
      "archivo": "centro-0621-1630.usdz",
-     "bytes": 3703437,
-     "sha256": "72741a354ea556914f99f7eedc235bff204223f4557fc9f70dffd4c5e6f06760",
+     "bytes": 3703787,
+     "sha256": "5e1b33f09e1d54c62ba818aab6110910af63c681a417db1b18b2722a9fee601f",
      "triangulos": 60181,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 2029,
@@ -420,17 +420,17 @@
    ],
    "rotulo_vivo": "Centro de Bogotá · sol en vivo · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
    "tiempos_ms": {
-    "terreno": 610,
-    "construcciones": 66,
+    "terreno": 555,
+    "construcciones": 65,
     "malla_terreno": 53,
-    "orto": 1833,
-    "sombras": 143,
-    "atlas": 690,
-    "glb": 75,
-    "usdz": 1401,
-    "total": 4923
+    "orto": 1796,
+    "sombras": 142,
+    "atlas": 655,
+    "glb": 70,
+    "usdz": 1349,
+    "total": 4737
    },
-   "memoria_mb": 410,
+   "memoria_mb": 395,
    "cumple_topes": true
   },
   {
@@ -503,8 +503,8 @@
    },
    "glb": {
     "archivo": "chapinero.glb",
-    "bytes": 2230316,
-    "sha256": "7ba0bbf53fb184a19fbd4beecb49e722bd8d78f85545fc8cb47ab0d70d2d78c1",
+    "bytes": 2231500,
+    "sha256": "c1f860a5bab3b67fca0b24d2fdb89f3418223150f6c29123b012c4a9d3c2059c",
     "textura": {
      "bytes": 1138505,
      "px": [
@@ -522,8 +522,8 @@
     {
      "momento": "1221-0700",
      "archivo": "chapinero-1221-0700.usdz",
-     "bytes": 3963714,
-     "sha256": "7febd8c9a489654cd36aeea2aff221b1b8880bcbe23c72310b5bd569e66002cd",
+     "bytes": 3964068,
+     "sha256": "48de917dbae43b697e220287bde59bf31e49f1384aa07859a9770169821d7c66",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 3464,
@@ -555,8 +555,8 @@
     {
      "momento": "1221-1200",
      "archivo": "chapinero-1221-1200.usdz",
-     "bytes": 4161116,
-     "sha256": "25246045c803e204079e62d7c25546c9f0320314c158e1116fb2eba2f054f8c3",
+     "bytes": 4161596,
+     "sha256": "ee1702030bd703bd879fc0b77af551a62a66d35bcf9f09b6646da954f4c58e41",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 1105,
@@ -588,8 +588,8 @@
     {
      "momento": "1221-1630",
      "archivo": "chapinero-1221-1630.usdz",
-     "bytes": 4025585,
-     "sha256": "14ac8723b1fa8923d494ecac3586905a2713f0e9b731726dafeea55458ea76b7",
+     "bytes": 4025939,
+     "sha256": "b28c62ffee26a83d08bda1c266333c091ffadc28edffa5d4ad560fb61be9f97a",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 2166,
@@ -621,8 +621,8 @@
     {
      "momento": "0621-0700",
      "archivo": "chapinero-0621-0700.usdz",
-     "bytes": 4008713,
-     "sha256": "f52279a375862e4c308ed5d6bb514abaa19e340fd6b608bcd6b9168cc3546375",
+     "bytes": 4009195,
+     "sha256": "63824f6c1815b9a07460f47c0814315e0a35290f75a7405056532a5c4fc5fb91",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 2386,
@@ -654,8 +654,8 @@
     {
      "momento": "0621-1200",
      "archivo": "chapinero-0621-1200.usdz",
-     "bytes": 4172369,
-     "sha256": "09e7bf50963930a20229afded2eeab3ca0f7b368aa4aca36641a1978fdc40bcb",
+     "bytes": 4172849,
+     "sha256": "8cdd8895d00ed74a6a27f34fbfce2bfbf794b5a0ff749a5307f54c2191bad3fb",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 871,
@@ -687,8 +687,8 @@
     {
      "momento": "0621-1630",
      "archivo": "chapinero-0621-1630.usdz",
-     "bytes": 4081309,
-     "sha256": "d7fd714ee4c2792fca8b66e527d1e68ad5258d9626db5e426e97d67ce8044702",
+     "bytes": 4081791,
+     "sha256": "a710226ce8dc80235aeffa31d8ac9e2f65bd65d3b701a5e9a8ea7183641de2a6",
      "triangulos": 71036,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 1891,
@@ -720,15 +720,15 @@
    ],
    "rotulo_vivo": "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
    "tiempos_ms": {
-    "terreno": 524,
-    "construcciones": 63,
-    "malla_terreno": 7,
-    "orto": 1288,
-    "sombras": 146,
-    "atlas": 867,
-    "glb": 49,
-    "usdz": 1457,
-    "total": 4436
+    "terreno": 501,
+    "construcciones": 61,
+    "malla_terreno": 6,
+    "orto": 1286,
+    "sombras": 148,
+    "atlas": 864,
+    "glb": 47,
+    "usdz": 1395,
+    "total": 4341
    },
    "memoria_mb": 537,
    "cumple_topes": true
