@@ -2,7 +2,7 @@
   "nota": "Modelos de «Bogotwin en tu mesa». No van a git: se suben como release y pages.yml los baja a ar/modelos/ y los compara con estas huellas. Mientras publicado sea false, pages.yml no publica ar/ ni el botón del visor.",
   "repo": "caamanoluismiguel/gemelo-bogota",
   "release": "ar-mesa-2026-12-07b",
-  "publicado": false,
+  "publicado": true,
   "generado_con": "node pipelines/ar-mesa/generar.mjs (ver procedencia.json)",
   "archivos": {
     "bogota-0621-0700.usdz": {
