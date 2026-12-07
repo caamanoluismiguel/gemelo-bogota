@@ -1,0 +1,290 @@
+'use strict';
+// «Bogotwin en tu mesa» (panel/ar/SINTESIS.md §5, pruebas 1 a 7 y 9). Lee los modelos que deja
+// pipelines/ar-mesa/generar.mjs en pipelines/ar-mesa/salida/ (no van a git). Si no están, las pruebas
+// de los modelos se saltan y lo dicen; las de textos, zonas y código corren siempre.
+// La 8 (service worker) está en sw.prueba.js; la 10 (usdchecker) en ar-mesa-usd.sh; de la 11 a la 17,
+// en ar-mesa-xr.mjs (navegador).
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const { execFileSync } = require('child_process');
+const { revisar, cierre } = require('./util');
+const sol = require('../site/sol.js');
+const horizonte = require('../site/horizonte.js');
+
+const RAIZ = path.join(__dirname, '..');
+const AR = path.join(RAIZ, 'pipelines', 'ar-mesa');
+const SALIDA = path.join(AR, 'salida');
+const leer = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+const ZONAS = JSON.parse(leer('pipelines/ar-mesa/zonas.json'));
+const ANCLA = JSON.parse(leer('mapa-base/teselas-publicadas.json'));
+const RAD = Math.PI / 180;
+
+// ── Lector de GLB con KHR_mesh_quantization (sin dependencias) ────────────
+function leerGlb(ruta) {
+  const b = fs.readFileSync(ruta);
+  if (b.readUInt32LE(0) !== 0x46546c67) throw new Error('no es GLB');
+  let p = 12, json = null, bin = null;
+  while (p < b.length) {
+    const n = b.readUInt32LE(p), t = b.readUInt32LE(p + 4);
+    if (t === 0x4e4f534a) json = JSON.parse(b.subarray(p + 8, p + 8 + n).toString('utf8'));
+    else if (t === 0x004e4942) bin = b.subarray(p + 8, p + 8 + n);
+    p += 8 + n;
+  }
+  const comp = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const lect = { 5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767], 5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 1], 5126: ['readFloatLE', 4, 1] };
+  function accesor(i) {
+    const a = json.accessors[i], v = json.bufferViews[a.bufferView], [fn, tam, maxv] = lect[a.componentType], n = comp[a.type];
+    const paso = v.byteStride || tam * n, ini = (v.byteOffset || 0) + (a.byteOffset || 0), out = new Float64Array(a.count * n);
+    for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) {
+      let x = bin[fn](ini + k * paso + c * tam);
+      if (a.normalized) x = Math.max(x / maxv, -1);
+      out[k * n + c] = x;
+    }
+    return out;
+  }
+  const mat = (nodo) => {
+    if (nodo.matrix) return nodo.matrix;
+    const [tx, ty, tz] = nodo.translation || [0, 0, 0], [sx, sy, sz] = nodo.scale || [1, 1, 1], [x, y, z, w] = nodo.rotation || [0, 0, 0, 1];
+    return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
+      2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+      2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+  };
+  const mallas = {};
+  for (const nodo of json.nodes) {
+    if (nodo.mesh === undefined) continue;
+    const m = mat(nodo), malla = json.meshes[nodo.mesh], pr = malla.primitives[0];
+    const P = accesor(pr.attributes.POSITION), I = accesor(pr.indices);
+    for (let k = 0; k < P.length; k += 3) {
+      const [x, y, z] = [P[k], P[k + 1], P[k + 2]];
+      P[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[k + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[k + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+    }
+    mallas[nodo.name] = { P, I, extras: { nodo: nodo.extras, malla: malla.extras }, escala: nodo.scale || [1, 1, 1], material: json.materials[pr.material], tieneNormal: 'NORMAL' in pr.attributes };
+  }
+  return { json, mallas, bytes: b.length, escena: json.scenes[0].extras || {}, imagenes: json.images || [] };
+}
+function cajaDe(P, filtro) {
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < P.length; k += 3) { if (filtro && !filtro(k)) continue; for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], P[k + c]); mx[c] = Math.max(mx[c], P[k + c]); } }
+  return { mn, mx };
+}
+// Entradas de un zip guardado sin comprimir (como exige USDZ).
+function entradasZip(b) {
+  const out = [];
+  let p = 0;
+  while (p + 30 <= b.length && b.readUInt32LE(p) === 0x04034b50) {
+    const metodo = b.readUInt16LE(p + 8), tam = b.readUInt32LE(p + 18), nl = b.readUInt16LE(p + 26), el = b.readUInt16LE(p + 28);
+    const nombre = b.subarray(p + 30, p + 30 + nl).toString(), ini = p + 30 + nl + el;
+    out.push({ nombre, metodo, tam, ini, datos: b.subarray(ini, ini + tam) });
+    p = ini + tam;
+  }
+  return out;
+}
+
+// ── 9. Textos (corre siempre) ─────────────────────────────────────────────
+// Voseo: formas con tilde final (tenés, mirá, poné) y enclíticos sin tilde (ponela, tocala); \b de JS no sirve con letras con tilde.
+const VOSEO = /(?<!\p{L})(tenés|sabés|podés|querés|mirá|tocá|abrí|movés|girás|poné|hacé|vení|elegí|escaneá|andá|dejás|ponela|tocala|girala|movela|mirala|dejala|vos)(?!\p{L})/iu;
+const textoDe = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+const cadenasJs = (js) => [...js.matchAll(/(['`])((?:(?!\1)[^\\\n]|\\.)*?)\1/g)].map((m) => m[2]).filter((t) => /[a-záéíóúñ]{3,}\s[a-záéíóúñ]{2,}/i.test(t));
+const htmlAr = leer('site/ar/index.html'), jsAr = leer('site/ar/ar.js'), escenaJs = leer('site/ar/escena.js'), zonasJs = leer('site/ar/zonas.js');
+const visibles = [textoDe(htmlAr), ...cadenasJs(jsAr), ...ZONAS.zonas.flatMap((z) => [z.titulo, z.bajada, z.nombre]), ...ZONAS.momentos.map((m) => m.texto)];
+revisar('9. textos de site/ar/: cero rayas (— ni –)', visibles.every((t) => !/[—–]/.test(t)) && !/[—–]/.test(htmlAr));
+const conVoseo = visibles.filter((t) => VOSEO.test(t));
+revisar('9. textos de site/ar/: cero voseo', conVoseo.length === 0, conVoseo.slice(0, 3).join(' | '));
+const puntoDecimal = visibles.filter((t) => /\b\d+\.\d+\s?(cm|mm|m|km|%)\b/.test(t));
+revisar('9. textos de site/ar/: coma decimal', puntoDecimal.length === 0, puntoDecimal.slice(0, 3).join(' | '));
+revisar('9. las frases clave de la síntesis están tal cual', ['Abrir la cámara', 'Verla sin cámara', 'El teléfono te va a pedir la cámara. La imagen se queda en tu teléfono: esta página no la guarda ni la envía.',
+  'Mueve el teléfono despacio sobre la mesa.', '¿Cabe? Toca para ponerla aquí.', 'Gira la maqueta hasta que la flecha N mire al norte.', 'Usar la brújula', 'La giro yo',
+  'Arrastra con un dedo para moverla. Con dos dedos la giras.', 'Correr el día', 'En el iPhone la sombra no cambia una vez abierta. Elige el momento y luego ábrela.',
+  'Quick Look pone su propia luz y una sombra suave debajo. La sombra de los edificios es la del sol a esa hora, ya pintada en la maqueta.',
+  'Escanéalo con tu teléfono para ponerla en tu mesa.', 'Verla aquí', 'Desde aquí no se puede abrir la cámara. Abre esta página en Chrome o en Safari.',
+  'Cada piso se dibuja de 3 m. Es una aproximación, no una medida.', 'cielo despejado supuesto', 'Si no cabe en tu mesa, ponla en el piso.'].every((f) => htmlAr.includes(f) || jsAr.includes(f)));
+const avisoVisor = (leer('site/index.html').match(/<p class="nota">(Proyecto independiente\.[^<]+)<\/p>/) || [])[1];
+revisar('9. el aviso de independencia es el mismo del visor, sin cambios', !!avisoVisor && htmlAr.includes(avisoVisor));
+revisar('9. créditos CC BY de Catastro e IDECA en la página', /Catastro Bogotá \(UAECD\)/.test(htmlAr) && /IDECA, SDP y UAECD/.test(htmlAr) && /CC BY 4\.0/.test(htmlAr));
+
+// ── Zonas de la página = zonas.json (una sola fuente) ─────────────────────
+{
+  const m = /export const ZONAS = (\[[\s\S]*?\]);\nexport const MOMENTOS = (\[[\s\S]*?\]);/.exec(zonasJs);
+  const zj = m && JSON.parse(m[1]), mj = m && JSON.parse(m[2]);
+  revisar('zonas.js de la página sale de zonas.json (ids, títulos, escalas, momentos)', !!zj && zj.length === ZONAS.zonas.length
+    && zj.every((z, i) => z.id === ZONAS.zonas[i].id && z.titulo === ZONAS.zonas[i].titulo && z.escala === ZONAS.zonas[i].escala && z.bajada === ZONAS.zonas[i].bajada)
+    && JSON.stringify(mj) === JSON.stringify(ZONAS.momentos));
+}
+
+// ── CSP de ar/: sin unpkg, sin wasm; el hash cubre el importmap ───────────
+{
+  const csp = (htmlAr.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  const im = (htmlAr.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [])[1];
+  const h = im && require('crypto').createHash('sha256').update(im).digest('base64');
+  revisar('CSP de ar/: sin unpkg ni wasm-unsafe-eval ni unsafe-inline', csp && !/unpkg|wasm-unsafe-eval|unsafe-inline|unsafe-eval/.test(csp), csp);
+  revisar('CSP de ar/: el hash del importmap casa', !!h && csp.includes(`'sha256-${h}'`));
+  revisar('three va copiado en site/ar/vendor (0.187.0, sin modificar)', fs.existsSync(path.join(RAIZ, 'site/ar/vendor/three/three.core.js'))
+    && /REVISION = '187'/.test(leer('site/ar/vendor/three/three.core.js')) && !/meshopt|draco|basis/i.test(fs.readdirSync(path.join(RAIZ, 'site/ar/vendor/three/addons'), { recursive: true }).join()));
+  // presupuesto de la página sin el modelo (gzip)
+  const archivos = ['site/ar/index.html', 'site/ar/ar.css', 'site/ar/ar.js', 'site/ar/escena.js', 'site/ar/zonas.js', 'site/sol.js', 'site/horizonte.js',
+    'site/ar/vendor/three/three.module.js', 'site/ar/vendor/three/three.core.js', 'site/ar/vendor/three/addons/loaders/GLTFLoader.js',
+    'site/ar/vendor/three/addons/utils/BufferGeometryUtils.js', 'site/ar/vendor/three/addons/utils/SkeletonUtils.js', 'site/ar/vendor/three/addons/controls/OrbitControls.js'];
+  const gz = archivos.reduce((a, f) => a + zlib.gzipSync(fs.readFileSync(path.join(RAIZ, f)), { level: 9 }).length, 0);
+  revisar('página ar/ sin el modelo ≤ 500 KB con gzip', gz <= 500 * 1024, `${(gz / 1024).toFixed(0)} KB con gzip, ${archivos.length} archivos`);
+}
+
+// ── 6 (código): el generador no abre nada de OSM ni de TransMilenio ───────
+{
+  const gen = leer('pipelines/ar-mesa/generar.mjs') + leer('pipelines/ar-mesa/sombras.mjs') + leer('pipelines/ar-mesa/textura.py');
+  revisar('6. el generador no nombra archivos de OSM ni de TransMilenio', !/osm-bogota|osm-3d|partes-osm|osm[\w-]*\.(pmtiles|pbf|geojson|json)|transmilenio[\w-]*\.(pmtiles|json|geojson|zip|txt)|gtfs/i.test(gen));
+}
+
+// ── Modelos ───────────────────────────────────────────────────────────────
+const PROC = fs.existsSync(path.join(AR, 'procedencia.json')) ? JSON.parse(fs.readFileSync(path.join(AR, 'procedencia.json'), 'utf8')) : null;
+const faltan = ZONAS.zonas.filter((z) => !fs.existsSync(path.join(SALIDA, `${z.id}.glb`)));
+if (faltan.length || !PROC) {
+  console.log(`SALTA  pruebas de los modelos: faltan ${faltan.map((z) => z.id).join(', ') || 'procedencia.json'} (node pipelines/ar-mesa/generar.mjs los genera; no van a git)`);
+} else {
+  revisar('5. el PMTiles de Catastro usado es el publicado (sha256 de teselas-publicadas.json)', PROC.entradas.catastro.sha256 === ANCLA.archivos['catastro-pisos-bogota.pmtiles'].sha256
+    && PROC.entradas.horizonte.sha256 === ANCLA.archivos['horizonte-bogota.hzn.gz'].sha256 && PROC.entradas.ortoCerros.sha256 === ANCLA.archivos['orto-cerros-bogota.pmtiles'].sha256);
+  revisar('6. procedencia: la fuente del rótulo es OFL y está nombrada', /Open Font License/.test(PROC.entradas.fuente.nota) && /^[0-9a-f]{64}$/.test(PROC.entradas.fuente.sha256));
+  for (const z of ZONAS.zonas) {
+    const pz = PROC.zonas.find((x) => x.zona === z.id);
+    const g = leerGlb(path.join(SALIDA, `${z.id}.glb`));
+    const t = g.mallas.terreno, s = 1 / z.escala;
+    const ct = cajaDe(t.P);
+    // 1. escala
+    const ancho = ct.mx[0] - ct.mn[0], fondo = ct.mx[2] - ct.mn[2];
+    revisar(`1. ${z.id}: la base mide ${(z.base_cm[0] / 100).toFixed(3)} × ${(z.base_cm[1] / 100).toFixed(3)} m ± 1 mm`,
+      Math.abs(ancho - z.base_cm[0] / 100) <= 0.001 && Math.abs(fondo - z.base_cm[1] / 100) <= 0.001, `${ancho.toFixed(4)} × ${fondo.toFixed(4)} m`);
+    // 2. alturas: tres al azar de la muestra
+    const muestra = g.escena.edificios_muestra.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const errs = muestra.map((e) => {
+      const tri = (m, d, n) => { const out = []; const M = g.mallas[m]; for (let q = 3 * d; q < 3 * (d + n); q++) out.push(M.I[q]); return out.map((i) => M.P[3 * i + 1]); };
+      const techoY = Math.max(...tri(e.techo.malla, e.techo.tri_desde, e.techo.tri_n));
+      const sueloY = Math.min(...tri('muros', e.muro.tri_desde, e.muro.tri_n)) + g.escena.falda_m * s;
+      return { id: e.id, pisos: e.pisos, err: Math.abs(techoY - sueloY - e.pisos * 3 * s) * 1000 };
+    });
+    revisar(`2. ${z.id}: tres construcciones al azar miden pisos × 3 m / ${z.escala} ± 0,1 mm`, errs.every((e) => e.err <= 0.1), errs.map((e) => `${e.pisos} pisos: ${e.err.toFixed(3)} mm`).join(', '));
+    if (z.hitos.includes('colpatria')) {
+      const h = g.escena.hitos.find((x) => x.id === 'colpatria'), M = g.mallas['hito-colpatria'];
+      const alto = cajaDe(M.P).mx[1] - h.origenY, esperado = 196 / z.escala;
+      revisar(`2. ${z.id}: la Colpatria mide 196 m / ${z.escala} ± 1 mm`, Math.abs(alto - esperado) <= 0.001, `${(alto * 1000).toFixed(2)} mm (esperado ${(esperado * 1000).toFixed(2)})`);
+    }
+    // 3. centrado, escalas, norte
+    const todo = { mn: [Infinity, Infinity, Infinity], mx: [-Infinity, -Infinity, -Infinity] };
+    for (const m of Object.values(g.mallas)) { const c = cajaDe(m.P); for (let k = 0; k < 3; k++) { todo.mn[k] = Math.min(todo.mn[k], c.mn[k]); todo.mx[k] = Math.max(todo.mx[k], c.mx[k]); } }
+    const cx = (todo.mn[0] + todo.mx[0]) / 2, cz = (todo.mn[2] + todo.mx[2]) / 2;
+    revisar(`3. ${z.id}: centrado en su caja real (< 1 mm), lo más bajo en y = 0, sin escalas negativas, norte en -Z`,
+      Math.abs(cx) < 0.001 && Math.abs(cz) < 0.001 && Math.abs(todo.mn[1]) < 1e-5 && Object.values(g.mallas).every((m) => m.escala.every((v) => v > 0)) && g.escena.norte === '-Z',
+      `centro (${(cx * 1000).toFixed(3)}, ${(cz * 1000).toFixed(3)}) mm, y mín ${todo.mn[1].toExponential(1)}`);
+    // 4. sombra: azimut del vector de sombra contra el sol de horizonte.solNoaa (otra fórmula, otro código)
+    const pzU = pz.usdz;
+    const errAz = ['1221-0700', '1221-1200', '1221-1630'].map((id) => {
+      const u = pzU.find((x) => x.momento === id), m = ZONAS.momentos.find((x) => x.id === id);
+      const [y, mo, d] = m.fecha.split('-').map(Number), [hh, mm] = m.hora.split(':').map(Number);
+      const doy = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 0)) / 864e5);
+      const ref = horizonte.solNoaa(z.centro[1], z.centro[0], doy, hh + mm / 60);
+      const azSombra = (Math.atan2(u.vector_sombra[0], u.vector_sombra[1]) / RAD + 360) % 360;
+      let dif = Math.abs(((azSombra - (ref.azimut + 180)) % 360 + 540) % 360 - 180);
+      return { id, dif };
+    });
+    revisar(`4. ${z.id}: la sombra cae al lado contrario del sol de la NOAA (camino aparte) ± 2° a las 7:00, 12:00 y 16:30`, errAz.every((e) => e.dif <= 2), errAz.map((e) => `${e.id}: ${e.dif.toFixed(2)}°`).join(', '));
+    // 4. máscara de cerros nodo a nodo contra horizonte.js
+    const hzn = horizonte.leer(zlib.gunzipSync(fs.readFileSync(path.join(AR, 'entrada', 'horizonte-bogota.hzn.gz'))));
+    let peor = 0, nodos = 0;
+    for (const id of ['1221-0700', '0621-0700', '1221-1630']) {
+      const sj = JSON.parse(fs.readFileSync(path.join(AR, 'trabajo', z.id, `sombras-${id}.json`), 'utf8')).cerros;
+      const m = ZONAS.momentos.find((x) => x.id === id), p = sol.posicion(new Date(`${m.fecha}T${m.hora}:00-05:00`), z.centro[1], z.centro[0]);
+      const k = 6378137 * RAD, c = Math.cos(z.centro[1] * RAD), [Wm, Hm] = z.tamano_m;
+      for (let j = 0; j < sj.ny; j += 3) for (let i = 0; i < sj.nx; i += 3) {
+        const x = -Wm / 2 + (Wm * i) / (sj.nx - 1), n = Hm / 2 - (Hm * j) / (sj.ny - 1);
+        const q = horizonte.consultar(hzn, z.centro[0] + x / (k * c), z.centro[1] + n / k);
+        const esp = q ? horizonte.sombraEn(horizonte.enAzimut(q.az, q.hz, p.azimut), p.alturaGeometrica) : 0;
+        peor = Math.max(peor, Math.abs(esp - sj.valores[j * sj.nx + i])); nodos++;
+      }
+    }
+    revisar(`4. ${z.id}: la sombra de cerros horneada coincide nodo a nodo con horizonte.js`, peor < 1e-9, `${nodos} nodos, diferencia máxima ${peor}`);
+    if (z.id === 'centro') {
+      const man = pzU.find((u) => u.momento === z.momento_manana);
+      revisar(`4. centro: a las ${ZONAS.momentos.find((m) => m.id === z.momento_manana).hora} del 21 dic una parte de la base queda a la sombra de los cerros (y no toda)`,
+        man.textura.fraccion_sombra_cerros > 0.05 && man.textura.fraccion_sombra_cerros < 0.95, `${(man.textura.fraccion_sombra_cerros * 100).toFixed(1)} % de la base`);
+      // la sombra horneada oscurece el piso al lado de la sombra de la Colpatria a las 4:30 p. m.
+      const h = g.escena.hitos.find((x) => x.id === 'colpatria');
+      const u = pzU.find((x) => x.momento === '1221-1630'), v = u.vector_sombra;
+      const hit = PROC.zonas.find((x) => x.zona === 'centro').hitos.find((x) => x.id === 'colpatria');
+      // Detrás: 60, 90 y 120 m en la dirección de la sombra. Del lado del sol: los tres primeros puntos (30 a 400 m) que la
+      // máscara horneada deja al sol; al lado de la Colpatria hay otras torres y su sombra también cae ahí.
+      const script = `
+from PIL import Image, ImageDraw
+import sys, json
+a=Image.open(sys.argv[1]).convert('L'); b=Image.open(sys.argv[2]).convert('L'); sj=json.load(open(sys.argv[3]))
+W,H=${z.tamano_m[0]},${z.tamano_m[1]}; px=a.width/W; alto=round(a.width*H/W)
+m=Image.new('L',(a.width,alto),0); d=ImageDraw.Draw(m)
+for p in sj['poligonos']:
+  if len(p)>=6: d.polygon(list(zip(p[0::2],p[1::2])),fill=255)
+def ij(x,n): return int((x+W/2)*px), int((H/2-n)*px)
+def lum(im,x,n):
+  i,j=ij(x,n); return sum(im.getpixel((i+di,j+dj)) for di in (-1,0,1) for dj in (-1,0,1))/9
+def alSol(x,n):
+  i,j=ij(x,n); return 0<=i<a.width and 0<=j<alto and all(m.getpixel((i+di,j+dj))==0 for di in (-2,0,2) for dj in (-2,0,2))
+x0,n0=${hit.x},${hit.n}; ve,vn=${v[0]},${v[1]}
+s=[lum(a,x0+ve*t,n0+vn*t)/max(1,lum(b,x0+ve*t,n0+vn*t)) for t in (60,90,120)]
+ts=[t for t in range(30,401,10) if alSol(x0-ve*t,n0-vn*t)][:3]
+c=[lum(a,x0-ve*t,n0-vn*t)/max(1,lum(b,x0-ve*t,n0-vn*t)) for t in ts] or [0]
+print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
+      const salida = execFileSync('python3', ['-c', script, path.join(AR, 'trabajo', 'centro', 'atlas-1221-1630.jpg'), path.join(AR, 'trabajo', 'centro', 'atlas-vivo.jpg'), path.join(AR, 'trabajo', 'centro', 'sombras-1221-1630.json')], { encoding: 'utf8' }).trim().split(' ');
+      const [enSombra, alSol] = salida.slice(0, 2).map(Number);
+      revisar('4. centro: a las 4:30 p. m. el piso detrás de la Colpatria (hacia donde cae su sombra) sale oscurecido y el del lado del sol no', enSombra < 0.8 && alSol > 0.9, `relación con la foto sin sombra: ${enSombra.toFixed(2)} detrás, ${alSol.toFixed(2)} del lado del sol a ${salida[2]} m`);
+    }
+    // 5. hitos
+    if (z.hitos.length) {
+      revisar(`5. ${z.id}: las cajas de Catastro de los ${z.hitos.length} hitos no están en la malla`, pz.construcciones.cajas_de_hitos_en_el_modelo.length === 0 && pz.construcciones.cajas_de_hitos_quitadas > 0
+        && z.hitos.every((id) => g.mallas['hito-' + id]), `${pz.construcciones.cajas_de_hitos_quitadas} cajas quitadas por id`);
+    }
+    revisar(`5. ${z.id}: el lector del visor (mvt.js) y el lector con ids ven los mismos objetos`, pz.construcciones.objetos === pz.construcciones.objetos_mvt_js, `${pz.construcciones.objetos}`);
+    // 6. licencias
+    const fuentes = Object.entries(g.mallas).map(([n, m]) => [n, m.extras.nodo?.fuente || m.extras.malla?.fuente]);
+    revisar(`6. ${z.id}: cada malla dice su fuente`, fuentes.every(([, f]) => typeof f === 'string' && f.length > 3), fuentes.filter(([, f]) => !f).map(([n]) => n).join());
+    const cuenta = {}; for (const [, f] of fuentes) cuenta[f] = (cuenta[f] || 0) + 1;
+    revisar(`6. ${z.id}: cero mallas de OSM y de TransMilenio`, fuentes.every(([, f]) => !/osm|openstreetmap|odbl|transmilenio|by-sa/i.test(f)), JSON.stringify(cuenta));
+    const cr = g.json.asset.copyright || '';
+    revisar(`6. ${z.id}: asset.copyright nombra a Catastro Bogotá (UAECD), IDECA, SDP y CC BY 4.0`, ['Catastro Bogotá (UAECD)', 'IDECA', 'SDP', 'CC BY 4.0'].every((x) => cr.includes(x)), cr);
+    const atlas = JSON.parse(fs.readFileSync(path.join(AR, 'trabajo', z.id, 'atlas.json'), 'utf8'));
+    revisar(`6. ${z.id}: el rótulo de procedencia.json es el que se dibujó`, pzU.every((u) => u.rotulo === atlas[`atlas-${u.momento}.jpg`].rotulo_dibujado.join(' · '))
+      && pz.rotulo_vivo === atlas['atlas-vivo.jpg'].rotulo_dibujado.join(' · ') && pzU.every((u) => /Catastro Bogotá \(UAECD\)/.test(u.rotulo) && /independiente/.test(u.rotulo)));
+    // 7. pesos y topes
+    const T = ZONAS.topes;
+    revisar(`7. ${z.id}: GLB ≤ 2,5 MB`, g.bytes <= T.glb_bytes, `${(g.bytes / 1e6).toFixed(2)} MB`);
+    const tri = Object.values(g.mallas).reduce((a, m) => a + m.I.length / 3, 0);
+    revisar(`7. ${z.id}: triángulos ≤ 150.000`, tri <= T.triangulos, `${tri}`);
+    revisar(`7. ${z.id}: GLB cuantizado sin decodificador (KHR_mesh_quantization, sin meshopt ni draco)`, (g.json.extensionsRequired || []).includes('KHR_mesh_quantization')
+      && !(g.json.extensionsUsed || []).some((e) => /meshopt|draco/i.test(e)));
+    let usdOk = true, maxU = 0, texOk = true;
+    for (const m of ZONAS.momentos) {
+      const f = path.join(SALIDA, `${z.id}-${m.id}.usdz`);
+      if (!fs.existsSync(f)) { usdOk = false; continue; }
+      const b = fs.readFileSync(f); maxU = Math.max(maxU, b.length);
+      const e = entradasZip(b), tex = e.find((x) => /\.jpe?g$/.test(x.nombre));
+      if (b.length > T.usdz_bytes || !e.length || !/\.usdc$/.test(e[0].nombre) || e.some((x) => x.metodo !== 0)) usdOk = false;
+      // JPEG y lado mayor ≤ 2048 (marcador SOF0/SOF2)
+      if (!tex || tex.datos[0] !== 0xff || tex.datos[1] !== 0xd8) { texOk = false; continue; }
+      let q = 2, lado = 0;
+      while (q < tex.datos.length) { if (tex.datos[q] !== 0xff) break; const mk = tex.datos[q + 1], L = tex.datos.readUInt16BE(q + 2); if (mk === 0xc0 || mk === 0xc2) { lado = Math.max(tex.datos.readUInt16BE(q + 5), tex.datos.readUInt16BE(q + 7)); break; } q += 2 + L; }
+      if (!(lado > 0 && lado <= T.textura_lado)) texOk = false;
+    }
+    revisar(`7. ${z.id}: seis USDZ ≤ 5 MB, binarios (usdc primero) y sin comprimir dentro del zip`, usdOk, `máx ${(maxU / 1e6).toFixed(2)} MB`);
+    revisar(`7. ${z.id}: la textura dentro del USDZ es JPEG de 2048 px o menos de lado`, texOk);
+    const img = g.imagenes[0];
+    revisar(`7. ${z.id}: la textura del GLB es JPEG`, img && img.mimeType === 'image/jpeg');
+  }
+}
+// publicadas.json (el release que pages.yml baja): si hay modelos, sus huellas son las de salida/
+{
+  const pub = JSON.parse(fs.readFileSync(path.join(AR, 'publicadas.json'), 'utf8'));
+  const crypto = require('crypto');
+  const esperados = ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]).sort();
+  revisar('publicadas.json nombra los 14 modelos, cada uno con bytes, sha256 y licencia CC BY 4.0', JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(esperados)
+    && Object.values(pub.archivos).every((a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia)) && typeof pub.publicado === 'boolean');
+  if (!faltan.length) {
+    const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return b.length !== pub.archivos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== pub.archivos[f].sha256; });
+    revisar('publicadas.json tiene las huellas de los modelos de salida/', distintos.length === 0, distintos.join(', ') || 'iguales');
+  }
+}
+cierre('AR en la mesa (modelos, textos, CSP)');
