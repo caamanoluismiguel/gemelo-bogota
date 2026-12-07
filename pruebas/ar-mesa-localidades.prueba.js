@@ -86,18 +86,31 @@ WITH a AS (SELECT id, g, buf(buf(g, -${r}), ${r}) AS ab FROM p),
                   coalesce(list_max(list_transform(ST_Dump(ST_Difference(g, ab)), lambda x: ST_Area(x.geom))), 0) AS parte_max FROM a)
 SELECT count(*) FILTER (queda / area < 0.97) AS bajo_97, count(*) FILTER (parte_max > ${mm2(0.5)}) AS parte_grande,
        min(queda / area) AS peor_fraccion, max(parte_max) AS peor_parte FROM b;
-SELECT count(*) AS pares_cerca, min(ST_Distance(a.g, b.g)) AS dist_min FROM p a JOIN p b ON a.id < b.id AND ST_DWithin(a.g, b.g, ${sep * 0.999}) AND NOT ST_Intersects(a.g, b.g);
-SELECT count(*) AS pares_solapados FROM p a JOIN p b ON a.id < b.id AND ST_Intersects(a.g, b.g) AND ST_Area(ST_Intersection(a.g, b.g)) > ${mm2(0.001)};
+-- Los candidatos salen de un join espacial con ST_Intersects solo (si el resto va en la misma condición,
+-- DuckDB cae a un bucle anidado); el filtro exacto va después, sobre esa tabla.
+CREATE TABLE pb AS SELECT id, ST_Buffer(g, ${sep * 1.1}) AS bg FROM p;
+CREATE TABLE cand AS SELECT a.id AS ia, b.id AS ib FROM pb a JOIN p b ON ST_Intersects(a.bg, b.g);
+SELECT count(*) AS pares_cerca, min(ST_Distance(a.g, b.g)) AS dist_min FROM cand c JOIN p a ON a.id = c.ia JOIN p b ON b.id = c.ib
+  WHERE a.id < b.id AND ST_DWithin(a.g, b.g, ${sep * 0.999}) AND NOT ST_Intersects(a.g, b.g);
+CREATE TABLE toca AS SELECT a.id AS ia, b.id AS ib FROM p a JOIN p b ON ST_Intersects(a.g, b.g);
+SELECT count(*) AS pares_solapados FROM toca c JOIN p a ON a.id = c.ia JOIN p b ON b.id = c.ib WHERE a.id < b.id AND ST_Area(ST_Intersection(a.g, b.g)) > ${mm2(0.001)};
 WITH pm AS (SELECT manzana, sum(ST_Area(g)) AS a FROM p WHERE NOT afuera GROUP BY ALL),
      om AS (SELECT manzana, sum(area_m2) AS a FROM o WHERE dentro GROUP BY ALL)
 SELECT count(*) AS manzanas, count(*) FILTER (coalesce(pm.a, 0) / om.a < 0.9 OR coalesce(pm.a, 0) / om.a > 1.2) AS fuera,
        count(*) FILTER (pm.a IS NULL) AS sin_pieza, count(*) FILTER (pm.a IS NULL AND om.a < ${mm2(G.minimo_mm2)}) AS sin_pieza_bajo_minimo,
        sum(coalesce(pm.a, 0)) / sum(om.a) AS total, min(coalesce(pm.a, 0) / om.a) AS peor_bajo, max(coalesce(pm.a, 0) / om.a) AS peor_alto
 FROM om LEFT JOIN pm USING (manzana);
+-- Vértices a más de d de toda geometría de t: candidatos por join espacial con un círculo de 1,1 d, y la
+-- distancia exacta después.
+CREATE TEMP MACRO cerca_de(vs, t, d) AS TABLE
+  WITH x AS (SELECT row_number() OVER () AS k, v, ST_Buffer(v, d * 1.1) AS c FROM query_table(vs)),
+       cand AS MATERIALIZED (SELECT x.k, x.v, y.g FROM x JOIN query_table(t) y ON ST_Intersects(x.c, y.g)),
+       cerca AS (SELECT DISTINCT k FROM cand WHERE ST_DWithin(g, v, d))
+  SELECT (SELECT count(*) FROM x) AS vertices, (SELECT count(*) FROM x) - (SELECT count(*) FROM cerca) AS lejos;
 CREATE TABLE vb AS SELECT p.id, unnest(ST_Dump(ST_Points(p.g))).geom AS v FROM p WHERE tipo = 'bloque';
-SELECT count(*) AS vertices, count(*) FILTER (NOT EXISTS (SELECT 1 FROM o WHERE ST_DWithin(o.g, vb.v, ${mm(0.3)}))) AS lejos FROM vb;
+SELECT * FROM cerca_de('vb', 'o', ${mm(0.3)});
 CREATE TABLE vo AS SELECT o.fid, unnest(ST_Dump(ST_Points(o.g))).geom AS v FROM o WHERE dentro AND area_m2 >= ${mm2(G.minimo_mm2)};
-SELECT count(*) AS vertices, count(*) FILTER (NOT EXISTS (SELECT 1 FROM p WHERE ST_DWithin(p.g, vo.v, ${mm(0.3)}))) AS lejos FROM vo;
+SELECT * FROM cerca_de('vo', 'p', ${mm(0.3)});
 SELECT count(*) AS altas_en_bloque FROM o JOIN p ON p.tipo = 'bloque' AND ST_Contains(p.g, ST_PointOnSurface(o.g))
   WHERE o.dentro AND (o.pisos >= ${P.umbral_pisos} OR o.area_m2 >= ${P.umbral_area}) AND ${loc.nivel === 'E' ? 'true' : 'true'};
 SELECT count(*) AS bloques, count(*) FILTER (NOT EXISTS (SELECT 1 FROM o WHERE o.manzana = p.manzana AND o.pisos = p.pisos)) AS altura_inexistente FROM p WHERE tipo = 'bloque';
