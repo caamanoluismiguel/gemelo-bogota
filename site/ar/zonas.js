@@ -43,6 +43,28 @@ export const ZONAS = [
    4.657992
   ],
   "momento_inicial": "1221-1630"
+ },
+ {
+  "id": "bogota",
+  "nombre": "Bogotá entera",
+  "titulo": "Bogotá entera en tu mesa",
+  "bajada": "La maqueta mide 52 por 80 cm, a escala 1:50000. Las alturas son las reales, sin exagerar: los cerros suben unos 2 cm sobre la ciudad y la torre más alta, 4 mm. Solo van los edificios de 10 pisos o más; lo demás se ve en la foto. Por eso la sombra del sol aquí solo es fiel en los cerros.",
+  "escala": 50000,
+  "base_cm": [
+   52,
+   80
+  ],
+  "centro": [
+   -74.1075,
+   4.6525
+  ],
+  "caja": [
+   -74.224667,
+   4.472837,
+   -73.990333,
+   4.832163
+  ],
+  "momento_inicial": "1221-0700"
  }
 ];
 export const MOMENTOS = [

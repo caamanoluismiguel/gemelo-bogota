@@ -283,7 +283,7 @@ try {
   for (const n of ['chromium', 'webkit']) {
     const c = await nuevo(n, n === 'chromium' ? TELEFONO : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA_IPHONE }, n === 'chromium');
     const p = await c.newPage(); const v = vigilar(p);
-    for (const z of ['centro', 'chapinero']) {
+    for (const z of ['centro', 'chapinero', 'bogota']) {
       await p.goto(`${URL0}/ar/?zona=${z}`); await listo(p);
       await p.click(n === 'chromium' ? '#sin-camara' : '#sin-camara-ios');
       await p.waitForFunction(() => window.__ar.fase === 'sin-camara' || window.__ar.fase === 'error', null, { timeout: 30000 }); await espera(800);
@@ -353,9 +353,14 @@ try {
     res(vistos.length === Object.keys(apps).length, 'navegadores dentro de aplicaciones: avisan que se abra en Chrome o Safari', vistos.join(', '));
     const c = await nuevo('chromium', TELEFONO); const p = await c.newPage();
     await p.goto(`${URL0}/ar/?en=-74.30,4.40`); await listo(p);
-    res(await p.isVisible('#zonas') && (await p.$$('#lista-zonas a')).length === 2, 'si el centro del mapa no cae en una maqueta, deja elegir entre las dos');
+    res(await p.isVisible('#zonas') && (await p.$$('#lista-zonas a')).length === 3, 'si el centro del mapa no cae en una maqueta, deja elegir entre las tres');
     await p.goto(`${URL0}/ar/?en=-74.055,4.6535`); await listo(p);
-    res(await p.evaluate(() => window.__ar.zona) === 'chapinero', 'desde el visor, ?en=lon,lat elige la maqueta que contiene ese punto');
+    res(await p.evaluate(() => window.__ar.zona) === 'chapinero', 'desde el visor, ?en=lon,lat elige la maqueta que contiene ese punto (la de más detalle si son varias)');
+    await p.goto(`${URL0}/ar/?en=-74.15,4.62`); await listo(p);
+    res(await p.evaluate(() => window.__ar.zona) === 'bogota', 'un punto fuera del Centro y de Chapinero abre Bogotá entera');
+    await p.goto(`${URL0}/ar/?zona=bogota`); await listo(p);
+    const baj = await p.textContent('#bajada');
+    res(/sin exagerar/.test(baj) && /solo es fiel en los cerros/.test(baj) && /10 pisos o más/.test(baj), 'Bogotá entera dice que las alturas no se exageran, qué edificios van y que la sombra solo es fiel en los cerros', baj);
     await p.goto(`${URL0}/ar/?zona=centro&volver=${encodeURIComponent('//malo.example/x')}`); await listo(p);
     res(await p.getAttribute('#volver', 'href') === '../', '?volver no acepta otro sitio');
     await c.close();
@@ -366,7 +371,9 @@ try {
     const c = await nuevo('chromium', TELEFONO); const p = await c.newPage(); const v = vigilar(p);
     await p.goto(`${URL0}/ar/prueba-aparato.html`); await espera(1500);
     const filas = await p.evaluate(() => document.querySelectorAll('#tabla tr').length), enlaces = await p.evaluate(() => document.querySelectorAll('#usdz a[rel=ar]').length);
-    res(filas >= 6 && enlaces === 13 && v.errores.length === 0 && (await cspDe(p)).length === 0, 'kit de prueba: tabla de funciones, 13 enlaces de Quick Look, sin errores ni CSP', `${filas} filas, ${enlaces} enlaces ${[...v.errores, ...(await cspDe(p))].slice(0, 2).join(' | ')}`);
+    // un enlace por zona y momento, y uno en blob
+    const esperados = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'zonas.json'), 'utf8')).zonas.length * 6 + 1;
+    res(filas >= 6 && enlaces === esperados && v.errores.length === 0 && (await cspDe(p)).length === 0, `kit de prueba: tabla de funciones, ${esperados} enlaces de Quick Look, sin errores ni CSP`, `${filas} filas, ${enlaces} enlaces ${[...v.errores, ...(await cspDe(p))].slice(0, 2).join(' | ')}`);
     await c.close();
   }
 

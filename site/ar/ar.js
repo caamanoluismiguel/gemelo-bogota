@@ -22,7 +22,8 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 let zona = ZONAS.find((z) => z.id === params.get('zona')) || null;
 const en = (params.get('en') || '').split(',').map(Number);
 if (!zona && en.length === 2 && en.every(Number.isFinite)) {
-  zona = ZONAS.find((z) => en[0] >= z.caja[0] && en[0] <= z.caja[2] && en[1] >= z.caja[1] && en[1] <= z.caja[3]) || null;
+  // Si el punto cae en varias (Bogotá entera las contiene a todas), gana la de más detalle.
+  zona = ZONAS.filter((z) => en[0] >= z.caja[0] && en[0] <= z.caja[2] && en[1] >= z.caja[1] && en[1] <= z.caja[3]).sort((a, b) => a.escala - b.escala)[0] || null;
 }
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
 // que empiece con ? o # (queda relativo a ../, nunca otra página ni otro sitio).
@@ -76,8 +77,10 @@ function prepararIphone() {
   lista.addEventListener('change', poner);
   poner();
   $('ql-img').src = `vista/${zona.id}.jpg`;
+  $('ql-img').height = Math.round(240 * zona.base_cm[1] / zona.base_cm[0]);
   $('ql-img').alt = `Vista de arriba de la maqueta: ${zona.nombre}`;
-  $('ql-escala').textContent = `Mide ${zona.base_cm[0]} cm de lado a lado. Si no cabe en tu mesa, ponla en el piso.`;
+  $('ql-escala').textContent = (zona.base_cm[1] > zona.base_cm[0] ? `Mide ${zona.base_cm[1]} cm de norte a sur y ${zona.base_cm[0]} de lado a lado.` : `Mide ${zona.base_cm[0]} cm de lado a lado.`)
+    + ' Si no cabe en tu mesa, ponla en el piso.';
 }
 
 // ---------- fecha y hora ----------
@@ -248,7 +251,7 @@ let reticula = null;
 const angXZ = (v) => Math.atan2(-v.z, v.x);   // antihorario visto desde arriba, como rotation.y
 const NORTE_MODELO = Math.PI / 2;             // el norte del modelo es -Z
 
-// Retícula: el contorno de la base a su tamaño real, la flecha N y la escala gráfica de 100 m.
+// Retícula: el contorno de la base a su tamaño real, la flecha N y la escala gráfica (100 m, o la de la zona).
 function hacerReticula(info) {
   const g = new THREE.Group(); g.name = 'reticula'; g.visible = false;
   const [W, H] = info.base_m, t = 0.004;
@@ -260,10 +263,10 @@ function hacerReticula(info) {
   const fl = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0.002, -H / 2 - L * 1.2, L * 0.45, 0.002, -H / 2 - L * 0.2, -L * 0.45, 0.002, -H / 2 - L * 0.2], 3));
   fl.setIndex([0, 2, 1]);
   g.add(new THREE.Mesh(fl, blanco));
-  // escala gráfica de 100 m en la esquina suroeste
-  const barra = 100 / info.escala;
+  // escala gráfica en la esquina suroeste: 100 m, o lo que diga la zona (5 km en Bogotá entera)
+  const barraM = info.barra_m || 100, barra = barraM / info.escala;
   tira(barra, t * 1.5, -W / 2 + barra / 2 + 0.01, H / 2 - 0.015, tinta);
-  g.userData.medida = { ancho: W + t, fondo: H, barra100m: barra };
+  g.userData.medida = { ancho: W + t, fondo: H, barra100m: 100 / info.escala, barra, barra_m: barraM };
   E.scene.add(g);
   return g;
 }

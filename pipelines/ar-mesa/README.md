@@ -1,6 +1,7 @@
 # ar-mesa: los modelos de «Bogotwin en tu mesa»
 
-Arma las maquetas de mesa del Centro (1:5.000, 60 × 40 cm) y de Chapinero (1:2.000, 50 × 50 cm) que usa `site/ar/`:
+Arma las maquetas de mesa del Centro (1:5.000, 60 × 40 cm), de Chapinero (1:2.000, 50 × 50 cm) y de Bogotá entera
+(1:50.000, 52 × 80 cm, alturas reales sin exagerar) que usa `site/ar/`:
 un GLB por zona para Android y para el modo sin cámara, y seis USDZ por zona (uno por momento, con la sombra
 horneada) para Quick Look en el iPhone. La decisión de diseño está en `panel/ar/SINTESIS.md` (repo de trabajo).
 
@@ -14,9 +15,10 @@ suben como release (`publicadas.json`). `pages.yml` los baja y los compara con e
 cd pipelines/ar-mesa
 npm ci                                   # three, gltf-transform, meshoptimizer, qrcode-generator, playwright
 gh release download teselas-2026-11-25 --repo caamanoluismiguel/gemelo-bogota --dir entrada \
-  --pattern catastro-pisos-bogota.pmtiles --pattern horizonte-bogota.hzn.gz --pattern orto-cerros-bogota.pmtiles
+  --pattern catastro-pisos-bogota.pmtiles --pattern horizonte-bogota.hzn.gz --pattern orto-cerros-bogota.pmtiles \
+  --pattern orto-lejos-bogota.pmtiles
 # entrada/NotoSans-Medium.ttf: Noto Sans Medium (SIL Open Font License 1.1), de notofonts
-node generar.mjs                         # las dos zonas (o: node generar.mjs centro)
+node generar.mjs                         # las tres zonas (o: node generar.mjs centro)
 node qr.mjs                              # site/ar/qr/*.svg y site/ar/zonas.js
 ```
 
@@ -37,6 +39,8 @@ actualiza las huellas de `publicadas.json` si se van a subir.
 | Foto del piso | Ortoimagen 2025 de IDECA, SDP y UAECD | CC BY 4.0 |
 | Sombra de los cerros | Horizonte de Bogotwin con el MDT 2025 (`horizonte-bogota.hzn.gz`) | CC BY 4.0 |
 | Hitos (Colpatria, Catedral Primada, Capitolio, Santamaría) | Bogotwin, sobre la huella de Catastro | CC BY 4.0 |
+| Foto de Bogotá entera | Vista lejana publicada de la ortoimagen 2025 (`orto-lejos-bogota.pmtiles`, z14) | CC BY 4.0 |
+| Relieve de Bogotá entera | Mosaico de 30 m: MDT 2025 en el Distrito; fuera del Distrito, Copernicus DEM GLO-30 | CC BY 4.0 y licencia de Copernicus (aviso en el modelo) |
 | Rótulo | Noto Sans Medium | OFL 1.1 |
 
 Nada de OpenStreetMap (ODbL) ni de TransMilenio (CC BY-SA): `generar.mjs` no abre esos archivos y
@@ -48,10 +52,30 @@ Nada de OpenStreetMap (ODbL) ni de TransMilenio (CC BY-SA): `generar.mjs` no abr
 - Cielo despejado. La sombra de los edificios no se pinta en las fachadas en el USDZ (solo en el piso y los techos).
 - Momentos del iPhone: 21 de diciembre y 21 de junio a las 7:00 a. m., 12:00 m. y 4:30 p. m. La mañana va a las
   7:00 y no a las 6:30 porque a las 6:30 los cerros dejan todo el Centro a la sombra.
-- Chapinero va con Catastro z16 (sin el campo `techo`, así que los techos van en gris) y cae a z15 si se pasa de un tope.
+- Las dos zonas van con Catastro z16 (cada construcción). z15 no sirve para la mesa: son huellas unidas por manzana
+  y simplificadas por tippecanoe, el 63 % quedan de 3 puntos y el 35 % con una esquina de menos de 30°, y de cerca se
+  ven como cuñas (ver `panel/ar/ARREGLO.md` en el repo de trabajo). z16 no trae `techo`: el color se toma de la huella
+  unida de z15 que contiene el centro de cada construcción; si ninguna lo tiene, el techo va gris.
+- Huellas limpias (`geometria.mjs`): sin puntos repetidos ni colineales, sin picos de menos de 3°, sin huecos ni
+  huellas de menos de 0,5 m²; simplificadas a `simplificar_mm` en la mesa (0,2 mm) sin mover los vértices que
+  comparten con otra huella; las que miden menos de `minimo_mm2` en la mesa (1 mm²) no entran.
+- Ladera: el techo va a pisos × 3 m sobre el suelo del centro de la huella y nunca a menos de un piso sobre el punto
+  más alto del suelo. Antes iba sobre el punto más bajo y la ladera de los cerros lo cortaba.
+- Medianeras: el muro pegado a otra construcción solo se dibuja por encima del techo de la vecina. Muros siempre
+  verticales.
+- Topes (para S25+ y iPhone de gama alta): GLB ≤ 5 MB, USDZ ≤ 8 MB, 300.000 triángulos, textura de 2048 px.
+
+## Bogotá entera
+
+Caja de 26 × 40 km: el área urbana de las 19 localidades sin Sumapaz y los cerros orientales, a 1:50.000 (80 cm de
+lado largo). Alturas reales, sin exagerar: los cerros suben unos 2 cm sobre la ciudad y la torre más alta (67 pisos)
+4 mm. Solo entran las construcciones de 10 pisos o más (`pisos_min`); lo bajo mide décimas de milímetro y se ve en
+la foto. Por eso la sombra horneada solo es fiel en los cerros, y la página lo dice. Fuera del Distrito no hay foto
+de IDECA: el piso queda en papel.
 
 ## Pruebas
 
 - `node pruebas/ar-mesa.prueba.js` (entra en `node pruebas/correr.js`; salta lo de los modelos si no están)
 - `bash pruebas/ar-mesa-usd.sh` (usdchecker --arkit y lo demás del USD)
 - `node pruebas/ar-mesa-xr.mjs [--capturas=carpeta]` (navegador: WebXR falso a 390 px, iPhone, escritorio, visor)
+- `node pruebas/ar-mesa-cerca.mjs [--capturas=carpeta]` (render de cerca de cada zona con la GPU)

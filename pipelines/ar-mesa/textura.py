@@ -91,7 +91,7 @@ def terreno(carpeta):
         a = np.frombuffer(buf[10 + hl:], dtype="<f4").reshape(m["nfil"], m["ncol"])
         cf = (lons - m["lon_min_centro"]) / m["paso_grados"]
         ff = (m["lat_max_centro"] - lats) / m["paso_grados"]
-        elegido = {"h": bilineal(a, cf, ff), "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD",
+        elegido = {"h": bilineal(a, cf, ff), "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
                    "archivo": Path(t["mosaico"]).name, "paso_fuente_m": 30, "cabecera": cab[:60]}
     h = elegido.pop("h").astype("<f4")
     (carpeta / "terreno.bin").write_bytes(h.tobytes())
@@ -191,10 +191,11 @@ def dibujar_franja(t, ancho, alto, lineas):
 
 
 def dibujar_norte_escala(im, t):
-    """Flecha N y escala gráfica de 100 m en la esquina suroeste del piso, sobre un recuadro de papel."""
+    """Flecha N y escala gráfica (100 m, o la de la zona) en la esquina suroeste del piso, sobre un recuadro de papel."""
     d = ImageDraw.Draw(im)
     pxm = t["px_por_m"]                  # píxeles de textura por metro real
-    barra = 100 * pxm
+    barra_m = t.get("barra_m", 100)
+    barra = barra_m * pxm
     lado = max(48, round(barra * 1.25))
     f = fuente(t["fuente"], max(12, round(lado * 0.2)))
     x0, y1 = round(im.width * 0.012), round(im.height * (1 - 0.018))
@@ -209,7 +210,8 @@ def dibujar_norte_escala(im, t):
     yb = y1 - lado * 0.36
     xa = cx - barra / 2
     d.rectangle([xa, yb, xa + barra, yb + max(2, lado * 0.06)], fill=TINTA)
-    d.text((cx, yb + lado * 0.1), "100 m", font=f, fill=TINTA, anchor="ma")
+    etiqueta = f"{barra_m / 1000:g} km" if barra_m >= 1000 else f"{barra_m:g} m"
+    d.text((cx, yb + lado * 0.1), etiqueta, font=f, fill=TINTA, anchor="ma")
 
 
 def poligonos_sombra(t, ancho, alto):

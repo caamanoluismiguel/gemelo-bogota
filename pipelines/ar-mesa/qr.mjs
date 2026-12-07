@@ -31,7 +31,7 @@ const zonas = ZONAS.zonas.map((z) => {
   const r6 = (v) => Math.round(v * 1e6) / 1e6;
   return { id: z.id, nombre: z.nombre, titulo: z.titulo, bajada: z.bajada, escala: z.escala, base_cm: z.base_cm,
     centro: z.centro, caja: [r6(lon0 - w / 2 / (k * c)), r6(lat0 - h / 2 / k), r6(lon0 + w / 2 / (k * c)), r6(lat0 + h / 2 / k)],
-    momento_inicial: z.id === 'centro' ? z.momento_manana : ZONAS.momentos[2].id };
+    momento_inicial: z.momento_manana || ZONAS.momentos[2].id };
 });
 const js = `// Escrito por pipelines/ar-mesa/qr.mjs a partir de pipelines/ar-mesa/zonas.json. No editar a mano.
 export const ZONAS = ${JSON.stringify(zonas, null, 1)};
