@@ -252,11 +252,15 @@ def indice(datos: dict, version: str, bin_: bytes, fuente: dict, licencia: dict)
     }
 
 
-def escribir(salida: Path, datos: dict, fuente: dict, licencia: dict) -> tuple[str, bool]:
+def escribir(salida: Path, datos: dict, fuente: dict, licencia: dict, anterior: str | None = None) -> tuple[str, bool]:
     """Escribe el binario (solo si es nuevo) y el índice. Devuelve (versión, si el binario es nuevo).
 
     Si las formas no cambiaron, el binario queda igual y el índice solo actualiza de qué GTFS
-    salió, para que la corrida siguiente no vuelva a bajar el mismo zip."""
+    salió, para que la corrida siguiente no vuelva a bajar el mismo zip.
+
+    En el repo vivo, recuperar.py trae cada corrida todo lo publicado, así que los binarios viejos
+    se acumularían. Quedan solo el de ahora y el anterior (`anterior`, la versión del índice que
+    había): un visor abierto con la versión de ayer todavía la encuentra."""
     b = binario(datos["formas"], datos["rutas"], datos["tolerancia_m"])
     version = hashlib.sha256(b).hexdigest()[:8]
     salida.mkdir(parents=True, exist_ok=True)
@@ -265,6 +269,11 @@ def escribir(salida: Path, datos: dict, fuente: dict, licencia: dict) -> tuple[s
     if nuevo:
         destino.write_bytes(b)
     comun.escribir_json(salida / "tm-shapes.json", indice(datos, version, b, fuente, licencia))
+    quedan = {f"tm-shapes-{v}.bin" for v in (version, anterior) if v}
+    for viejo in salida.glob("tm-shapes-*.bin"):
+        if viejo.name not in quedan:
+            viejo.unlink()
+            print(f"{viejo.name}: se borra (ya no es ni la versión de ahora ni la anterior)")
     return version, nuevo
 
 
@@ -309,7 +318,9 @@ def main() -> int:
     if not datos["formas"]:
         print("::error::El GTFS no dio ninguna forma troncal ni dual; no se publica.")
         return 1
-    version, nuevo_ = escribir(a.salida, datos, fuente, licencia)
+    previa = anterior.get("version")
+    previa = previa if isinstance(previa, str) and re.fullmatch(r"[0-9a-f]{8}", previa) else None
+    version, nuevo_ = escribir(a.salida, datos, fuente, licencia, previa)
     pts = sum(len(f["puntos"]) for f in datos["formas"])
     print(f"tm-shapes-{version}.bin: {len(datos['formas'])} formas, {pts} puntos, {len(datos['rutas'])} rutas"
           + ("" if nuevo_ else " (sin cambios, no se escribió nada)"))

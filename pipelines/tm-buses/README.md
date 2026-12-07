@@ -45,7 +45,7 @@ Paso sugerido en `cosecha.yml`, junto al de `frecuencia`, detrás de `toca.py` c
     fi
 ```
 
-Hace falta que el paso que recupera lo publicado (`recuperar.py`) traiga también los `tm/tm-shapes-*.bin` de los últimos dos días, para que un visor abierto con la versión de ayer todavía la encuentre. Mientras ese paso no exista, el Worker y el visor usan la copia del sitio: las rutas nuevas que traiga el GTFS se cuentan como «sin ruta» y no se dibujan, y un bus cuya ruta cambió de forma queda a más de 50 m y se descarta. Nunca se dibuja en un lugar inventado.
+`recuperar.py` ya trae cada corrida todo lo que lista el `indice.json` publicado, binarios de `tm/` incluidos. Para que no se acumulen, `tm_shapes.py` deja solo la versión de ahora y la anterior: un visor abierto con la versión de ayer todavía la encuentra. Si el paso falla, el Worker y el visor usan la última copia publicada o la del sitio: las rutas nuevas que traiga el GTFS se cuentan como «sin ruta» y no se dibujan, y un bus cuya ruta cambió de forma queda a más de 50 m y se descarta. Nunca se dibuja en un lugar inventado.
 
 ## Licencia
 

@@ -86,6 +86,14 @@ with tempfile.TemporaryDirectory() as tmp:
     revisar("índice con el sha256 de shapes.txt", len(idx["fuente"]["sha256_shapes_txt"]) == 64)
     r2 = subprocess.run([sys.executable, "-I", str(SCRIPT), "--zip", str(zp), "--sin-red", "--salida", str(salida)], capture_output=True, text=True)
     revisar("segunda corrida con el mismo GTFS: no escribe otro binario", "sin cambios" in r2.stdout and len(list(salida.glob("tm-shapes-*.bin"))) == 1, r2.stdout)
+    # Repo vivo: recuperar.py trae todo lo publicado. Quedan solo la versión de ahora y la anterior.
+    (salida / "tm-shapes-00000000.bin").write_bytes(b"viejo")
+    (salida / "tm-shapes-11111111.bin").write_bytes(b"anterior")
+    idx_viejo = dict(idx, version="11111111", archivo="tm-shapes-11111111.bin")
+    (salida / "tm-shapes.json").write_text(json.dumps(idx_viejo))
+    r3 = subprocess.run([sys.executable, "-I", str(SCRIPT), "--zip", str(zp), "--sin-red", "--salida", str(salida)], capture_output=True, text=True)
+    quedan = sorted(p.name for p in salida.glob("tm-shapes-*.bin"))
+    revisar("quedan la versión de ahora y la anterior; la más vieja se borra", r3.returncode == 0 and quedan == sorted([f"tm-shapes-{idx['version']}.bin", "tm-shapes-11111111.bin"]), str(quedan) + r3.stderr[-200:])
 
 print(f"tm_shapes (Python): {pasan} pasan, {fallas} fallan")
 sys.exit(1 if fallas else 0)
