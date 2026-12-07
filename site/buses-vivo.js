@@ -17,7 +17,7 @@
   // ── Lo que se puede cambiar en un solo lugar ──
   // Si la medición de la tarde no sostiene la troncal (panel/transmilenio/12), queda en false y
   // la capa muestra solo los duales.
-  const MOSTRAR_TRONCAL = false;
+  const MOSTRAR_TRONCAL = true;
   // Textos aprobados (panel/transmilenio/12-rotulo-final.md). {h} es una hora de Bogotá.
   const TEXTOS = {
     casilla: 'Buses de TransMilenio, hace unos 2 min',
