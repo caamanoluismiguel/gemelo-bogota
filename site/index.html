@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://caamanoluismiguel.github.io; connect-src 'self' https://caamanoluismiguel.github.io; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Dirección del Worker de Bogotwin (worker/), sin / al final. Vacía: la capa de buses no se muestra.
+     Al llenarla, su origen también va en connect-src de la CSP de arriba. -->
+<meta name="bogotwin-worker" content="">
 <script async src="registrar-sw.js"></script>
 <title>Bogotwin</title>
 <meta name="description" content="Bogotwin, un gemelo digital abierto e independiente de Bogotá: el cielo de hoy, las noches frías, la ciudad por pisos y las estaciones, con la fuente y la fecha de cada dato.">
@@ -103,6 +106,7 @@
         <label class="toque" data-pestana="ahora" data-tipo="color"><input type="checkbox" id="ver-bicis"> Bicicletas compartidas <span class="nota-inline">(8 KB)</span></label>
         <label class="toque" data-pestana="ahora" data-tipo="color"><input type="checkbox" id="ver-canales"> Nivel de quebradas, ríos y canales <span class="nota-inline">(11 KB)</span></label>
         <label class="toque" data-pestana="ahora" data-tipo="color"><input type="checkbox" id="ver-frecuencia"> Buses troncales por hora, programados <span class="nota-inline">(36 KB)</span></label>
+        <label class="toque" data-pestana="ahora" data-tipo="color"><input type="checkbox" id="ver-buses"> Buses de TransMilenio, hace unos 2 min <span class="nota-inline">(25 KB y unos 8 KB por minuto)</span></label>
         <p class="capas-sub">Referencias, se pueden juntar</p>
         <label class="toque" data-pestana="ahora" data-tipo="referencia"><input type="checkbox" data-grupo="troncal" checked> <span class="sw-estacion sw-tm" aria-hidden="true"></span>Estaciones de TransMilenio</label>
         <label class="toque" data-pestana="ahora" data-tipo="referencia"><input type="checkbox" data-grupo="metro" checked> <span class="sw-estacion sw-metro" aria-hidden="true"></span>Metro línea 1 (en obra)</label>
@@ -228,6 +232,10 @@
   <div class="ley-bloque" data-capa="frecuencia" hidden>
     <p class="ley-titulo">Buses troncales por hora, programados</p>
     <div class="bicis-caja" id="frecuencia-leyenda" hidden></div>
+  </div>
+  <div class="ley-bloque" data-capa="buses" hidden>
+    <p class="ley-titulo">Buses de TransMilenio, hace unos 2 min</p>
+    <div class="bicis-caja" id="buses-leyenda" hidden></div>
   </div>
   <div class="ley-bloque" data-capa="pm25" hidden>
     <p class="ley-titulo">PM2,5 de todo 2025</p>

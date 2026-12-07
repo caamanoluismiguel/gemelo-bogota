@@ -553,3 +553,10 @@ body.en-escenario #mapa::after { content: ""; position: absolute; inset: 0; z-in
 .g-frec { fill: #e9803f; }
 .g-frec-hora { fill: #55112f; }
 .g-frec-eje { font-size: 8px; fill: #555; }
+
+/* Buses de hace unos 2 min (buses-vivo.js): troncal círculo, dual rombo; colores planos y neutros. */
+.buses-sw { width: 12px; height: 12px; flex: none; background: #1f3b57; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.buses-sw-troncal { border-radius: 50%; }
+.buses-sw-dual { background: #4f7597; transform: rotate(45deg) scale(.85); }
+.buses-aviso { font-weight: 600; color: var(--tinta); }
+.buses-credito { font-size: 11.5px; }

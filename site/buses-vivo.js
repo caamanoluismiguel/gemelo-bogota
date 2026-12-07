@@ -1,0 +1,527 @@
+'use strict';
+// Buses troncales y duales de TransMilenio de hace unos 2 minutos.
+//
+// El Worker (worker/src/buses.ts) pide la posición de cada bus a TransMilenio una vez por minuto,
+// la pega al recorrido de su ruta y entrega, por bus, dónde estaba antes y dónde está ahora
+// sobre ese recorrido, con la hora propia de cada medida. Aquí cada bus se desliza por su ruta
+// entre esas dos posiciones medidas, con el reloj del dibujo atrasado un intervalo: lo que ves
+// pasó hace unos 2 min. Al llegar a la última posición medida se queda quieto hasta la respuesta
+// siguiente. Nunca se adelanta (no se extrapola) ni dice en qué estación está un bus.
+//
+// Los recorridos (datos/transporte/tm-shapes-<versión>.bin, pipelines/tm-buses) son los mismos
+// que usa el Worker: un metro solo vale sobre esa línea. Se bajan solo al prender la capa.
+// Capa WebGL propia (puntos), repintada 1 o 2 veces por segundo, no a 60 cuadros. Con
+// «reducir movimiento» del sistema no hay animación: cada bus salta a su última posición.
+// Las funciones puras se prueban en Node (pruebas/buses-vivo.prueba.js).
+(function (raiz) {
+  // ── Lo que se puede cambiar en un solo lugar ──
+  // Si la medición de la tarde no sostiene la troncal (panel/transmilenio/12), queda en false y
+  // la capa muestra solo los duales.
+  const MOSTRAR_TRONCAL = true;
+  // Textos aprobados (panel/transmilenio/12-rotulo-final.md). {h} es una hora de Bogotá.
+  const TEXTOS = {
+    casilla: 'Buses de TransMilenio, hace unos 2 min',
+    titulo: 'Buses de TransMilenio, hace unos 2 min',
+    sello: 'Así iban a las {h}. Posición aproximada: una estación más o menos.',
+    selloSoloDual: 'Así iban a las {h}. Posición aproximada.',
+    fichaRuta: 'Ruta {r}. Así iba a las {h}.',
+    fichaQuieto: 'Ruta {r}. Sin dato nuevo desde las {h}',
+    notaTroncal: 'Posición aproximada: puede ir una estación antes o después. Entre dos posiciones medidas, el camino es dibujado. No sirve para saber cuándo llega tu bus ni dice si va lleno. Solo troncales y duales; faltan los buses cuya ruta no está en el horario publicado.',
+    notaDualFuera: 'Posición aproximada. Entre dos posiciones medidas, el camino es dibujado. No sirve para saber cuándo llega tu bus ni dice si va lleno. Solo troncales y duales; faltan los buses cuya ruta no está en el horario publicado.',
+    credito: 'Datos abiertos de TransMilenio S.A., CC BY-SA 4.0, posiciones ajustadas a la ruta. No es de TransMilenio S.A. ni tiene su aval.',
+    fuenteQuieta: 'Sin posiciones nuevas desde las {h}. Los buses quedan quietos.',
+    noDisponible: 'Buses no disponibles por ahora.',
+    trayendo: 'Trayendo los buses…',
+    sinWebgl: 'Este navegador no puede dibujar los buses (le falta WebGL2).',
+    troncal: 'Troncal',
+    dual: 'Dual',
+    fuente: 'TransMilenio S.A., GTFS Realtime'
+  };
+  const LICENCIA = { nombre: 'CC BY‑SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' };
+  // Colores planos, neutros y lejos del rojo de la marca. Troncal: círculo; dual: rombo y un tono
+  // más claro. Borde que separa del fondo de día (claro) o de noche (oscuro).
+  const COLORES = {
+    dia: { troncal: '#1f3b57', dual: '#4f7597', borde: '#ffffff' },
+    noche: { troncal: '#eef2f6', dual: '#a9c0d6', borde: '#1b212c' }
+  };
+  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000 };
+
+  // ── Geometría (la misma cuenta que worker/src/formas.ts y pipelines/tm-buses) ──
+  const LAT0 = 4.65, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110574;
+
+  function leerFormas(ab) {
+    const buf = new Uint8Array(ab), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    if (String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== 'TMS1') throw new Error('no es TMS1');
+    const n = dv.getUint16(4, true);
+    let o = 8;
+    const cuantos = [];
+    for (let i = 0; i < n; i++, o += 4) cuantos.push(dv.getUint32(o, true));
+    const tipos = buf.slice(o, o + n);
+    o += n; o += (4 - (o % 4)) % 4;
+    let px = 0, py = 0;
+    const formas = [];
+    for (let k = 0; k < n; k++) {
+      const c = cuantos[k];
+      if (o + c * 8 > buf.length) throw new Error('corto');
+      const lon = new Float64Array(c), lat = new Float64Array(c), acum = new Float64Array(c);
+      for (let i = 0; i < c; i++, o += 8) {
+        px += dv.getInt32(o, true); py += dv.getInt32(o + 4, true);
+        lon[i] = px * 1e-5; lat[i] = py * 1e-5;
+        if (i) acum[i] = acum[i - 1] + Math.hypot((lon[i] - lon[i - 1]) * KX, (lat[i] - lat[i - 1]) * KY);
+      }
+      formas.push({ tipo: tipos[k], lon, lat, acum, largo: c ? acum[c - 1] : 0 });
+    }
+    const td = new TextDecoder();
+    const nr = dv.getUint16(o, true); o += 2;
+    const rutas = [];
+    for (let i = 0; i < nr; i++) {
+      const forma = dv.getUint16(o, true), li = buf[o + 2]; o += 3;
+      const id = td.decode(buf.subarray(o, o + li)); o += li;
+      const ln = buf[o]; o += 1;
+      const nombre = td.decode(buf.subarray(o, o + ln)); o += ln;
+      if (forma >= n) throw new Error('forma fuera de rango');
+      rutas.push({ id, nombre, forma });
+    }
+    if (o !== buf.length) throw new Error('sobran bytes');
+    return { formas, rutas };
+  }
+
+  // Respuesta TMB1 del Worker (formato en worker/src/buses.ts).
+  function leerRespuesta(ab) {
+    const buf = new Uint8Array(ab), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    if (buf.length < 32 || String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== 'TMB1') throw new Error('no es TMB1');
+    const hora = dv.getUint32(4, true), n = dv.getUint16(20, true), C = 32;
+    if (buf.length !== C + 11 * n) throw new Error('largo');
+    const ruta = new Uint16Array(n), m0 = new Float64Array(n), m1 = new Float64Array(n), t0 = new Float64Array(n), t1 = new Float64Array(n), banderas = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      ruta[i] = dv.getUint16(C + 2 * i, true);
+      const antes = i > 0 && ruta[i - 1] === ruta[i] ? m1[i - 1] : 0;
+      m1[i] = antes + dv.getUint16(C + 2 * n + 2 * i, true);
+      m0[i] = m1[i] - dv.getUint16(C + 4 * n + 2 * i, true);
+      t1[i] = hora - dv.getUint16(C + 6 * n + 2 * i, true);
+      t0[i] = t1[i] - dv.getUint16(C + 8 * n + 2 * i, true);
+      banderas[i] = buf[C + 10 * n + i];
+    }
+    return { hora, horaPrevia: dv.getUint32(8, true), version: String.fromCharCode(...buf.subarray(12, 20)),
+      sinRuta: dv.getUint16(22, true), descartados: dv.getUint16(24, true), n, ruta, m0, m1, t0, t1, banderas };
+  }
+
+  // Metro sobre la forma → [lon, lat, índice del tramo, fracción]. Fuera de la forma, a su punta.
+  function puntoEn(f, m) {
+    const a = f.acum, ult = a.length - 1;
+    if (m <= 0) return [f.lon[0], f.lat[0], 0, 0];
+    if (m >= a[ult]) return [f.lon[ult], f.lat[ult], Math.max(0, ult - 1), 1];
+    let lo = 0, hi = ult;
+    while (hi - lo > 1) { const md = (lo + hi) >> 1; if (a[md] <= m) lo = md; else hi = md; }
+    const u = (m - a[lo]) / ((a[hi] - a[lo]) || 1);
+    return [f.lon[lo] + u * (f.lon[hi] - f.lon[lo]), f.lat[lo] + u * (f.lat[hi] - f.lat[lo]), lo, u];
+  }
+
+  // Metro que se dibuja a la hora T (segundos). Entre las dos medidas, proporcional al tiempo;
+  // antes de la primera, en la primera; después de la segunda, quieto en la segunda. Nunca más
+  // allá de m1: no se extrapola. Con «quietos» (reducir movimiento o fuente parada), en m1.
+  function metroA(m0, m1, t0, t1, T, quietos) {
+    if (quietos || !(t1 > t0)) return m1;
+    if (T <= t0) return m0;
+    if (T >= t1) return m1;
+    return m0 + (m1 - m0) * (T - t0) / (t1 - t0);
+  }
+
+  // Reloj del dibujo: el retraso se fija para que, al llegar una respuesta, el dibujo vaya por la
+  // hora del encabezado anterior (casi todos los buses quedan entre sus dos medidas). Si el reloj
+  // ya va cerca (±30 s), sigue corriendo sin saltar.
+  function nuevoRetraso(ahoraServidor, hora, horaPrevia, retrasoActual) {
+    const meta = horaPrevia && horaPrevia < hora && hora - horaPrevia <= 300 ? horaPrevia : hora - 60;
+    const ideal = ahoraServidor - meta;
+    if (retrasoActual == null) return ideal;
+    return Math.abs((ahoraServidor - retrasoActual) - meta) > 30 ? ideal : retrasoActual;
+  }
+
+  // Estado de la fuente según la edad del encabezado: 'ok', 'quieta' (> 3 min) o 'apagada' (> 10 min).
+  function estadoFuente(edadS) {
+    if (!(edadS >= 0) && edadS !== 0) return 'apagada';
+    if (edadS > REGLAS.apagadaS) return 'apagada';
+    if (edadS > REGLAS.quietaS) return 'quieta';
+    return 'ok';
+  }
+
+  // «a las 8:28 a. m.» seguido de punto no repite el punto.
+  const conHora = (t, h) => t.replace(/\{h\}(\.?)/, (_, p) => h + (p && !/\.$/.test(h) ? p : ''));
+  const DUAL = 1, HUECO = 2;
+  const puro = { leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MOSTRAR_TRONCAL, KX, KY };
+  if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
+
+  // ── Capa ──
+  const B = raiz.Bogotwin = raiz.Bogotwin || {};
+  const el = B.el;
+  const ID = 'buses-vivo';
+  const caja = () => document.getElementById('buses-leyenda');
+  const metaWorker = document.querySelector('meta[name="bogotwin-worker"]');
+  const WORKER = metaWorker ? String(metaWorker.content || '').replace(/\/+$/, '') : '';
+  const reducido = raiz.matchMedia ? raiz.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const entero = new Intl.NumberFormat('es-CO');
+  const horaDe = (s) => B.horaLocal(new Date(s * 1000).toISOString());
+  const isoDe = (s) => new Date(s * 1000).toISOString();
+
+  // Bases donde buscar los recorridos: el repo vivo (al día con el GTFS) y la copia del sitio.
+  function bases() {
+    const b = [];
+    if (B.vivo && B.vivo.url) b.push(B.vivo.url('tm/').replace(/\?.*$/, ''));
+    b.push(new URL('datos/transporte/', raiz.location.href).href);
+    return b;
+  }
+
+  let mapa = null, gl = null, pr = null, vao = null, vbo = null, encendida = false, popup = null;
+  let formas = null, version = '', datos = null, skew = 0, retraso = null, fuente = 'ok';
+  let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
+  let reloj = null, sondeo = null, pidiendo = null, ultimoPedido = 0, falla = false, ley = null;
+  const elev = new Map();   // forma → Float32Array de alturas del relieve por vértice (NaN = sin dato)
+
+  const ahoraServidor = () => Date.now() / 1000 + skew;
+  const horaDibujo = () => (retraso == null ? 0 : ahoraServidor() - retraso);
+  const edadFuente = () => (datos ? ahoraServidor() - datos.hora : Infinity);
+  const noche = () => { const api = B.mapaApi; const n = api && api.noche ? api.noche() : 0; return n > 0.5; };
+  const mostrar = (i) => MOSTRAR_TRONCAL || (datos.banderas[i] & DUAL);
+
+  async function traerFormas(v) {
+    for (const base of bases()) {
+      try {
+        const r = await fetch(base + 'tm-shapes-' + v + '.bin');
+        if (!r.ok) continue;
+        const f = leerFormas(await r.arrayBuffer());
+        return f;
+      } catch (e) { /* la otra base */ }
+    }
+    throw new Error('sin recorridos ' + v);
+  }
+
+  async function pedir() {
+    if (pidiendo) return pidiendo;
+    ultimoPedido = Date.now();
+    pidiendo = (async () => {
+      try {
+        const r = await fetch(WORKER + '/tm/buses', { cache: 'no-store', credentials: 'omit', mode: 'cors' });
+        if (!r.ok) throw new Error(String(r.status));
+        const ab = await r.arrayBuffer();
+        const d = leerRespuesta(ab);
+        const ahoraS = Number(r.headers.get('x-tm-ahora'));
+        if (Number.isFinite(ahoraS) && ahoraS > 1e9) skew = ahoraS - Date.now() / 1000;
+        fuente = r.headers.get('x-tm-fuente') === 'falla' ? 'falla' : 'ok';
+        if (!formas || d.version !== version) { formas = await traerFormas(d.version); version = d.version; elev.clear(); }
+        datos = d;
+        retraso = nuevoRetraso(ahoraServidor(), d.hora, d.horaPrevia, retraso);
+        falla = false;
+      } catch (e) {
+        falla = true;
+      } finally {
+        pidiendo = null;
+      }
+      if (encendida) { actualizar(); pintarLeyenda(); }
+    })();
+    return pidiendo;
+  }
+
+  // Relieve: con 3D, cada bus va a la altura del suelo bajo su ruta (vértice por vértice, una vez).
+  const CIRC = 40075016.686;
+  function alturaEn(fi, f, i) {
+    let a = elev.get(fi);
+    if (!a) { a = new Float32Array(f.lon.length).fill(NaN); elev.set(fi, a); }
+    if (Number.isNaN(a[i])) {
+      const v = mapa.queryTerrainElevation([f.lon[i], f.lat[i]]);
+      if (v != null && Number.isFinite(v) && v !== 0) a[i] = v;
+    }
+    return a[i];
+  }
+
+  function actualizar() {
+    if (!encendida || !datos || !formas || !mapa) return;
+    const est = estadoFuente(edadFuente());
+    const quietos = reducido.matches || est !== 'ok';
+    const T = horaDibujo();
+    const conRelieve = !!(mapa.getTerrain && mapa.getTerrain());
+    const n = datos.n;
+    if (pos.length < n * 4) { pos = new Float32Array(n * 4); lonlat = new Float64Array(n * 2); }
+    let k = 0;
+    cuantosTipo = [0, 0];
+    for (let i = 0; i < n; i++) {
+      lonlat[2 * i] = NaN;
+      if (est === 'apagada' || !mostrar(i)) continue;
+      const ru = formas.rutas[datos.ruta[i]];
+      if (!ru) continue;
+      const f = formas.formas[ru.forma];
+      const m = metroA(datos.m0[i], datos.m1[i], datos.t0[i], datos.t1[i], T, quietos);
+      const [lon, lat, seg, u] = puntoEn(f, m);
+      let z = 0;
+      if (conRelieve) {
+        const a = alturaEn(ru.forma, f, seg), b = alturaEn(ru.forma, f, Math.min(seg + 1, f.lon.length - 1));
+        if (Number.isNaN(a) || Number.isNaN(b)) continue;   // sin suelo todavía: no se dibuja flotando
+        z = a + (b - a) * u;
+      }
+      const s = Math.sin(lat * Math.PI / 180);
+      pos[4 * k] = (lon + 180) / 360;
+      pos[4 * k + 1] = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+      pos[4 * k + 2] = (z + 2) / (CIRC * Math.cos(lat * Math.PI / 180));
+      pos[4 * k + 3] = datos.banderas[i] & DUAL ? 2 : 1;
+      lonlat[2 * i] = lon; lonlat[2 * i + 1] = lat;
+      cuantosTipo[datos.banderas[i] & DUAL ? 1 : 0]++;
+      k++;
+    }
+    visibles = k;
+    if (gl && vbo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, pos.subarray(0, k * 4), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+    mapa.triggerRepaint();
+  }
+
+  // ── WebGL ──
+  const VERTICE = `
+attribute vec4 a_pos;
+uniform mat4 u_matriz;
+uniform float u_tam;
+varying float v_tipo;
+void main() {
+  gl_Position = u_matriz * vec4(a_pos.xyz, 1.0);
+  gl_PointSize = u_tam * (a_pos.w > 1.5 ? 1.2 : 1.0);
+  v_tipo = a_pos.w;
+}`;
+  const FRAGMENTO = `
+precision mediump float;
+varying float v_tipo;
+uniform vec3 u_troncal;
+uniform vec3 u_dual;
+uniform vec3 u_borde;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r = v_tipo > 1.5 ? abs(p.x) + abs(p.y) : length(p);
+  if (r > 1.0) discard;
+  gl_FragColor = vec4(r > 0.62 ? u_borde : (v_tipo > 1.5 ? u_dual : u_troncal), 1.0);
+}`;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  function compilar(tipo, src) {
+    const s = gl.createShader(tipo);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('sombreador: ' + gl.getShaderInfoLog(s));
+    return s;
+  }
+  function programa() {
+    const p = gl.createProgram();
+    gl.attachShader(p, compilar(gl.VERTEX_SHADER, VERTICE));
+    gl.attachShader(p, compilar(gl.FRAGMENT_SHADER, FRAGMENTO));
+    gl.bindAttribLocation(p, 0, 'a_pos');
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('programa: ' + gl.getProgramInfoLog(p));
+    const u = {};
+    for (const k of ['u_matriz', 'u_tam', 'u_troncal', 'u_dual', 'u_borde']) u[k] = gl.getUniformLocation(p, k);
+    return { p, u };
+  }
+  const m32 = new Float32Array(16);
+  const capa = {
+    id: ID,
+    type: 'custom',
+    renderingMode: '3d',
+    onAdd(m, contexto) {
+      gl = contexto;
+      try {
+        if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
+        pr = programa();
+        vbo = gl.createBuffer();
+        vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      } catch (e) {
+        gl = null;
+        const c = caja();
+        if (c) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.sinWebgl }));
+      }
+    },
+    onRemove() {
+      if (gl) { if (pr) gl.deleteProgram(pr.p); if (vbo) gl.deleteBuffer(vbo); if (vao) gl.deleteVertexArray(vao); }
+      gl = null; pr = null; vbo = null; vao = null;
+    },
+    render(glr, args) {
+      if (!gl || !pr || !visibles) return;
+      const z = mapa.getZoom();
+      const px = (z < 11 ? 5 : z < 13 ? 7 : z < 15 ? 9 : 12) * (raiz.devicePixelRatio || 1);
+      const c = noche() ? COLORES.noche : COLORES.dia;
+      gl.useProgram(pr.p);
+      m32.set(args.defaultProjectionData.mainMatrix);
+      gl.uniformMatrix4fv(pr.u.u_matriz, false, m32);
+      gl.uniform1f(pr.u.u_tam, px);
+      gl.uniform3fv(pr.u.u_troncal, rgb(c.troncal));
+      gl.uniform3fv(pr.u.u_dual, rgb(c.dual));
+      gl.uniform3fv(pr.u.u_borde, rgb(c.borde));
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.STENCIL_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.POINTS, 0, visibles);
+      gl.bindVertexArray(null);
+      gl.enable(gl.BLEND);
+    }
+  };
+
+  // ── Leyenda ──
+  function armarLeyenda(c) {
+    const sello = el('p', { clase: 'nota frec-aviso' });
+    const aviso = el('p', { clase: 'nota buses-aviso', hidden: true });
+    const filas = el('ul', { clase: 'bicis-ley buses-ley' });
+    const lineaT = el('li', null, el('span', { clase: 'buses-sw buses-sw-troncal', 'aria-hidden': 'true' }), TEXTOS.troncal);
+    const lineaD = el('li', null, el('span', { clase: 'buses-sw buses-sw-dual', 'aria-hidden': 'true' }), TEXTOS.dual);
+    if (MOSTRAR_TRONCAL) filas.append(lineaT);
+    filas.append(lineaD);
+    const cuenta = el('p', { clase: 'nota' });
+    const meta = el('div');
+    c.replaceChildren(sello, aviso, filas, cuenta, meta, el('p', { clase: 'nota buses-credito', texto: TEXTOS.credito }));
+    ley = { caja: c, sello, aviso, cuenta, meta, hora: null };
+  }
+  function pintarLeyenda() {
+    const c = caja();
+    if (!c || !encendida) return;
+    c.hidden = false;
+    if (!datos) {
+      if (falla) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.noDisponible }));
+      else if (!c.firstChild) c.replaceChildren(el('p', { clase: 'nota', texto: TEXTOS.trayendo }));
+      ley = null;
+      return;
+    }
+    if (!ley || ley.caja !== c || !c.contains(ley.sello)) armarLeyenda(c);
+    const est = estadoFuente(edadFuente());
+    const T = horaDibujo();
+    const h = horaDe(est === 'ok' ? T : datos.hora);
+    ley.sello.textContent = conHora(MOSTRAR_TRONCAL ? TEXTOS.sello : TEXTOS.selloSoloDual, h);
+    ley.sello.hidden = est === 'apagada';
+    ley.aviso.hidden = est === 'ok';
+    ley.aviso.textContent = est === 'apagada' ? TEXTOS.noDisponible : conHora(TEXTOS.fuenteQuieta, horaDe(datos.hora));
+    const total = (MOSTRAR_TRONCAL ? cuantosTipo[0] : 0) + cuantosTipo[1];
+    ley.cuenta.replaceChildren();
+    if (est !== 'apagada') {
+      ley.cuenta.append(B.valor(entero.format(total), 'medido'), ' buses en el mapa');
+      if (datos.sinRuta) ley.cuenta.append('; ', B.valor(entero.format(datos.sinRuta), 'medido'), ' más con una ruta que no está en el horario publicado, sin dibujar');
+      ley.cuenta.append('.');
+    }
+    // La edad del sello sale de la hora del dibujo; se rehace solo cuando cambia el minuto.
+    const minuto = Math.floor(T / 60);
+    if (ley.hora !== minuto) {
+      ley.hora = minuto;
+      ley.meta.replaceChildren(B.meta({ tipo: 'medido', hora: isoDe(est === 'ok' ? T : datos.hora), viejoMin: 3, licencia: LICENCIA, fuente: TEXTOS.fuente }));
+    }
+  }
+
+  // ── Toque: el bus más cercano al dedo ──
+  function distTroncal(lon, lat) {
+    let mejor = Infinity;
+    const x = lon * KX, y = lat * KY;
+    for (const f of formas.formas) {
+      if (f.tipo !== 1) continue;
+      for (let i = 1; i < f.lon.length; i++) {
+        const ax = f.lon[i - 1] * KX, ay = f.lat[i - 1] * KY, dx = f.lon[i] * KX - ax, dy = f.lat[i] * KY - ay, l2 = dx * dx + dy * dy;
+        let u = l2 ? ((x - ax) * dx + (y - ay) * dy) / l2 : 0; u = u < 0 ? 0 : u > 1 ? 1 : u;
+        const d = Math.hypot(ax + u * dx - x, ay + u * dy - y);
+        if (d < mejor) mejor = d;
+      }
+    }
+    return mejor;
+  }
+  function tocar(ev) {
+    if (!encendida || !datos || !formas || !mapa) return false;
+    const radio = 16;
+    let mejor = -1, dMejor = radio * radio;
+    for (let i = 0; i < datos.n; i++) {
+      if (Number.isNaN(lonlat[2 * i])) continue;
+      const p = mapa.project([lonlat[2 * i], lonlat[2 * i + 1]]);
+      const d = (p.x - ev.point.x) ** 2 + (p.y - ev.point.y) ** 2;
+      if (d < dMejor) { dMejor = d; mejor = i; }
+    }
+    if (mejor < 0) return false;
+    const i = mejor, ru = formas.rutas[datos.ruta[i]];
+    const nombre = ru ? ru.nombre || ru.id : '';
+    const dual = !!(datos.banderas[i] & DUAL);
+    const T = horaDibujo();
+    const quieto = !(datos.t1[i] > datos.t0[i]) && ((datos.banderas[i] & HUECO) || T - datos.t1[i] > REGLAS.huecoMaxS);
+    const fuera = dual && distTroncal(lonlat[2 * i], lonlat[2 * i + 1]) > 30;
+    const caja2 = el('div', { clase: 'bicis-pop buses-pop' });
+    caja2.append(el('div', { clase: 'bicis-nombre', texto: quieto ? conHora(TEXTOS.fichaQuieto.replace('{r}', nombre), horaDe(datos.t1[i])) : conHora(TEXTOS.fichaRuta.replace('{r}', nombre), horaDe(T)) }));
+    caja2.append(el('div', { clase: 'nota', texto: dual ? TEXTOS.dual : TEXTOS.troncal }));
+    caja2.append(el('p', { clase: 'nota', texto: fuera ? TEXTOS.notaDualFuera : TEXTOS.notaTroncal }));
+    caja2.append(B.meta({ tipo: 'medido', hora: isoDe(datos.t1[i]), viejoMin: 3, licencia: LICENCIA, fuente: TEXTOS.fuente }));
+    if (popup) popup.remove();
+    const angosta = mapa.getContainer().clientWidth < 600;
+    popup = new raiz.maplibregl.Popup({ maxWidth: angosta ? 'min(280px, calc(100vw - 32px))' : '280px' })
+      .setLngLat([lonlat[2 * i], lonlat[2 * i + 1]]).setDOMContent(caja2).addTo(mapa);
+    return true;
+  }
+
+  // ── Prender y apagar ──
+  function ponerCredito(m) {
+    if (!m.getSource(ID + '-credito')) m.addSource(ID + '-credito', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: TEXTOS.credito });
+    if (!m.getLayer(ID + '-credito')) m.addLayer({ id: ID + '-credito', type: 'circle', source: ID + '-credito' });
+  }
+  const antesDe = (m) => (m.getLayer('rotulos') ? 'rotulos' : undefined);
+
+  function programarReloj() {
+    clearInterval(reloj);
+    reloj = null;
+    if (!encendida || reducido.matches || document.hidden) return;
+    // 2 veces por segundo de cerca, 1 de lejos: de lejos un bus no avanza ni medio píxel.
+    reloj = setInterval(() => { actualizar(); if (Math.floor(Date.now() / 5000) !== programarReloj.t) { programarReloj.t = Math.floor(Date.now() / 5000); pintarLeyenda(); } },
+      mapa && mapa.getZoom() >= 13 ? 500 : 1000);
+  }
+  function alCambiarVista() {
+    if (!encendida) return;
+    if (document.hidden) { clearInterval(reloj); reloj = null; return; }
+    if (Date.now() - ultimoPedido >= REGLAS.pedirCadaMs - 1000) pedir();
+    actualizar();
+    programarReloj();
+  }
+  const alZoom = () => programarReloj();
+  // Al terminar de moverse ya cargó más relieve: los buses que esperaban su suelo aparecen.
+  const alMovimiento = () => actualizar();
+  const alTerreno = () => { elev.clear(); actualizar(); };
+
+  function prender(m) {
+    mapa = m; encendida = true;
+    const c = caja();
+    if (c) { c.hidden = false; if (!datos) { ley = null; c.replaceChildren(el('p', { clase: 'nota', texto: WORKER ? TEXTOS.trayendo : TEXTOS.noDisponible })); } }
+    if (!WORKER) return;
+    const poner = () => {
+      if (!encendida) return;
+      try { ponerCredito(m); if (!m.getLayer(ID)) m.addLayer(capa, antesDe(m)); } catch (e) { /* el mapa cambió de estilo */ }
+      actualizar();
+    };
+    if (m.isStyleLoaded()) poner(); else m.once('idle', poner);
+    pedir();
+    clearInterval(sondeo);
+    // Solo con la pestaña a la vista: oculta, no se pide nada.
+    sondeo = setInterval(() => { if (!document.hidden) pedir(); }, REGLAS.pedirCadaMs);
+    document.addEventListener('visibilitychange', alCambiarVista);
+    m.on('zoomend', alZoom);
+    m.on('terrain', alTerreno);
+    m.on('moveend', alMovimiento);
+    if (reducido.addEventListener) reducido.addEventListener('change', alCambiarVista);
+    programarReloj();
+  }
+  function apagar(m) {
+    encendida = false;
+    clearInterval(reloj); clearInterval(sondeo); reloj = null; sondeo = null;
+    document.removeEventListener('visibilitychange', alCambiarVista);
+    if (reducido.removeEventListener) reducido.removeEventListener('change', alCambiarVista);
+    try {
+      m.off('zoomend', alZoom); m.off('terrain', alTerreno); m.off('moveend', alMovimiento);
+      if (m.getLayer(ID)) m.removeLayer(ID);
+      if (m.getLayer(ID + '-credito')) m.removeLayer(ID + '-credito');
+      if (m.getSource(ID + '-credito')) m.removeSource(ID + '-credito');
+    } catch (e) { /* el mapa ya no está */ }
+    elev.clear();
+    const c = caja(); if (c) c.hidden = true;
+    if (popup) { popup.remove(); popup = null; }
+  }
+
+  B.busesVivo = Object.assign({ prender, apagar, tocar, disponible: !!WORKER, estado: () => ({ visibles, version, fuente, falla, n: datos ? datos.n : 0, hora: datos ? datos.hora : null, horaDibujo: horaDibujo() }) }, puro);
+})(typeof window !== 'undefined' ? window : globalThis);

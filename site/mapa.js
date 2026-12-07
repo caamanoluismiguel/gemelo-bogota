@@ -658,7 +658,7 @@
   const cajasColor = [...document.querySelectorAll('[data-tipo="color"] > input[type="checkbox"], input[type="checkbox"][data-tipo="color"]')];
   const NOMBRE_CAPA = { pisos: ['los pisos', 'n'], lluvia: ['los pluviómetros', 'n'], 'ver-bicis': ['las bicis', 'n'],
     'ver-canales': ['los niveles de los canales', 'n'], 'ver-pm25': ['el PM2,5 de 2025', ''],
-    'ver-frecuencia': ['los buses programados', 'n'] };
+    'ver-frecuencia': ['los buses programados', 'n'], 'ver-buses': ['los buses de hace unos 2 min', 'n'] };
   const claveCapa = (c) => c.dataset.grupo || c.id;
   const cuentaColor = (c) => c.checked && !(claveCapa(c) === 'pisos' && caja3d.checked);
   const juntar = (xs) => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0];
@@ -752,7 +752,7 @@
     mapa.once('load', () => poner3d('arranque'));
     vigilar3d();
   } else mapa.on('error', sinOrto);
-  B.mapaApi = { mapa, movil, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA };
+  B.mapaApi = { mapa, movil, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA, noche: () => noche };
   // Luz propia de los edificios en la vista de calle (edificios-luz.js): cara al sol cálida,
   // cara a la sombra fría y el pie de las fachadas un poco más oscuro. Se baja solo al entrar a
   // la vista de calle y solo con WebGL2; si no carga o falla, queda la luz de MapLibre.
@@ -958,6 +958,13 @@
     falla: 'No se pudo bajar la capa de niveles. Revisa la conexión e intenta de nuevo.' });
   capaViva({ caja: 'ver-frecuencia', leyenda: 'frecuencia-leyenda', script: 'frecuencia.js', clave: 'frecuencia', param: 'frecuencia',
     falla: 'No se pudo bajar la programación de los buses. Revisa la conexión e intenta de nuevo.' });
+  // Buses de hace unos 2 min (Worker /tm/buses). Sin la dirección del Worker en la página
+  // (<meta name="bogotwin-worker">) la casilla no se muestra.
+  const metaWorker = document.querySelector('meta[name="bogotwin-worker"]');
+  const casillaBuses = document.getElementById('ver-buses');
+  if (casillaBuses && !(metaWorker && metaWorker.content)) casillaBuses.closest('label').hidden = true;
+  else capaViva({ caja: 'ver-buses', leyenda: 'buses-leyenda', script: 'buses-vivo.js', clave: 'busesVivo', param: 'buses',
+    falla: 'No se pudo bajar la capa de buses. Revisa la conexión e intenta de nuevo.' });
 
   // PM2,5 de todo 2025 (SDA) con colegios y sedes de salud: aire-anual-datos.js y aire-anual.js
   // bajan solo al prender la capa, y los datos salen de site/datos/aire/. ?pm25=1 la abre prendida.
@@ -1032,6 +1039,7 @@
     if (B.aireAnual && B.aireAnual.tocarPunto(e)) return;
     if (B.canales && B.canales.tocar(e)) return;
     if (B.frecuencia && B.frecuencia.tocar(e)) return;
+    if (B.busesVivo && B.busesVivo.tocar(e)) return;
     // Un hito 3D no sale en queryRenderedFeatures (es una capa propia): se mira su silueta.
     const hito = B.hitosCapa && B.hitosCapa() && B.hitosCapa().tocar(e);
     if (hito) { ventanaHito(e, hito); return; }

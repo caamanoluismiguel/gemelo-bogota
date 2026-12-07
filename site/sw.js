@@ -10,7 +10,8 @@
 //    cambia este archivo, el navegador lo instala y la carga siguiente ya trae todo nuevo.
 //  - unpkg con versión en la ruta (maplibre, pmtiles): primero lo guardado; la URL no cambia
 //    de contenido y el navegador igual comprueba el SRI.
-//  - Datos vivos (repo gemelo-bogota-vivo), noches frías y cualquier otra cosa: NO se tocan.
+//  - Datos vivos (repo gemelo-bogota-vivo), buses de TransMilenio (/tm/buses del Worker), noches
+//    frías y cualquier otra cosa: NO se tocan.
 //    Van directo a la red, así el «hace X min» del panel dice la verdad.
 //
 // Sin sello (servidor local sin sellar) no hace nada: no guarda ni responde por nadie.
@@ -64,6 +65,9 @@ function clasificar(metodo, urlTexto, ctx) {
   let u;
   try { u = new URL(urlTexto); } catch (e) { return null; }
   if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') return null;
+  // Los buses de hace unos 2 min (Worker /tm/buses) cambian cada minuto: siempre a la red,
+  // aunque algún día se sirvan desde el mismo origen.
+  if (/\/tm\/buses\/?$/.test(u.pathname)) return null;
   if (u.origin === 'https://unpkg.com') {
     // Solo con versión completa en la ruta (paquete@1.2.3/...): sin ella el contenido puede cambiar.
     return /^\/[^/@]+@\d+\.\d+\.\d+[^/]*\//.test(u.pathname) ? 'cdn' : null;
