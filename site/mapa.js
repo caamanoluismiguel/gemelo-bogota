@@ -140,7 +140,7 @@
       { id: 'troncal', type: 'circle', source: 'troncal', minzoom: 11, metadata: { grupo: 'troncal' },
         paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 16, 5], 'circle-pitch-alignment': 'map',
           'circle-color': ['case', ['==', ['get', 'sin_servicio'], true], '#d9d5ce', '#ffffff'],
-          'circle-stroke-color': ['case', ['==', ['get', 'sin_servicio'], true], '#8a857c', '#b8312f'],
+          'circle-stroke-color': ['case', ['==', ['get', 'sin_servicio'], true], '#8a857c', '#2f3a44'],
           'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 14, 2] } },
       { id: 'metro-estaciones', type: 'circle', source: 'metro', filter: ['==', ['get', 'tipo'], 'estacion'], metadata: { grupo: 'metro' },
         paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 16, 8], 'circle-color': '#ffffff',
@@ -161,7 +161,7 @@
         layout: { 'text-field': ['coalesce', ['get', 'corto'], ['get', 'nombre']], 'text-font': ['Noto Sans Medium'],
           'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10, 17, 12], 'text-offset': [0, 1.1],
           'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true },
-        paint: { 'text-color': '#7a1f1d', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } }
+        paint: { 'text-color': '#2f3a44', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } }
     ]
   };
 
@@ -411,7 +411,7 @@
     localidades: { 'line-color': '#9aa0ab' },
     upl: { 'line-color': '#6c86ad' },
     rotulos: { 'text-color': '#dfe2e8', 'text-halo-color': '#1b212c' },
-    'estaciones-rotulo': { 'text-color': '#f0b4b2', 'text-halo-color': '#1b212c' },
+    'estaciones-rotulo': { 'text-color': '#c9d1da', 'text-halo-color': '#1b212c' },
     'relieve-fuera': { 'fill-color': '#1b212c' },
     orto: { 'raster-brightness-max': 0.32, 'raster-saturation': -0.6, 'raster-contrast': -0.2 },
     'orto-cerca': { 'raster-brightness-max': 0.32, 'raster-saturation': -0.6, 'raster-contrast': -0.2 },

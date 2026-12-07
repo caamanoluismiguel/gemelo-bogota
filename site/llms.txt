@@ -8,6 +8,8 @@ Sitio: https://caamanoluismiguel.github.io/gemelo-bogota/
 Fuentes y licencias de cada capa: https://caamanoluismiguel.github.io/gemelo-bogota/fuentes.html
 Código (AGPL-3.0): https://github.com/caamanoluismiguel/gemelo-bogota
 
+Proyecto independiente: no es de la Alcaldía de Bogotá ni de sus entidades (TransMilenio S.A. incluida), ni el programa «Gemelo Digital de Bogotá» de la Secretaría Distrital de Planeación. Los nombres de las entidades aparecen solo para dar crédito a sus datos; no usamos sus logos ni marcas.
+
 Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que la copia viene de Bogotwin. Lo que derives de un archivo CC BY-SA sale con CC BY-SA. Nunca mezclamos en un mismo archivo datos CC BY-SA con datos CC BY-NC ni con OpenStreetMap (ODbL).
 
 ## Datos que puedes bajar

@@ -45,7 +45,7 @@ a { color: var(--acento); }
 .nota-inline { color: var(--tinta-2); font-size: 12px; }
 /* Muestra del punto de cada estación junto a su casilla: hace de leyenda sin abrir otra caja sobre el mapa. */
 .sw-estacion { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #fff; flex: none; vertical-align: -1px; }
-.sw-tm { border: 2px solid #b8312f; }
+.sw-tm { border: 2px solid #2f3a44; }
 .sw-metro { border: 2.5px solid #1d6a7a; }
 
 .dato { margin: 6px 0 8px; }

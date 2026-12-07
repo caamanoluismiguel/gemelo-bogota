@@ -94,7 +94,7 @@
     const fc = geojson(datos, estado.tipo, estado.hora);
     if (mapaRef.getSource(FUENTE)) mapaRef.getSource(FUENTE).setData(fc);
     else {
-      mapaRef.addSource(FUENTE, { type: 'geojson', data: fc });
+      mapaRef.addSource(FUENTE, { type: 'geojson', data: fc, attribution: 'Buses programados: calculado con el GTFS de TransMilenio S.A. (CC BY‑SA 4.0)' });
       // Borde claro debajo: la línea se lee igual sobre el mapa de noche, la foto o el claro.
       mapaRef.addLayer({ id: BORDE, type: 'line', source: FUENTE, metadata: { grupo: 'frecuencia' },
         layout: { 'line-cap': 'round', 'line-join': 'round' },
