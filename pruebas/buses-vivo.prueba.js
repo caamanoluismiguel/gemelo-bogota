@@ -199,7 +199,7 @@ const fu = leer('site/fuentes.html');
 const fila = (fu.match(/<tr><td>Buses de TransMilenio, hace unos 2 min[\s\S]*?<\/tr>/) || [''])[0];
 revisar('fila en fuentes.html: medido, CC BY-SA 4.0, cada minuto, sin aval', fila.includes('data-marca="medido"') && fila.includes('by-sa/4.0') && /cada minuto/.test(fila) && /ni tiene su aval/.test(fila));
 const noTiene = (fu.match(/<li><strong>Tráfico de carros[\s\S]*?<\/li>/) || [''])[0];
-revisar('«Lo que este visor no tiene» dice lo que sí y lo que no', /troncales y duales/.test(noTiene) && /lleno/.test(noTiene) && /retrasos/.test(noTiene) && /zonales/.test(noTiene) && /tráfico de carros/.test(noTiene) && !/Posición de los buses ni tráfico/.test(fu));
+revisar('«Lo que este visor no tiene» dice lo que sí y lo que no', (P.MOSTRAR_TRONCAL ? /troncales y duales/.test(noTiene) : /buses duales/.test(noTiene) && /troncales, cuando terminemos de medir/.test(noTiene)) && /lleno/.test(noTiene) && /retrasos/.test(noTiene) && /zonales/.test(noTiene) && /tráfico de carros/.test(noTiene) && !/Posición de los buses ni tráfico/.test(fu));
 const llms = leer('site/llms.txt');
 revisar('llms.txt: los recorridos sí, el vivo sin enlace de descarga', llms.includes('datos/transporte/tm-shapes.json') && !/\]\([^)]*tm\/buses/.test(llms));
 

@@ -9,7 +9,10 @@ const vm = require('vm');
 const { revisar, cierre } = require('./util');
 
 const raizRepo = path.join(__dirname, '..');
-const codigo = fs.readFileSync(path.join(raizRepo, 'site/buses-vivo.js'), 'utf8');
+const codigoReal = fs.readFileSync(path.join(raizRepo, 'site/buses-vivo.js'), 'utf8');
+// Estas pruebas miran la maquinaria (pedir, dibujar, apagar, perder el WebGL) con buses troncales
+// de muestra: se corren con la troncal prendida, sea cual sea la bandera publicada.
+const codigo = codigoReal.replace(/const MOSTRAR_TRONCAL = (true|false);/, 'const MOSTRAR_TRONCAL = true;');
 const dirT = path.join(raizRepo, 'site/datos/transporte');
 const idx = JSON.parse(fs.readFileSync(path.join(dirT, 'tm-shapes.json'), 'utf8'));
 const bin = fs.readFileSync(path.join(dirT, idx.archivo));
