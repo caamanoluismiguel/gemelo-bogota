@@ -57,89 +57,107 @@ export function decodificarPosiciones(buf: Uint8Array): Feed {
     if (pos + l > buf.length) throw new ErrorProtobuf("largo");
     return l;
   };
-  /** Fin del mensaje que empieza aquí (lee el largo primero, luego suma). */
-  const hasta = (): number => {
+  /**
+   * Fin del mensaje anidado que empieza aquí: lee el largo y comprueba que no se pase del
+   * mensaje que lo contiene (un largo mentiroso no puede leer bytes del vecino).
+   */
+  const sub = (finPadre: number): number => {
     const l = largo();
+    if (pos + l > finPadre) throw new ErrorProtobuf("anidado");
     return pos + l;
   };
-  const saltar = (tipo: number): void => {
+  /** Al salir de un mensaje anidado hay que estar justo en su final. */
+  const cerrar = (fin: number): void => {
+    if (pos !== fin) throw new ErrorProtobuf("desborde");
+  };
+  // Número de campo y tipo sin operadores de 32 bits: una llave enorme no se trunca.
+  const campoDe = (k: number): number => Math.floor(k / 8);
+  const tipoDe = (k: number): number => k % 8;
+  const saltar = (tipo: number, fin: number): void => {
     if (tipo === 0) varint();
     else if (tipo === 1) pos += 8;
-    else if (tipo === 2) pos = hasta();
+    else if (tipo === 2) pos = sub(fin);
     else if (tipo === 5) pos += 4;
     else throw new ErrorProtobuf("tipo " + tipo);
-    if (pos > buf.length) throw new ErrorProtobuf("fin");
+    if (pos > fin) throw new ErrorProtobuf("fin");
   };
-  const texto = (): string => {
-    const l = largo();
-    const s = td.decode(buf.subarray(pos, pos + l));
-    pos += l;
+  const texto = (fin: number): string => {
+    const f = sub(fin);
+    const s = td.decode(buf.subarray(pos, f));
+    pos = f;
     return s;
   };
 
   let hora = 0;
   const vehiculos: Observacion[] = [];
+  const total = buf.length;
 
-  while (pos < buf.length) {
+  while (pos < total) {
     const k = varint();
-    const campo = Math.floor(k / 8);
-    const tipo = k & 7;
+    const campo = campoDe(k);
+    const tipo = tipoDe(k);
     if (campo === 1 && tipo === 2) {
-      const fin = hasta();
+      const fin = sub(total);
       while (pos < fin) {
         const k2 = varint();
-        if (k2 >>> 3 === 3 && (k2 & 7) === 0) hora = varint();
-        else saltar(k2 & 7);
+        if (campoDe(k2) === 3 && tipoDe(k2) === 0) hora = varint();
+        else saltar(tipoDe(k2), fin);
       }
+      cerrar(fin);
     } else if (campo === 2 && tipo === 2) {
-      const finEnt = hasta();
+      const finEnt = sub(total);
       while (pos < finEnt) {
         const k2 = varint();
-        if (k2 >>> 3 !== 4 || (k2 & 7) !== 2) {
-          saltar(k2 & 7);
+        if (campoDe(k2) !== 4 || tipoDe(k2) !== 2) {
+          saltar(tipoDe(k2), finEnt);
           continue;
         }
-        const finVp = hasta();
+        const finVp = sub(finEnt);
         const v: Observacion = { id: "", ruta: "", lat: NaN, lon: NaN, ts: 0 };
         while (pos < finVp) {
           const k3 = varint();
-          const c3 = k3 >>> 3;
-          const t3 = k3 & 7;
+          const c3 = campoDe(k3);
+          const t3 = tipoDe(k3);
           if (c3 === 1 && t3 === 2) {
-            const f4 = hasta();
+            const f4 = sub(finVp);
             while (pos < f4) {
               const k4 = varint();
-              if (k4 >>> 3 === 5 && (k4 & 7) === 2) v.ruta = texto();
-              else saltar(k4 & 7);
+              if (campoDe(k4) === 5 && tipoDe(k4) === 2) v.ruta = texto(f4);
+              else saltar(tipoDe(k4), f4);
             }
+            cerrar(f4);
           } else if (c3 === 2 && t3 === 2) {
-            const f4 = hasta();
+            const f4 = sub(finVp);
             while (pos < f4) {
               const k4 = varint();
-              const c4 = k4 >>> 3;
-              if ((c4 === 1 || c4 === 2) && (k4 & 7) === 5) {
-                if (pos + 4 > buf.length) throw new ErrorProtobuf("float");
+              const c4 = campoDe(k4);
+              if ((c4 === 1 || c4 === 2) && tipoDe(k4) === 5) {
+                if (pos + 4 > f4) throw new ErrorProtobuf("float");
                 const x = dv.getFloat32(pos, true);
                 pos += 4;
                 if (c4 === 1) v.lat = x;
                 else v.lon = x;
-              } else saltar(k4 & 7);
+              } else saltar(tipoDe(k4), f4);
             }
+            cerrar(f4);
           } else if (c3 === 5 && t3 === 0) {
             v.ts = varint();
           } else if (c3 === 8 && t3 === 2) {
-            const f4 = hasta();
+            const f4 = sub(finVp);
             while (pos < f4) {
               const k4 = varint();
               // Solo el campo 1 (id). label (2) y license_plate (3) se saltan sin leerse.
-              if (k4 >>> 3 === 1 && (k4 & 7) === 2) v.id = texto();
-              else saltar(k4 & 7);
+              if (campoDe(k4) === 1 && tipoDe(k4) === 2) v.id = texto(f4);
+              else saltar(tipoDe(k4), f4);
             }
-          } else saltar(t3);
+            cerrar(f4);
+          } else saltar(t3, finVp);
         }
+        cerrar(finVp);
         vehiculos.push(v);
       }
-    } else saltar(tipo);
+      cerrar(finEnt);
+    } else saltar(tipo, total);
   }
   return { hora, vehiculos };
 }

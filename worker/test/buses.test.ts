@@ -132,6 +132,25 @@ describe("lector de GTFS Realtime", () => {
     expect(() => decodificarPosiciones(malo)).toThrow();
   });
 
+  it("un mensaje anidado que dice medir más que su padre se rechaza, no lee bytes del vecino", () => {
+    const vp = [...campo(1, texto(5, "R1")), ...campo(2, [...f32(1, LAT), ...f32(2, lonEn(0))]), ...entero(5, H)];
+    // La entidad mide lo justo, pero el vehículo de adentro dice medir 6 bytes más.
+    const ent = [...llave(4, 2), ...varint(vp.length + 6), ...vp];
+    const resto = campo(1, entero(3, H)); // bytes del vecino: el archivo sí alcanza
+    const malo = Uint8Array.from([...campo(2, ent), ...resto, ...resto]);
+    expect(() => decodificarPosiciones(malo)).toThrow(/anidado/);
+    // Y un campo que termina a mitad de otro tampoco pasa.
+    const corto = [...llave(4, 2), ...varint(vp.length - 2), ...vp];
+    expect(() => decodificarPosiciones(Uint8Array.from(campo(2, corto)))).toThrow();
+  });
+
+  it("una llave enorme no se trunca a 32 bits", () => {
+    // Campo 2**29 + 1 con tipo 2: con >>> 3 se confundiría con otro número; aquí se salta.
+    const raro = [...varint((2 ** 29 + 1) * 8 + 2), ...varint(3), 1, 2, 3];
+    const f = decodificarPosiciones(Uint8Array.from([...raro, ...pb(H, [{ id: "a", ruta: "R1", lat: LAT, lon: lonEn(0), ts: H }])]));
+    expect(f.vehiculos).toHaveLength(1);
+  });
+
   it("lee la muestra limpia de hora pico (lunes 7 dic) y mide el tiempo", () => {
     const buf = bytes("MUESTRA_POS_1");
     const t0 = performance.now();
