@@ -95,11 +95,12 @@ export function emparejar(feed: Feed, f: Formas, otras: Set<string>, previo: Map
     const a = ultimos.get(v.id);
     if (!a || v.ts > a.ts) ultimos.set(v.id, v);
   }
-  const ajustar = (v: Feed["vehiculos"][number]): { ruta: number; m: number; ts: number } | null => {
+  const ajustar = (v: Feed["vehiculos"][number], antes?: Estado): { ruta: number; m: number; ts: number } | null => {
     if (!Number.isFinite(v.lat) || !Number.isFinite(v.lon) || !enCaja(v.lat, v.lon)) return null;
     if (!v.ts || feed.hora - v.ts > REGLAS.edadMaxS || v.ts - feed.hora > REGLAS.adelantoMaxS) return null;
     const ruta = f.porRuta.get(v.ruta)!;
-    const p = proyectar(f.formas[f.rutas[ruta]!.forma]!, v.lon, v.lat);
+    const cerca = antes && antes.ruta === ruta ? antes.m1 : undefined;
+    const p = proyectar(f.formas[f.rutas[ruta]!.forma]!, v.lon, v.lat, cerca, REGLAS.distMaxM);
     if (p.d > REGLAS.distMaxM) return null;
     const m = Math.round(p.m);
     if (m < 0 || m > 65535) return null;
@@ -111,7 +112,7 @@ export function emparejar(feed: Feed, f: Formas, otras: Set<string>, previo: Map
     else sueltos.push({ ruta: a.ruta, m0: a.m, t0: a.ts, m1: a.m, t1: a.ts, hueco: false });
   }
   for (const [id, v] of ultimos) {
-    const a = ajustar(v);
+    const a = ajustar(v, previo.get(id));
     if (!a) {
       descartados++;
       continue;

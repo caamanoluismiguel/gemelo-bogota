@@ -81,13 +81,11 @@ export function leerFormas(buf: Uint8Array): Formas {
   return { formas, rutas, porRuta };
 }
 
-/** Punto más cercano de la forma a (lon, lat): distancia en metros y metro sobre la forma. */
-export function proyectar(f: Forma, lon: number, lat: number): { d: number; m: number } {
-  const x = lon * KX;
-  const y = lat * KY;
+/** Mejor proyección entre los tramos [i0, i1) (cada tramo va del vértice i a i+1). */
+function proyectarEntre(f: Forma, x: number, y: number, i0: number, i1: number): { d: number; m: number } {
   let mejor = Infinity;
   let m = 0;
-  for (let i = 1; i < f.x.length; i++) {
+  for (let i = i0 + 1; i <= i1; i++) {
     const ax = f.x[i - 1]!;
     const ay = f.y[i - 1]!;
     const dx = f.x[i]! - ax;
@@ -104,4 +102,41 @@ export function proyectar(f: Forma, lon: number, lat: number): { d: number; m: n
     }
   }
   return { d: Math.sqrt(mejor), m };
+}
+
+/** Primer vértice con acum >= m (búsqueda binaria). */
+function verticeEn(f: Forma, m: number): number {
+  let lo = 0;
+  let hi = f.acum.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (f.acum[mid]! < m) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Ventana alrededor del metro anterior del bus: en un minuto no recorre más que esto. */
+export const VENTANA_M = 2000;
+
+/**
+ * Punto más cercano de la forma a (lon, lat): distancia en metros y metro sobre la forma.
+ * Con `cerca` (el metro anterior del bus) busca primero en una ventana de ±2 km alrededor; si
+ * ahí no queda a menos de `distMax`, recorre la forma entera. Así un bus que ya se conoce cuesta
+ * unos pocos tramos y no cientos, y en una forma que pasa dos veces por la misma calle se queda
+ * con el paso que sigue al de antes.
+ */
+export function proyectar(f: Forma, lon: number, lat: number, cerca?: number, distMax = Infinity): { d: number; m: number } {
+  const x = lon * KX;
+  const y = lat * KY;
+  const ultimo = f.x.length - 1;
+  if (cerca !== undefined && Number.isFinite(cerca) && ultimo > 0) {
+    const i0 = Math.max(0, verticeEn(f, cerca - VENTANA_M) - 1);
+    const i1 = Math.min(ultimo, verticeEn(f, cerca + VENTANA_M) + 1);
+    if (i1 > i0) {
+      const p = proyectarEntre(f, x, y, i0, i1);
+      if (p.d <= distMax) return p;
+    }
+  }
+  return proyectarEntre(f, x, y, 0, ultimo);
 }

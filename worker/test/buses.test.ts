@@ -185,6 +185,33 @@ describe("recorridos", () => {
   });
 });
 
+describe("proyectar con ventana", () => {
+  it("con el metro anterior da lo mismo que recorrer la forma entera, en todas las formas reales", () => {
+    const f = leerFormas(bytes("FORMAS_BIN"));
+    let n = 0;
+    for (const forma of f.formas) {
+      for (let i = 0; i < forma.x.length; i += 7) {
+        // Un punto a 10 m al norte del vértice, con el bus visto 300 m antes.
+        const lon = forma.x[i]! / KX;
+        const lat = (forma.y[i]! + 10) / KY;
+        const todo = proyectar(forma, lon, lat);
+        const vent = proyectar(forma, lon, lat, Math.max(0, todo.m - 300), 50);
+        if (todo.d <= 50) {
+          expect(vent.d).toBeCloseTo(todo.d, 3);
+          n++;
+        }
+      }
+    }
+    expect(n).toBeGreaterThan(500);
+  });
+
+  it("si en la ventana no queda cerca, busca en toda la forma", () => {
+    const p = proyectar(F.formas[0]!, lonEn(9000), LAT, 100, 50);
+    expect(p.d).toBeLessThan(1);
+    expect(Math.abs(p.m - 9000)).toBeLessThan(2);
+  });
+});
+
 describe("emparejar: reglas del científico", () => {
   const paso = (previo: Map<string, Estado>, hora: number, vs: VehPrueba[]) => emparejar(feed(hora, vs), F, OTRAS, previo);
   const en = (m: number, ts: number, id = "a", ruta = "R1"): VehPrueba => ({ id, ruta, lat: LAT, lon: lonEn(m), ts });
