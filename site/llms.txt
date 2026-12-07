@@ -22,6 +22,7 @@ Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que l
 - [Metro línea 1, estaciones y trazado](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/metro-l1.geojson): Empresa Metro de Bogotá, publicado por IDECA. CC BY 4.0. Bajado el 23 nov 2026.
 - [Paraderos del SITP](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/paraderos-sitp.geojson): TransMilenio S.A., GTFS estático. CC BY-SA 4.0. Archivo del 13 oct 2026.
 - [Buses troncales programados por hora](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/troncal-frecuencia.json): calculado por Bogotwin con el GTFS de TransMilenio S.A. Es lo programado, no lo que pasa en la calle. CC BY-SA 4.0. 25 nov 2026.
+- [Recorridos de las rutas troncales y duales de TransMilenio, simplificados a 5 m](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/tm-shapes.json): calculado por Bogotwin con el GTFS de TransMilenio S.A. El índice dice qué binario lo acompaña (hoy [tm-shapes-18ec46ec.bin](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/tm-shapes-18ec46ec.bin)) y el formato está en pipelines/tm-buses/tm_shapes.py. CC BY-SA 4.0. GTFS del 4 dic 2026.
 - [Localidades, UPL, sectores y barrios (nombres y rectángulos)](https://caamanoluismiguel.github.io/gemelo-bogota/datos/buscador.json): Secretaría Distrital de Planeación (SDP) y Catastro Bogotá (UAECD). CC BY 4.0. Bajado el 23 nov 2026.
 
 ## Procedencia
@@ -31,4 +32,4 @@ Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que l
 
 ## Lo que no está aquí
 
-El mapa base (OpenStreetMap, ODbL), el 3D de Catastro y las fotos aéreas van en teselas y no tienen descarga en el sitio. Lo que cambia a cada rato (lluvia y ríos del IDIGER con CC BY-NC 4.0, bicis, pronóstico de Open-Meteo) lo toma el navegador de su fuente o de nuestro repo de datos y no se guarda aquí. El detalle de cada uno está en fuentes.html.
+El mapa base (OpenStreetMap, ODbL), el 3D de Catastro y las fotos aéreas van en teselas y no tienen descarga en el sitio. Lo que cambia a cada rato (lluvia y ríos del IDIGER con CC BY-NC 4.0, bicis, pronóstico de Open-Meteo) lo toma el navegador de su fuente o de nuestro repo de datos y no se guarda aquí. Los buses troncales y duales de TransMilenio de hace unos 2 minutos (GTFS Realtime de TransMilenio S.A., CC BY-SA 4.0) los sirve nuestro servidor solo al visor y no tienen descarga: quien los necesite puede leer la fuente directamente. El detalle de cada uno está en fuentes.html.
