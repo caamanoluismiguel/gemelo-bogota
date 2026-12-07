@@ -1,0 +1,17 @@
+{
+  "name": "bogotwin-ar-mesa",
+  "private": true,
+  "description": "Generador de las maquetas de «Bogotwin en tu mesa» (GLB y USDZ). Solo corre en el Mac del proyecto; nada de esto se publica.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "playwright": "1.65.0",
+    "qrcode-generator": "2.0.4",
+    "three": "0.187.0"
+  }
+}

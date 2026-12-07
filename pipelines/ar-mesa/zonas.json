@@ -1,0 +1,57 @@
+{
+  "_nota": "Zonas de «Bogotwin en tu mesa» (panel/ar/SINTESIS.md §1.5). El centro va en grados; el tamaño en metros reales. La caja en lon y lat sale de ahí con la proyección local de generar.mjs, así la base mide exacto lo que dice base_cm. Los momentos son los del iPhone: un USDZ por fecha y hora (hora de Bogotá, UTC-5). La mañana va a las 7:00 y no a las 6:30 de la síntesis: a las 6:30 del 21 de diciembre los cerros tapan el 100 % de la base del Centro (medido con horizonte.js), y a las 7:00 tapan el 61 %, que es donde se ve la línea de la sombra cruzando la ciudad. El Centro va 67 m más al norte que la caja de la síntesis (4,5956 a 4,6136 N) para que la Plaza de toros quepa entera.",
+  "url_publica": "https://caamanoluismiguel.github.io/gemelo-bogota/ar/",
+  "momentos": [
+    { "id": "1221-0700", "fecha": "2026-12-21", "hora": "07:00", "texto": "21 dic, 7:00 a. m." },
+    { "id": "1221-1200", "fecha": "2026-12-21", "hora": "12:00", "texto": "21 dic, 12:00 m." },
+    { "id": "1221-1630", "fecha": "2026-12-21", "hora": "16:30", "texto": "21 dic, 4:30 p. m." },
+    { "id": "0621-0700", "fecha": "2026-06-21", "hora": "07:00", "texto": "21 jun, 7:00 a. m." },
+    { "id": "0621-1200", "fecha": "2026-06-21", "hora": "12:00", "texto": "21 jun, 12:00 m." },
+    { "id": "0621-1630", "fecha": "2026-06-21", "hora": "16:30", "texto": "21 jun, 4:30 p. m." }
+  ],
+  "topes": {
+    "glb_bytes": 2500000,
+    "usdz_bytes": 5000000,
+    "triangulos": 150000,
+    "textura_lado": 2048
+  },
+  "zonas": [
+    {
+      "id": "centro",
+      "nombre": "Centro de Bogotá",
+      "titulo": "El Centro en tu mesa",
+      "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 12 cm.",
+      "centro": [-74.068, 4.6046],
+      "tamano_m": [3000, 2000],
+      "escala": 5000,
+      "base_cm": [60, 40],
+      "zocalo_cm": 2.5,
+      "zoom_catastro": 15,
+      "zoom_orto": 17,
+      "hitos": ["colpatria", "catedral-primada", "capitolio", "santamaria"],
+      "terreno_paso_m": 10,
+      "terreno_error_mm": 0.4,
+      "oscuridad_sombra": 0.5,
+      "momento_manana": "1221-0700"
+    },
+    {
+      "id": "chapinero",
+      "nombre": "Chapinero por la Calle 72",
+      "titulo": "Chapinero en tu mesa",
+      "bajada": "La maqueta mide 50 por 50 cm, a escala 1:2000. Un piso mide 1,5 mm.",
+      "centro": [-74.055, 4.6535],
+      "tamano_m": [1000, 1000],
+      "escala": 2000,
+      "base_cm": [50, 50],
+      "zocalo_cm": 2.5,
+      "zoom_catastro": 16,
+      "zoom_catastro_respaldo": 15,
+      "zoom_orto": 18,
+      "hitos": [],
+      "terreno_paso_m": 10,
+      "terreno_error_mm": 0.3,
+      "oscuridad_sombra": 0.5,
+      "momento_manana": null
+    }
+  ]
+}

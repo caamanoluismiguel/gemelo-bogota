@@ -30,3 +30,9 @@ data/cielo/
 
 # Descargas que LM deja a mano para los hitos 3D (modelos de Sketchfab, etc.)
 pipelines/hitos/fuentes/
+
+# AR en la mesa: entradas bajadas, trabajo y modelos generados (van a un release, no a git)
+pipelines/ar-mesa/entrada/
+pipelines/ar-mesa/trabajo/
+pipelines/ar-mesa/salida/
+site/ar/modelos/

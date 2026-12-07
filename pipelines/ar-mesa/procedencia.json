@@ -1,0 +1,737 @@
+{
+ "_nota": "Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.",
+ "generado": "2026-12-07T14:14:02.018Z",
+ "script": {
+  "archivos": {
+   "generar.mjs": "4fde1c18da995613777ba66538a0d52d5db07a3f987ff605fca6078e531a900b",
+   "sombras.mjs": "be25a13dc69c8b9e1e052dfd9cebdf6eec66060fdce23c8bdafca8ad63a5b12a",
+   "textura.py": "7b06c133ebf683713af091dae0b5cf053735dd8d1b469138f7bdd9d5d8f5d059",
+   "empacar.sh": "7054159ef3a31765ae73b19b9cca2fc25d07bbb0884b628fdfff067cdc20cf5c",
+   "zonas.json": "7e52e3c63a1b64d0cbf5a95ac36310d84f20d7e6d9b0dd500cd35d807927e35b",
+   "package.json": "088e23a7bf8bd5706cc9989f3d856546004b8e08305a3cbf130c4db77e6392c5"
+  },
+  "node": "v22.16.0",
+  "dependencias": {
+   "@gltf-transform/core": "4.5.1",
+   "@gltf-transform/extensions": "4.5.1",
+   "@gltf-transform/functions": "4.5.1",
+   "meshoptimizer": "1.3.0",
+   "playwright": "1.65.0",
+   "qrcode-generator": "2.0.4",
+   "three": "0.187.0"
+  },
+  "usd": "Apple USD Tools (0.25.2)"
+ },
+ "entradas": {
+  "catastro": {
+   "ruta": "pipelines/ar-mesa/entrada/catastro-pisos-bogota.pmtiles",
+   "sha256": "e2c22f254facfd2dc7071eacd3b177bfb8b5b3d5cda5d944d0f8ba4e4b686469",
+   "bytes": 54947728,
+   "release": "teselas-2026-11-25",
+   "licencia": "CC BY 4.0"
+  },
+  "horizonte": {
+   "ruta": "pipelines/ar-mesa/entrada/horizonte-bogota.hzn.gz",
+   "sha256": "a52da64008eeb848922c06ad05b9838cc58364c08fb6ca50e279ac97ced090a9",
+   "bytes": 219515,
+   "release": "teselas-2026-11-25",
+   "licencia": "CC BY 4.0 (MDT 2025 SDP/UAECD) + Copernicus GLO-30"
+  },
+  "ortoCerros": {
+   "ruta": "pipelines/ar-mesa/entrada/orto-cerros-bogota.pmtiles",
+   "sha256": "4a1269fa21294ff1ee5a63713f75066f0ce483989a9afb5e0a935fa22f81b298",
+   "bytes": 7342165,
+   "release": "teselas-2026-11-25",
+   "licencia": "CC BY 4.0"
+  },
+  "ortoUrbana": {
+   "ruta": "~/projects/gemelo-bogota/mapa-base/salida/orto-urbana-bogota.pmtiles",
+   "sha256": "9a21296cf298c8a694d6e436cd0ff60827e36f60ddbbd792d930a36ee359b788",
+   "bytes": 420242796,
+   "nota": "Ortoimagen urbana IDECA 2025, z16 a z18, copia local de mapa-base (la publicada va partida en 8 archivos; esta no se comparó byte a byte con ellos)"
+  },
+  "fuente": {
+   "ruta": "pipelines/ar-mesa/entrada/NotoSans-Medium.ttf",
+   "sha256": "635d93d1131d791f2576de90b3bb0f7cdf61929906e8420a61b5f7f8e76420bb",
+   "bytes": 619976,
+   "nota": "Noto Sans Medium, SIL Open Font License 1.1 (notofonts/notofonts.github.io), para el rótulo"
+  }
+ },
+ "hitos_catalogo": {
+  "archivo": "site/hitos/catalogo.json",
+  "sha256": "f1f8a243c726fdcd1ddebcc20ef6eeaada7d8336e210039fa4c459fc84cce235"
+ },
+ "creditos": "Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá. Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). Licencia CC BY 4.0. Hitos: Bogotwin con la huella de Catastro, CC BY 4.0. Alturas a 3 m por piso, una aproximación. Bogotwin es un gemelo digital abierto e independiente: no es de la Alcaldía de Bogotá ni de sus entidades.",
+ "copyright_glb": "Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Modelo: Bogotwin (independiente), CC BY 4.0",
+ "fuera_del_modelo": "OSM (ODbL), TransMilenio (CC BY-SA), árboles, capas de color, ventanas, persona y cielo: no se abren ni se incluyen.",
+ "supuestos": [
+  "Alto de cada construcción = pisos × 3 m (como el visor).",
+  "Los muros bajan 6 m bajo el punto más bajo de la huella para no flotar en la ladera.",
+  "Sombra horneada sobre suelo plano y con cielo despejado; no se pinta sobre las fachadas.",
+  "Hitos modelados por Bogotwin a partir de la huella y un alto con fuente pública: ilustrativos."
+ ],
+ "zonas": [
+  {
+   "zona": "centro",
+   "nombre": "Centro de Bogotá",
+   "escala": 5000,
+   "zoom_catastro": 15,
+   "caja_lonlat": [
+    -74.08151836062966,
+    4.595616847158804,
+    -74.05448163937034,
+    4.613583152841195
+   ],
+   "tamano_m": [
+    3000,
+    2000
+   ],
+   "base_m": [
+    0.6000000238418579,
+    0.4000000059604645
+   ],
+   "alto_m": 0.1507052779197693,
+   "hbase": 2453.157958984375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 301,
+    "ny": 201,
+    "min": 2578.157958984375,
+    "max": 3206.684326171875,
+    "triangulos": 6024,
+    "error_simplificacion_mm": 0.4
+   },
+   "construcciones": {
+    "teselas": 12,
+    "objetos": 5756,
+    "objetos_mvt_js": 5756,
+    "piezas": 5455,
+    "cajas_de_hitos_quitadas": 6,
+    "cajas_de_hitos_en_el_modelo": []
+   },
+   "hitos": [
+    {
+     "id": "colpatria",
+     "nombre": "Torre Colpatria",
+     "alto": 196,
+     "x": -248.1957755030298,
+     "n": 707.3017806023348,
+     "suelo": 2599.3968699152265,
+     "origenY": 0.029247782186170298,
+     "archivo": "site/hitos/colpatria.glb",
+     "sha256": "efee5905ce15e77d427c25ca44e01ceceb06475230991bf1379cff3384c51457",
+     "triangulos": 307,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 2
+    },
+    {
+     "id": "catedral-primada",
+     "nombre": "Catedral Primada de Colombia",
+     "alto": 52,
+     "x": -779.917054207517,
+     "n": -758.0189406077009,
+     "suelo": 2607.650649663546,
+     "origenY": 0.030898538135834226,
+     "archivo": "site/hitos/catedral-primada.glb",
+     "sha256": "7c7518bed8847929dfac01dd81e4bd4eba1559c88f19c18b29648583d283e83e",
+     "triangulos": 326,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 1
+    },
+    {
+     "id": "capitolio",
+     "nombre": "Capitolio Nacional",
+     "alto": 21,
+     "x": -947.1118836635928,
+     "n": -824.2206417824301,
+     "suelo": 2602.034208195773,
+     "origenY": 0.029775249842279573,
+     "archivo": "site/hitos/capitolio.glb",
+     "sha256": "354fc119c45ddceeb2dd94d1f2b02799f16e3db95aaa5bb4bf0be4c201175fbf",
+     "triangulos": 1259,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 2
+    },
+    {
+     "id": "santamaria",
+     "nombre": "Plaza de toros La Santamaría",
+     "alto": 15,
+     "x": -16.710606129341066,
+     "n": 919.988799712011,
+     "suelo": 2609.639091914975,
+     "origenY": 0.031296226586119975,
+     "archivo": "site/hitos/santamaria.glb",
+     "sha256": "f427b62f61165796957410892793bede24b3cf8e52a5be0d0ca218af176832c4",
+     "triangulos": 1677,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 1
+    }
+   ],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 12,
+     "urbana": 53
+    },
+    "px_nativo": [
+     2520,
+     1680
+    ],
+    "px": [
+     2048,
+     1365
+    ],
+    "sin_foto": 0
+   },
+   "triangulos": 60181,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 8626,
+    "catastro-uaecd": 38732,
+    "catastro-uaecd (color: ortoimagen-ideca-2025)": 9254,
+    "hitos-bogotwin (huella catastro-uaecd)": 3569
+   },
+   "glb": {
+    "archivo": "centro.glb",
+    "bytes": 2012840,
+    "sha256": "4aad8455178dbf6ce2a4cc76eab57844e33fea6e095a99514df1eb147124e5dc",
+    "textura": {
+     "bytes": 917929,
+     "px": [
+      2048,
+      1458
+     ],
+     "rotulo_dibujado": [
+      "Centro de Bogotá · sol en vivo · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+      "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     ],
+     "letra_px": 24
+    }
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "centro-1221-0700.usdz",
+     "bytes": 3574191,
+     "sha256": "fdc2fb39458d349366d2021bf66482df4768a404dd9ff5211783aa421f1e6acd",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 3914,
+     "textura": {
+      "bytes": 671113,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 dic, 7:00 a. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.871,
+      "fraccion_sombra_cerros": 0.603
+     },
+     "sol": {
+      "altura": 13.139376464452697,
+      "alturaGeometrica": 13.089659979620265,
+      "azimut": 115.36636169152314
+     },
+     "vector_sombra": [
+      -3.8708808752774444,
+      1.8352451635658567
+     ],
+     "rotulo": "Centro de Bogotá · 21 dic, 7:00 a. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "1221-1200",
+     "archivo": "centro-1221-1200.usdz",
+     "bytes": 3758569,
+     "sha256": "df36b7e24612c5d6c78a1da8321d7d749fe732cfd9bc2264c6b2c66445d7baf1",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 876,
+     "textura": {
+      "bytes": 855568,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 dic, 12:00 m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.2973,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 61.93132650659899,
+      "alturaGeometrica": 61.92502545032106,
+      "azimut": 182.70458097984044
+     },
+     "vector_sombra": [
+      0.025162000892676343,
+      0.532653865569753
+     ],
+     "rotulo": "Centro de Bogotá · 21 dic, 12:00 m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "centro-1221-1630.usdz",
+     "bytes": 3671979,
+     "sha256": "bb92b0ed5dec9ed11f25b5c871c4070c5bcbf36685201822605f9e6c77ffe358",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2425,
+     "textura": {
+      "bytes": 768565,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 dic, 4:30 p. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.4788,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 17.365178620323526,
+      "alturaGeometrica": 17.327765196619552,
+      "azimut": 243.69556985286852
+     },
+     "vector_sombra": [
+      2.86668660596113,
+      1.417080573867592
+     ],
+     "rotulo": "Centro de Bogotá · 21 dic, 4:30 p. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "centro-0621-0700.usdz",
+     "bytes": 3599914,
+     "sha256": "a786544a8063ba1a2b05ec0d1dae373bd70c5c5ad25aa1ca4a6f1d81fe45968a",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 3060,
+     "textura": {
+      "bytes": 696349,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 jun, 7:00 a. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.7801,
+      "fraccion_sombra_cerros": 0.3633
+     },
+     "sol": {
+      "altura": 16.059718820178638,
+      "alturaGeometrica": 16.019151580126405,
+      "azimut": 66.91831476226503
+     },
+     "vector_sombra": [
+      -3.1956612177570376,
+      -1.361857837273485
+     ],
+     "rotulo": "Centro de Bogotá · 21 jun, 7:00 a. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-1200",
+     "archivo": "centro-0621-1200.usdz",
+     "bytes": 3765358,
+     "sha256": "97ad23b96663381df91a123ba3f525f183d2412fc8ae939adf89be113cd3e392",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 791,
+     "textura": {
+      "bytes": 862462,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 jun, 12:00 m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.2783,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 71.16561216166953,
+      "alturaGeometrica": 71.16158094751398,
+      "azimut": 358.67975497769885
+     },
+     "vector_sombra": [
+      0.007859088704517033,
+      -0.3410070911115245
+     ],
+     "rotulo": "Centro de Bogotá · 21 jun, 12:00 m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "centro-0621-1630.usdz",
+     "bytes": 3703437,
+     "sha256": "72741a354ea556914f99f7eedc235bff204223f4557fc9f70dffd4c5e6f06760",
+     "triangulos": 60181,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2029,
+     "textura": {
+      "bytes": 799989,
+      "px": [
+       2048,
+       1458
+      ],
+      "rotulo_dibujado": [
+       "Centro de Bogotá · 21 jun, 4:30 p. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 24,
+      "fraccion_sombra": 0.4284,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.065404726790614,
+      "alturaGeometrica": 22.036422432530884,
+      "azimut": 293.445642569086
+     },
+     "vector_sombra": [
+      2.2632966782947452,
+      -0.9815572714269902
+     ],
+     "rotulo": "Centro de Bogotá · 21 jun, 4:30 p. m. · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    }
+   ],
+   "rotulo_vivo": "Centro de Bogotá · sol en vivo · escala 1:5000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
+   "tiempos_ms": {
+    "terreno": 610,
+    "construcciones": 66,
+    "malla_terreno": 53,
+    "orto": 1833,
+    "sombras": 143,
+    "atlas": 690,
+    "glb": 75,
+    "usdz": 1401,
+    "total": 4923
+   },
+   "memoria_mb": 410,
+   "cumple_topes": true
+  },
+  {
+   "zona": "chapinero",
+   "nombre": "Chapinero por la Calle 72",
+   "escala": 2000,
+   "zoom_catastro": 16,
+   "caja_lonlat": [
+    -74.05950643161064,
+    4.649008423579403,
+    -74.05049356838937,
+    4.6579915764205975
+   ],
+   "tamano_m": [
+    1000,
+    1000
+   ],
+   "base_m": [
+    0.5,
+    0.5
+   ],
+   "alto_m": 0.0838486559712992,
+   "hbase": 2516.722900390625,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 101,
+    "ny": 101,
+    "min": 2566.722900390625,
+    "max": 2673.629638671875,
+    "triangulos": 2826,
+    "error_simplificacion_mm": 0.299
+   },
+   "construcciones": {
+    "teselas": 6,
+    "objetos": 9101,
+    "objetos_mvt_js": 9101,
+    "piezas": 3702,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": []
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 18,
+    "teselas": {
+     "cerros": 3,
+     "urbana": 56
+    },
+    "px_nativo": [
+     1680,
+     1680
+    ],
+    "px": [
+     1936,
+     1936
+    ],
+    "sin_foto": 0
+   },
+   "triangulos": 71036,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 3828,
+    "catastro-uaecd": 49470,
+    "catastro-uaecd (color: ortoimagen-ideca-2025)": 17738
+   },
+   "glb": {
+    "archivo": "chapinero.glb",
+    "bytes": 2230316,
+    "sha256": "7ba0bbf53fb184a19fbd4beecb49e722bd8d78f85545fc8cb47ab0d70d2d78c1",
+    "textura": {
+     "bytes": 1138505,
+     "px": [
+      1936,
+      2041
+     ],
+     "rotulo_dibujado": [
+      "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+      "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     ],
+     "letra_px": 27
+    }
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "chapinero-1221-0700.usdz",
+     "bytes": 3963714,
+     "sha256": "7febd8c9a489654cd36aeea2aff221b1b8880bcbe23c72310b5bd569e66002cd",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 3464,
+     "textura": {
+      "bytes": 783718,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.9677,
+      "fraccion_sombra_cerros": 0.8344
+     },
+     "sol": {
+      "altura": 13.13016512643716,
+      "alturaGeometrica": 13.080413830301637,
+      "azimut": 115.3789709658613
+     },
+     "vector_sombra": [
+      -3.8732897410431435,
+      1.8374313703705298
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "1221-1200",
+     "archivo": "chapinero-1221-1200.usdz",
+     "bytes": 4161116,
+     "sha256": "25246045c803e204079e62d7c25546c9f0320314c158e1116fb2eba2f054f8c3",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1105,
+     "textura": {
+      "bytes": 980827,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.5438,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 61.88188070608417,
+      "alturaGeometrica": 61.87556655413066,
+      "azimut": 182.7255324414707
+     },
+     "vector_sombra": [
+      0.025409505614197844,
+      0.5337522717142139
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "chapinero-1221-1630.usdz",
+     "bytes": 4025585,
+     "sha256": "14ac8723b1fa8923d494ecac3586905a2713f0e9b731726dafeea55458ea76b7",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2166,
+     "textura": {
+      "bytes": 845222,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.8576,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 17.331964305230358,
+      "alturaGeometrica": 17.29447616207247,
+      "azimut": 243.68474676851383
+     },
+     "vector_sombra": [
+      2.8722630091162786,
+      1.4205123505815493
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "chapinero-0621-0700.usdz",
+     "bytes": 4008713,
+     "sha256": "f52279a375862e4c308ed5d6bb514abaa19e340fd6b608bcd6b9168cc3546375",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2386,
+     "textura": {
+      "bytes": 828246,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.8905,
+      "fraccion_sombra_cerros": 0.0652
+     },
+     "sol": {
+      "altura": 16.090725217715484,
+      "alturaGeometrica": 16.05023842726581,
+      "azimut": 66.93083375918957
+     },
+     "vector_sombra": [
+      -3.1894650516439786,
+      -1.3583939119102566
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-1200",
+     "archivo": "chapinero-0621-1200.usdz",
+     "bytes": 4172369,
+     "sha256": "09e7bf50963930a20229afded2eeab3ca0f7b368aa4aca36641a1978fdc40bcb",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 871,
+     "textura": {
+      "bytes": 992235,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.5073,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 71.21418449532973,
+      "alturaGeometrica": 71.21016446001838,
+      "azimut": 358.63942515050746
+     },
+     "vector_sombra": [
+      0.008076652997559941,
+      -0.34005563431397223
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "chapinero-0621-1630.usdz",
+     "bytes": 4081309,
+     "sha256": "d7fd714ee4c2792fca8b66e527d1e68ad5258d9626db5e426e97d67ce8044702",
+     "triangulos": 71036,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1891,
+     "textura": {
+      "bytes": 900835,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Chapinero por la Calle 72 · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+      ],
+      "letra_px": 27,
+      "fraccion_sombra": 0.7333,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.072954000524327,
+      "alturaGeometrica": 22.043982538126457,
+      "azimut": 293.42644168121683
+     },
+     "vector_sombra": [
+      2.262769082243577,
+      -0.9804276734494607
+     ],
+     "rotulo": "Chapinero por la Calle 72 · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+    }
+   ],
+   "rotulo_vivo": "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
+   "tiempos_ms": {
+    "terreno": 524,
+    "construcciones": 63,
+    "malla_terreno": 7,
+    "orto": 1288,
+    "sombras": 146,
+    "atlas": 867,
+    "glb": 49,
+    "usdz": 1457,
+    "total": 4436
+   },
+   "memoria_mb": 537,
+   "cumple_topes": true
+  }
+ ]
+}

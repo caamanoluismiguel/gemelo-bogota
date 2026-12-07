@@ -1,0 +1,79 @@
+{
+  "nota": "Modelos de «Bogotwin en tu mesa». No van a git: se suben como release y pages.yml los baja a ar/modelos/ y los compara con estas huellas. Mientras publicado sea false, pages.yml no publica ar/ ni el botón del visor.",
+  "repo": "caamanoluismiguel/gemelo-bogota",
+  "release": "ar-mesa-2026-12-07",
+  "publicado": false,
+  "generado_con": "node pipelines/ar-mesa/generar.mjs (ver procedencia.json)",
+  "archivos": {
+    "centro-0621-0700.usdz": {
+      "bytes": 3599914,
+      "sha256": "a786544a8063ba1a2b05ec0d1dae373bd70c5c5ad25aa1ca4a6f1d81fe45968a",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro-0621-1200.usdz": {
+      "bytes": 3765358,
+      "sha256": "97ad23b96663381df91a123ba3f525f183d2412fc8ae939adf89be113cd3e392",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro-0621-1630.usdz": {
+      "bytes": 3703437,
+      "sha256": "72741a354ea556914f99f7eedc235bff204223f4557fc9f70dffd4c5e6f06760",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro-1221-0700.usdz": {
+      "bytes": 3574191,
+      "sha256": "fdc2fb39458d349366d2021bf66482df4768a404dd9ff5211783aa421f1e6acd",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro-1221-1200.usdz": {
+      "bytes": 3758569,
+      "sha256": "df36b7e24612c5d6c78a1da8321d7d749fe732cfd9bc2264c6b2c66445d7baf1",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro-1221-1630.usdz": {
+      "bytes": 3671979,
+      "sha256": "bb92b0ed5dec9ed11f25b5c871c4070c5bcbf36685201822605f9e6c77ffe358",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "centro.glb": {
+      "bytes": 2012840,
+      "sha256": "4aad8455178dbf6ce2a4cc76eab57844e33fea6e095a99514df1eb147124e5dc",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-0621-0700.usdz": {
+      "bytes": 4008713,
+      "sha256": "f52279a375862e4c308ed5d6bb514abaa19e340fd6b608bcd6b9168cc3546375",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-0621-1200.usdz": {
+      "bytes": 4172369,
+      "sha256": "09e7bf50963930a20229afded2eeab3ca0f7b368aa4aca36641a1978fdc40bcb",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-0621-1630.usdz": {
+      "bytes": 4081309,
+      "sha256": "d7fd714ee4c2792fca8b66e527d1e68ad5258d9626db5e426e97d67ce8044702",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-1221-0700.usdz": {
+      "bytes": 3963714,
+      "sha256": "7febd8c9a489654cd36aeea2aff221b1b8880bcbe23c72310b5bd569e66002cd",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-1221-1200.usdz": {
+      "bytes": 4161116,
+      "sha256": "25246045c803e204079e62d7c25546c9f0320314c158e1116fb2eba2f054f8c3",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero-1221-1630.usdz": {
+      "bytes": 4025585,
+      "sha256": "14ac8723b1fa8923d494ecac3586905a2713f0e9b731726dafeea55458ea76b7",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    },
+    "chapinero.glb": {
+      "bytes": 2230316,
+      "sha256": "7ba0bbf53fb184a19fbd4beecb49e722bd8d78f85545fc8cb47ab0d70d2d78c1",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin)"
+    }
+  }
+}
