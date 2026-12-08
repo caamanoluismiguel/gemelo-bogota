@@ -73,7 +73,8 @@ let zona = await resolverZona();
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
 // que empiece con ? o # (queda relativo a ../, nunca otra página ni otro sitio).
 const volver = params.get('volver');
-if (volver && /^[?#][^\s]*$/.test(volver) && !/^[?#]*\/\//.test(volver)) $('volver').href = '../' + volver;
+const volverOk = !!volver && /^[?#][^\s]*$/.test(volver) && !/^[?#]*\/\//.test(volver);
+if (volverOk) $('volver').href = '../' + volver;
 estado.volver = $('volver').getAttribute('href');
 estado.zona = zona?.id ?? null;
 const extra = volver ? '&volver=' + encodeURIComponent(volver) : '';
@@ -86,6 +87,10 @@ if (!zona) {
     : 'Una maqueta de Bogotá a escala, con la sombra del sol y de los cerros.';
   pintarSelector();
 } else {
+  // Con una maqueta ya elegida, la sección de cada aparato dice qué hacer; abajo queda cómo cambiarla.
+  $('como').hidden = true;
+  $('otra').hidden = false;
+  $('otra-enlace').href = './' + (volverOk ? '?volver=' + encodeURIComponent(volver) : '');
   $('titulo').textContent = zona.titulo;
   document.title = `${zona.titulo} · Bogotwin`;
   $('bajada').textContent = zona.bajada;

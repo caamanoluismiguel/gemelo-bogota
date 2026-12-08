@@ -16,9 +16,10 @@
 </head>
 <body>
 <main id="inicio">
-  <p class="arriba"><a id="volver" href="../">Volver al visor</a></p>
+  <p class="arriba"><a id="volver" class="al-gemelo" href="../"><svg class="al-gemelo-icono" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 4 3 6.2v13.6l6-2.2 6 2.2 6-2.2V4l-6 2.2L9 4Zm1 2.4 4 1.5v11.7l-4-1.5V6.4ZM5 7.6l3-1.1v11.7l-3 1.1V7.6Zm11 .4 3-1.1v11.7l-3 1.1V8Z"/></svg><span><span class="al-gemelo-que">Ver el gemelo de Bogotá</span> <span class="al-gemelo-pista">el mapa en 3D de la ciudad</span></span></a></p>
   <h1 id="titulo">Bogotwin en tu mesa</h1>
   <p id="bajada" class="bajada"></p>
+  <p id="como" class="como">Elige una maqueta. Con el teléfono la pones sobre tu mesa y en el computador la ves aquí.</p>
   <p id="venias" class="venias" hidden></p>
 
   <div id="en-app" class="aviso-app" hidden>
@@ -71,6 +72,8 @@
     <p>Este teléfono no puede poner la maqueta sobre la mesa desde el navegador (Chrome lo hace en los teléfonos compatibles con ARCore). Puedes verla sin cámara.</p>
     <button type="button" id="sin-camara-2" class="principal">Verla sin cámara</button>
   </section>
+
+  <p id="otra" class="otra" hidden><a id="otra-enlace" href="./">Elegir otra maqueta</a></p>
 
   <p id="error" class="error" tabindex="-1" hidden></p>
 
