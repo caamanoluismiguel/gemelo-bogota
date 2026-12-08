@@ -2,7 +2,7 @@
 -- 17 (salida) de panel/ar/REPLAN-LOCALIDADES.md §4.2. El bisel del paso 14 ya lo hizo regularizar.mjs
 -- sobre dir/etapa2.csv (deja dir/etapa2b.csv). Aquí los serruchos van antes del cierre: así el cierre se
 -- recorta contra la forma final de las vecinas.
--- Variables (SET VARIABLE): dir r sep minimo minimo_huella patio_tope tol tol_rel rejilla cierre serrucho umbral_pisos umbral_area
+-- Variables (SET VARIABLE): dir r sep contencion minimo minimo_huella patio_tope tol tol_rel rejilla cierre serrucho umbral_pisos umbral_area
 LOAD spatial;
 SET preserve_insertion_order = true;
 CREATE OR REPLACE TEMP MACRO buf(g, d) AS ST_Buffer(g, d, 4, 'CAP_FLAT', 'JOIN_MITRE', 5);
@@ -28,15 +28,16 @@ CREATE OR REPLACE TEMP TABLE orig AS
   FROM read_csv(getvariable('dir') || '/originales.csv', types = {'manzana': 'VARCHAR', 'wkt': 'VARCHAR'});
 -- Contención (prueba 7 al derecho): ningún vértice de un bloque (salvo los engrosados) puede quedar a más de
 -- 0,3 mm de las huellas. Las rendijas y los puentes de las manzanas compuestas lo rompían en las esquinas
--- con inglete: cada bloque se recorta a sus huellas dilatadas 0,98 × sep, y lo que agreguen el serrucho y el
--- cierre también.
+-- con inglete: cada bloque se recorta a sus huellas dilatadas 0,98 × contencion (los 0,3 mm de la prueba 7,
+-- aparte de la rendija sep, que desde el 8 dic 2026 es más chica a 1:10000 y más), y lo que agreguen el
+-- serrucho y el cierre también.
 CREATE OR REPLACE TEMP TABLE e_b AS SELECT id, buf(g, getvariable('sep')) AS bg FROM e WHERE tipo = 'bloque' AND NOT engrosada;
 CREATE OR REPLACE TEMP TABLE e_par AS SELECT x.id, o.fid FROM e_b x JOIN orig o ON ST_Intersects(x.bg, o.g);
 -- (la envolvente usa dilatación redonda: la de inglete estira las esquinas hasta 5 × d y deja vértices
 -- lejos; y va sin huecos: un patio que el paso 5 rellenó queda adentro; solo se recorta lo que sale
 -- hacia afuera de la manzana)
 CREATE OR REPLACE TEMP TABLE envolvente0 AS
-  SELECT x.id, rp(ST_Buffer(rp(ST_Union_Agg(rp(o.g))), 0.98 * getvariable('sep'), 4)) AS env FROM e_par x JOIN orig o USING (fid) GROUP BY x.id;
+  SELECT x.id, rp(ST_Buffer(rp(ST_Union_Agg(rp(o.g))), 0.98 * getvariable('contencion'), 4)) AS env FROM e_par x JOIN orig o USING (fid) GROUP BY x.id;
 CREATE OR REPLACE TEMP TABLE envolvente AS
   SELECT id, rp(ST_Union_Agg(ST_MakePolygon(ST_ExteriorRing(pg)))) AS env FROM (SELECT id, unnest(poligonos(env)) AS pg FROM envolvente0) GROUP BY id;
 CREATE OR REPLACE TEMP TABLE e_n AS SELECT e.* REPLACE (CASE WHEN v.id IS NOT NULL AND NOT ST_CoveredBy(e.g, v.env) THEN rp(mayor(rp(ST_Intersection(e.g, v.env)))) ELSE e.g END AS g,
@@ -286,15 +287,16 @@ COPY (
   FROM piezas ORDER BY id
 ) TO (getvariable('dir') || '/piezas.csv') (HEADER);
 
--- Huellas de 1 mm² o más que quedaron sin cubrir (algún vértice a más de sep de toda pieza), con su causa
+-- Huellas de 1 mm² o más que quedaron sin cubrir (algún vértice a más de contencion, los 0,3 mm de la
+-- prueba 7, de toda pieza), con su causa
 -- probable: el par final a menos de sep, el mínimo (la manzana no tiene pieza), la separación (hay una
 -- pieza de otra manzana a menos de 2 sep) o la apertura.
 CREATE OR REPLACE TEMP TABLE vo AS
   SELECT row_number() OVER () AS k, fid, v FROM (
     SELECT o.fid, unnest(ST_Dump(ST_Points(o.g))).geom AS v FROM orig o WHERE o.dentro AND o.area_m2 >= getvariable('minimo_huella'));
 CREATE OR REPLACE TEMP TABLE vo_c AS
-  SELECT v.k, v.v, p.g FROM (SELECT k, v, ST_Buffer(v, getvariable('sep') * 1.1) AS c FROM vo) v JOIN piezas p ON ST_Intersects(v.c, p.g);
-CREATE OR REPLACE TEMP TABLE vo_cerca AS SELECT DISTINCT k FROM vo_c WHERE ST_DWithin(v, g, getvariable('sep'));
+  SELECT v.k, v.v, p.g FROM (SELECT k, v, ST_Buffer(v, getvariable('contencion') * 1.1) AS c FROM vo) v JOIN piezas p ON ST_Intersects(v.c, p.g);
+CREATE OR REPLACE TEMP TABLE vo_cerca AS SELECT DISTINCT k FROM vo_c WHERE ST_DWithin(v, g, getvariable('contencion'));
 CREATE OR REPLACE TEMP TABLE lejos AS
   SELECT fid, count(*) AS vertices_lejos FROM vo WHERE k NOT IN (SELECT k FROM vo_cerca) GROUP BY fid;
 CREATE OR REPLACE TEMP TABLE etq AS SELECT DISTINCT unnest(string_split(manzana, '+')) AS manzana FROM piezas WHERE tipo <> 'afuera';

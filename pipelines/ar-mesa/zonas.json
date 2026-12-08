@@ -104,7 +104,9 @@
   "generalizacion": {
     "niveles": ["E", "M"],
     "escalas": [5000, 7500, 10000, 15000, 20000],
-    "c_mm": 0.15, "r_mm": 0.2, "sep_mm": 0.3,
+    "c_mm": 0.15, "r_mm": 0.2,
+    "_nota_sep": "Rendija entre piezas y contención en las huellas (decisión de LM, 8 dic 2026, panel/ar/TANDAS.md): en metros de suelo, max(sep_suelo_m, sep_min_mm de mesa). 1,5 m son los 0,3 mm de antes a 1:5000 (no cambia); a 1:10000 son 0,15 mm, y desde ahí manda el mínimo de mesa de 0,15 mm (1 minuto de arco a 50 cm): 2,25 m a 1:15000 y 3 m a 1:20000. La contención en las huellas sigue en contencion_mm = 0,3 mm de mesa, que es el tope de la prueba 7: atarla a la rendija la apretaba sin que ninguna prueba lo pida y recortaba área.",
+    "sep_suelo_m": 1.5, "sep_min_mm": 0.15, "contencion_mm": 0.3,
     "patio_mm2": 2, "tope_patio": 1.15,
     "tol_mm": 0.3, "tol_rel": 0.15,
     "rejilla_m": 0.001,
@@ -207,6 +209,14 @@
       "nivel": "M", "escala": 10000, "base_cm": [46, 67], "tamano_m": [4600, 6700], "centro": [-74.113475, 4.565198],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "santa-fe", "codigo": "03", "numero": 3, "nombre": "Santa Fe",
+      "titulo": "Santa Fe en tu mesa",
+      "bajada": "Santa Fe en tu mesa. Mide 72 por 79 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Santa Fe la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [72, 79], "tamano_m": [5400, 5925], "centro": [-74.06579, 4.602019],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": ["colpatria", "santamaria"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     }
   ],
   "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md).",
@@ -219,7 +229,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [45, 65], "tamano_m": [6750, 9750], "centro": [-74.021148, 4.768692],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000 (escala de LM): 92,53 % entre 90 y 120 % (meta 97 %) y 98,22 % entre 75 y 135 % (meta 99,5 %). 49 de las 58 manzanas bajo el 90 % se encogen por la separación de 0,3 mm y la contención en las huellas; la mitad norte no cabe a 1:10000."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 93,94 % entre 90 y 120 % (meta 97 %) y 98,53 % entre 75 y 135 % (meta 99,5 %); antes 92,53 y 98,22. Lo demás pasa. Ya no manda la rendija: de 57 manzanas bajas, 31 pierden sus piezas de menos de 0,5 mm² al cerrar (casas sueltas de Torca) y 22 pierden en la apertura del ancho mínimo de 0,4 mm (hileras escalonadas de ladera). La mitad norte no cabe a 1:10000."
     },
     {
       "id": "usaquen-sur", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "sur", "nombre": "Usaquén sur",
@@ -229,7 +239,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [51, 55], "tamano_m": [7650, 8250], "centro": [-74.025516, 4.701681],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000 (escala de LM): 95,05 % entre 90 y 120 % (meta 97 %) y 98,91 % entre 75 y 135 % (meta 99,5 %). Causa principal: separación y contención (22 manzanas) y apertura (12); la mitad sur no cabe a 1:10000."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 95,40 % entre 90 y 120 % y 99,02 % entre 75 y 135 %; antes 95,05 y 98,91. Lo demás pasa. Causas: apertura y ancho mínimo (19 manzanas), mínimo de 0,5 mm² (12) y patios rellenos (10 altas). La mitad sur no cabe a 1:10000."
     },
     {
       "id": "chapinero", "codigo": "02", "numero": 2, "nombre": "Chapinero",
@@ -238,16 +248,7 @@
       "nivel": "M", "escala": 10000, "base_cm": [78, 76], "tamano_m": [7800, 7600], "centro": [-74.036928, 4.655753],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:10000 (la más detallada que cabe): 93,27 % entre 90 y 120 % y 98,73 % entre 75 y 135 %. 38 de 68 manzanas bajas por separación y contención, 16 por separación y 14 por apertura (ladera de los cerros). A 1:15000 sería peor."
-    },
-    {
-      "id": "santa-fe", "codigo": "03", "numero": 3, "nombre": "Santa Fe",
-      "titulo": "Santa Fe en tu mesa",
-      "bajada": "Santa Fe en tu mesa. Mide 72 por 79 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Santa Fe la foto se ve más clara y solo quedan las torres.",
-      "nivel": "M", "escala": 7500, "base_cm": [72, 79], "tamano_m": [5400, 5925], "centro": [-74.06579, 4.602019],
-      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": ["colpatria", "santamaria"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Con la caja por densidad cabe a 1:7500 (72 × 79 cm; el REPLAN la tabuló a 1:15000 con la caja vieja): 97,58 % entre 90 y 120 % pasa, pero 99,24 % entre 75 y 135 % no llega al 99,5 % (faltan 2 manzanas). A 1:15000 da 90,0 % y a 1:10000 95,8 %."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:10000 (la más detallada que cabe) con 94,53 % entre 90 y 120 % y 98,94 % entre 75 y 135 %; antes 93,27 y 98,73. Causas: mínimo de 0,5 mm² (29 manzanas), apertura y ancho mínimo (19) y separación (8), en la ladera de los cerros."
     },
     {
       "id": "san-cristobal", "codigo": "04", "numero": 4, "nombre": "San Cristóbal",
@@ -256,7 +257,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [47, 57], "tamano_m": [7050, 8550], "centro": [-74.076957, 4.552358],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000 (a 1:10000 mide 81 cm y no cabe): 93,92 % entre 90 y 120 % y 98,57 % entre 75 y 135 %. 102 de 107 manzanas bajas por separación y contención (barrios de ladera)."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 (a 1:10000 no cabe) con 94,66 % entre 90 y 120 % y 98,78 % entre 75 y 135 %; antes 93,92 y 98,57. Causas: mínimo de 0,5 mm² (65 manzanas), apertura y ancho mínimo (41) y patios rellenos (25 altas)."
     },
     {
       "id": "usme", "codigo": "05", "numero": 5, "nombre": "Usme",
@@ -265,7 +266,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [40, 61], "tamano_m": [6000, 9150], "centro": [-74.105584, 4.504811],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000 (no cabe a 1:10000): 90,31 % entre 90 y 120 % y 95,82 % entre 75 y 135 %. 195 de 201 manzanas bajas por separación y contención. También falla la 3b (una pieza con una ranura de 5,9 mm²)."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 (no cabe a 1:10000) con 91,44 % entre 90 y 120 % y 96,43 % entre 75 y 135 %; antes 90,31 y 95,82. También falla la 3b (una ranura de 5,9 mm²). Causas: mínimo de 0,5 mm² (151 manzanas) y apertura y ancho mínimo (65)."
     },
     {
       "id": "engativa", "codigo": "10", "numero": 10, "nombre": "Engativá",
@@ -274,7 +275,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [52, 52], "tamano_m": [7800, 7800], "centro": [-74.113825, 4.697579],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000: 95,60 % entre 90 y 120 %; también fallan la 3b (una ranura de 12,5 mm²), la 8 (un bloque con una altura que no está en su manzana) y una manzana fuera sin causa. A 1:10000 pasa la prueba 6 (98,7 %) pero da 174 mil triángulos con umbral de 8 y de 10 pisos, más que el tope de 165 mil: en dos mitades a 1:10000 cabría."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 96,60 % entre 90 y 120 % y 99,42 % entre 75 y 135 %; antes 95,60 y 99,22. También fallan la 3b (una ranura de 12,5 mm²), la 8 (una altura) y una manzana sin causa. Causas: patios rellenos (47 altas), mínimo de 0,5 mm² (38) y apertura (30). A 1:10000 pasaba la 6 pero pasa de 165 mil triángulos."
     },
     {
       "id": "suba-norte", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "norte", "nombre": "Suba norte",
@@ -284,7 +285,7 @@
       "nivel": "M", "escala": 20000, "base_cm": [39, 59], "tamano_m": [7800, 11800], "centro": [-74.073874, 4.773439],
       "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
-      "espera": "Prueba 6 a 1:20000 (escala del REPLAN): 75,28 % entre 90 y 120 % y 93,48 % entre 75 y 135 %. También fallan la 3b y la 7 (se quita el 1,53 % del área, tope 1 %). A 1:20000 la separación de 0,3 mm son 6 m: se come la trama de barrio."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:20000 con 82,95 % entre 90 y 120 % y 95,18 % entre 75 y 135 %; antes 75,28 y 93,48. También falla la 7 (se quita el 1,28 %). Medida a 1:15000 (la mitad cabe en 52 × 79 cm): 92,8 %. En tres piezas también irían a 1:15000, así que no alcanzan el 97 %. Causas: mínimo de 0,5 mm² (74 manzanas), apertura y ancho mínimo (55) y patios rellenos (40 altas)."
     },
     {
       "id": "suba-sur", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "sur", "nombre": "Suba sur",
@@ -294,7 +295,7 @@
       "nivel": "M", "escala": 20000, "base_cm": [48, 44], "tamano_m": [9600, 8800], "centro": [-74.091629, 4.723763],
       "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
-      "espera": "Prueba 6 a 1:20000 (escala del REPLAN): 83,71 % entre 90 y 120 % y 96,76 % entre 75 y 135 %. Fuera: 98 manzanas bajas por separación y contención, 78 altas por patios y cierre y 77 altas por manzanas compuestas."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:20000 con 91,88 % entre 90 y 120 % y 98,33 % entre 75 y 135 %; antes 83,71 y 96,76. Medida a 1:15000 (la mitad cabe en 64 × 59 cm): 96,83 %, a 0,17 puntos de la meta. Causas a 1:20000: patios rellenos (104 altas), mínimo de 0,5 mm² (55) y apertura y ancho mínimo (46)."
     },
     {
       "id": "ciudad-bolivar", "codigo": "19", "numero": 19, "nombre": "Ciudad Bolívar",
@@ -303,7 +304,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [42, 72], "tamano_m": [6300, 10800], "centro": [-74.158147, 4.551143],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Prueba 6 a 1:15000 (no cabe a 1:10000): 91,93 % entre 90 y 120 % y 96,18 % entre 75 y 135 %. 256 de 258 manzanas bajas por separación y contención (barrios de ladera). También falla la 3b (una ranura de 5,6 mm²)."
+      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 92,57 % entre 90 y 120 % y 96,74 % entre 75 y 135 %; antes 91,93 y 96,18. También falla la 3b (una ranura de 5,6 mm²). Causas: mínimo de 0,5 mm² (199 manzanas) y apertura y ancho mínimo (94)."
     }
   ]
 }

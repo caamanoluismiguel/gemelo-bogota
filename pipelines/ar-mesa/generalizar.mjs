@@ -141,6 +141,13 @@ SELECT ST_AsGeoJSON(ag(${r.complemento ? 'b.g' : 'a.g'})) AS geo, ST_Area(l.g) A
   return salida;
 }
 
+// Rendija entre piezas (y contención en las huellas) en metros de suelo: max(sep_suelo_m, sep_min_mm de mesa).
+// Fija en el suelo hasta 1:10000 y fija en la mesa desde ahí (zonas.json _nota_sep). La prueba 4 usa la misma regla.
+export function separacion(escala) {
+  const G = ZONAS.generalizacion;
+  return Math.max(G.sep_suelo_m, G.sep_min_mm / 1000 * escala);
+}
+
 // Parámetros en metros reales a partir de los milímetros de mesa de zonas.json (REPLAN-LOCALIDADES.md §4.1).
 // El umbral de «una por una» depende de la escala: 8 pisos o 900 m² hasta 1:10.000, 10 pisos o 1600 m² desde
 // 1:15.000. El peldaño de la escalera solo puede subir los pisos.
@@ -152,7 +159,7 @@ export function parametros(loc, peldano = {}) {
     nivel: loc.nivel, escala: e, puentes: loc.nivel === 'E' ? 1 : 0,
     umbral_pisos: Math.max(peldano.umbral_pisos ?? umbral.pisos, loc.nivel === 'E' ? 1 : umbral.pisos), umbral_area: umbral.area_m2,
     tol_mm: G.tol_mm, tol_rel: G.tol_rel,
-    c: mm(G.c_mm), r: mm(G.r_mm), sep: mm(G.sep_mm), patio: mm2(G.patio_mm2), tope_patio: G.tope_patio, tol: mm(G.tol_mm),
+    c: mm(G.c_mm), r: mm(G.r_mm), sep: separacion(e), contencion: mm(G.contencion_mm), patio: mm2(G.patio_mm2), tope_patio: G.tope_patio, tol: mm(G.tol_mm),
     minimo: mm2(G.minimo_mm2), minimo_huella: mm2(1), rejilla: G.rejilla_m, afuera_pisos: G.afuera_pisos,
     cierre: mm(G.cierre_mm), serrucho: mm(G.serrucho_mm), bisel_grados: G.bisel_grados,
     regularizar: { amrr: R.amrr, dmax: mm(R.dmax_mm), angtol: R.angtol_grados * Math.PI / 180, lmin: mm(R.lmin_mm), tol_orto: mm(R.tol_orto_mm) },
@@ -272,6 +279,17 @@ export function manzanasFuera(carpeta, minimo) {
     if (f.manzana.includes('+')) x.compuesta = true;
   }
   for (const f of quitadas) { const x = de(grupo(f.manzana)); x.quitado[f.causa || 'sin causa'] = (x.quitado[f.causa || 'sin causa'] || 0) + +f.area_sin_cubrir_m2; }
+  // Área por etapa (lo regularizado, lo que sale de separar y sus piezas de menos del mínimo): dice si la
+  // manzana perdió en la apertura y la separación o en el mínimo al cerrar.
+  for (const [archivo, campo] of [['etapa1r.csv', 'a1'], ['etapa2b.csv', 'a2']]) {
+    const f0 = path.join(carpeta, archivo);
+    if (!fs.existsSync(f0)) continue;
+    for (const f of leerCsv(f0)) if (f.tipo !== 'afuera') {
+      const x = de(grupo(f.manzana.split('+')[0])), a = sup(f.wkt);
+      x[campo] = (x[campo] || 0) + a;
+      if (campo === 'a2' && f.tipo === 'bloque' && a < minimo) x.chicas = (x.chicas || 0) + a;
+    }
+  }
   const fuera = [];
   let n = 0, bajo = 0, alto = 0;
   for (const [k, x] of g) {
@@ -283,7 +301,11 @@ export function manzanasFuera(carpeta, minimo) {
     if (razon < 0.9) {
       bajo++;
       const q = Object.entries(x.quitado).sort((a, b) => b[1] - a[1])[0];
-      causa = q && q[1] > 0.02 * x.huellas ? `${q[0]}: se quitaron ${Math.round(q[1])} m² de huellas` : 'recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)';
+      const enSeparar = (x.a1 ?? 0) - (x.a2 ?? 0), alCerrar = (x.a2 ?? 0) - x.piezas;
+      causa = q && q[1] > 0.02 * x.huellas ? `${q[0]}: se quitaron ${Math.round(q[1])} m² de huellas`
+        : x.a2 != null && alCerrar >= enSeparar && (x.chicas || 0) >= 0.5 * alCerrar ? `mínimo: al cerrar se quitan ${Math.round(x.chicas)} m² en piezas de menos de 0,5 mm²`
+        : x.a1 != null && enSeparar > alCerrar ? `apertura y separación: se pierden ${Math.round(enSeparar)} m² por el ancho mínimo de 0,4 mm y la rendija entre piezas`
+        : 'recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)';
     } else {
       alto++;
       causa = x.engrosada ? 'engrosada: piezas llevadas al ancho mínimo de 0,2 mm' : x.compuesta ? 'compuesta: el puente entre manzanas suma área' : 'patios rellenos y cierre de 0,2 mm';
@@ -322,7 +344,7 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   ms.etapa2 = performance.now() - t; t = performance.now();
   const bisel = biselar(carpeta, P);
   ms.bisel = performance.now() - t; t = performance.now();
-  correrSql('generalizar-cerrar.sql', { dir: carpeta, patio: P.patio, r: P.r, sep: P.sep, minimo: P.minimo, minimo_huella: P.minimo_huella, patio_tope: P.tope_patio,
+  correrSql('generalizar-cerrar.sql', { dir: carpeta, patio: P.patio, r: P.r, sep: P.sep, contencion: P.contencion, minimo: P.minimo, minimo_huella: P.minimo_huella, patio_tope: P.tope_patio,
     tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla, cierre: P.cierre, serrucho: P.serrucho, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area }, null, carpeta);
   ms.etapa3 = performance.now() - t;
   const leerJ = (f) => JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8').trim().split('\n')[0]);

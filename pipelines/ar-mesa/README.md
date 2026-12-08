@@ -95,3 +95,8 @@ de IDECA: el piso queda en papel.
   `node pruebas/ar-mesa-localidades.prueba.js <id>` las siguen midiendo.
 - `node pruebas/ar-mesa-cerca.mjs --capturas-tanda=<carpeta> --tanda=<n>` guarda `tanda-<n>-<id>-<vista>.png`.
   La rasante sale del borde con el camino más bajo al centro (los cerros quedan al fondo).
+- Rendija entre piezas (8 dic 2026, decisión de LM): `sep = max(sep_suelo_m, sep_min_mm × escala)` en metros de
+  suelo, con 1,5 m y 0,15 mm de mesa (`generalizar.mjs separacion`). A 1:5000 son los 0,3 mm de siempre; a 1:15000
+  2,25 m y a 1:20000 3 m. La contención en las huellas y el registro de lo quitado siguen en `contencion_mm` =
+  0,3 mm, el tope de la prueba 7. La prueba 4 usa la misma regla de la rendija.
+- La oblicua de cerca mira a la torre más alta desde el lado del centro y a 15 cm o más de los bordes.

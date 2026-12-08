@@ -279,7 +279,7 @@ CREATE OR REPLACE TEMP TABLE etapa2 AS SELECT * FROM p15b WHERE id NOT IN (SELEC
 
 COPY (SELECT id, fuente, tipo, manzana, pisos, prio, area_original, n_original, reg, vertices_simpl, engrosada, ST_AsText(g) AS wkt FROM etapa2 ORDER BY id)
   TO (getvariable('dir') || '/etapa2.csv') (HEADER);
-COPY (SELECT fuente, tipo, manzana, pisos, ST_Area(g) AS area_m2, 'separacion (par final a menos de 0,3 mm)' AS causa, ST_AsText(g) AS wkt FROM p15b WHERE id IN (SELECT id FROM cerca_final))
+COPY (SELECT fuente, tipo, manzana, pisos, ST_Area(g) AS area_m2, 'separacion (par final a menos de la rendija)' AS causa, ST_AsText(g) AS wkt FROM p15b WHERE id IN (SELECT id FROM cerca_final))
   TO (getvariable('dir') || '/quitadas-par.csv') (HEADER);
 COPY (
   SELECT (SELECT count(*) FROM p0) AS entrada,

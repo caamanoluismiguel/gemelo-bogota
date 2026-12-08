@@ -101,7 +101,7 @@ for (const loc of todas.filter((l) => !pedidas.length || pedidas.includes(l.id))
   const fmap = path.join(dir, 'grupos-prueba.csv');
   fs.writeFileSync(fmap, 'manzana,grupo\n' + [...mapa].map(([m, g]) => `${m},${g}`).join('\n') + '\n');
 
-  const r = mm(G.r_mm), sep = mm(G.sep_mm), cierreMm = mm(G.cierre_mm), minimo = mm2(G.minimo_mm2);
+  const r = mm(G.r_mm), sep = Math.max(G.sep_suelo_m, mm(G.sep_min_mm)), cierreMm = mm(G.cierre_mm), minimo = mm2(G.minimo_mm2);
   const sql = `
 CREATE TEMP MACRO buf(g, d) AS ST_Buffer(g, d, 4, 'CAP_FLAT', 'JOIN_MITRE', 5);
 CREATE TEMP MACRO cerrar(g, d) AS buf(buf(g, d), -d);
@@ -164,7 +164,7 @@ SELECT count(*) AS bloques, count(*) FILTER (NOT EXISTS (SELECT 1 FROM o WHERE l
     `${b3.bajo_97} bajo 97 %, ${b3.parte_grande} con parte grande; peor ${coma(100 * b3.peor_fraccion)} %, parte máx ${coma(b3.peor_parte / mm2(1), 3)} mm²`);
   revisar(`3b. ${loc.id}: sin ranuras ni cuñas hacia adentro, el cierre de 0,2 mm agrega 3 % o menos a cada pieza y ninguna parte agregada pasa de 0,5 mm²`, b3b.sobre_3 === 0 && b3b.parte_grande === 0,
     `${b3b.sobre_3} sobre 3 %, ${b3b.parte_grande} con parte grande; peor ${coma(100 * b3b.peor_fraccion)} %, parte máx ${coma(b3b.peor_parte / mm2(1), 3)} mm²`);
-  revisar(`4. ${loc.id}: dos piezas que no se tocan quedan a 0,3 mm o más`, b4.pares_cerca === 0, `${b4.pares_cerca} pares${b4.dist_min != null ? `, mínimo ${coma(b4.dist_min / mm(1), 3)} mm` : ''}`);
+  revisar(`4. ${loc.id}: dos piezas que no se tocan quedan a la rendija o más (max(${G.sep_suelo_m} m, ${coma(G.sep_min_mm)} mm) = ${coma(sep)} m)`, b4.pares_cerca === 0, `${b4.pares_cerca} pares${b4.dist_min != null ? `, mínimo ${coma(b4.dist_min / mm(1), 3)} mm` : ''}`);
   revisar(`4. ${loc.id}: ninguna pieza se monta sobre otra`, b4b.pares_solapados === 0, `${b4b.pares_solapados} pares`);
   // 6 (REPLAN §5.2): ≥ 97 % de las manzanas con huellas de al menos el mínimo entre 90 y 120 %, y ≥ 99,5 %
   // entre 75 y 135 %; las de menos huella que el mínimo solo cuentan en el total; cada una de las de afuera

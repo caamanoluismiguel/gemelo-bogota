@@ -25,7 +25,7 @@ const ZJ = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'z
 const pedidas = (arg('solo', '') || '').split(',').filter(Boolean);
 const ZONAS = ZJ.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id));
 // Localidades (SINTESIS-LOCALIDADES.md §5.4): tres vistas fijas en metros de mesa. Cenital a 30 cm sobre el
-// centro, oblicua a 25 cm de la torre más alta y rasante desde el borde más bajo (los cerros quedan al fondo). Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
+// centro, oblicua a 25 cm de la torre más alta (desde el lado del centro, a 15 cm o más de los bordes) y rasante desde el borde más bajo (los cerros quedan al fondo). Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
 const LOCALIDADES = ZJ.localidades.filter((z) => !pedidas.length || pedidas.includes(z.id));
 const capturasPiloto = arg('capturas-piloto', null), capturasTanda = arg('capturas-tanda', null), tanda = arg('tanda', '1');
 let pasan = 0, fallan = 0;
@@ -110,7 +110,7 @@ for (const z of LOCALIDADES) {
   const glb = `/modelos/${z.id}.glb`;
   // primero se carga para saber la base y la torre más alta
   const r0 = await p.evaluate(([g]) => window.ver(g, [0, 0.5, 0.01], [0, 0, 0], Date.parse('2026-12-07T09:40:00-05:00')), [glb]);
-  const [W, H] = r0.info.base_m, t = r0.info.mas_alta?.posicion_m || [0, 0.01, 0];
+  const [W, H] = r0.info.base_m, t1 = r0.info.mas_alta?.posicion_m || [0, 0.01, 0];
   // Rasante desde el borde con el camino más bajo hacia el centro: así los cerros quedan al fondo y no tapan la
   // ciudad (en La Candelaria, la toma desde el borde de los cerros salía casi tapada, y en Tunjuelito una loma
   // cerca del borde más bajo tapaba todo). Por cada borde se mide el suelo (el rayo también pega en techos) en
@@ -128,7 +128,14 @@ for (const z of LOCALIDADES) {
   }
   const borde = Object.keys(bordes).reduce((a, k) => (altoDe[k] < altoDe[a] - 0.01 ? k : a), 'sur');
   const [bx, bz] = bordes[borde];
-  const ob = [t[0] - 0.13, t[1] + 0.12, t[2] + 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
+  // Oblicua: mira a la torre más alta desde 25 cm, con la cámara del lado del centro de la maqueta (así lo que
+  // queda detrás de la torre es ciudad y no el zócalo ni el papel). Si la torre está a menos de 15 cm de un
+  // borde, el punto mirado se corre hacia adentro hasta 15 cm (en Fontibón la torre está junto al borde y la
+  // toma salía casi toda zócalo).
+  const dentro = (v, L) => Math.max(-L / 2 + 0.15, Math.min(L / 2 - 0.15, v));
+  const t = [W > 0.3 ? dentro(t1[0], W) : 0, t1[1], H > 0.3 ? dentro(t1[2], H) : 0];
+  const sx = t[0] > 0 ? -1 : t[0] < 0 ? 1 : -1, sz = t[2] > 0 ? -1 : t[2] < 0 ? 1 : 1;
+  const ob = [t[0] + sx * 0.13, t[1] + 0.12, t[2] + sz * 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
   const vistas = {
     cenital: [{ m: [0, 0.30, 0] }, { m: [0, 0, 0] }],
     oblicua: [{ m: [t[0] + (ob[0] - t[0]) * 0.25 / d, t[1] + (ob[1] - t[1]) * 0.25 / d, t[2] + (ob[2] - t[2]) * 0.25 / d] }, { m: t }],
