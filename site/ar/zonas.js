@@ -820,7 +820,7 @@ export const ROMPECABEZAS = {
  "pieza_cm": 40,
  "margen_cm": 5,
  "momento": "1221-0700",
- "modelos": "modelos/",
+ "modelos": "/bogotwin-mesa/modelos/",
  "piezas": [
   {
    "id": "rompecabezas-1",

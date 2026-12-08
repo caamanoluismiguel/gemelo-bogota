@@ -262,7 +262,10 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   // (las de localidades_en_espera con lista_para_subir ya pasan la puerta: sus modelos van anotados en
   // en_bogotwin_mesa antes de subirlos, y entran a la página después, con qr.mjs)
   const paraMesa = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((z) => z.lista_para_subir)];
-  const deLocalidades = paraMesa.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)]).sort();
+  // (las piezas del rompecabezas también viven en bogotwin-mesa: un GLB y un USDZ de su único momento)
+  const rc = ZONAS.rompecabezas;
+  const dePiezas = rc ? rc.piezas.flatMap((pz) => [`${pz.id}.glb`, `${pz.id}-${rc.momento}.usdz`]) : [];
+  const deLocalidades = [...paraMesa.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)]), ...dePiezas].sort();
   const enMesa = pub.en_bogotwin_mesa || {};
   // (siguiente: el release que se prepara cuando cambian Centro, Calle 72 o Bogotá entera; pages.yml sigue con
   // release y archivos, que nombran el release que existe)
@@ -275,7 +278,8 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   const bien = (a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia);
   revisar(`publicadas.json: archivos (el release) nombra los ${deZonas.length} modelos de las zonas, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(deZonas)
     && Object.values(pub.archivos).every(bien) && typeof pub.publicado === 'boolean');
-  revisar(`publicadas.json: en_bogotwin_mesa nombra los ${deLocalidades.length} modelos de las localidades, con bytes, sha256 y licencia`, JSON.stringify(Object.keys(enMesa).sort()) === JSON.stringify(deLocalidades) && Object.values(enMesa).every(bien));
+  revisar(`publicadas.json: en_bogotwin_mesa nombra los ${deLocalidades.length} modelos de las localidades y del rompecabezas, con bytes, sha256 y licencia`, JSON.stringify(Object.keys(enMesa).sort()) === JSON.stringify(deLocalidades) && Object.values(enMesa).every(bien));
+  revisar('las piezas del rompecabezas se piden a bogotwin-mesa (mismo origen)', !rc || rc.modelos_base === '/bogotwin-mesa/modelos/');
   revisar('las localidades se piden a bogotwin-mesa (mismo origen) y no al sitio', deLocalidades.length === 0 || ZONAS.modelos_base_localidades === '/bogotwin-mesa/modelos/');
   revisar('publicadas.json: release ar-mesa-2026-12-08', pub.release === 'ar-mesa-2026-12-08');
   revisar('publicadas.json: la prueba de variantes no va al release ni a bogotwin-mesa', !Object.keys(todos).some((f) => /variantes/.test(f)));

@@ -318,7 +318,7 @@
     "filas": 3,
     "margen_mesa_cm": 5,
     "momento": "1221-0700",
-    "modelos_base": "modelos/",
+    "modelos_base": "/bogotwin-mesa/modelos/",
     "receta": {"nivel":"M","escala":10000,"base_cm":[40,40],"tamano_m":[4000,4000],"zocalo_cm":2,"zoom_orto":17,"terreno_paso_m":20,"terreno_error_mm":0.3,"oscuridad_sombra":0.5,"hitos":[],"calidad_jpeg":74,"calidad_webp":78,"barra_m":500},
     "piezas": [
       {"id":"rompecabezas-1","numero":1,"columna":0,"fila":2,"lugar":"Barrios Unidos y el Simón Bolívar","centro":[-74.083525,4.667933]},
