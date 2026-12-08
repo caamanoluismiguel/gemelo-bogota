@@ -56,7 +56,10 @@ revisar('9. aviso y exención de Copernicus DEM GLO-30 en la página (la sombra 
     && zj.every((z, i) => z.id === todas[i].id && z.titulo === todas[i].titulo && z.escala === todas[i].escala && z.bajada === todas[i].bajada)
     && JSON.stringify(mj) === JSON.stringify(ZONAS.momentos));
   revisar('zonas.js: cada zona dice de dónde bajar sus modelos (URL base configurable en zonas.json)', !!zj && zj.every((z) => z.modelos === (z.tipo === 'localidad' ? ZONAS.modelos_base_localidades : ZONAS.modelos_base)));
-  revisar('la Calle 72 de cerca se llama calle72 y ?zona=chapinero sigue llevando a ella', !!zj && zj.some((z) => z.id === 'calle72' && z.alias?.includes('chapinero')) && !zj.some((z) => z.id === 'chapinero'));
+  // (desde la tanda 6 Chapinero tiene maqueta propia: ?zona=chapinero abre la localidad, porque ar.js prefiere el
+  // id al alias viejo de la Calle 72; la Calle 72 de cerca es ?zona=calle72; SINTESIS-LOCALIDADES §1.9)
+  revisar('?zona=chapinero abre la localidad de Chapinero y la Calle 72 de cerca se llama calle72', !!zj && zj.some((z) => z.id === 'calle72' && z.tipo === 'cerca')
+    && zj.some((z) => z.id === 'chapinero' && z.tipo === 'localidad'));
 }
 
 // ── CSP de ar/: sin unpkg, sin wasm; el hash cubre el importmap ───────────
@@ -274,7 +277,7 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
     && Object.values(pub.archivos).every(bien) && typeof pub.publicado === 'boolean');
   revisar(`publicadas.json: en_bogotwin_mesa nombra los ${deLocalidades.length} modelos de las localidades, con bytes, sha256 y licencia`, JSON.stringify(Object.keys(enMesa).sort()) === JSON.stringify(deLocalidades) && Object.values(enMesa).every(bien));
   revisar('las localidades se piden a bogotwin-mesa (mismo origen) y no al sitio', deLocalidades.length === 0 || ZONAS.modelos_base_localidades === '/bogotwin-mesa/modelos/');
-  revisar('publicadas.json: release ar-mesa-2026-12-07c', pub.release === 'ar-mesa-2026-12-07c');
+  revisar('publicadas.json: release ar-mesa-2026-12-08', pub.release === 'ar-mesa-2026-12-08');
   revisar('publicadas.json: la prueba de variantes no va al release ni a bogotwin-mesa', !Object.keys(todos).some((f) => /variantes/.test(f)));
   if (!faltan.length && paraMesa.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
     const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !todos[f] || b.length !== todos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== todos[f].sha256; });

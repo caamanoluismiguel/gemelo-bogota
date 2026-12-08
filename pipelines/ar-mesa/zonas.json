@@ -225,10 +225,7 @@
       "nivel": "M", "escala": 7500, "base_cm": [72, 79], "tamano_m": [5400, 5925], "centro": [-74.06579, 4.602019],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": ["colpatria", "santamaria"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
-    }
-  ],
-  "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md). Las que tienen lista_para_subir: true ya pasan la puerta y tienen modelo: entran a localidades (y a la página y a qr.mjs) cuando sus archivos estén subidos a bogotwin-mesa.",
-  "localidades_en_espera": [
+    },
     {
       "id": "usaquen-norte", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "norte", "nombre": "Usaquén norte",
       "titulo": "Usaquén norte en tu mesa",
@@ -236,9 +233,7 @@
       "recorte": { "upl": ["UPL26", "UPL07"], "upl_partidas": [{ "upl": "UPL06", "lat_min": 4.7292813 }], "complemento": false, "linea": "Avenida Calle 153 (borde entre las UPL 25 Usaquén y 26 Toberín, Decreto 555 de 2021); en los cerros, la latitud donde esa línea llega a la UPL 6 Cerros Orientales" },
       "nivel": "M", "escala": 15000, "base_cm": [45, 65], "tamano_m": [6750, 9750], "centro": [-74.021148, 4.768692],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,34 % de las manzanas entre 90 y 120 % y 99,73 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "usaquen-sur", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "sur", "nombre": "Usaquén sur",
@@ -247,9 +242,7 @@
       "recorte": { "upl": ["UPL26", "UPL07"], "upl_partidas": [{ "upl": "UPL06", "lat_min": 4.7292813 }], "complemento": true, "linea": "Avenida Calle 153 (borde entre las UPL 25 Usaquén y 26 Toberín, Decreto 555 de 2021); en los cerros, la latitud donde esa línea llega a la UPL 6 Cerros Orientales" },
       "nivel": "M", "escala": 15000, "base_cm": [51, 55], "tamano_m": [7650, 8250], "centro": [-74.025516, 4.701681],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,06 % de las manzanas entre 90 y 120 % y 99,51 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "chapinero", "codigo": "02", "numero": 2, "nombre": "Chapinero",
@@ -257,9 +250,7 @@
       "bajada": "Chapinero en tu mesa. Mide 78 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Chapinero la foto se ve más clara y solo quedan las torres.",
       "nivel": "M", "escala": 10000, "base_cm": [78, 76], "tamano_m": [7800, 7600], "centro": [-74.036928, 4.655753],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:10000, con 97,79 % de las manzanas entre 90 y 120 % y 99,81 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "san-cristobal", "codigo": "04", "numero": 4, "nombre": "San Cristóbal",
@@ -267,9 +258,7 @@
       "bajada": "San Cristóbal en tu mesa. Mide 47 por 57 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de San Cristóbal la foto se ve más clara y solo quedan las torres.",
       "nivel": "M", "escala": 15000, "base_cm": [47, 57], "tamano_m": [7050, 8550], "centro": [-74.076957, 4.552358],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,75 % de las manzanas entre 90 y 120 % y 99,85 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "usme", "codigo": "05", "numero": 5, "nombre": "Usme",
@@ -277,9 +266,7 @@
       "bajada": "Usme en tu mesa. Mide 40 por 61 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usme la foto se ve más clara y solo quedan las torres. Aquí va la parte urbana; la rural sigue al sur.",
       "nivel": "M", "escala": 15000, "base_cm": [40, 61], "tamano_m": [6000, 9150], "centro": [-74.105584, 4.504811],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,62 % de las manzanas entre 90 y 120 % y 99,58 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "engativa", "codigo": "10", "numero": 10, "nombre": "Engativá",
@@ -287,9 +274,7 @@
       "bajada": "Engativá en tu mesa. Mide 52 por 52 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Engativá la foto se ve más clara y solo quedan las torres.",
       "nivel": "M", "escala": 15000, "base_cm": [52, 52], "tamano_m": [7800, 7800], "centro": [-74.113825, 4.697579],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,93 % de las manzanas entre 90 y 120 % y 99,79 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "suba-norte", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "norte", "nombre": "Suba norte",
@@ -298,9 +283,7 @@
       "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": true, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
       "nivel": "M", "escala": 15000, "base_cm": [52, 79], "tamano_m": [7800, 11850], "centro": [-74.073874, 4.773439],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,91 % de las manzanas entre 90 y 120 % y 99,58 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "suba-sur", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "sur", "nombre": "Suba sur",
@@ -309,10 +292,11 @@
       "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": false, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
       "nivel": "M", "escala": 15000, "base_cm": [64, 59], "tamano_m": [9600, 8850], "centro": [-74.091629, 4.723763],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "lista_para_subir": true,
-      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 98,34 % de las manzanas entre 90 y 120 % y 99,94 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
-    },
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    }
+  ],
+  "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md). Las que tienen lista_para_subir: true ya pasan la puerta y tienen modelo: entran a localidades (y a la página y a qr.mjs) cuando sus archivos estén subidos a bogotwin-mesa.",
+  "localidades_en_espera": [
     {
       "id": "ciudad-bolivar", "codigo": "19", "numero": 19, "nombre": "Ciudad Bolívar",
       "titulo": "Ciudad Bolívar en tu mesa",

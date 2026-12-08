@@ -497,6 +497,278 @@ export const ZONAS = [
   "modelos": "/bogotwin-mesa/modelos/",
   "numero": 3,
   "nivel": "M"
+ },
+ {
+  "id": "usaquen-norte",
+  "tipo": "localidad",
+  "nombre": "Usaquén norte",
+  "lista": "Usaquén norte",
+  "titulo": "Usaquén norte en tu mesa",
+  "bajada": "Usaquén norte en tu mesa. Usaquén va en dos maquetas, norte y sur, partidas por la Avenida Calle 153. Mide 45 por 65 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén norte la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   45,
+   65
+  ],
+  "centro": [
+   -74.021148,
+   4.768692
+  ],
+  "caja": [
+   -74.051571,
+   4.724899,
+   -73.990725,
+   4.812485
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 1,
+  "nivel": "M",
+  "localidad": "usaquen",
+  "mitad": "norte"
+ },
+ {
+  "id": "usaquen-sur",
+  "tipo": "localidad",
+  "nombre": "Usaquén sur",
+  "lista": "Usaquén sur",
+  "titulo": "Usaquén sur en tu mesa",
+  "bajada": "Usaquén sur en tu mesa. Usaquén va en dos maquetas, norte y sur, partidas por la Avenida Calle 153. Mide 51 por 55 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén sur la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   51,
+   55
+  ],
+  "centro": [
+   -74.025516,
+   4.701681
+  ],
+  "caja": [
+   -74.059993,
+   4.664625,
+   -73.991039,
+   4.738737
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 1,
+  "nivel": "M",
+  "localidad": "usaquen",
+  "mitad": "sur"
+ },
+ {
+  "id": "chapinero",
+  "tipo": "localidad",
+  "nombre": "Chapinero",
+  "lista": "Chapinero",
+  "titulo": "Chapinero en tu mesa",
+  "bajada": "Chapinero en tu mesa. Mide 78 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Chapinero la foto se ve más clara y solo quedan las torres.",
+  "escala": 10000,
+  "base_cm": [
+   78,
+   76
+  ],
+  "centro": [
+   -74.036928,
+   4.655753
+  ],
+  "caja": [
+   -74.072078,
+   4.621617,
+   -74.001778,
+   4.689889
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 2,
+  "nivel": "M"
+ },
+ {
+  "id": "san-cristobal",
+  "tipo": "localidad",
+  "nombre": "San Cristóbal",
+  "lista": "San Cristóbal",
+  "titulo": "San Cristóbal en tu mesa",
+  "bajada": "San Cristóbal en tu mesa. Mide 47 por 57 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de San Cristóbal la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   47,
+   57
+  ],
+  "centro": [
+   -74.076957,
+   4.552358
+  ],
+  "caja": [
+   -74.108723,
+   4.513955,
+   -74.045191,
+   4.590761
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 4,
+  "nivel": "M"
+ },
+ {
+  "id": "usme",
+  "tipo": "localidad",
+  "nombre": "Usme",
+  "lista": "Usme",
+  "titulo": "Usme en tu mesa",
+  "bajada": "Usme en tu mesa. Mide 40 por 61 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usme la foto se ve más clara y solo quedan las torres. Aquí va la parte urbana; la rural sigue al sur.",
+  "escala": 15000,
+  "base_cm": [
+   40,
+   61
+  ],
+  "centro": [
+   -74.105584,
+   4.504811
+  ],
+  "caja": [
+   -74.132617,
+   4.463713,
+   -74.078551,
+   4.545909
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 5,
+  "nivel": "M"
+ },
+ {
+  "id": "engativa",
+  "tipo": "localidad",
+  "nombre": "Engativá",
+  "lista": "Engativá",
+  "titulo": "Engativá en tu mesa",
+  "bajada": "Engativá en tu mesa. Mide 52 por 52 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Engativá la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   52,
+   52
+  ],
+  "centro": [
+   -74.113825,
+   4.697579
+  ],
+  "caja": [
+   -74.148977,
+   4.662545,
+   -74.078673,
+   4.732613
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 10,
+  "nivel": "M"
+ },
+ {
+  "id": "suba-norte",
+  "tipo": "localidad",
+  "nombre": "Suba norte",
+  "lista": "Suba norte",
+  "titulo": "Suba norte en tu mesa",
+  "bajada": "Suba norte en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 52 por 79 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba norte la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   52,
+   79
+  ],
+  "centro": [
+   -74.073874,
+   4.773439
+  ],
+  "caja": [
+   -74.10903,
+   4.720214,
+   -74.038718,
+   4.826664
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 11,
+  "nivel": "M",
+  "localidad": "suba",
+  "mitad": "norte"
+ },
+ {
+  "id": "suba-sur",
+  "tipo": "localidad",
+  "nombre": "Suba sur",
+  "lista": "Suba sur",
+  "titulo": "Suba sur en tu mesa",
+  "bajada": "Suba sur en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 64 por 59 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba sur la foto se ve más clara y solo quedan las torres.",
+  "escala": 15000,
+  "base_cm": [
+   64,
+   59
+  ],
+  "centro": [
+   -74.091629,
+   4.723763
+  ],
+  "caja": [
+   -74.134895,
+   4.684013,
+   -74.048363,
+   4.763513
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "/bogotwin-mesa/modelos/",
+  "numero": 11,
+  "nivel": "M",
+  "localidad": "suba",
+  "mitad": "sur"
  }
 ];
 export const MOMENTOS = [
@@ -537,4 +809,4 @@ export const MOMENTOS = [
   "texto": "21 jun, 4:30 p. m."
  }
 ];
-export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":false},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":false},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":true},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":false},{"numero":5,"id":"usme","nombre":"Usme","maqueta":false},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":true},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":true},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":true},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":false},{"numero":11,"id":"suba","nombre":"Suba","maqueta":false},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":true},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":true},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":true},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":true},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":true},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":true},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];
+export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":true},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":true},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":true},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":true},{"numero":5,"id":"usme","nombre":"Usme","maqueta":true},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":true},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":true},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":true},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":true},{"numero":11,"id":"suba","nombre":"Suba","maqueta":true},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":true},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":true},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":true},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":true},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":true},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":true},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];

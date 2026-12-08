@@ -29,8 +29,8 @@ for (const z of TODAS) {
   fs.writeFileSync(path.join(destino, `${z.id}.svg`), svg);
   console.log(`${z.id}: ${url} · ${n} × ${n} módulos · ${svg.length} B`);
 }
-// El QR viejo de Chapinero (?zona=chapinero) era la Calle 72; mientras la localidad no tenga maqueta, la página
-// lo manda a la Calle 72 y su SVG sobra. Con la maqueta de la localidad, chapinero.svg es el de ella.
+// El QR viejo de Chapinero (?zona=chapinero) era la Calle 72. Desde la tanda 6 la localidad tiene maqueta y
+// chapinero.svg es el de ella; si alguna vez sale de localidades, su SVG sobra.
 if (!TODAS.some((z) => z.id === 'chapinero')) fs.rmSync(path.join(destino, 'chapinero.svg'), { force: true });
 // Los QR de las maquetas que ya no están (Usaquén entera pasó a dos mitades) sobran.
 for (const f of fs.readdirSync(destino)) if (f.endsWith('.svg') && !TODAS.some((z) => `${z.id}.svg` === f)) { fs.rmSync(path.join(destino, f)); console.log(`${f}: sobra, se quita`); }

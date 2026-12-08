@@ -240,11 +240,14 @@ try {
   {
     const c = await nuevo('chromium', TELEFONO); await c.addInitScript(() => { window.__xrFalso.anclas = false; });
     const p = await c.newPage(); const v = vigilar(p);
+    // (desde la tanda 6, ?zona=chapinero abre la localidad de Chapinero; la Calle 72 de cerca es ?zona=calle72)
     await p.goto(`${URL0}/ar/?zona=chapinero`); await listo(p);
+    res(await p.evaluate(() => window.__ar.zona) === 'chapinero' && (await p.textContent('#titulo')) === 'Chapinero en tu mesa', '?zona=chapinero abre la localidad de Chapinero, no la Calle 72');
+    await p.goto(`${URL0}/ar/?zona=calle72`); await listo(p);
     await p.click('#abrir-camara');
     await p.waitForFunction(() => window.__ar.aviso?.startsWith('¿Cabe?'), null, { timeout: 20000 });
     const med = await p.evaluate(() => window.__ar.medir());
-    res(await p.evaluate(() => window.__ar.zona) === 'calle72', 'el enlace viejo ?zona=chapinero abre la Calle 72 de cerca (renombrada calle72)');
+    res(await p.evaluate(() => window.__ar.zona) === 'calle72', '?zona=calle72 abre la Calle 72 de cerca');
     res(Math.abs(med.reticula.fondo - 0.5) < 0.001 && Math.abs(med.reticula.barra100m - 0.05) < 1e-6, 'Calle 72: retícula de 50 × 50 cm y barra de 100 m de 5 cm (1:2.000)');
     await p.evaluate(() => window.__xrFalso.tocar()); await espera(300);
     res(await p.evaluate(() => window.__ar.anclas === false && window.__ar.ancla === false && window.__ar.fase === 'norte'), 'sin anchors la maqueta se pone igual, sin ancla');
@@ -374,6 +377,11 @@ try {
     await p.goto(`${URL0}/ar/?en=-74.0735,4.5975&z=13`); await listo(p);
     const z13 = await p.evaluate(() => window.__ar.zona);
     res(z16 === 'centro' && z13 === 'la-candelaria', 'el mismo punto de La Candelaria: de cerca (z 16) abre el Centro; de lejos (z 13) la localidad', `${z16}, ${z13}`);
+    await p.goto(`${URL0}/ar/?en=-74.0585,4.6535&z=16`); await listo(p);
+    const c16 = await p.evaluate(() => window.__ar.zona);
+    await p.goto(`${URL0}/ar/?en=-74.0585,4.6535&z=13`); await listo(p);
+    const c13 = await p.evaluate(() => window.__ar.zona);
+    res(c16 === 'calle72' && c13 === 'chapinero', 'el mismo punto de la Calle 72: de cerca (z 16) abre la Calle 72; de lejos (z 13) la localidad de Chapinero', `${c16}, ${c13}`);
     // 20 puntos, uno por localidad: un punto interior de cada polígono (buscado aquí con el rayo) abre su
     // maqueta si la tiene, y si no Bogotá entera (o el selector, en Sumapaz), recordando la localidad.
     const lj = JSON.parse(fs.readFileSync(path.join(raiz, 'site', 'ar', 'localidades.json'), 'utf8')).localidades;
