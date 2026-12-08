@@ -311,10 +311,11 @@ def atlas(carpeta):
         # reducido al tamaño de la textura del iPhone (JPEG de 2048). Mismas proporciones: mismas UV.
         k = trabajo.get("escala", 1)
         ancho, alto_piso = t.get("piso_px", piso_orto.size)
-        ancho, alto_piso = ancho * k, alto_piso * k
+        # El lado va entero: con k = 1,5 (respaldo de 3072 px) PIL no acepta medidas con decimales.
+        ancho, alto_piso = int(round(ancho * k)), int(round(alto_piso * k))
         piso = piso_orto if piso_orto.size == (ancho, alto_piso) else piso_orto.resize((ancho, alto_piso), Image.LANCZOS)
-        alto_franja = t["franja_px"] * k
-        alto_total = alto_piso + alto_franja + t["papel_px"] * k
+        alto_franja = int(round(t["franja_px"] * k))
+        alto_total = alto_piso + alto_franja + int(round(t["papel_px"] * k))
         tk = dict(t, px_por_m=t["px_por_m"] * k)
         base = np.asarray(piso).astype(np.float32)
         sombra = None

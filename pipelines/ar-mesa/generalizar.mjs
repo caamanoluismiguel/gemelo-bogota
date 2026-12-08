@@ -1,8 +1,9 @@
-// Generalización de las localidades de «Bogotwin en tu mesa» (panel/ar/SINTESIS-LOCALIDADES.md §2).
+// Generalización de las localidades de «Bogotwin en tu mesa» (panel/ar/REPLAN-LOCALIDADES.md §4, que manda
+// sobre SINTESIS-LOCALIDADES.md §2).
 //
 // Uso:  node pipelines/ar-mesa/generalizar.mjs cajas            propone la caja de las 19 (cajas.sql)
-//       node pipelines/ar-mesa/generalizar.mjs <localidad> ...   trabajo/<id>/piezas.geojsonseq
-// generar.mjs la importa y la llama con la escalera de §1.3 si el modelo pasa de 150 mil triángulos.
+//       node pipelines/ar-mesa/generalizar.mjs <localidad> ...   trabajo/<id>/piezas.csv (metros locales)
+// generar.mjs la importa y la llama con la escalera de umbral si el modelo pasa de 150 mil triángulos.
 //
 // Lee CONST.gpkg corte 10.26 de Catastro Bogotá (UAECD, CC BY 4.0), bajado el 23 nov 2026
 // (const.gpkg.10.26.zip, sha256 en mapa-base/salida/crudos/descargas.tsv). La primera vez arma un caché
@@ -13,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { regularizar, biselar, leerCsv, wktAnillos, area } from './regularizar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -84,17 +86,43 @@ export function cajas() {
   return JSON.parse(duck(sql, db, { soloLectura: true }));
 }
 
-// Parámetros en metros reales a partir de los milímetros de mesa de zonas.json.
+// Parámetros en metros reales a partir de los milímetros de mesa de zonas.json (REPLAN-LOCALIDADES.md §4.1).
+// El umbral de «una por una» depende de la escala: 8 pisos o 900 m² hasta 1:10.000, 10 pisos o 1600 m² desde
+// 1:15.000. El peldaño de la escalera solo puede subir los pisos.
 export function parametros(loc, peldano = {}) {
   const G = ZONAS.generalizacion, e = loc.escala, mm = (v) => v / 1000 * e, mm2 = (v) => v * 1e-6 * e * e;
-  const umbral = loc.nivel === 'E' ? { pisos: 1, area_m2: 0 } : G.umbral[loc.nivel];
+  const umbral = loc.nivel === 'E' ? { pisos: 1, area_m2: 0 } : (e <= 10000 ? G.umbral['≤10000'] : G.umbral['≥15000']);
+  const R = G.regularizar;
   return {
-    nivel: loc.nivel, escala: e,
-    umbral_pisos: peldano.umbral_pisos ?? umbral.pisos, umbral_area: umbral.area_m2,
-    tol_mm: peldano.tol_mm ?? G.tol_mm,
-    c: mm(G.c_mm), r: mm(G.r_mm), patio: mm2(G.patio_mm2), tol: mm(peldano.tol_mm ?? G.tol_mm), prec: mm(G.prec_mm), minimo: mm2(G.minimo_mm2),
-    afuera_pisos: G.afuera_pisos,
+    nivel: loc.nivel, escala: e, puentes: loc.nivel === 'E' ? 1 : 0,
+    umbral_pisos: Math.max(peldano.umbral_pisos ?? umbral.pisos, loc.nivel === 'E' ? 1 : umbral.pisos), umbral_area: umbral.area_m2,
+    tol_mm: G.tol_mm, tol_rel: G.tol_rel,
+    c: mm(G.c_mm), r: mm(G.r_mm), sep: mm(G.sep_mm), patio: mm2(G.patio_mm2), tope_patio: G.tope_patio, tol: mm(G.tol_mm),
+    minimo: mm2(G.minimo_mm2), minimo_huella: mm2(1), rejilla: G.rejilla_m, afuera_pisos: G.afuera_pisos,
+    cierre: mm(G.cierre_mm), serrucho: mm(G.serrucho_mm), bisel_grados: G.bisel_grados,
+    regularizar: { amrr: R.amrr, dmax: mm(R.dmax_mm), angtol: R.angtol_grados * Math.PI / 180, lmin: mm(R.lmin_mm), tol_orto: mm(R.tol_orto_mm) },
   };
+}
+
+// Triángulos que dibujará generar.mjs, con sus mismas reglas (panel/ar/medidas/replan/tri.py): dos por borde
+// salvo la medianera que no asoma (borde inverso en otra pieza con techo igual o más alto, 0,3 m de holgura) y
+// un techo de n − 2 más 2 por hueco. Lo que no es edificio (terreno, zócalo, hitos) lo suma generar.mjs.
+export function estimarTriangulos(piezas, ladoMax, rejilla = 0.05) {
+  const q3 = 3 * ladoMax / 65535, key = (p) => `${Math.round(p[0] / rejilla)},${Math.round(p[1] / rejilla)}`;
+  const bordes = new Map(), alt = piezas.map((p) => Math.max(1, +p.pisos) * 3);
+  piezas.forEach((p, k) => { for (const r of p.anillos) for (let i = 0; i < r.length; i++) { const kk = key(r[i]) + '|' + key(r[(i + 1) % r.length]); if (!bordes.has(kk)) bordes.set(kk, []); bordes.get(kk).push(k); } });
+  let muros = 0, techos = 0, vertices = 0;
+  piezas.forEach((p, k) => p.anillos.forEach((r, ri) => {
+    const n = r.length; vertices += n; techos += ri === 0 ? n - 2 : n;
+    for (let i = 0; i < n; i++) {
+      const a = r[i], b = r[(i + 1) % n];
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < q3) continue;
+      const vec = (bordes.get(key(b) + '|' + key(a)) || []).filter((j) => j !== k);
+      if (vec.length && alt[k] <= Math.max(...vec.map((j) => alt[j])) + 0.3) continue;
+      muros += 2;
+    }
+  }));
+  return { piezas: piezas.length, vertices, muros, techos, triangulos: muros + techos };
 }
 
 // Contornos de los hitos de la localidad en lon y lat (las construcciones cuyo punto interior cae
@@ -111,34 +139,103 @@ export function hitosWkt(loc) {
   return polis.length ? `MULTIPOLYGON(${polis.join(', ')})` : 'GEOMETRYCOLLECTION EMPTY';
 }
 
-export function generalizar(loc, peldano = {}) {
+const sqlVars = (v) => Object.entries(v).map(([k, x]) => `SET VARIABLE ${k} = ${lit(x)};`).join('\n');
+function correrSql(archivo, vars, db, carpeta) {
+  const sql = sqlVars(vars) + `\nSET memory_limit = '8GB';\nSET threads = 8;\n.read ${path.join(AQUI, archivo)}\n`;
+  if (process.env.GENERALIZAR_PERFIL) {
+    const fd = fs.openSync(path.join(carpeta, `perfil-${path.basename(archivo, '.sql')}.txt`), 'w');
+    execFileSync('duckdb', ['-no-agent', ...(db ? ['-readonly', db] : [':memory:'])], { input: '.timer on\n.echo on\n' + sql, stdio: ['pipe', fd, fd] });
+    fs.closeSync(fd);
+  } else execFileSync('duckdb', ['-no-agent', ...(db ? ['-readonly', db] : [':memory:'])], { input: sql, encoding: 'utf8', maxBuffer: 1 << 28 });
+}
+
+// Prueba 6 del REPLAN: cada manzana (o compuesta «A+B», contada como una) entre 90 % y 120 % del área de sus
+// huellas. Las que quedan fuera van aquí con su causa, para que nadie las tenga que adivinar. La causa sale de
+// lo que pasó en la receta: lo quitado (quitadas.csv, por área), las piezas engrosadas al ancho mínimo, los
+// puentes de las compuestas o, si nada de eso, los patios rellenos y el cierre (arriba) o el recorte por
+// separación y contención (abajo).
+export function manzanasFuera(carpeta, minimo) {
+  const piezas = leerCsv(path.join(carpeta, 'piezas.csv')), orig = leerCsv(path.join(carpeta, 'originales.csv'));
+  const quitadas = leerCsv(path.join(carpeta, 'quitadas.csv'));
+  const padre = new Map(), raiz = (x) => { while (padre.get(x) !== x) { padre.set(x, padre.get(padre.get(x))); x = padre.get(x); } return x; };
+  const add = (x) => { if (!padre.has(x)) padre.set(x, x); };
+  for (const f of piezas) if (f.tipo !== 'afuera') { const ms = f.manzana.split('+'); ms.forEach(add); for (let i = 1; i < ms.length; i++) padre.set(raiz(ms[i]), raiz(ms[0])); }
+  const grupo = (m) => padre.has(m) ? raiz(m) : m;
+  const sup = (wkt) => wktAnillos(wkt).reduce((s, r, i) => s + (i ? -1 : 1) * Math.abs(area(r)), 0);
+  const g = new Map(), de = (k) => { if (!g.has(k)) g.set(k, { huellas: 0, piezas: 0, engrosada: false, compuesta: false, quitado: {} }); return g.get(k); };
+  for (const f of orig) if (f.dentro === 'true') de(grupo(f.manzana)).huellas += +f.area_m2;
+  for (const f of piezas) if (f.tipo !== 'afuera' && f.afuera !== 'true') {
+    const x = de(grupo(f.manzana.split('+')[0])); x.piezas += sup(f.wkt);
+    if (f.engrosada === 'true') x.engrosada = true;
+    if (f.manzana.includes('+')) x.compuesta = true;
+  }
+  for (const f of quitadas) { const x = de(grupo(f.manzana)); x.quitado[f.causa || 'sin causa'] = (x.quitado[f.causa || 'sin causa'] || 0) + +f.area_sin_cubrir_m2; }
+  const fuera = [];
+  let n = 0, bajo = 0, alto = 0;
+  for (const [k, x] of g) {
+    if (x.huellas < minimo) continue;
+    n++;
+    const razon = x.piezas / x.huellas;
+    if (razon >= 0.9 && razon <= 1.2) continue;
+    let causa;
+    if (razon < 0.9) {
+      bajo++;
+      const q = Object.entries(x.quitado).sort((a, b) => b[1] - a[1])[0];
+      causa = q && q[1] > 0.02 * x.huellas ? `${q[0]}: se quitaron ${Math.round(q[1])} m² de huellas` : 'recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)';
+    } else {
+      alto++;
+      causa = x.engrosada ? 'engrosada: piezas llevadas al ancho mínimo de 0,2 mm' : x.compuesta ? 'compuesta: el puente entre manzanas suma área' : 'patios rellenos y cierre de 0,2 mm';
+    }
+    fuera.push({ grupo: k, huellas_m2: Math.round(x.huellas), piezas_m2: Math.round(x.piezas), razon: Math.round(razon * 1000) / 1000, causa });
+  }
+  return { grupos_con_minimo: n, en_90_120: n - fuera.length, bajo, alto, lista: fuera.sort((a, b) => a.razon - b.razon) };
+}
+
+// La receta entera de REPLAN-LOCALIDADES.md §4.2: generalizar.sql (pasos 1 a 6), regularizar.mjs (7),
+// generalizar-separar.sql (8 a 13), el bisel de regularizar.mjs (14a) y generalizar-cerrar.sql (14b a 17).
+// Todo queda en trabajo/<id>/: piezas.csv y originales.csv en metros locales con precisión completa,
+// quitadas.csv y generalizar.json (con los triángulos estimados).
+export function generalizar(loc, peldano = {}, { desde = null } = {}) {
+  // desde: 'separar' o 'cerrar' rehace solo desde esa etapa (para depurar; usa lo que quedó en trabajo/<id>/)
+  const etapas = ['generalizar', 'separar', 'cerrar'], i0 = desde ? etapas.indexOf(desde) : 0;
   const db = prepararCache();
   const carpeta = path.join(TRABAJO, loc.id);
   fs.mkdirSync(carpeta, { recursive: true });
   const P = parametros(loc, peldano);
   const [lon0, lat0] = loc.centro, kx = R * RAD * Math.cos(lat0 * RAD), ky = R * RAD, [W, H] = loc.tamano_m;
   const margen = 0.002;   // grados: el prefiltro por caja toma un poco de más; el recorte fino va en metros
-  const salida = path.join(carpeta, 'piezas.geojsonseq'), originales = path.join(carpeta, 'originales.geojsonseq'), resumen = path.join(carpeta, 'generalizar.json');
-  for (const f of [salida, originales, resumen]) fs.rmSync(f, { force: true });
-  const v = {
+  if (i0 === 0) for (const f of ['piezas.csv', 'originales.csv', 'quitadas.csv', 'generalizar.json', 'etapa1.csv', 'etapa1r.csv', 'etapa2.csv', 'etapa2b.csv', 'piezas.geojsonseq', 'originales.geojsonseq']) fs.rmSync(path.join(carpeta, f), { force: true });
+  const t0 = performance.now(), ms = {};
+  if (i0 <= 0) correrSql('generalizar.sql', {
     lon0, lat0, kx, ky, W, H, retiro: 1.5, codigo: loc.codigo, nivel: P.nivel, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area,
-    c: P.c, r: P.r, patio: P.patio, tol: P.tol, prec: P.prec, minimo: P.minimo, afuera_pisos: P.afuera_pisos, hitos: hitosWkt(loc),
-    limites: LIMITES, salida, originales, resumen,
+    afuera_pisos: P.afuera_pisos, c: P.c, patio: P.patio, tope_patio: P.tope_patio, tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla,
+    hitos: hitosWkt(loc), limites: LIMITES, dir: carpeta,
     lon_w: lon0 - W / 2 / kx - margen, lon_e: lon0 + W / 2 / kx + margen, lat_s: lat0 - H / 2 / ky - margen, lat_n: lat0 + H / 2 / ky + margen,
-  };
-  const sql = Object.entries(v).map(([k, x]) => `SET VARIABLE ${k} = ${lit(x)};`).join('\n') + `\nSET memory_limit = '8GB';\n.read ${path.join(AQUI, 'generalizar.sql')}\n`;
-  const t0 = performance.now();
-  if (process.env.GENERALIZAR_PERFIL) {
-    // perfil: el tiempo de cada paso va a trabajo/<id>/perfil.txt mientras corre
-    const fd = fs.openSync(path.join(carpeta, 'perfil.txt'), 'w');
-    execFileSync('duckdb', ['-no-agent', '-readonly', db], { input: '.timer on\n.echo on\n' + sql, stdio: ['pipe', fd, fd] });
-    fs.closeSync(fd);
-  } else duck(sql, db, { soloLectura: true });
-  const ms = Math.round(performance.now() - t0);
-  const res = JSON.parse(fs.readFileSync(resumen, 'utf8').trim().split('\n')[0]);
-  const out = { localidad: loc.id, peldano, parametros_m: P, resumen: res, ms, piezas: salida, originales };
-  fs.writeFileSync(resumen, JSON.stringify(out, null, 1));
-  console.log(`generalizar ${loc.id} (${P.nivel}, umbral ${P.umbral_pisos} pisos, tolerancia ${P.tol_mm} mm): ${res.piezas} piezas, ${res.vertices} vértices · ${ms} ms`);
+  }, db, carpeta);
+  ms.etapa1 = performance.now() - t0;
+  let t = performance.now();
+  const reg = i0 <= 0 ? regularizar(carpeta, P) : (fs.existsSync(path.join(carpeta, 'generalizar.json')) ? JSON.parse(fs.readFileSync(path.join(carpeta, 'generalizar.json'), 'utf8')).resumen?.regularizacion : null);
+  ms.regularizar = performance.now() - t; t = performance.now();
+  if (i0 <= 1) correrSql('generalizar-separar.sql', { dir: carpeta, c: P.c, r: P.r, sep: P.sep, minimo: P.minimo, rejilla: P.rejilla, puentes: P.puentes }, null, carpeta);
+  ms.etapa2 = performance.now() - t; t = performance.now();
+  const bisel = biselar(carpeta, P);
+  ms.bisel = performance.now() - t; t = performance.now();
+  correrSql('generalizar-cerrar.sql', { dir: carpeta, patio: P.patio, r: P.r, sep: P.sep, minimo: P.minimo, minimo_huella: P.minimo_huella, patio_tope: P.tope_patio,
+    tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla, cierre: P.cierre, serrucho: P.serrucho, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area }, null, carpeta);
+  ms.etapa3 = performance.now() - t;
+  const leerJ = (f) => JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8').trim().split('\n')[0]);
+  const e1 = leerJ('etapa1.json'), e2 = leerJ('etapa2.json'), e3 = leerJ('etapa3.json');
+  const piezas = leerCsv(path.join(carpeta, 'piezas.csv')).map((f) => ({ pisos: +f.pisos, anillos: wktAnillos(f.wkt) }));
+  const tri = estimarTriangulos(piezas, Math.max(W, H));
+  const res = { ...e1, regularizacion: reg, ...e2, bisel, ...e3, piezas: e3.piezas, vertices: e3.vertices,
+    triangulos_estimados: { ...tri, nota: 'Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte.' } };
+  const mf = manzanasFuera(carpeta, P.minimo);
+  res.prueba6 = { grupos_con_minimo: mf.grupos_con_minimo, en_90_120: mf.en_90_120, fraccion: mf.en_90_120 / mf.grupos_con_minimo, bajo_90: mf.bajo, sobre_120: mf.alto };
+  const total = Math.round(performance.now() - t0);
+  const out = { localidad: loc.id, peldano, parametros_m: P, resumen: res, manzanas_fuera: mf.lista, ms: total, ms_etapas: Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)])),
+    piezas: path.join(carpeta, 'piezas.csv'), originales: path.join(carpeta, 'originales.csv'), quitadas: path.join(carpeta, 'quitadas.csv') };
+  fs.writeFileSync(path.join(carpeta, 'generalizar.json'), JSON.stringify(out, null, 1));
+  console.log(`generalizar ${loc.id} (${P.nivel}, 1:${P.escala}, umbral ${P.umbral_pisos} pisos): ${res.piezas} piezas, ${res.vertices} vértices, ${tri.triangulos} triángulos estimados, prueba 6 ${mf.en_90_120}/${mf.grupos_con_minimo} (bajo ${mf.bajo}, alto ${mf.alto}) · ${total} ms`);
   return out;
 }
 
@@ -153,7 +250,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const id of pedidas) {
       const loc = localidad(id);
       if (!loc) throw new Error('localidad sin entrada en zonas.json: ' + id);
-      generalizar(loc);
+      generalizar(loc, {}, { desde: (process.env.GENERALIZAR_DESDE || null) });
     }
   }
 }

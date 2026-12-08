@@ -5,7 +5,7 @@
 // Uso: node pruebas/ar-mesa-cerca.mjs [--modelos=carpeta] [--capturas=carpeta] [--sufijo=despues]
 //   --modelos   de dónde salen los GLB (por omisión pipelines/ar-mesa/salida)
 //   --capturas  guarda arreglo-<zona>-<vista>-<sufijo>.png para mirarlas
-//   --capturas-piloto  guarda piloto-<localidad>-<cenital|oblicua|rasante>.png de las localidades
+//   --capturas-piloto  guarda piloto2-<localidad>-<cenital|oblicua|rasante>.png de las localidades
 //   --solo=id,id  solo esas zonas o localidades
 // Revisa que cada vista cargue sin errores, que no salga en blanco y que las construcciones ocupen
 // parte de la imagen. La forma de las huellas se revisa en ar-mesa.prueba.js (prueba G).
@@ -25,7 +25,7 @@ const pedidas = (arg('solo', '') || '').split(',').filter(Boolean);
 const ZONAS = ZJ.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id));
 // Localidades (SINTESIS-LOCALIDADES.md §5.4): tres vistas fijas en metros de mesa. Cenital a 30 cm sobre el
 // centro, oblicua a 25 cm de la torre más alta y rasante desde el borde de los cerros (oriente) o, si no
-// hay cerros, desde el borde sur. Las capturas van a --capturas-piloto como piloto-<id>-<vista>.png.
+// hay cerros, desde el borde sur. Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
 const LOCALIDADES = ZJ.localidades.filter((z) => !pedidas.length || pedidas.includes(z.id));
 const capturasPiloto = arg('capturas-piloto', null);
 let pasan = 0, fallan = 0;
@@ -120,7 +120,7 @@ for (const z of LOCALIDADES) {
     gpu = r.renderer;
     res(r.llenos > 0.6 && r.desviacion > 10 && r.claros > 0.005, `${z.id}, ${nombre}: la maqueta se dibuja y las construcciones se ven`,
       `${(r.llenos * 100).toFixed(0)} % dibujado, ${(r.claros * 100).toFixed(1)} % de muros y techos claros`);
-    if (capturasPiloto) await p.screenshot({ path: path.join(capturasPiloto, `piloto-${z.id}-${nombre}.png`) });
+    if (capturasPiloto) await p.screenshot({ path: path.join(capturasPiloto, `piloto2-${z.id}-${nombre}.png`) });
   }
 }
 res(errores.length === 0, 'render de cerca: cero errores de consola', errores.slice(0, 3).join(' | '));

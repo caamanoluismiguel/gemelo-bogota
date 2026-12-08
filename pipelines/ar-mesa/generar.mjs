@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
 import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe } from './geometria.mjs';
 import { generalizar, procedenciaCorte, versionDuckdb, LIMITES, CORTE } from './generalizar.mjs';
+import { leerCsv, wktAnillos } from './regularizar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -682,26 +683,23 @@ function escribirUsda(mallas, materialDe, textura, meta, salida) {
   fs.writeFileSync(salida, L.join('\n'));
 }
 
-// ── Localidades: piezas de CONST.gpkg 10.26 generalizadas (generalizar.sql) ──
-// Lee trabajo/<id>/piezas.geojsonseq (lon y lat) a metros locales. Las piezas ya salen limpias y como
-// cobertura (bordes compartidos exactos) de DuckDB: aquí solo se quitan puntos repetidos y se orienta
-// cada anillo. Ninguna tesela de construcciones se abre en este camino.
+// ── Localidades: piezas de CONST.gpkg 10.26 generalizadas (generalizar.mjs) ──
+// Lee trabajo/<id>/piezas.csv: WKT en metros locales con precisión completa, el mismo marco que zona.aM
+// (equirectangular con origen en el centro de la caja). Las piezas ya salen limpias, sin montarse y con
+// los bordes compartidos exactos: aquí solo se quitan puntos repetidos y se orienta cada anillo. Ninguna
+// tesela de construcciones se abre en este camino.
 function leerPiezas(zona, gen) {
   const piezas = [], limpieza = { invalidas: 0, menos_de_3_puntos: 0 };
   let objetos = 0;
-  for (const l of fs.readFileSync(gen.piezas, 'utf8').split('\n')) {
-    if (!l.trim()) continue;
-    const f = JSON.parse(l.replace(/^\x1e/, '')), pr = f.properties;
+  for (const pr of leerCsv(gen.piezas)) {
     objetos++;
-    const polis = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    for (const poli of polis) {
-      const anillos = poli.map((r) => dedupe(r.map(([lon, lat]) => zona.aM(lon, lat)))).filter((r, i) => i === 0 || r.length >= 3);
-      if (anillos[0].length < 3) { limpieza.menos_de_3_puntos++; continue; }
-      for (let i = 0; i < anillos.length; i++) { const ccw = areaFirmada(anillos[i]) > 0; if ((i === 0) !== ccw) anillos[i] = anillos[i].slice().reverse(); }
-      if (anillos.some((r) => anilloInvalido(revisarAnillo(r, { areaMin: 0 })))) { limpieza.invalidas++; continue; }
-      piezas.push({ id: 'p' + pr.id, pisos: Math.max(1, pr.pisos), alto: Math.max(1, pr.pisos) * PISO_M, material: pr.afuera ? 'techo-afuera' : 'techo-gris', anillos,
-        corte: anillos.map((r) => r.map(() => false)), tipo: pr.tipo, afuera: !!pr.afuera, manzana: pr.manzana, origen: pr.origen });
-    }
+    const anillos = wktAnillos(pr.wkt).map((r) => dedupe(r)).filter((r, i) => i === 0 || r.length >= 3);
+    if (anillos[0].length < 3) { limpieza.menos_de_3_puntos++; continue; }
+    for (let i = 0; i < anillos.length; i++) { const ccw = areaFirmada(anillos[i]) > 0; if ((i === 0) !== ccw) anillos[i] = anillos[i].slice().reverse(); }
+    if (anillos.some((r) => anilloInvalido(revisarAnillo(r, { areaMin: 0 })))) { limpieza.invalidas++; continue; }
+    const afuera = pr.afuera === 'true', pisos = Math.max(1, +pr.pisos);
+    piezas.push({ id: 'p' + pr.id, pisos, alto: pisos * PISO_M, material: afuera ? 'techo-afuera' : 'techo-gris', anillos,
+      corte: anillos.map((r) => r.map(() => false)), tipo: pr.tipo === 'bloque' ? 'bloque' : 'suelta', afuera, manzana: pr.manzana, origen: pr.origen });
   }
   return { piezas, objetos, limpieza };
 }
@@ -867,13 +865,19 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const t1 = performance.now();
   let cons;
   if (esLoc) {
-    // Escalera de §1.3: si el modelo pasa de 150 mil triángulos se sube el umbral de «una por una» y
-    // luego la tolerancia, en ese orden, y queda escrito. Nunca se bajan las pruebas.
-    const escalera = ZONAS.generalizacion.escalera[zona.nivel];
+    // Escalera de umbral (REPLAN-LOCALIDADES.md §3.2): si el modelo pasa de 150 mil triángulos, «una por
+    // una» sube de 8 a 10 pisos a la misma escala. Si con eso no baja, toca la escala siguiente: eso lo
+    // decide una persona en zonas.json (como la caja), así que aquí solo queda escrito. Nunca se bajan las
+    // pruebas.
+    const escalera = zona.nivel === 'E' ? [{}] : ZONAS.generalizacion.escalera.filter((p) => p.umbral_pisos != null);
     const historia = [];
     const triHitos = Object.entries(grupos).filter(([k]) => k.startsWith('hito-')).reduce((a, [, g]) => a + g.idx.length / 3, 0);
+    let umbralAnterior = null;
     for (const [i, peldano] of escalera.entries()) {
-      const gen = generalizar(zBase, peldano);
+      const gen = (process.env.GENERAR_SIN_GENERALIZAR && i === 0 && fs.existsSync(path.join(TRABAJO, zona.id, 'generalizar.json')))
+        ? JSON.parse(fs.readFileSync(path.join(TRABAJO, zona.id, 'generalizar.json'), 'utf8')) : generalizar(zBase, peldano);
+      if (gen.parametros_m.umbral_pisos === umbralAnterior) continue;   // el peldaño no cambia nada a esta escala
+      umbralAnterior = gen.parametros_m.umbral_pisos;
       const leidas = leerPiezas(zona, gen);
       const color = colorearTechos(zona, carpeta, leidas.piezas, ortoPx);
       for (const p of leidas.piezas) alturas(p, ter);
@@ -882,12 +886,16 @@ async function generarZona(zBase, entradas, zoomForzado) {
       for (const p of leidas.piezas) levantar(p, zona, ter, grupos, hbase);
       const triCons = Object.entries(grupos).filter(([k]) => !k.startsWith('hito-')).reduce((a, [, g]) => a + g.idx.length / 3, 0);
       const total = triCons + triHitos + terr.g.idx.length / 3;
-      historia.push({ peldano: i, ...peldano, umbral_pisos: gen.parametros_m.umbral_pisos, tol_mm: gen.parametros_m.tol_mm, piezas: leidas.piezas.length, triangulos: total, ms: gen.ms });
-      console.log(`peldaño ${i}: ${JSON.stringify(peldano)} → ${leidas.piezas.length} piezas, ${total} triángulos`);
+      const est = gen.resumen.triangulos_estimados.triangulos;
+      historia.push({ peldano: i, ...peldano, umbral_pisos: gen.parametros_m.umbral_pisos, piezas: leidas.piezas.length, triangulos: total,
+        triangulos_construcciones: triCons, triangulos_estimados: est, diferencia_estimador: +((est - triCons) / triCons).toFixed(4), ms: gen.ms });
+      console.log(`peldaño ${i}: ${JSON.stringify(peldano)} → ${leidas.piezas.length} piezas, ${total} triángulos (construcciones ${triCons}, estimados ${est})`);
       cons = { piezas: leidas.piezas, objetos: leidas.objetos, conMvt: leidas.objetos, quitados: gen.resumen.quitadas_por_hito, teselas: 0, limpieza: leidas.limpieza,
-        simplificacion: null, medianeras: med, color, generalizacion: gen, historia };
+        simplificacion: null, medianeras: med, color, generalizacion: gen, historia, triCons, triEst: est };
       if (total <= ZONAS.topes_localidades.triangulos_meta) break;
     }
+    if (historia.at(-1).triangulos > ZONAS.topes_localidades.triangulos_meta)
+      console.log(`${zona.id}: al final de la escalera de umbral quedan ${historia.at(-1).triangulos} triángulos, más que la meta de ${ZONAS.topes_localidades.triangulos_meta}: toca revisar la escala siguiente en zonas.json`);
   } else {
   const pm = abrir(entradas.catastro.ruta);
   cons = leerConstrucciones(zona, pm, zona.zoom_catastro, ocultos);
@@ -1125,7 +1133,9 @@ async function generarZona(zBase, entradas, zoomForzado) {
       tipo: 'localidad', localidad: { numero: zona.numero, codigo: zona.codigo, nombre: zona.nombre, nivel: zona.nivel },
       corte: procedenciaCorte(), duckdb: versionDuckdb(),
       generalizacion: { escalera: cons.historia, elegido: cons.generalizacion.peldano, parametros_m: cons.generalizacion.parametros_m, resumen: cons.generalizacion.resumen,
-        receta: 'pipelines/ar-mesa/generalizar.sql', ms: cons.generalizacion.ms },
+        manzanas_fuera: cons.generalizacion.manzanas_fuera ?? null,
+        receta: ['pipelines/ar-mesa/generalizar.sql', 'pipelines/ar-mesa/regularizar.mjs', 'pipelines/ar-mesa/generalizar-separar.sql', 'pipelines/ar-mesa/generalizar-cerrar.sql'], ms: cons.generalizacion.ms,
+        triangulos_estimados: cons.triEst, triangulos_construcciones: cons.triCons },
       techos: cons.color,
     };
   }
@@ -1140,7 +1150,8 @@ async function generarZona(zBase, entradas, zoomForzado) {
       pisos_max: Math.max(...cons.piezas.map((p) => p.pisos)), alto_max_m: +Math.max(...cons.piezas.map((p) => p.techoM - p.sueloCentro)).toFixed(1),
       techo_por_ladera_mas_de_1m: cons.piezas.filter((p) => p.techoM - (p.sueloCentro + p.alto) > 1).length, revision: revisionGeometrica,
       peticiones_teselas_construcciones: PETICIONES.construcciones - peticiones0,
-      ...(esLoc ? { origen: [...new Set(cons.piezas.map((p) => p.origen))], piezas_en_hitos: cons.piezas_en_hitos ?? null, afuera: cons.afuera ?? null, afuera_pisos_min: cons.afuera_pisos_min ?? null } : {}) },
+      ...(esLoc ? { origen: [...new Set(cons.piezas.map((p) => p.origen))], piezas_en_hitos: cons.piezas_en_hitos ?? null, afuera: cons.afuera ?? null, afuera_pisos_min: cons.afuera_pisos_min ?? null,
+        triangulos_construcciones: cons.triCons, triangulos_estimados: cons.triEst } : {}) },
     hitos: hitos.map(({ contorno, ocultar, ...h }) => ({ ...h, ids_quitados: ocultar.length })),
     orto: ortoFin, triangulos, triangulos_por_fuente: porFuente,
     glb: { archivo: path.basename(glbRuta), bytes: glbBytes, sha256: shaArchivo(glbRuta), textura: atlasSal[vivoNombre], textura_respaldo_3072: texturaGlbRespaldo },
@@ -1210,7 +1221,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(AQUI, 'package.json'), 'utf8'))
 const proc = {
   _nota: 'Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.',
   generado: new Date().toISOString(),
-  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
+  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'regularizar.mjs', 'generalizar-separar.sql', 'generalizar-cerrar.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
     node: process.version, dependencias: pkg.devDependencies, usd: (() => { try { return execFileSync('usdcat', ['--version'], { encoding: 'utf8' }).trim(); } catch { return 'usdcat, usdzip y usdchecker de macOS (/usr/bin)'; } })() },
   entradas: Object.fromEntries(Object.entries(entradas).map(([k, v]) => [k, { ...v, ruta: path.relative(RAIZ, v.ruta).startsWith('..') ? v.ruta.replace(process.env.HOME, '~') : path.relative(RAIZ, v.ruta) }])),
   hitos_catalogo: { archivo: 'site/hitos/catalogo.json', sha256: shaArchivo(path.join(RAIZ, 'site', 'hitos', 'catalogo.json')) },

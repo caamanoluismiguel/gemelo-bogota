@@ -1,9 +1,10 @@
 {
   "_nota": "Zonas de «Bogotwin en tu mesa» (panel/ar/SINTESIS.md §1.5). El centro va en grados; el tamaño en metros reales. La caja en lon y lat sale de ahí con la proyección local de generar.mjs, así la base mide exacto lo que dice base_cm. Los momentos son los del iPhone: un USDZ por fecha y hora (hora de Bogotá, UTC-5). La mañana va a las 7:00 y no a las 6:30 de la síntesis: a las 6:30 del 21 de diciembre los cerros tapan el 100 % de la base del Centro (medido con horizonte.js), y a las 7:00 tapan el 61 %, que es donde se ve la línea de la sombra cruzando la ciudad. El Centro va 67 m más al norte que la caja de la síntesis (4,5956 a 4,6136 N) para que la Plaza de toros quepa entera.",
   "url_publica": "https://caamanoluismiguel.github.io/gemelo-bogota/ar/",
-  "_nota_modelos": "modelos_base: de dónde baja la página los modelos, relativo a site/ar/index.html o absoluto en el mismo origen (la CSP de ar/ es connect-src 'self'). Las zonas de cerca y Bogotá entera van siempre en modelos/. Las localidades usan modelos_base_localidades: hoy modelos/ del sitio actual (el piloto cabe); si LM crea el repo de modelos, se cambia a /bogotwin-mesa/modelos/ y qr.mjs lo escribe en zonas.js. Nada más cambia.",
+  "_nota_modelos": "modelos_base: de dónde baja la página los modelos, relativo a site/ar/index.html o absoluto en el mismo origen (la CSP de ar/ es connect-src 'self'). Las zonas de cerca y Bogotá entera van siempre en modelos/. Las localidades usan modelos_base_localidades: hoy modelos/ del sitio actual (el piloto cabe). El destino ya está escrito en modelos_base_localidades_destino (repo caamanoluismiguel/bogotwin-mesa, mismo origen github.io, así la CSP no cambia). Cuando LM suba los modelos allá, se copia su base a modelos_base_localidades y se corre qr.mjs, que lo escribe en zonas.js. Nada más cambia. Hoy no se sube nada.",
   "modelos_base": "modelos/",
   "modelos_base_localidades": "modelos/",
+  "modelos_base_localidades_destino": { "repo": "caamanoluismiguel/bogotwin-mesa", "pages": "https://caamanoluismiguel.github.io/bogotwin-mesa/", "base": "/bogotwin-mesa/modelos/" },
   "momentos": [
     { "id": "1221-0700", "fecha": "2026-12-21", "hora": "07:00", "texto": "21 dic, 7:00 a. m." },
     { "id": "1221-1200", "fecha": "2026-12-21", "hora": "12:00", "texto": "21 dic, 12:00 m." },
@@ -96,43 +97,58 @@
     }
   ],
   "_nota_arreglo": "Arreglo del 7 dic 2026 (panel/ar/ARREGLO.md): el Centro pasa a Catastro z16 como Chapinero (z15 son huellas unidas y simplificadas: el 63 % de 3 puntos, de cerca se veían como cuñas). techo_de_z15 toma el color del techo de la huella unida de z15 que contiene cada construcción. simplificar_mm y minimo_mm2 van en milímetros de la mesa. Topes subidos para S25+ y iPhone de gama alta: GLB 5 MB, USDZ 8 MB, 300.000 triángulos. Bogotá entera: caja de 26 × 40 km (área urbana de las 19 localidades sin Sumapaz y los cerros orientales), 1:50000, alturas reales sin exagerar, solo construcciones de 10 pisos o más (pisos_min), foto de la vista lejana publicada (orto «lejos», z14), relieve del mosaico de 30 m (fuera del Distrito, Copernicus DEM GLO-30) y barra de escala de 5 km.",
-  "_nota_localidades": "Piloto de localidades (panel/ar/SINTESIS-LOCALIDADES.md, decisión del crítico). Las piezas salen de CONST.gpkg corte 10.26 con generalizar.sql (DuckDB), no de teselas. Caja, escala y tamaño los propuso cajas.sql (node generalizar.mjs cajas, 7 dic 2026) y se copiaron aquí a mano. Kennedy sale a 1:10000 (71 × 76 cm) y no a 1:15000 como suponía la tabla inferida de la síntesis: su mancha urbana con 500 m por lado cabe en 80 cm a 1:10000, así que va en nivel M2. La Candelaria baja la falda de los cerros a 500 m para quedarse en 1:5000. Los parámetros de la receta van en milímetros de mesa; generalizar.mjs los pasa a metros con la escala.",
+  "_nota_localidades": "Localidades (panel/ar/REPLAN-LOCALIDADES.md, decisión del crítico; manda sobre SINTESIS-LOCALIDADES.md). Las piezas salen de CONST.gpkg corte 10.26 con generalizar.sql, regularizar.mjs, generalizar-separar.sql y generalizar-cerrar.sql (DuckDB y JavaScript), no de teselas. Niveles: E (solo La Candelaria, cada construcción una por una) y M (un bloque regularizado por manzana; torres y construcciones grandes una por una). Escalera de escalas 1:5000, 1:7500, 1:10000, 1:15000 y 1:20000 (1:25000 ya no va). Caja y escala por tamaño las propuso cajas.sql (node generalizar.mjs cajas, 7 dic 2026, mancha urbana por celdas densas de 250 m) y se copiaron aquí a mano. Kennedy: su caja cabe a 1:10000 por tamaño, pero a esa escala el USDZ pasa de 8 MB (REPLAN §2.2), así que va a 1:15000 en una pieza (decisión del crítico, REPLAN §3.3). Usaquén va a 1:20000 como manda el piloto (REPLAN §7); con la caja por densidad mide 38 × 61 cm y cabría a 1:15000 por tamaño: se mide en la tanda de los cerros. Teusaquillo a 1:7500. Los parámetros de la receta van en milímetros de mesa; generalizar.mjs los pasa a metros con la escala.",
   "momentos_localidades": ["1221-0700", "1221-1630", "0621-0700", "0621-1630"],
-  "topes_localidades": { "glb_bytes": 6000000, "usdz_bytes": 8000000, "triangulos": 200000, "triangulos_meta": 150000, "textura_usdz_lado": 2048, "textura_glb_lado": 4096, "textura_glb_lado_respaldo": 3072 },
+  "topes_localidades": { "glb_bytes": 6000000, "usdz_bytes": 8000000, "triangulos": 165000, "triangulos_meta": 150000, "textura_usdz_lado": 2048, "textura_glb_lado": 4096, "textura_glb_lado_respaldo": 3072 },
+  "_nota_topes_localidades": "Tope de triángulos: 165 mil, que es donde el USDZ llega a 8 MB (USDZ ≈ 1,12 MB + 41,8 B por triángulo, LOCALIDADES-medidas.md); la meta es 150 mil (REPLAN §1.1 y §3.2).",
   "generalizacion": {
-    "c_mm": 0.15, "r_mm": 0.2, "patio_mm2": 2, "tol_mm": 0.2, "prec_mm": 0.02, "minimo_mm2": 1, "afuera_pisos": 10,
-    "umbral": { "M2": { "pisos": 6, "area_m2": 900 }, "M1": { "pisos": 8, "area_m2": 1600 } },
-    "escalera": {
-      "M2": [{ "umbral_pisos": 6 }, { "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "umbral_pisos": 10, "tol_mm": 0.3 }],
-      "M1": [{ "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "umbral_pisos": 10, "tol_mm": 0.3 }],
-      "E": [{}]
-    },
+    "niveles": ["E", "M"],
+    "escalas": [5000, 7500, 10000, 15000, 20000],
+    "c_mm": 0.15, "r_mm": 0.2, "sep_mm": 0.3,
+    "patio_mm2": 2, "tope_patio": 1.15,
+    "tol_mm": 0.3, "tol_rel": 0.15,
+    "rejilla_m": 0.001,
+    "regularizar": { "amrr": 0.15, "dmax_mm": 0.15, "angtol_grados": 15, "lmin_mm": 0.4, "tol_orto_mm": 0.3 },
+    "minimo_mm2": 0.5,
+    "bisel_grados": 30, "cierre_mm": 0.2, "serrucho_mm": 0.3,
+    "umbral": { "≤10000": { "pisos": 8, "area_m2": 900 }, "≥15000": { "pisos": 10, "area_m2": 1600 } },
+    "escalera": [{ "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "siguiente_escala": true }],
+    "rondas_separacion": 3,
+    "afuera_pisos": 10,
     "velo_afuera": 0.55, "limite_mm": 0.6
   },
   "localidades": [
     {
       "id": "la-candelaria", "codigo": "17", "numero": 17, "nombre": "La Candelaria",
       "titulo": "La Candelaria en tu mesa",
-      "bajada": "La Candelaria en tu mesa. Mide 71 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
-      "nivel": "E", "escala": 5000, "base_cm": [71, 50], "tamano_m": [3550, 2500], "centro": [-74.069366, 4.595912],
+      "bajada": "La Candelaria en tu mesa. Mide 78 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
+      "nivel": "E", "escala": 5000, "base_cm": [78, 50], "tamano_m": [3900, 2500], "centro": [-74.067854, 4.595906],
       "zocalo_cm": 2, "zoom_orto": 18, "terreno_paso_m": 10, "terreno_error_mm": 0.4, "oscuridad_sombra": 0.5,
-      "hitos": ["catedral-primada", "capitolio"], "simplificar_mm": 0.2, "minimo_mm2": 1, "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100,
+      "hitos": ["catedral-primada", "capitolio"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100,
       "rotulo_detalle": "Cada construcción, una por una",
       "variantes": true
     },
     {
       "id": "kennedy", "codigo": "08", "numero": 8, "nombre": "Kennedy",
       "titulo": "Kennedy en tu mesa",
-      "bajada": "Kennedy en tu mesa. Mide 71 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Kennedy la foto se ve más clara y solo quedan las torres.",
-      "nivel": "M2", "escala": 10000, "base_cm": [71, 76], "tamano_m": [7100, 7600], "centro": [-74.153947, 4.626474],
-      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "bajada": "Kennedy en tu mesa. Mide 48 por 51 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Kennedy la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 15000, "base_cm": [48, 51], "tamano_m": [7200, 7650], "centro": [-74.153943, 4.626425],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "teusaquillo", "codigo": "13", "numero": 13, "nombre": "Teusaquillo",
+      "titulo": "Teusaquillo en tu mesa",
+      "bajada": "Teusaquillo en tu mesa. Mide 69 por 69 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Teusaquillo la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [69, 69], "tamano_m": [5175, 5175], "centro": [-74.084757, 4.636847],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "usaquen", "codigo": "01", "numero": 1, "nombre": "Usaquén",
       "titulo": "Usaquén en tu mesa",
-      "bajada": "Usaquén en tu mesa. Mide 31 por 63 cm, a escala 1:25000, y un piso mide 0,12 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
-      "nivel": "M1", "escala": 25000, "base_cm": [31, 63], "tamano_m": [7750, 15750], "centro": [-74.024868, 4.741502],
+      "bajada": "Usaquén en tu mesa. Mide 38 por 61 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 20000, "base_cm": [38, 61], "tamano_m": [7600, 12200], "centro": [-74.024948, 4.725983],
       "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000
     }
