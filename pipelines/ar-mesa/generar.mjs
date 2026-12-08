@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
 import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe, medianeras, enAnillo } from './geometria.mjs';
-import { generalizar, procedenciaCorte, versionDuckdb, LIMITES, CORTE } from './generalizar.mjs';
+import { generalizar, procedenciaCorte, versionDuckdb, limiteDe, LIMITES, CORTE } from './generalizar.mjs';
 import { leerCsv, wktAnillos } from './regularizar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -663,8 +663,10 @@ function mascaraLocalidad(zona, ortoPx) {
   const feats = fs.readFileSync(LIMITES, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l.replace(/^\x1e/, '')));
   const polis = (f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((p) => p.map((r) => r.map(px)));
   const G = ZONAS.generalizacion;
+  // (las localidades en dos maquetas: el límite es el de su mitad; lo de la otra mitad lleva el velo de afuera)
+  const propia = zona.recorte ? JSON.parse(fs.readFileSync(limiteDe(zona), 'utf8')).features[0] : feats.find((f) => f.properties.codigo === zona.codigo);
   return {
-    localidad: polis(feats.find((f) => f.properties.codigo === zona.codigo)), distrito: feats.flatMap(polis),
+    localidad: polis(propia), distrito: feats.flatMap(polis),
     velo: G.velo_afuera, limite_px: G.limite_mm * ortoPx[0] / (zona.base_cm[0] * 10),
   };
 }
@@ -1071,7 +1073,8 @@ async function generarZona(zBase, entradas, zoomForzado) {
     const af = cons.piezas.filter((p) => p.afuera);
     Object.assign(cons, { piezas_en_hitos: enHito, afuera: af.length, afuera_pisos_min: af.length ? Math.min(...af.map((p) => p.pisos)) : null });
     return {
-      tipo: 'localidad', localidad: { numero: zona.numero, codigo: zona.codigo, nombre: zona.nombre, nivel: zona.nivel },
+      tipo: 'localidad', localidad: { numero: zona.numero, codigo: zona.codigo, nombre: zona.nombre, nivel: zona.nivel,
+        ...(zona.recorte ? { de: zona.localidad, mitad: zona.mitad, recorte: zona.recorte, limite: JSON.parse(fs.readFileSync(limiteDe(zona), 'utf8')).features[0].properties } : {}) },
       corte: procedenciaCorte(), duckdb: versionDuckdb(),
       generalizacion: { escalera: cons.historia, elegido: cons.generalizacion.peldano, parametros_m: cons.generalizacion.parametros_m, resumen: cons.generalizacion.resumen,
         manzanas_fuera: cons.generalizacion.manzanas_fuera ?? null,

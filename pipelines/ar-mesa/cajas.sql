@@ -15,7 +15,9 @@
 -- separación de 0,3 mm son 7,5 m y se come la trama). Toma la más detallada cuyo lado largo quepa en
 -- 80 cm; si ninguna cabe, sale con escala NULL (va en dos maquetas). El tamaño se redondea hacia arriba a
 -- centímetros enteros de mesa. Los triángulos y la forma los mide después generalizar.mjs.
--- Variables: limites (localidades.geojsonseq de la SDP).
+-- Variables: limites (localidades.geojsonseq de la SDP, o las mitades que escribe generalizar.mjs con su id como
+-- codigo), con_falda (los codigos con falda de cerros) y escala_fija (0, o la escala ya decidida de las mitades:
+-- entonces solo se mide la caja a esa escala).
 LOAD spatial;
 SET geometry_always_xy = true;
 CREATE OR REPLACE TEMP TABLE loc AS
@@ -39,7 +41,7 @@ WITH p AS (
 ), d AS (
   SELECT *, (lat_s + lat_n) / 2 AS lat0, 111319.49079327357 AS k,
          (lon_e - lon_o) * 111319.49079327357 * cos(radians((lat_s + lat_n) / 2)) AS ancho_m, (lat_n - lat_s) * 111319.49079327357 AS alto_m,
-         codigo IN ('01', '02', '03', '04', '17') AS con_falda
+         list_contains(getvariable('con_falda'), codigo) AS con_falda
   FROM p
 ), opc AS (
   SELECT d.*, mg.margen, f.falda, esc.escala,
@@ -49,7 +51,8 @@ WITH p AS (
        (VALUES (5000), (7500), (10000), (15000), (20000), (NULL)) esc(escala)
   WHERE con_falda OR f.falda = 2000
 ), elegida AS (
-  SELECT * FROM opc WHERE escala IS NULL AND margen = 500 AND falda = 2000 OR greatest(ancho_caja, alto_caja) / escala <= 0.8
+  SELECT * FROM opc WHERE getvariable('escala_fija') = 0 AND (escala IS NULL AND margen = 500 AND falda = 2000 OR greatest(ancho_caja, alto_caja) / escala <= 0.8)
+     OR getvariable('escala_fija') > 0 AND escala = getvariable('escala_fija') AND (greatest(ancho_caja, alto_caja) / escala <= 0.8 OR margen = 300 AND falda = 500)
   QUALIFY row_number() OVER (PARTITION BY codigo ORDER BY escala NULLS LAST, margen DESC, falda DESC) = 1
 )
 SELECT codigo, nombre, construcciones, celdas_densas, en_celdas_densas, escala, margen AS margen_m, CASE WHEN con_falda THEN falda ELSE 0 END AS falda_m,

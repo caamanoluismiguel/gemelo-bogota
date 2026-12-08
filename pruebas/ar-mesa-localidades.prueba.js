@@ -71,7 +71,9 @@ const procRuta = path.join(AR, 'procedencia.json');
 const PROC = fs.existsSync(procRuta) ? JSON.parse(fs.readFileSync(procRuta, 'utf8')) : null;
 const corteSha = new Set();
 
-for (const loc of ZONAS.localidades.filter((l) => !pedidas.length || pedidas.includes(l.id))) {
+// (las de localidades_en_espera, que no pasaron la puerta, solo si se piden por su id)
+const todas = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((l) => pedidas.includes(l.id))];
+for (const loc of todas.filter((l) => !pedidas.length || pedidas.includes(l.id))) {
   const dir = path.join(AR, 'trabajo', loc.id);
   const fp = path.join(dir, 'piezas.csv'), fo = path.join(dir, 'originales.csv'), fq = path.join(dir, 'quitadas.csv'), fg = path.join(dir, 'generalizar.json');
   if (![fp, fo, fq, fg].every((f) => fs.existsSync(f))) { console.log(`SALTA  ${loc.id}: faltan piezas, originales o quitadas (node pipelines/ar-mesa/generalizar.mjs ${loc.id})`); continue; }
@@ -185,6 +187,24 @@ SELECT count(*) AS bloques, count(*) FILTER (NOT EXISTS (SELECT 1 FROM o WHERE l
   revisar(`8. ${loc.id}: ninguna construcción del umbral (${P.umbral_pisos} pisos o ${P.umbral_area} m²) queda dentro de un bloque`, b8a.altas_en_bloque === 0, `${b8a.altas_en_bloque}`);
   revisar(`8. ${loc.id}: la altura de cada bloque existe en su manzana`, b8b.altura_inexistente === 0, `${b8b.altura_inexistente} de ${b8b.bloques}`);
   console.log(`       ${loc.id}: ${n} piezas, ${vert} vértices, pruebas de forma en ${ms} ms`);
+
+  // ── 19. Mitades (Usaquén y Suba en dos maquetas): los límites de las dos mitades se parten el de la SDP sin
+  // huecos ni montes (con DuckDB sobre los archivos, no con el código que los hizo).
+  if (loc.recorte) {
+    const otra = todas.concat(ZONAS.localidades_en_espera || []).find((x) => x.localidad === loc.localidad && x.id !== loc.id);
+    const fl = path.join(dir, 'limite.geojson'), fo2 = otra && path.join(AR, 'trabajo', otra.id, 'limite.geojson');
+    if (!otra || !fs.existsSync(fl) || !fs.existsSync(fo2)) revisar(`19. ${loc.id}: están los límites de las dos mitades`, false, fl);
+    else {
+      const ruta = process.env.BOGOTWIN_SALIDA || path.join(process.env.HOME, 'projects', 'gemelo-bogota', 'mapa-base', 'salida');
+      const [[m]] = duck(`SET geometry_always_xy = true;
+CREATE TEMP MACRO am(g) AS ST_Affine(g, ${R * RAD * Math.cos(4.7 * RAD)}, 0, 0, ${R * RAD}, 0, 0);
+WITH a AS (SELECT am(geom) AS g FROM ST_Read('${fl}')), b AS (SELECT am(geom) AS g FROM ST_Read('${fo2}')),
+     l AS (SELECT am(geom) AS g FROM ST_Read('${path.join(ruta, 'trabajo', 'limites', 'localidades.geojsonseq')}') WHERE codigo = '${loc.codigo}')
+SELECT ST_Area(l.g) AS loc, ST_Area(ST_Union(a.g, b.g)) AS union_, ST_Area(ST_Intersection(a.g, b.g)) AS solape, ST_Area(ST_SymDifference(l.g, ST_Union(a.g, b.g))) AS dif FROM a, b, l;`);
+      revisar(`19. ${loc.id}: con ${otra.id} se parten la localidad sin huecos ni montes (diferencia y solape ≤ 0,01 % del área)`, m.dif / m.loc <= 1e-4 && m.solape / m.loc <= 1e-4,
+        `diferencia ${coma(100 * m.dif / m.loc, 4)} %, solape ${coma(100 * m.solape / m.loc, 4)} %`);
+    }
+  }
 
   // ── 10. La Candelaria contra el Centro: CONST.gpkg y z16 leen lo mismo ──
   if (loc.id === 'la-candelaria') {
@@ -350,7 +370,7 @@ function contenido(loc, PROC, gen) {
   // 18. textos
   const textos = [loc.titulo, loc.bajada, loc.nombre, pz.rotulo_vivo, ...pz.usdz.map((u) => u.rotulo)];
   revisar(`18. ${loc.id}: textos sin rayas, sin voseo, con coma decimal y nombre con tilde`, textos.every((t) => !/[—–]/.test(t) && !/(?<!\p{L})(tenés|podés|querés|mirá|poné|tocá|vos)(?!\p{L})/iu.test(t) && !/\b\d+\.\d+\s?(cm|mm|m|km|%)\b/.test(t))
-    && JSON.parse(fs.readFileSync(path.join(AR, 'nombres.json'), 'utf8')).localidades.find((x) => x.id === loc.id).nombre === loc.nombre);
+    && JSON.parse(fs.readFileSync(path.join(AR, 'nombres.json'), 'utf8')).localidades.find((x) => x.id === (loc.localidad || loc.id)).nombre + (loc.mitad ? ' ' + loc.mitad : '') === loc.nombre);
   // 9. heredadas de las pruebas G, sobre el GLB tal como llega al teléfono
   const Gm = require('../pipelines/ar-mesa/geometria.mjs');
   const muros = Object.entries(g.mallas).filter(([k]) => k.startsWith('muros'));

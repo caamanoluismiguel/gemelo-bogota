@@ -47,6 +47,8 @@ async function cargarLimites() {
 async function localidadEn(p) {
   try { return (await cargarLimites()).find((l) => enPoligono(l.tipo, l.coordenadas, p)) || null; } catch { return null; }
 }
+// Maquetas de una localidad: la suya o sus dos mitades (Usaquén y Suba van en norte y sur).
+const deLocalidad = (id) => ZONAS.filter((z) => z.tipo === 'localidad' && (z.id === id || z.localidad === id));
 async function resolverZona() {
   const pedida = params.get('zona');
   if (pedida) { const z = porId(pedida); estado.alias = z && z.id !== pedida ? pedida : null; return z; }
@@ -55,7 +57,13 @@ async function resolverZona() {
   if (cerca && (!Number.isFinite(zoom) || !params.get('z') || zoom >= 15)) return cerca;
   const loc = await localidadEn(en);
   estado.localidad = loc?.id ?? null;
-  if (loc) { const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === loc.id); if (z) return z; }
+  if (loc) {
+    const zs = deLocalidad(loc.id);
+    // (en dos mitades, la que tiene el punto; si cae justo en el borde simplificado, la primera)
+    const mitad = loc.mitades?.find((m) => enPoligono(m.tipo, m.coordenadas, en));
+    const z = (mitad && zs.find((x) => x.id === mitad.id)) || zs[0];
+    if (z) return z;
+  }
   // (una localidad sin maqueta abre Bogotá entera aunque el punto caiga fuera de su caja, como el sur rural de
   // Usme; Sumapaz no cabe en ella y va al selector)
   return ZONAS.find((z) => z.tipo === 'ciudad' && (enCaja(z, en) || (loc && loc.numero !== 20))) || null;
@@ -94,8 +102,8 @@ function fila(z) {
 function pintarSelector() {
   $('lista-cerca').innerHTML = ZONAS.filter((z) => z.tipo !== 'localidad').map(fila).join('');
   $('lista-localidades').innerHTML = LOCALIDADES.map((l) => {
-    const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === l.id);
-    if (z) return fila(z);
+    const zs = deLocalidad(l.id);
+    if (zs.length) return zs.map(fila).join('');
     if (l.numero === 20) return `<li class="sin-maqueta"><strong>20 · Sumapaz</strong><span>Es casi la mitad de Bogotá y casi toda es páramo. Por ahora no tiene maqueta y no cabe en la de Bogotá entera.</span></li>`;
     return `<li class="sin-maqueta"><strong>${l.numero} · ${l.nombre}</strong><span>Todavía sin maqueta.</span></li>`;
   }).join('');
@@ -111,10 +119,14 @@ async function pintarMapa() {
   for (const l of ls) for (const p of (l.tipo === 'Polygon' ? [l.coordenadas] : l.coordenadas)) for (const q of p[0]) { const [x, y] = P(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const W = 300, k = W / (x1 - x0), H = Math.round((y1 - y0) * k);
   const d = (l) => (l.tipo === 'Polygon' ? [l.coordenadas] : l.coordenadas).map((p) => p.map((r) => 'M' + r.map((q) => { const [x, y] = P(q); return `${((x - x0) * k).toFixed(1)} ${((y - y0) * k).toFixed(1)}`; }).join('L') + 'Z').join('')).join('');
-  const partes = ls.map((l) => {
-    const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === l.id);
-    const path = `<path d="${d(l)}" class="${z ? 'con-maqueta' : 'sin-maqueta'}"><title>${l.numero} · ${l.nombre}</title></path>`;
-    return z ? `<a href="?zona=${z.id}${extra}" aria-label="${l.numero} · ${l.nombre}">${path}</a>` : path;
+  const partes = ls.flatMap((l) => {
+    const zs = deLocalidad(l.id);
+    // (una localidad en dos maquetas se dibuja en sus dos mitades, cada una con su enlace)
+    const trozos = l.mitades && zs.length > 1 ? l.mitades.map((m) => ({ forma: m, z: zs.find((x) => x.id === m.id), nombre: m.nombre })) : [{ forma: l, z: zs[0], nombre: l.nombre }];
+    return trozos.map(({ forma, z, nombre }) => {
+      const path = `<path d="${d(forma)}" class="${z ? 'con-maqueta' : 'sin-maqueta'}"><title>${l.numero} · ${nombre}</title></path>`;
+      return z ? `<a href="?zona=${z.id}${extra}" aria-label="${l.numero} · ${nombre}">${path}</a>` : path;
+    });
   });
   $('mapa-localidades').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Mapa de las localidades de Bogotá">${partes.join('')}</svg>`;
 }
@@ -153,8 +165,7 @@ function prepararIphone() {
   $('ql-img').src = `vista/${zona.id}.jpg`;
   $('ql-img').height = Math.round(240 * zona.base_cm[1] / zona.base_cm[0]);
   $('ql-img').alt = `Vista de arriba de la maqueta: ${zona.nombre}`;
-  $('ql-escala').textContent = (zona.base_cm[1] > zona.base_cm[0] ? `Mide ${zona.base_cm[1]} cm de norte a sur y ${zona.base_cm[0]} de lado a lado.` : `Mide ${zona.base_cm[0]} cm de lado a lado.`)
-    + ' Si no cabe en tu mesa, ponla en el piso.';
+  $('ql-escala').textContent = zona.base_cm[1] > zona.base_cm[0] ? `Mide ${zona.base_cm[1]} cm de norte a sur y ${zona.base_cm[0]} de lado a lado.` : `Mide ${zona.base_cm[0]} cm de lado a lado.`;
 }
 
 // ---------- fecha y hora ----------

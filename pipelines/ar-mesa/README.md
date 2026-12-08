@@ -79,3 +79,19 @@ de IDECA: el piso queda en papel.
 - `bash pruebas/ar-mesa-usd.sh` (usdchecker --arkit y lo demás del USD)
 - `node pruebas/ar-mesa-xr.mjs [--capturas=carpeta]` (navegador: WebXR falso a 390 px, iPhone, escritorio, visor)
 - `node pruebas/ar-mesa-cerca.mjs [--capturas=carpeta]` (render de cerca de cada zona con la GPU)
+
+## Localidades: mitades, cajas y las que esperan
+
+- `node generalizar.mjs cajas [escala]` propone la caja de las 19 (sin escala, la más detallada que cabe en 80 cm;
+  con escala, la caja a esa escala). Se revisa y se copia a mano a `zonas.json`.
+- Usaquén y Suba van en dos maquetas, norte y sur (decisión de LM, 7 dic 2026). Cada mitad lleva `localidad`,
+  `mitad` y `recorte` en `zonas.json`: la línea de corte es el borde entre UPL de la SDP (Decreto 555 de 2021), que
+  va por avenidas (Usaquén por la Avenida Calle 153; Suba por la Calle 138 y la Avenida Calle 145).
+  `node generalizar.mjs limite <id>` escribe `trabajo/<id>/limite.geojson`; las dos mitades se parten la localidad
+  sin huecos ni montes (prueba 19). `node generalizar.mjs cajas-mitades <id> <id>` mide su caja a su escala.
+  La página les da una fila a cada una en el selector, las dibuja en el mapa y `?en=` abre la mitad del punto.
+- `localidades_en_espera`: las que no pasan la prueba 6 (sin bajar umbrales), con su receta y el porqué en
+  `espera`. No van a la página, ni al release, ni a `qr.mjs`; `generalizar.mjs <id>` y
+  `node pruebas/ar-mesa-localidades.prueba.js <id>` las siguen midiendo.
+- `node pruebas/ar-mesa-cerca.mjs --capturas-tanda=<carpeta> --tanda=<n>` guarda `tanda-<n>-<id>-<vista>.png`.
+  La rasante sale del borde con el camino más bajo al centro (los cerros quedan al fondo).

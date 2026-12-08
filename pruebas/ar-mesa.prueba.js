@@ -39,7 +39,9 @@ revisar('9. las frases clave de la síntesis están tal cual', ['Abrir la cámar
   'Arrastra con un dedo para moverla. Con dos dedos la giras.', 'Correr el día', 'En el iPhone la sombra no cambia una vez abierta. Elige el momento y luego ábrela.',
   'Quick Look pone su propia luz y una sombra suave debajo. La sombra de los edificios es la del sol a esa hora, ya pintada en la maqueta.',
   'Escanéalo con tu teléfono para ponerla en tu mesa.', 'Verla aquí', 'Desde aquí no se puede abrir la cámara. Abre esta página en Chrome o en Safari.',
-  'Cada piso se dibuja de 3 m. Es una aproximación, no una medida.', 'cielo despejado supuesto', 'Si no cabe en tu mesa, ponla en el piso.'].every((f) => htmlAr.includes(f) || jsAr.includes(f)));
+  'Cada piso se dibuja de 3 m. Es una aproximación, no una medida.', 'cielo despejado supuesto'].every((f) => htmlAr.includes(f) || jsAr.includes(f)));
+// LM, 7 dic 2026: las maquetas largas van en dos mitades (Usaquén y Suba), así que ninguna manda a ponerla en el piso.
+revisar('9. ninguna maqueta manda a ponerla en el piso (decisión de LM del 7 dic 2026)', ![htmlAr, jsAr, ...visibles].some((t) => /en el piso/.test(t)));
 const avisoVisor = (leer('site/index.html').match(/<p class="nota">(Proyecto independiente\.[^<]+)<\/p>/) || [])[1];
 revisar('9. el aviso de independencia es el mismo del visor, sin cambios', !!avisoVisor && htmlAr.includes(avisoVisor));
 revisar('9. créditos CC BY de Catastro e IDECA en la página', /Catastro Bogotá \(UAECD\)/.test(htmlAr) && /IDECA, SDP y UAECD/.test(htmlAr) && /CC BY 4\.0/.test(htmlAr));

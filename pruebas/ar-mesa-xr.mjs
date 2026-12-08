@@ -15,6 +15,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Localidades con maqueta, y las que van en dos mitades (Usaquén y Suba, decisión de LM del 7 dic 2026)
+const ZJ0 = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'zonas.json'), 'utf8'));
+const deLoc = (id) => ZJ0.localidades.filter((z) => z.id === id || z.localidad === id).map((z) => z.id);
+const filasLoc = 20 + ZJ0.localidades.length - new Set(ZJ0.localidades.map((z) => z.localidad || z.id)).size;
+const unaMitad = ZJ0.localidades.find((z) => z.recorte)?.id;
 const requerir = createRequire(path.join(raiz, 'pipelines', 'ar-mesa', 'package.json'));
 const pw = requerir('playwright');
 const solJs = createRequire(import.meta.url)('../site/sol.js');
@@ -284,7 +289,7 @@ try {
   for (const n of ['chromium', 'webkit']) {
     const c = await nuevo(n, n === 'chromium' ? TELEFONO : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA_IPHONE }, n === 'chromium');
     const p = await c.newPage(); const v = vigilar(p);
-    for (const z of ['centro', 'calle72', 'bogota', 'kennedy', 'usaquen']) {
+    for (const z of ['centro', 'calle72', 'bogota', 'kennedy', unaMitad || 'teusaquillo']) {
       await p.goto(`${URL0}/ar/?zona=${z}`); await listo(p);
       await p.click(n === 'chromium' ? '#sin-camara' : '#sin-camara-ios');
       await p.waitForFunction(() => window.__ar.fase === 'sin-camara' || window.__ar.fase === 'error', null, { timeout: 30000 }); await espera(800);
@@ -314,7 +319,7 @@ try {
     res(href2 === 'modelos/centro-0621-1630.usdz#allowsContentScaling=0', 'iPhone: elegir otro momento cambia el archivo', href2);
     const r = await p.request.get(`${URL0}/ar/modelos/centro-0621-1630.usdz`);
     res(r.ok() && (await r.body()).length > 1e6, 'el USDZ del momento existe y se sirve', `${((await r.body()).length / 1e6).toFixed(2)} MB`);
-    res((await p.textContent('#ql-escala')) === 'Mide 60 cm de lado a lado. Si no cabe en tu mesa, ponla en el piso.', 'iPhone: dice cuánto mide');
+    res((await p.textContent('#ql-escala')) === 'Mide 60 cm de lado a lado.', 'iPhone: dice cuánto mide (sin mandar la maqueta al piso)');
     const chicos = await botonesChicos(p);
     res(chicos.length === 0, 'iPhone: controles de 44 px o más', chicos.join(', ') || 'todos');
     await foto(p, '06-iphone-quicklook-390.png', typeof v === 'undefined' ? null : v);
@@ -355,9 +360,9 @@ try {
     const c = await nuevo('chromium', TELEFONO); const p = await c.newPage();
     await p.goto(`${URL0}/ar/?en=-74.30,4.40`); await listo(p);
     const zjEn = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'zonas.json'), 'utf8'));
-    const conMaqueta = zjEn.localidades.map((l) => l.id);
-    res(await p.isVisible('#zonas') && (await p.$$('#lista-cerca a')).length === 3 && (await p.$$('#lista-localidades li')).length === 20 && (await p.$$('#lista-localidades a')).length === conMaqueta.length,
-      'si el centro del mapa no cae en una maqueta, deja elegir: dos de cerca y la ciudad, y las 20 localidades (solo las que tienen maqueta se tocan)');
+    const conMaqueta = zjEn.localidades.map((l) => l.localidad || l.id);
+    res(await p.isVisible('#zonas') && (await p.$$('#lista-cerca a')).length === 3 && (await p.$$('#lista-localidades li')).length === filasLoc && (await p.$$('#lista-localidades a')).length === zjEn.localidades.length,
+      `si el centro del mapa no cae en una maqueta, deja elegir: dos de cerca y la ciudad, y las 20 localidades en ${filasLoc} filas (las de dos mitades, una fila por mitad; solo las que tienen maqueta se tocan)`);
     await p.goto(`${URL0}/ar/?en=-74.055,4.6535`); await listo(p);
     res(await p.evaluate(() => window.__ar.zona) === 'calle72', 'desde el visor, ?en=lon,lat dentro de la Calle 72 abre la maqueta de cerca');
     await p.goto(`${URL0}/ar/?en=-74.15,4.62&z=13`); await listo(p);
@@ -385,7 +390,9 @@ try {
       if (!pt) { malos.push(`${l.id} sin punto`); continue; }
       await p.goto(`${URL0}/ar/?en=${pt[0].toFixed(5)},${pt[1].toFixed(5)}&z=12`); await listo(p);
       const z = await p.evaluate(() => ({ zona: window.__ar.zona, loc: window.__ar.localidad }));
-      const ok = conMaqueta.includes(l.id) ? z.zona === l.id : z.loc === l.id && (z.zona === 'bogota' || (l.numero === 20 && z.zona === null));
+      // (en las de dos mitades, la mitad donde cae el punto según el límite de esa mitad)
+      const mitad = l.mitades?.find((m) => dentroDe(m, pt))?.id;
+      const ok = conMaqueta.includes(l.id) ? (l.mitades ? z.zona === mitad : z.zona === l.id) : z.loc === l.id && (z.zona === 'bogota' || (l.numero === 20 && z.zona === null));
       if (!ok) malos.push(`${l.id}→${z.zona}/${z.loc}`);
     }
     res(malos.length === 0 && lj.length === 20, '20 puntos, uno por localidad: cada uno abre su maqueta, o Bogotá entera diciendo en qué localidad estabas', malos.join(', ') || '20 de 20');
@@ -411,7 +418,7 @@ try {
         ancho: document.documentElement.scrollWidth, mapa: document.querySelectorAll('#mapa-localidades a').length,
         texto: document.getElementById('zonas').textContent };
     });
-    res(sel.n === 23 && sel.bajas.length === 0, 'selector a 390 px: 23 filas (Calle 72, Centro, Bogotá entera y las 20 localidades), todas de 44 px o más', sel.bajas.join(', ') || `${sel.n} filas`);
+    res(sel.n === 3 + filasLoc && sel.bajas.length === 0, `selector a 390 px: ${3 + filasLoc} filas (Calle 72, Centro, Bogotá entera y las 20 localidades, una fila por mitad), todas de 44 px o más`, sel.bajas.join(', ') || `${sel.n} filas`);
     res(sel.letra >= 14 && sel.ancho <= 390, 'selector a 390 px: letra de 14 px o más y nada se sale de lado', `letra ${sel.letra}, ancho ${sel.ancho}`);
     res(sel.mapa === zj7.localidades.length && sel.texto.includes('Tócala en el mapa o búscala en la lista.') && sel.texto.includes('Sumapaz'), 'el mapa deja tocar las localidades con maqueta y la lista dice qué pasa con Sumapaz', `${sel.mapa} en el mapa`);
     await foto(p, '11-selector-390.png', v);
@@ -424,8 +431,12 @@ try {
       if (!r.ok() || tipo !== (f.endsWith('.glb') ? 'model/gltf-binary' : 'model/vnd.usdz+zip')) faltan.push(`${f} ${r.status()} ${tipo}`);
     }
     res(faltan.length === 0, `cada localidad sirve su GLB y sus ${zj7.momentos_localidades.length} USDZ con el tipo correcto`, faltan.slice(0, 3).join(', ') || `${zj7.localidades.length * 5} archivos`);
-    await p.goto(`${URL0}/ar/?zona=usaquen`); await listo(p);
-    res(/Usaquén es larga: si no cabe en tu mesa, ponla en el piso\./.test(await p.textContent('#bajada')), 'Usaquén avisa que es larga y que se puede poner en el piso');
+    // Ninguna maqueta manda a ponerla en el piso; las de dos mitades dicen que son mitades y por dónde se parten.
+    const piso = zj7.localidades.filter((l) => /en el piso/.test(l.bajada)).map((l) => l.id);
+    const malMitad = zj7.localidades.filter((l) => l.recorte && !(l.bajada.includes(`va en dos maquetas, norte y sur, partidas por`) && l.nombre.endsWith(' ' + l.mitad))).map((l) => l.id);
+    if (unaMitad) { await p.goto(`${URL0}/ar/?zona=${unaMitad}`); await listo(p); }
+    const bajMitad = unaMitad ? await p.textContent('#bajada') : '';
+    res(piso.length === 0 && malMitad.length === 0 && (!unaMitad || /va en dos maquetas, norte y sur/.test(bajMitad)), 'ninguna maqueta manda al piso; las de dos mitades dicen que son mitades y por dónde se parten', [...piso, ...malMitad].join(', ') || (unaMitad ? bajMitad.slice(0, 80) : 'sin mitades en la lista'));
     await c.close();
     // iPhone en Kennedy: cuatro momentos y el archivo de la tarde de diciembre
     const ci = await nuevo('webkit', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: UA_IPHONE }, false);

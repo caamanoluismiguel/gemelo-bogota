@@ -6,6 +6,7 @@
 //   --modelos   de dónde salen los GLB (por omisión pipelines/ar-mesa/salida)
 //   --capturas  guarda arreglo-<zona>-<vista>-<sufijo>.png para mirarlas
 //   --capturas-piloto  guarda piloto2-<localidad>-<cenital|oblicua|rasante>.png de las localidades
+//   --capturas-tanda=carpeta --tanda=n  guarda tanda-<n>-<localidad>-<cenital|oblicua|rasante>.png
 //   --solo=id,id  solo esas zonas o localidades
 // Revisa que cada vista cargue sin errores, que no salga en blanco y que las construcciones ocupen
 // parte de la imagen. La forma de las huellas se revisa en ar-mesa.prueba.js (prueba G).
@@ -24,10 +25,9 @@ const ZJ = JSON.parse(fs.readFileSync(path.join(raiz, 'pipelines', 'ar-mesa', 'z
 const pedidas = (arg('solo', '') || '').split(',').filter(Boolean);
 const ZONAS = ZJ.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id));
 // Localidades (SINTESIS-LOCALIDADES.md §5.4): tres vistas fijas en metros de mesa. Cenital a 30 cm sobre el
-// centro, oblicua a 25 cm de la torre más alta y rasante desde el borde de los cerros (oriente) o, si no
-// hay cerros, desde el borde sur. Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
+// centro, oblicua a 25 cm de la torre más alta y rasante desde el borde más bajo (los cerros quedan al fondo). Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
 const LOCALIDADES = ZJ.localidades.filter((z) => !pedidas.length || pedidas.includes(z.id));
-const capturasPiloto = arg('capturas-piloto', null);
+const capturasPiloto = arg('capturas-piloto', null), capturasTanda = arg('capturas-tanda', null), tanda = arg('tanda', '1');
 let pasan = 0, fallan = 0;
 const res = (ok, txt, det = '') => { console.log(`${ok ? 'PASA ' : 'FALLA'}  ${txt}${det ? `  (${det})` : ''}`); ok ? pasan++ : fallan++; };
 
@@ -105,19 +105,35 @@ for (const z of ZONAS) {
   }
 }
 if (capturasPiloto) fs.mkdirSync(capturasPiloto, { recursive: true });
+if (capturasTanda) fs.mkdirSync(capturasTanda, { recursive: true });
 for (const z of LOCALIDADES) {
   const glb = `/modelos/${z.id}.glb`;
   // primero se carga para saber la base y la torre más alta
   const r0 = await p.evaluate(([g]) => window.ver(g, [0, 0.5, 0.01], [0, 0, 0], Date.parse('2026-12-07T09:40:00-05:00')), [glb]);
   const [W, H] = r0.info.base_m, t = r0.info.mas_alta?.posicion_m || [0, 0.01, 0];
-  const cerros = ['usaquen', 'chapinero', 'santa-fe', 'san-cristobal', 'la-candelaria'].includes(z.id);
-  const sueloBorde = cerros ? await p.evaluate(([x, z]) => window.suelo(x, z), [W / 2 - 0.02, 0.05]) : 0;
+  // Rasante desde el borde con el camino más bajo hacia el centro: así los cerros quedan al fondo y no tapan la
+  // ciudad (en La Candelaria, la toma desde el borde de los cerros salía casi tapada, y en Tunjuelito una loma
+  // cerca del borde más bajo tapaba todo). Por cada borde se mide el suelo (el rayo también pega en techos) en
+  // la primera mitad del camino al centro, y la cámara va 2 cm sobre lo más alto de ese tramo. Sin un borde más
+  // bajo por 1 cm o más, la del sur, como antes.
+  const bordes = { sur: [0, 1], norte: [0, -1], oriente: [1, 0], occidente: [-1, 0] };
+  const altoDe = {};
+  for (const [k, [dx, dz]] of Object.entries(bordes)) {
+    const hs = [];
+    for (let i = 0; i <= 10; i++) {
+      const f = 0.5 - 0.025 * i;   // de 2 cm del borde (casi) a medio camino del centro
+      for (const g of [-0.4, -0.2, 0, 0.2, 0.4]) hs.push(await p.evaluate(([a, b]) => window.suelo(a, b), [dx ? dx * (f * W - 0.02 * (i === 0)) : g * W, dz ? dz * (f * H - 0.02 * (i === 0)) : g * H]));
+    }
+    altoDe[k] = Math.max(0.05, Math.max(...hs) + 0.02);
+  }
+  const borde = Object.keys(bordes).reduce((a, k) => (altoDe[k] < altoDe[a] - 0.01 ? k : a), 'sur');
+  const [bx, bz] = bordes[borde];
   const ob = [t[0] - 0.13, t[1] + 0.12, t[2] + 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
   const vistas = {
     cenital: [{ m: [0, 0.30, 0] }, { m: [0, 0, 0] }],
     oblicua: [{ m: [t[0] + (ob[0] - t[0]) * 0.25 / d, t[1] + (ob[1] - t[1]) * 0.25 / d, t[2] + (ob[2] - t[2]) * 0.25 / d] }, { m: t }],
-    // (desde el borde de los cerros, 4 cm sobre la ladera: a 1:5000 los cerros suben más de 6 cm)
-    rasante: cerros ? [{ m: [W / 2 - 0.02, Math.max(0.06, sueloBorde + 0.04), 0.05] }, { m: [0, 0.01, 0] }] : [{ m: [0, 0.05, H / 2 + 0.02] }, { m: [0, 0.005, 0] }],
+    // (2 cm afuera del borde elegido, mirando al centro y un poco hacia abajo)
+    rasante: [{ m: [bx * (W / 2 + 0.02), altoDe[borde], bz * (H / 2 + 0.02)] }, { m: [0, Math.max(0.005, altoDe[borde] - 0.045), 0] }],
   };
   for (const [nombre, [cam, obj]] of Object.entries(vistas)) {
     const r = await p.evaluate(([g, c, o]) => window.ver(g, c, o, Date.parse('2026-12-21T16:30:00-05:00')), [glb, cam, obj]);
@@ -125,6 +141,7 @@ for (const z of LOCALIDADES) {
     res(r.llenos > 0.6 && r.desviacion > 10 && r.claros > 0.005, `${z.id}, ${nombre}: la maqueta se dibuja y las construcciones se ven`,
       `${(r.llenos * 100).toFixed(0)} % dibujado, ${(r.claros * 100).toFixed(1)} % de muros y techos claros`);
     if (capturasPiloto) await p.screenshot({ path: path.join(capturasPiloto, `piloto2-${z.id}-${nombre}.png`) });
+    if (capturasTanda) await p.screenshot({ path: path.join(capturasTanda, `tanda-${tanda}-${z.id}-${nombre}.png`) });
   }
 }
 res(errores.length === 0, 'render de cerca: cero errores de consola', errores.slice(0, 3).join(' | '));

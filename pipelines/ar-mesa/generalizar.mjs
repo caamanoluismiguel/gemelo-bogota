@@ -24,6 +24,7 @@ export const SALIDA_MAPA = process.env.BOGOTWIN_SALIDA || path.join(process.env.
 export const CONST_GPKG = path.join(SALIDA_MAPA, 'trabajo', 'catastro', 'CONST.gpkg');
 export const CONST_ZIP = path.join(SALIDA_MAPA, 'crudos', 'construcciones.gpkg.zip');
 export const LIMITES = path.join(SALIDA_MAPA, 'trabajo', 'limites', 'localidades.geojsonseq');
+export const UPL = path.join(SALIDA_MAPA, 'trabajo', 'limites', 'upl.geojsonseq');
 const DESCARGAS = path.join(SALIDA_MAPA, 'crudos', 'descargas.tsv');
 const TRABAJO = path.join(AQUI, 'trabajo');
 const CACHE = path.join(TRABAJO, 'catastro-10.26.duckdb');
@@ -82,10 +83,62 @@ CREATE TABLE meta AS SELECT ${lit(sha)} AS sha256, ${lit(CORTE.id)} AS corte, no
   return CACHE;
 }
 
-export function cajas() {
+// Caja propuesta (cajas.sql). Sin argumentos, las 19 localidades del límite de la SDP. Con mitades, la de cada
+// mitad (su límite de limiteDe) a la escala que ya dice zonas.json: la escala de las mitades la decidió LM.
+export function cajas({ mitades = [], escala = 0 } = {}) {
   const db = prepararCache();
-  const sql = `SET VARIABLE limites = ${lit(LIMITES)};\n.read ${path.join(AQUI, 'cajas.sql')}\n`;
+  let limites = LIMITES, conFalda = ['01', '02', '03', '04', '17'], escalaFija = escala;
+  if (mitades.length) {
+    const escalas = new Set(mitades.map((l) => l.escala));
+    if (escalas.size !== 1) throw new Error('cajas de mitades: una sola escala por corrida');
+    escalaFija = [...escalas][0];
+    limites = path.join(TRABAJO, 'cajas-mitades.geojsonseq');
+    fs.writeFileSync(limites, mitades.map((l) => {
+      const f = JSON.parse(fs.readFileSync(limiteDe(l), 'utf8')).features[0];
+      return JSON.stringify({ type: 'Feature', properties: { codigo: l.id, nombre: l.nombre }, geometry: f.geometry });
+    }).join('\n') + '\n');
+    conFalda = mitades.filter((l) => ['01', '02', '03', '04', '17'].includes(l.codigo)).map((l) => l.id);
+  }
+  const sql = `SET VARIABLE limites = ${lit(limites)};\nSET VARIABLE con_falda = [${conFalda.map(lit).join(', ')}]::VARCHAR[];\nSET VARIABLE escala_fija = ${escalaFija};\n.read ${path.join(AQUI, 'cajas.sql')}\n`;
   return JSON.parse(duck(sql, db, { soloLectura: true }));
+}
+
+// Límite de una localidad que va en dos maquetas (decisión de LM, 7 dic 2026: Suba y Usaquén en mitades norte
+// y sur). La línea de corte es el borde entre UPL de la SDP (Unidades de Planeamiento Local, Decreto 555 de
+// 2021), que va por avenidas: así ninguna manzana se parte. «recorte» en zonas.json dice qué UPL arman la
+// mitad (upl), qué UPL se parten por una latitud (upl_partidas: los Cerros Orientales, que corren a lo largo
+// de toda Usaquén) y si esta mitad es esa parte o su complemento dentro de la localidad. Las dos mitades salen
+// de la misma cuenta, así que se parten la localidad sin huecos ni montes: la del complemento es la
+// localidad menos la otra. Las tiras de menos de 25 m de ancho (bordes de UPL y de localidad que no
+// coinciden) y los pedazos sueltos de menos del 1 % de la localidad pasan a la otra mitad.
+// Escribe trabajo/<id>/limite.geojson (lon y lat, propiedad codigo de la localidad) y devuelve la ruta.
+// Sin recorte devuelve el límite de la SDP de siempre.
+export function limiteDe(loc) {
+  if (!loc.recorte) return LIMITES;
+  const carpeta = path.join(TRABAJO, loc.id);
+  fs.mkdirSync(carpeta, { recursive: true });
+  const salida = path.join(carpeta, 'limite.geojson');
+  const r = loc.recorte, kx = R * RAD * Math.cos(4.7 * RAD), ky = R * RAD;
+  const partes = [`SELECT am(ST_MakeValid(geom)) AS g FROM ST_Read(${lit(UPL)}) WHERE codigo IN (${r.upl.map(lit).join(', ')})`,
+    ...(r.upl_partidas || []).map((q) => `SELECT am(ST_Intersection(ST_MakeValid(geom), ST_MakeEnvelope(-75, ${q.lat_min ?? 3}, -73, ${q.lat_max ?? 6}))) FROM ST_Read(${lit(UPL)}) WHERE codigo = ${lit(q.upl)}`)];
+  const sql = `LOAD spatial; SET geometry_always_xy = true;
+CREATE TEMP MACRO am(g) AS ST_Affine(g, ${kx}, 0, 0, ${ky}, 0, 0);
+CREATE TEMP MACRO ag(g) AS ST_Affine(g, ${1 / kx}, 0, 0, ${1 / ky}, 0, 0);
+CREATE TEMP MACRO abrir(g, d) AS ST_Buffer(ST_Buffer(g, -d, 4, 'CAP_FLAT', 'JOIN_MITRE', 5), d, 4, 'CAP_FLAT', 'JOIN_MITRE', 5);
+CREATE TEMP MACRO grandes(g, a) AS coalesce((SELECT ST_Union_Agg(x.geom) FROM (SELECT unnest(ST_Dump(ST_CollectionExtract(ST_MakeValid(g), 3))) AS x) WHERE ST_Area(x.geom) >= a), ST_GeomFromText('POLYGON EMPTY'));
+CREATE TEMP TABLE l AS SELECT am(ST_MakeValid(geom)) AS g FROM ST_Read(${lit(LIMITES)}) WHERE codigo = ${lit(loc.codigo)};
+CREATE TEMP TABLE u AS SELECT ST_Union_Agg(g) AS g FROM (${partes.join(' UNION ALL ')});
+CREATE TEMP TABLE a1 AS SELECT ST_Intersection(l.g, abrir(ST_Intersection(l.g, u.g), 25)) AS g FROM l, u;
+CREATE TEMP TABLE b1 AS SELECT ST_Intersection(l.g, abrir(grandes(ST_Difference(l.g, a1.g), 0.01 * ST_Area(l.g)), 25)) AS g FROM l, a1;
+CREATE TEMP TABLE a AS SELECT grandes(ST_Difference(l.g, b1.g), 0.01 * ST_Area(l.g)) AS g FROM l, b1;
+CREATE TEMP TABLE b AS SELECT ST_MakeValid(ST_Difference(l.g, a.g)) AS g FROM l, a;
+SELECT ST_AsGeoJSON(ag(${r.complemento ? 'b.g' : 'a.g'})) AS geo, ST_Area(l.g) AS area_localidad, ST_Area(a.g) AS area_a, ST_Area(b.g) AS area_b,
+       ST_Area(ST_Intersection(a.g, b.g)) AS solape FROM l, a, b;`;
+  const [f] = JSON.parse(duck(sql, ':memory:'));
+  const geometry = typeof f.geo === 'string' ? JSON.parse(f.geo) : f.geo;
+  const info = { area_localidad_km2: f.area_localidad / 1e6, area_mitad_km2: (r.complemento ? f.area_b : f.area_a) / 1e6, area_otra_km2: (r.complemento ? f.area_a : f.area_b) / 1e6, solape_m2: f.solape };
+  fs.writeFileSync(salida, JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { codigo: loc.codigo, id: loc.id, nombre: loc.nombre, recorte: r, ...info }, geometry }] }) + '\n');
+  return salida;
 }
 
 // Parámetros en metros reales a partir de los milímetros de mesa de zonas.json (REPLAN-LOCALIDADES.md §4.1).
@@ -258,7 +311,7 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   if (i0 <= 0) correrSql('generalizar.sql', {
     lon0, lat0, kx, ky, W, H, retiro: 1.5, codigo: loc.codigo, nivel: P.nivel, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area,
     afuera_pisos: P.afuera_pisos, c: P.c, patio: P.patio, tope_patio: P.tope_patio, tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla,
-    hitos: hitosWkt(loc), limites: LIMITES, dir: carpeta,
+    hitos: hitosWkt(loc), limites: limiteDe(loc), dir: carpeta,
     lon_w: lon0 - W / 2 / kx - margen, lon_e: lon0 + W / 2 / kx + margen, lat_s: lat0 - H / 2 / ky - margen, lat_n: lat0 + H / 2 / ky + margen,
   }, db, carpeta);
   ms.etapa1 = performance.now() - t0;
@@ -289,13 +342,21 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   return out;
 }
 
-export const localidad = (id) => ZONAS.localidades.find((l) => l.id === id);
+// (también las que esperan: localidades_en_espera guarda las que no pasaron la puerta, con su receta, para rehacerlas)
+export const localidad = (id) => [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || [])].find((l) => l.id === id);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const pedidas = process.argv.slice(2);
   if (pedidas[0] === 'cajas') {
-    const r = cajas();
+    // node generalizar.mjs cajas [escala]: sin escala, la más detallada que cabe; con escala, la caja a esa escala
+    const r = cajas({ escala: +(pedidas[1] || 0) });
     for (const c of r) console.log(JSON.stringify(c));
+  } else if (pedidas[0] === 'cajas-mitades') {
+    // node generalizar.mjs cajas-mitades usaquen-norte usaquen-sur
+    const ls = pedidas.slice(1).map((id) => localidad(id));
+    for (const c of cajas({ mitades: ls })) console.log(JSON.stringify(c));
+  } else if (pedidas[0] === 'limite') {
+    for (const id of pedidas.slice(1)) { const f = limiteDe(localidad(id)); console.log(f, JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).features[0].properties)); }
   } else {
     for (const id of pedidas) {
       const loc = localidad(id);

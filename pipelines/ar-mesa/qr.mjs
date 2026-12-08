@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import qrcode from 'qrcode-generator';
+import { limiteDe } from './generalizar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const ZONAS = JSON.parse(fs.readFileSync(path.join(AQUI, 'zonas.json'), 'utf8'));
@@ -28,8 +29,11 @@ for (const z of TODAS) {
   fs.writeFileSync(path.join(destino, `${z.id}.svg`), svg);
   console.log(`${z.id}: ${url} · ${n} × ${n} módulos · ${svg.length} B`);
 }
-// El QR viejo de Chapinero (?zona=chapinero) ya no se usa: la página lo manda a la Calle 72.
-fs.rmSync(path.join(destino, 'chapinero.svg'), { force: true });
+// El QR viejo de Chapinero (?zona=chapinero) era la Calle 72; mientras la localidad no tenga maqueta, la página
+// lo manda a la Calle 72 y su SVG sobra. Con la maqueta de la localidad, chapinero.svg es el de ella.
+if (!TODAS.some((z) => z.id === 'chapinero')) fs.rmSync(path.join(destino, 'chapinero.svg'), { force: true });
+// Los QR de las maquetas que ya no están (Usaquén entera pasó a dos mitades) sobran.
+for (const f of fs.readdirSync(destino)) if (f.endsWith('.svg') && !TODAS.some((z) => `${z.id}.svg` === f)) { fs.rmSync(path.join(destino, f)); console.log(`${f}: sobra, se quita`); }
 
 // zonas.js para la página: caja en lon y lat con la misma proyección local de generar.mjs. Cada zona dice
 // de dónde se bajan sus modelos (modelos_base y modelos_base_localidades de zonas.json).
@@ -44,9 +48,11 @@ const zonas = TODAS.map((z) => {
     caja: [r6(lon0 - w / 2 / (k * c)), r6(lat0 - h / 2 / k), r6(lon0 + w / 2 / (k * c)), r6(lat0 + h / 2 / k)],
     momentos, momento_inicial: z.momento_manana || (loc ? momentos[1] : ZONAS.momentos[2].id),
     modelos: loc ? ZONAS.modelos_base_localidades : ZONAS.modelos_base,
-    ...(z.alias ? { alias: z.alias } : {}), ...(loc ? { numero: z.numero, nivel: z.nivel } : {}) };
+    ...(z.alias ? { alias: z.alias } : {}), ...(loc ? { numero: z.numero, nivel: z.nivel } : {}),
+    ...(z.recorte ? { localidad: z.localidad, mitad: z.mitad } : {}) };
 });
-const localidades = NOMBRES.map((l) => ({ numero: l.numero, id: l.id, nombre: l.nombre, maqueta: ZONAS.localidades.some((z) => z.id === l.id) }));
+// maqueta: la localidad tiene una o dos (mitades); deLocalidad (en ar.js) dice cuáles.
+const localidades = NOMBRES.map((l) => ({ numero: l.numero, id: l.id, nombre: l.nombre, maqueta: ZONAS.localidades.some((z) => z.id === l.id || z.localidad === l.id) }));
 const js = `// Escrito por pipelines/ar-mesa/qr.mjs a partir de pipelines/ar-mesa/zonas.json y nombres.json. No editar a mano.
 export const ZONAS = ${JSON.stringify(zonas, null, 1)};
 export const MOMENTOS = ${JSON.stringify(ZONAS.momentos, null, 1)};
@@ -65,11 +71,20 @@ SELECT codigo, ST_AsGeoJSON(ST_Affine(ST_SimplifyPreserveTopology(ST_Affine(geom
 FROM ST_Read('${limites}') ORDER BY codigo;`;
   const filas = JSON.parse(execFileSync('duckdb', ['-no-agent', '-json', '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 26 }));
   const red = (v) => Array.isArray(v) ? v.map(red) : Math.round(v * 1e5) / 1e5;
+  // Las localidades en dos maquetas llevan también el límite de cada mitad (generalizar.mjs, limiteDe), simplificado
+  // igual: con eso ?en= sabe a cuál mitad ir y el mapa del selector dibuja las dos.
+  const mitadesDe = (id) => ZONAS.localidades.filter((z) => z.recorte && z.localidad === id).map((z) => {
+    const [h] = JSON.parse(execFileSync('duckdb', ['-no-agent', '-json', '-c', `LOAD spatial; SET geometry_always_xy = true;
+SELECT ST_AsGeoJSON(ST_Affine(ST_SimplifyPreserveTopology(ST_Affine(geom, ${k * c}, 0, 0, ${k}, 0, 0), 20), ${1 / (k * c)}, 0, 0, ${1 / k}, 0, 0)) AS g FROM ST_Read('${limiteDe(z)}');`], { encoding: 'utf8', maxBuffer: 1 << 26 }));
+    const g = typeof h.g === 'string' ? JSON.parse(h.g) : h.g;
+    return { id: z.id, mitad: z.mitad, nombre: z.nombre, tipo: g.type, coordenadas: red(g.coordinates) };
+  });
   const feats = filas.map((f) => {
     const n = NOMBRES.find((x) => x.codigo === f.codigo), g = typeof f.g === 'string' ? JSON.parse(f.g) : f.g;
-    return { numero: n.numero, id: n.id, nombre: n.nombre, tipo: g.type, coordenadas: red(g.coordinates) };
+    const mitades = mitadesDe(n.id);
+    return { numero: n.numero, id: n.id, nombre: n.nombre, tipo: g.type, coordenadas: red(g.coordinates), ...(mitades.length ? { mitades } : {}) };
   }).sort((a, b) => a.numero - b.numero);
-  const out = { _nota: 'Límites de las 20 localidades: Secretaría Distrital de Planeación (SDP), Datos Abiertos Bogotá, CC BY 4.0. Simplificados a 20 m por pipelines/ar-mesa/qr.mjs; solo sirven para ubicar un punto y para el mapa del selector.', localidades: feats };
+  const out = { _nota: 'Límites de las 20 localidades: Secretaría Distrital de Planeación (SDP), Datos Abiertos Bogotá, CC BY 4.0. Simplificados a 20 m por pipelines/ar-mesa/qr.mjs; solo sirven para ubicar un punto y para el mapa del selector. Las mitades (localidades en dos maquetas) se parten por bordes de UPL de la SDP (Decreto 555 de 2021), CC BY 4.0.', localidades: feats };
   const txt = JSON.stringify(out);
   fs.writeFileSync(path.join(destino, '..', 'localidades.json'), txt + '\n');
   console.log(`site/ar/localidades.json: ${txt.length} B, ${feats.length} localidades`);
