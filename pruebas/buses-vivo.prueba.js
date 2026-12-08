@@ -142,6 +142,7 @@ revisar('malla: triángulos completos de 7 números por vértice', mT.length % 2
 revisar('troncal articulado de unos 18 m y dual de unos 12 m', Math.abs(largo(mT) - 18) < 0.1 && Math.abs(largo(mD) - 12) < 0.1, largo(mT) + ' ' + largo(mD));
 revisar('normales unitarias y materiales válidos', [mT, mD].every((m) => { for (let i = 0; i < m.length; i += 7) { if (Math.abs(Math.hypot(m[i + 3], m[i + 4], m[i + 5]) - 1) > 1e-6 || !(m[i + 6] >= 0 && m[i + 6] <= 4)) return false; } return true; }));
 revisar('el troncal trae fuelle y el dual no', [...Array(mT.length / 7).keys()].some((v) => mT[7 * v + 6] === 4) && ![...Array(mD.length / 7).keys()].some((v) => mD[7 * v + 6] === 4));
+revisar('borde claro: de día y de noche, y el borde no escribe profundidad', hsl(P.COLORES.dia.contorno).l > 0.9 && hsl(P.COLORES.noche.contorno).l > 0.9 && /gl\.depthMask\(!pasada\)/.test(leer('site/buses-vivo.js')) && P.MODELO.BORDE_PX > 0);
 revisar('mallas livianas (menos de 600 vértices)', mT.length / 7 < 600 && mD.length / 7 < 600);
 revisar('el agrandado solo cambia tamaño, nunca posición', /vec4\(a_i\.xyz \+ o, 1\.0\)/.test(leer('site/buses-vivo.js')) && P.MODELO.LARGO_MIN_PX > 0);
 revisar('sin degradados', !/gradient/i.test(leer('site/buses-vivo.js') + cssBuses));

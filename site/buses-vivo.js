@@ -42,14 +42,15 @@
   // rojo de la marca de TransMilenio. Lejos, troncal: círculo; dual: rombo y un tono más claro.
   // Cerca, modelos 3D: vidrio, techo y chasis planos, sin degradados. De noche, ventanas con luz.
   const COLORES = {
-    dia: { troncal: '#8a3324', dual: '#b5573f', borde: '#ffffff', vidrio: '#25303a', techo: '#d8d2c8', chasis: '#1c2127', fuelle: '#3a3d42' },
-    noche: { troncal: '#e0806a', dual: '#f2b3a2', borde: '#1b212c', vidrio: '#f1d48a', techo: '#9a948c', chasis: '#14171b', fuelle: '#2c2f33' }
+    dia: { troncal: '#8a3324', dual: '#b5573f', borde: '#ffffff', contorno: '#ffffff', vidrio: '#25303a', techo: '#d8d2c8', chasis: '#1c2127', fuelle: '#3a3d42' },
+    noche: { troncal: '#e0806a', dual: '#f2b3a2', borde: '#1b212c', contorno: '#f4efe6', vidrio: '#f1d48a', techo: '#9a948c', chasis: '#14171b', fuelle: '#2c2f33' }
   };
   // Modelos 3D (metros; +x es el frente, centro en 0). Troncal: articulado de 18 m con fuelle;
   // dual: padrón de 12 m. Cajas sencillas, iluminación plana. Desde el zoom ZOOM_3D se dibujan en
   // 3D; más lejos, puntos. Si el bus queda más corto que LARGO_MIN_PX en pantalla, se agranda
-  // (solo de tamaño, nunca de posición) para que se vea.
-  const MODELO = { ZOOM_3D: 15, LARGO_MIN_PX: 30, ANCHO: 2.55, ALTO: 3.15 };
+  // (solo de tamaño, nunca de posición) para que se vea. Un borde claro de BORDE_PX lo separa de los
+  // techos de ladrillo: se dibuja la misma malla inflada, sin escribir profundidad, y el bus encima.
+  const MODELO = { ZOOM_3D: 15, LARGO_MIN_PX: 36, BORDE_PX: 2, ANCHO: 2.55, ALTO: 3.15 };
   const MAT = { cuerpo: 0, vidrio: 1, techo: 2, chasis: 3, fuelle: 4 };
   function mallaBus(articulado) {
     const v = [];
@@ -362,6 +363,9 @@ attribute vec2 a_d;
 uniform mat4 u_matriz;
 uniform float u_exag;
 uniform float u_noche;
+uniform float u_infla;
+uniform float u_contorno;
+uniform vec3 u_colorContorno;
 uniform vec3 u_cuerpo;
 uniform vec3 u_vidrio;
 uniform vec3 u_techo;
@@ -371,19 +375,21 @@ varying vec3 v_color;
 void main() {
   vec2 f = a_d;
   vec2 l = vec2(-a_d.y, a_d.x);
-  vec3 o = vec3(f * a_v.x + l * a_v.y, a_v.z) * (a_i.w * u_exag);
+  vec3 v = a_v;
+  if (u_contorno > 0.5) v += vec3(sign(a_v.x), sign(a_v.y), a_v.z > 0.1 ? 1.0 : 0.0) * u_infla;
+  vec3 o = vec3(f * v.x + l * v.y, v.z) * (a_i.w * u_exag);
   gl_Position = u_matriz * vec4(a_i.xyz + o, 1.0);
   vec3 n = vec3(f * a_n.x + l * a_n.y, a_n.z);
   vec3 c = a_mat < 0.5 ? u_cuerpo : a_mat < 1.5 ? u_vidrio : a_mat < 2.5 ? u_techo : a_mat < 3.5 ? u_chasis : u_fuelle;
   float luz = 0.62 + 0.38 * max(dot(n, normalize(vec3(-0.35, -0.55, 0.76))), 0.0);
   bool encendida = u_noche > 0.5 && a_mat > 0.5 && a_mat < 1.5;
-  v_color = encendida ? c : c * luz;
+  v_color = u_contorno > 0.5 ? u_colorContorno : (encendida ? c : c * luz);
 }`;
   const FRAGMENTO_3D = `
 precision mediump float;
 varying vec3 v_color;
 void main() { gl_FragColor = vec4(v_color, 1.0); }`;
-  const UNIF_3D = ['u_matriz', 'u_exag', 'u_noche', 'u_cuerpo', 'u_vidrio', 'u_techo', 'u_chasis', 'u_fuelle'];
+  const UNIF_3D = ['u_matriz', 'u_exag', 'u_noche', 'u_infla', 'u_contorno', 'u_colorContorno', 'u_cuerpo', 'u_vidrio', 'u_techo', 'u_chasis', 'u_fuelle'];
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   function compilar(tipo, src) {
     const s = gl.createShader(tipo);
@@ -478,7 +484,7 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
       if (!gl || !pr || !vao || !visibles || gl.isContextLost()) return;
       const z = mapa.getZoom();
       if (z >= MODELO.ZOOM_3D && pr3 && mallas && mapa.getCenter) { dibujar3D(z, args); return; }
-      const px = (z < 11 ? 5 : z < 13 ? 7 : z < 15 ? 9 : 12) * (raiz.devicePixelRatio || 1);
+      const px = (z < 11 ? 6 : z < 13 ? 8 : z < 15 ? 11 : 14) * (raiz.devicePixelRatio || 1);
       const c = noche() ? COLORES.noche : COLORES.dia;
       gl.useProgram(pr.p);
       m32.set(args.defaultProjectionData.mainMatrix);
@@ -521,6 +527,9 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     gl.useProgram(pr3.p);
     gl.uniformMatrix4fv(pr3.u.u_matriz, false, m32);
     gl.uniform1f(pr3.u.u_exag, exag);
+    // Borde en metros del modelo para que mida BORDE_PX en pantalla, con un mínimo de 0,3 m.
+    gl.uniform1f(pr3.u.u_infla, Math.max(0.3, MODELO.BORDE_PX * mPorPx / exag));
+    gl.uniform3fv(pr3.u.u_colorContorno, rgb(c.contorno));
     gl.uniform1f(pr3.u.u_noche, noche() ? 1 : 0);
     gl.uniform3fv(pr3.u.u_vidrio, rgb(c.vidrio));
     gl.uniform3fv(pr3.u.u_techo, rgb(c.techo));
@@ -532,14 +541,23 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     gl.disable(gl.STENCIL_TEST);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
-    mallas.forEach((ms, t) => {
+    mallas.forEach((ms) => {
       if (!ms.n) return;
-      gl.uniform3fv(pr3.u.u_cuerpo, rgb(t ? c.dual : c.troncal));
       gl.bindBuffer(gl.ARRAY_BUFFER, ms.vboI);
       gl.bufferData(gl.ARRAY_BUFFER, ms.buf.subarray(0, ms.n * 6), gl.DYNAMIC_DRAW);
-      gl.bindVertexArray(ms.va);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, ms.vertices, ms.n);
     });
+    // Primero todos los bordes (sin escribir profundidad: ningún borde tapa un bus), luego los buses.
+    for (const pasada of [1, 0]) {
+      gl.uniform1f(pr3.u.u_contorno, pasada);
+      gl.depthMask(!pasada);
+      mallas.forEach((ms, t) => {
+        if (!ms.n) return;
+        gl.uniform3fv(pr3.u.u_cuerpo, rgb(t ? c.dual : c.troncal));
+        gl.bindVertexArray(ms.va);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, ms.vertices, ms.n);
+      });
+    }
+    gl.depthMask(true);
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
     gl.enable(gl.BLEND);
