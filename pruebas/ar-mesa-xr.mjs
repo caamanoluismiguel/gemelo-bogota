@@ -479,6 +479,15 @@ try {
     await p.locator('#ir-mesa').scrollIntoViewIfNeeded();
     await foto(p, '10-visor-boton-390.png', typeof v === 'undefined' ? null : v);
     res(pedidos.filter((u) => u.startsWith('/ar/')).length === 0, 'visor: abrir «La ciudad» tampoco pide nada de ar/');
+    // El botón manda el zoom (mapa.js arma el enlace al tocarlo; aquí el mapa no arranca porque maplibre viene de
+    // unpkg y las pruebas no salen a la red, así que se lee el código), y ar/ lo usa: el mismo punto de La
+    // Candelaria, dentro de la caja del Centro, abre la localidad de lejos (z 13) y el Centro de cerca (z 16) o sin z.
+    const mapaJs = fs.readFileSync(path.join(raiz, 'site', 'mapa.js'), 'utf8');
+    res(/irMesa\.href = 'ar\/\?en=' \+ c\.lng\.toFixed\(5\) \+ ',' \+ c\.lat\.toFixed\(5\) \+ '&z=' \+ mapa\.getZoom\(\)\.toFixed\(1\) \+ '&volver='/.test(mapaJs),
+      'visor: «Llévalo a tu mesa» manda el centro y el zoom del mapa (?en=…&z=…)');
+    const zonaEn = async (q) => { await p.goto(`${URL0}/ar/?en=-74.07350,4.59750${q}&volver=`); await listo(p); return p.evaluate(() => window.__ar.zona); };
+    const d13 = await zonaEn('&z=13.0'), d16 = await zonaEn('&z=16.0'), dSin = await zonaEn('');
+    res(d13 === 'la-candelaria' && d16 === 'centro' && dSin === 'centro', 'visor → ar/: La Candelaria de lejos abre la localidad, y de cerca o sin zoom el Centro', `${d13}, ${d16}, ${dSin}`);
     await c.close();
   }
 } catch (e) {

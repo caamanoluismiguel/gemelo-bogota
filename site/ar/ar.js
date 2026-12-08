@@ -22,8 +22,8 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 // ?zona=<id> abre esa maqueta. Los ids viejos siguen sirviendo: ?zona=chapinero era la Calle 72 de cerca
 // y abre la Calle 72 mientras la localidad de Chapinero no tenga maqueta (SINTESIS-LOCALIDADES.md §1.9).
 // ?en=lon,lat[&z=zoom] viene del visor: con zoom 15 o más dentro del Centro o de la Calle 72 propone la
-// de cerca; si no, la localidad donde cae el punto (si ya tiene maqueta) y si no, Bogotá entera. Sin
-// zoom (enlaces viejos) gana la de cerca, como antes.
+// de cerca; si no, la localidad donde cae el punto (si ya tiene maqueta) y si no, Bogotá entera. El visor
+// manda el zoom desde el 8 dic 2026; sin zoom (enlaces viejos) gana la de cerca, como antes.
 const porId = (id) => ZONAS.find((z) => z.id === id) || ZONAS.find((z) => z.alias?.includes(id) && !ZONAS.some((x) => x.id === id)) || null;
 const en = (params.get('en') || '').split(',').map(Number);
 const hayEn = en.length === 2 && en.every(Number.isFinite);
