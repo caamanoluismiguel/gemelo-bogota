@@ -537,6 +537,6 @@ for (const id of ['sin-camara', 'sin-camara-ios', 'ver-aqui', 'sin-camara-2']) $
   const secciones = { mesa: 'android', quicklook: 'iphone', escritorio: 'escritorio', 'android-sin-ar': 'android-sin-ar' };
   $(secciones[estado.capacidad]).hidden = false;
   if (estado.capacidad === 'quicklook') prepararIphone();
-  if (estado.capacidad === 'escritorio') { $('qr').src = `qr/${zona.id}.svg`; $('qr').alt = `Código QR para abrir ${zona.titulo.toLowerCase()} en el teléfono`; }
+  if (estado.capacidad === 'escritorio') { $('qr').src = `qr/${zona.id}.svg`; $('qr').alt = `Código QR para abrir «${zona.titulo}» en el teléfono`; }
   estado.listo = true;
 })();
