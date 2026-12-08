@@ -1,9 +1,9 @@
 {
   "_nota": "Zonas de «Bogotwin en tu mesa» (panel/ar/SINTESIS.md §1.5). El centro va en grados; el tamaño en metros reales. La caja en lon y lat sale de ahí con la proyección local de generar.mjs, así la base mide exacto lo que dice base_cm. Los momentos son los del iPhone: un USDZ por fecha y hora (hora de Bogotá, UTC-5). La mañana va a las 7:00 y no a las 6:30 de la síntesis: a las 6:30 del 21 de diciembre los cerros tapan el 100 % de la base del Centro (medido con horizonte.js), y a las 7:00 tapan el 61 %, que es donde se ve la línea de la sombra cruzando la ciudad. El Centro va 67 m más al norte que la caja de la síntesis (4,5956 a 4,6136 N) para que la Plaza de toros quepa entera.",
   "url_publica": "https://caamanoluismiguel.github.io/gemelo-bogota/ar/",
-  "_nota_modelos": "modelos_base: de dónde baja la página los modelos, relativo a site/ar/index.html o absoluto en el mismo origen (la CSP de ar/ es connect-src 'self'). Las zonas de cerca y Bogotá entera van siempre en modelos/. Las localidades usan modelos_base_localidades: hoy modelos/ del sitio actual (el piloto cabe). El destino ya está escrito en modelos_base_localidades_destino (repo caamanoluismiguel/bogotwin-mesa, mismo origen github.io, así la CSP no cambia). Cuando LM suba los modelos allá, se copia su base a modelos_base_localidades y se corre qr.mjs, que lo escribe en zonas.js. Nada más cambia. Hoy no se sube nada.",
+  "_nota_modelos": "modelos_base: de dónde baja la página los modelos, relativo a site/ar/index.html o absoluto en el mismo origen (la CSP de ar/ es connect-src 'self'). Las zonas de cerca y Bogotá entera van siempre en modelos/. Las localidades usan modelos_base_localidades: /bogotwin-mesa/modelos/, el Pages del repo caamanoluismiguel/bogotwin-mesa (mismo origen github.io, así la CSP no cambia). Para subir una localidad nueva: copiar sus archivos a modelos/ de bogotwin-mesa, anotar bytes y sha256 en su publicadas.json y en en_bogotwin_mesa de este publicadas.json, y comprobar en vivo (200, tipo MIME y huella) antes de quitarla de localidades_en_espera y correr qr.mjs.",
   "modelos_base": "modelos/",
-  "modelos_base_localidades": "modelos/",
+  "modelos_base_localidades": "/bogotwin-mesa/modelos/",
   "modelos_base_localidades_destino": { "repo": "caamanoluismiguel/bogotwin-mesa", "pages": "https://caamanoluismiguel.github.io/bogotwin-mesa/", "base": "/bogotwin-mesa/modelos/" },
   "momentos": [
     { "id": "1221-0700", "fecha": "2026-12-21", "hora": "07:00", "texto": "21 dic, 7:00 a. m." },
@@ -25,7 +25,7 @@
       "nombre": "Centro de Bogotá",
       "lista": "Centro, de cerca",
       "titulo": "El Centro en tu mesa",
-      "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 12 cm.",
+      "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 11 cm.",
       "centro": [-74.068, 4.6046],
       "tamano_m": [3000, 2000],
       "escala": 5000,

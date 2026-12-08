@@ -244,18 +244,25 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
     revisar(`7. ${z.id}: la textura del GLB es JPEG`, img && img.mimeType === 'image/jpeg');
   }
 }
-// publicadas.json (el release que pages.yml baja): si hay modelos, sus huellas son las de salida/
+// publicadas.json: archivos = lo que pages.yml baja del release (Centro, Calle 72, Bogotá entera);
+// en_bogotwin_mesa = las localidades, que viven en el Pages de bogotwin-mesa (pages.yml no las lee).
 {
   const pub = JSON.parse(fs.readFileSync(path.join(AR, 'publicadas.json'), 'utf8'));
   const crypto = require('crypto');
-  const esperados = [...ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]),
-    ...ZONAS.localidades.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)])].sort();
-  revisar(`publicadas.json nombra los ${esperados.length} modelos, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(esperados)
-    && Object.values(pub.archivos).every((a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia)) && typeof pub.publicado === 'boolean');
-  revisar('publicadas.json: release nuevo ar-mesa-2026-12-07c sin publicar (la v1.1 sigue en el release b hasta el «publica»)', pub.release === 'ar-mesa-2026-12-07c' && pub.publicado === false);
-  revisar('publicadas.json: la prueba de variantes no va al release (es del kit de aparato)', !Object.keys(pub.archivos).some((f) => /variantes/.test(f)));
+  const deZonas = ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]).sort();
+  const deLocalidades = ZONAS.localidades.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)]).sort();
+  const enMesa = pub.en_bogotwin_mesa || {};
+  const todos = { ...pub.archivos, ...enMesa };
+  const esperados = [...deZonas, ...deLocalidades].sort();
+  const bien = (a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia);
+  revisar(`publicadas.json: archivos (el release) nombra los ${deZonas.length} modelos de las zonas, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(deZonas)
+    && Object.values(pub.archivos).every(bien) && typeof pub.publicado === 'boolean');
+  revisar(`publicadas.json: en_bogotwin_mesa nombra los ${deLocalidades.length} modelos de las localidades, con bytes, sha256 y licencia`, JSON.stringify(Object.keys(enMesa).sort()) === JSON.stringify(deLocalidades) && Object.values(enMesa).every(bien));
+  revisar('las localidades se piden a bogotwin-mesa (mismo origen) y no al sitio', deLocalidades.length === 0 || ZONAS.modelos_base_localidades === '/bogotwin-mesa/modelos/');
+  revisar('publicadas.json: release ar-mesa-2026-12-07c', pub.release === 'ar-mesa-2026-12-07c');
+  revisar('publicadas.json: la prueba de variantes no va al release ni a bogotwin-mesa', !Object.keys(todos).some((f) => /variantes/.test(f)));
   if (!faltan.length && ZONAS.localidades.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
-    const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !pub.archivos[f] || b.length !== pub.archivos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== pub.archivos[f].sha256; });
+    const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !todos[f] || b.length !== todos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== todos[f].sha256; });
     revisar('publicadas.json tiene las huellas de los modelos de salida/', distintos.length === 0, distintos.join(', ') || 'iguales');
   }
 }

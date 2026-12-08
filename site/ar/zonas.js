@@ -6,7 +6,7 @@ export const ZONAS = [
   "nombre": "Centro de Bogotá",
   "lista": "Centro, de cerca",
   "titulo": "El Centro en tu mesa",
-  "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 12 cm.",
+  "bajada": "La maqueta mide 60 por 40 cm, a escala 1:5000. Un piso mide 0,6 mm y Monserrate sube unos 11 cm.",
   "escala": 5000,
   "base_cm": [
    60,
@@ -131,7 +131,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 6,
   "nivel": "M"
  },
@@ -164,7 +164,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 7,
   "nivel": "M"
  },
@@ -197,7 +197,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 8,
   "nivel": "M"
  },
@@ -230,7 +230,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 9,
   "nivel": "M"
  },
@@ -263,7 +263,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 12,
   "nivel": "M"
  },
@@ -296,7 +296,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 13,
   "nivel": "M"
  },
@@ -329,7 +329,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 14,
   "nivel": "M"
  },
@@ -362,7 +362,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 15,
   "nivel": "M"
  },
@@ -395,7 +395,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 16,
   "nivel": "M"
  },
@@ -428,7 +428,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 17,
   "nivel": "E"
  },
@@ -461,7 +461,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 18,
   "nivel": "M"
  },
@@ -494,7 +494,7 @@ export const ZONAS = [
    "0621-1630"
   ],
   "momento_inicial": "1221-1630",
-  "modelos": "modelos/",
+  "modelos": "/bogotwin-mesa/modelos/",
   "numero": 3,
   "nivel": "M"
  }

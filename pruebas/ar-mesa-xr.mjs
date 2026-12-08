@@ -52,7 +52,9 @@ const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.usdz': 'model/vnd.usdz+zip', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(new URL(q.url, 'http://x').pathname);
-  let f = path.join(sitio, u); if (f.endsWith(path.sep) || u.endsWith('/')) f = path.join(f, 'index.html');
+  // /bogotwin-mesa/modelos/ es otro repo en el mismo origen github.io: aquí se sirve la copia local de site/ar/modelos/.
+  let f = u.startsWith('/bogotwin-mesa/modelos/') ? path.join(sitio, 'ar', 'modelos', path.basename(u)) : path.join(sitio, u);
+  if (f.endsWith(path.sep) || u.endsWith('/')) f = path.join(f, 'index.html');
   if (!f.startsWith(sitio) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'content-type': tipos[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
@@ -426,7 +428,7 @@ try {
     // modelos de cada localidad: GLB y 4 USDZ, con su tipo MIME
     const faltan = [];
     for (const l of zj7.localidades) for (const f of [`${l.id}.glb`, ...zj7.momentos_localidades.map((m) => `${l.id}-${m}.usdz`)]) {
-      const r = await p.request.head(`${URL0}/ar/${zj7.modelos_base_localidades}${f}`);
+      const r = await p.request.head(`${URL0}${zj7.modelos_base_localidades.startsWith('/') ? '' : '/ar/'}${zj7.modelos_base_localidades}${f}`);
       const tipo = r.headers()['content-type'];
       if (!r.ok() || tipo !== (f.endsWith('.glb') ? 'model/gltf-binary' : 'model/vnd.usdz+zip')) faltan.push(`${f} ${r.status()} ${tipo}`);
     }
@@ -444,7 +446,7 @@ try {
     await pi.goto(`${URL0}/ar/?zona=kennedy`); await listo(pi);
     const nk = await pi.evaluate(() => document.querySelectorAll('#lista-momentos input').length);
     const hk = await pi.getAttribute('#quicklook', 'href');
-    res(nk === 4 && hk === 'modelos/kennedy-1221-1630.usdz#allowsContentScaling=0', 'iPhone en Kennedy: cuatro momentos y arranca en la tarde de diciembre', `${nk} momentos, ${hk}`);
+    res(nk === 4 && hk === `${zj7.modelos_base_localidades}kennedy-1221-1630.usdz#allowsContentScaling=0`, 'iPhone en Kennedy: cuatro momentos y arranca en la tarde de diciembre', `${nk} momentos, ${hk}`);
     const chicos = await botonesChicos(pi);
     res(chicos.length === 0 && vi.errores.length === 0 && (await cspDe(pi)).length === 0, 'iPhone en Kennedy: controles de 44 px o más y cero errores', [...chicos, ...vi.errores].slice(0, 3).join(' | ') || 'todo bien');
     await ci.close();
