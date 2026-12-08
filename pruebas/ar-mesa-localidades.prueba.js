@@ -73,7 +73,11 @@ const corteSha = new Set();
 
 // (las de localidades_en_espera: las que ya pasan y esperan la subida, lista_para_subir, siempre; las que no
 // pasaron la puerta, solo si se piden por su id)
-const todas = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((l) => l.lista_para_subir || pedidas.includes(l.id))];
+// Las piezas del rompecabezas (panel/ar/ROMPECABEZAS.md) pasan por las mismas pruebas y los mismos umbrales. Se arman
+// aquí con la regla de pipelines/ar-mesa/rompecabezas.mjs (receta común más los datos de cada pieza).
+const RC = ZONAS.rompecabezas;
+const piezasRc = RC ? RC.piezas.map((p) => ({ ...RC.receta, ...p, codigo: p.id, pieza: true, nombre: `Pieza ${p.numero}: ${p.lugar}`, titulo: `${RC.titulo}, pieza ${p.numero}` })) : [];
+const todas = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((l) => l.lista_para_subir || pedidas.includes(l.id)), ...piezasRc];
 for (const loc of todas.filter((l) => !pedidas.length || pedidas.includes(l.id))) {
   const dir = path.join(AR, 'trabajo', loc.id);
   const fp = path.join(dir, 'piezas.csv'), fo = path.join(dir, 'originales.csv'), fq = path.join(dir, 'quitadas.csv'), fg = path.join(dir, 'generalizar.json');
@@ -335,9 +339,15 @@ function contenido(loc, PROC, gen) {
   // 13. afuera
   const afuera = Object.entries(g.mallas).filter(([k]) => k.endsWith('-afuera'));
   const grisAfuera = afuera.every(([, m]) => { const c = m.material.pbrMetallicRoughness?.baseColorFactor || [0, 0, 0]; return Math.abs(c[0] - c[1]) < 0.02 && Math.abs(c[1] - c[2]) < 0.03; });
+  if (loc.pieza) {
+    // (la pieza no tiene afuera: su límite es su rectángulo; el velo y el límite de localidad no van)
+    revisar(`13. ${loc.id}: pieza sin afuera, cero torres grises y sin velo ni límite en la textura`, pz.construcciones.afuera === 0 && afuera.every(([, m]) => !m.I.length) && pz.orto.velo == null,
+      `${pz.construcciones.afuera} torres de afuera, velo ${pz.orto.velo}`);
+  } else {
   revisar(`13. ${loc.id}: afuera solo torres de 10 pisos o más, en material gris`, pz.construcciones.afuera_pisos_min >= 10 && grisAfuera, `${pz.construcciones.afuera} torres, la más baja de ${pz.construcciones.afuera_pisos_min} pisos`);
   revisar(`13. ${loc.id}: el velo de afuera y el límite van en la textura`, pz.orto.velo === ZONAS.generalizacion.velo_afuera && pz.orto.limite_px > 0 && pz.orto.fuera_del_distrito != null,
     `velo ${pz.orto.velo}, límite ${pz.orto.limite_px} px, fuera del Distrito ${pz.orto.fuera_del_distrito}`);
+  }
   // 14. peso
   const tri = Object.values(g.mallas).reduce((a, m) => a + m.I.length / 3, 0);
   revisar(`14. ${loc.id}: GLB ≤ 6 MB`, g.bytes <= T.glb_bytes, `${(g.bytes / 1e6).toFixed(2).replace('.', ',')} MB`);
@@ -350,7 +360,8 @@ function contenido(loc, PROC, gen) {
   const img = g.imagenes[0];
   revisar(`14. ${loc.id}: la textura del GLB es WebP (EXT_texture_webp) de 4096 px o menos`, img && img.mimeType === 'image/webp' && (g.json.extensionsUsed || []).includes('EXT_texture_webp') && pz.glb.textura.px[0] <= T.textura_glb_lado && pz.glb.textura.px[1] <= T.textura_glb_lado, img && `${img.mimeType}, ${pz.glb.textura.px.join(' × ')} px`);
   let maxU = 0, usdOk = true, texOk = true;
-  for (const m of ZONAS.momentos_localidades) {
+  const moms = loc.pieza ? [RC.momento] : ZONAS.momentos_localidades;
+  for (const m of moms) {
     const f = path.join(SALIDA, `${loc.id}-${m}.usdz`);
     if (!fs.existsSync(f)) { usdOk = false; continue; }
     const b = fs.readFileSync(f); maxU = Math.max(maxU, b.length);
@@ -359,7 +370,7 @@ function contenido(loc, PROC, gen) {
     const lado = tex && ladoJpeg(tex.datos);
     if (!(lado > 0 && lado <= T.textura_usdz_lado)) texOk = false;
   }
-  revisar(`14. ${loc.id}: cuatro USDZ ≤ 8 MB, binarios y sin comprimir`, usdOk, `máx ${(maxU / 1e6).toFixed(2).replace('.', ',')} MB`);
+  revisar(`14. ${loc.id}: ${loc.pieza ? 'un USDZ (el momento común)' : 'cuatro USDZ'} ≤ 8 MB, binarios y sin comprimir`, usdOk, `máx ${(maxU / 1e6).toFixed(2).replace('.', ',')} MB`);
   revisar(`14. ${loc.id}: la textura de cada USDZ es JPEG de 2048 px o menos`, texOk);
   // 15 va en ar-mesa-usd.sh. 16. licencias
   const fuentes = Object.values(g.mallas).map((m) => m.extras.nodo?.fuente || m.extras.malla?.fuente || '');
@@ -367,11 +378,12 @@ function contenido(loc, PROC, gen) {
   const rot = pz.rotulo_vivo + ' ' + pz.usdz.map((u) => u.rotulo).join(' ');
   revisar(`16. ${loc.id}: créditos y corte en la franja y en los extras del GLB`, /Catastro Bogotá \(UAECD\)/.test(rot) && /IDECA/.test(rot) && /CC BY 4\.0/.test(rot) && /corte de octubre de 2026/.test(g.json.asset.extras?.creditos || '') && g.escena.corte === '10.26');
   // 17. el mismo corte
-  revisar(`17. ${loc.id}: la franja dice «corte de octubre de 2026» en el GLB y en los 4 USDZ`, /corte de octubre de 2026/.test(pz.rotulo_vivo) && pz.usdz.length === 4 && pz.usdz.every((u) => /corte de octubre de 2026/.test(u.rotulo)));
+  revisar(`17. ${loc.id}: la franja dice «corte de octubre de 2026» en el GLB y en los ${moms.length} USDZ`, /corte de octubre de 2026/.test(pz.rotulo_vivo) && pz.usdz.length === moms.length && pz.usdz.every((u) => /corte de octubre de 2026/.test(u.rotulo)));
   // 18. textos
   const textos = [loc.titulo, loc.bajada, loc.nombre, pz.rotulo_vivo, ...pz.usdz.map((u) => u.rotulo)];
   revisar(`18. ${loc.id}: textos sin rayas, sin voseo, con coma decimal y nombre con tilde`, textos.every((t) => !/[—–]/.test(t) && !/(?<!\p{L})(tenés|podés|querés|mirá|poné|tocá|vos)(?!\p{L})/iu.test(t) && !/\b\d+\.\d+\s?(cm|mm|m|km|%)\b/.test(t))
-    && JSON.parse(fs.readFileSync(path.join(AR, 'nombres.json'), 'utf8')).localidades.find((x) => x.id === (loc.localidad || loc.id)).nombre + (loc.mitad ? ' ' + loc.mitad : '') === loc.nombre);
+    && (loc.pieza ? loc.nombre === `Pieza ${loc.numero}: ${loc.lugar}`
+      : JSON.parse(fs.readFileSync(path.join(AR, 'nombres.json'), 'utf8')).localidades.find((x) => x.id === (loc.localidad || loc.id)).nombre + (loc.mitad ? ' ' + loc.mitad : '') === loc.nombre));
   // 9. heredadas de las pruebas G, sobre el GLB tal como llega al teléfono
   const Gm = require('../pipelines/ar-mesa/geometria.mjs');
   const muros = Object.entries(g.mallas).filter(([k]) => k.startsWith('muros'));

@@ -12,7 +12,8 @@
 -- Niveles: E (La Candelaria: cada construcción una por una) y M (un bloque regularizado por manzana; torres
 -- y construcciones grandes una por una, con sus partes unidas). M1 y M2 ya no existen.
 -- Variables (SET VARIABLE): lon0 lat0 kx ky W H retiro codigo nivel umbral_pisos umbral_area afuera_pisos c
--- patio tope_patio tol tol_rel rejilla hitos limites dir lon_w lon_e lat_s lat_n losa_max_m2 losa_manzanas losa_manzana_m2.
+-- patio tope_patio tol tol_rel rejilla hitos limites dir lon_w lon_e lat_s lat_n losa_max_m2 losa_manzanas losa_manzana_m2
+-- y cortar_borde (opcional, solo las piezas del rompecabezas).
 LOAD spatial;
 SET geometry_always_xy = true;
 SET preserve_insertion_order = true;
@@ -45,11 +46,13 @@ CREATE OR REPLACE TEMP TABLE bruto AS
 CREATE OR REPLACE TEMP TABLE ent AS
   WITH d AS (
     -- (lo que se mete en el contorno de un hito se recorta: el modelo del hito ocupa ese lugar)
-    SELECT b.fid, b.manzana, b.pisos, ST_Contains(l.g, b.p) AS dentro,
+    -- (piezas del rompecabezas, cortar_borde: la construcción que cruza el borde de la caja entra con su parte,
+    -- aunque su punto interior caiga en la pieza vecina; sin la variable, como siempre)
+    SELECT b.fid, b.manzana, b.pisos, ST_Contains(l.g, b.p) OR (coalesce(getvariable('cortar_borde'), false) AND ST_Intersects(l.g, b.g)) AS dentro,
            CASE WHEN ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.g) THEN ST_Intersection(rp(b.g), caja.g)
                 ELSE ST_Difference(ST_Intersection(rp(b.g), caja.g), h.g) END AS g
     FROM bruto b, caja, loc l, hito h
-    WHERE ST_Contains(caja.g, b.p) AND (ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.p))
+    WHERE (ST_Contains(caja.g, b.p) OR (coalesce(getvariable('cortar_borde'), false) AND ST_Intersects(caja.g, b.g))) AND (ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.p))
       -- (las losas de un piso de más de losa_max_m2 no son techos: son las pistas y plataformas de El Dorado,
       -- que Catastro registra como construcción en la manzana 005624001; en la maqueta salían como una losa
       -- gris de 3 m del tamaño del aeropuerto. Quedan en la foto.)

@@ -1,21 +1,22 @@
 {
  "_nota": "Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.",
- "generado": "2026-12-08T16:36:56.464Z",
+ "generado": "2026-12-08T19:56:01.577Z",
  "script": {
   "archivos": {
-   "generar.mjs": "9df0431806ad3390ec89c7a467b95044ca5e3214c14aaf3d8e6a65a6ce1b0de7",
-   "generalizar.mjs": "bd146cf3d8061dc694fbc4472e9acc5065e10072f15d5463282bb7286eefadb9",
-   "generalizar.sql": "bd549363fcd8cf7d01f50be223205d26addef286e02280909e99fe90c5228727",
+   "generar.mjs": "d531a4688edab4ef67e55f28c0a2d410fe70b30bd8399bc621010b8f4a768ee4",
+   "generalizar.mjs": "335728798b548c9f8dc965d8c08625fb65d7f384780249be27644c881feb5ff8",
+   "generalizar.sql": "566eca5cbb2cb10a2c690100a05dc68d195ad5447d0bc114f1a42d99bd3e3549",
    "regularizar.mjs": "90b55d65cc62a58721a720979a80d972663ab2c3f35795d18ec28ac7a4bf1c69",
    "generalizar-separar.sql": "e548b5bbb498e9d09a1cbc54055d8890202fa7c9699892c78ae18e5c7089a7db",
    "generalizar-cerrar.sql": "bb7b619c66d5dfd9d7b61f468b737ef7fd697d6733d1b10dc8bc6a14e43b2441",
    "generalizar-juntar.sql": "3a3e987cd49bd59393a78d2aacdae3532887eeeaebe5de9dea14dd9c4f929fce",
    "generalizar-salida.sql": "355bfe6332e3c8b732ec78bfaaf7f620753192f6d1152ff06efb34eab356b04b",
    "cajas.sql": "f1f45f6042973bfcc4dec2bf873d30e3e55a2c752812695b240deab6a5939d3e",
+   "rompecabezas.mjs": "ba39cc1bfaa7484c145074f6c39986caf058ef491883014172170f34fe645624",
    "sombras.mjs": "be25a13dc69c8b9e1e052dfd9cebdf6eec66060fdce23c8bdafca8ad63a5b12a",
-   "textura.py": "021b0002203a2d0bd327dc16b88c2ea05fe83d1e551cb35f3430202293d4ec94",
+   "textura.py": "2fb5a2e3282ba044fd284e04853bc620a084bef32e8941894a067bf8ebde9f74",
    "empacar.sh": "f63e5107198e07dced7ad31191cd03231b75c5799f368a7d5e097c8c856dcbc0",
-   "zonas.json": "0a336cd718f8dd704401cc6c34b7ddf267d44c7f7b6f2adcf3bfce6b7b8698c8",
+   "zonas.json": "9375fbbee8670187ec4223d2ddaf978dd285c91a33b5b474194d6f70d28d2ff1",
    "nombres.json": "6269686fb12f44fb69b6bca1774cefa9cf822fa1e1dff25f19c2a8966643430b",
    "package.json": "088e23a7bf8bd5706cc9989f3d856546004b8e08305a3cbf130c4db77e6392c5"
   },
@@ -15447,6 +15448,2716 @@
     "total": 20302
    },
    "memoria_mb": 1418,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-1",
+   "nombre": "Pieza 1: Barrios Unidos y el Simón Bolívar",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.1015510966291,
+    4.64996669431761,
+    -74.0654989033709,
+    4.68589930568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.40015310000000004,
+    0.40025150298023227
+   ],
+   "alto_m": 0.028211914672671173,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 201,
+    "ny": 201,
+    "min": 2541.71484375,
+    "max": 2564.969482421875,
+    "triangulos": 1512,
+    "error_simplificacion_mm": 0.297
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 2690,
+    "objetos_mvt_js": 2690,
+    "piezas": 2690,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 796,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 837
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 1165,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 25,
+    "alto_max_m": 75,
+    "techo_por_ladera_mas_de_1m": 32,
+    "revision": {
+     "huellas": 2690,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 23,
+     "huellas_con_esquina_menor_30": 25,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 42028,
+       "area0": 0,
+       "astillas": 0,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 16997,
+       "area0": 0,
+       "astillas": 196,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 59025,
+    "triangulos_estimados": 59025
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 0,
+     "urbana": 196
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0.00001
+   },
+   "triangulos": 62539,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 3514,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 42028,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 16997
+   },
+   "glb": {
+    "archivo": "rompecabezas-1.glb",
+    "bytes": 4967768,
+    "sha256": "8e4324a5fbc0a5a7188c890fe257ed2cce56df3d9088fdbefd1833d3a7ab5721",
+    "textura": {
+     "bytes": 3924118,
+     "px": [
+      3872,
+      4082
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 1 de 6, Barrios Unidos y el Simón Bolívar · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 42
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 1,
+    "codigo": "rompecabezas-1",
+    "nombre": "Pieza 1: Barrios Unidos y el Simón Bolívar",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 0,
+     "fila": 2,
+     "lugar": "Barrios Unidos y el Simón Bolívar",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 2690,
+      "triangulos": 62539,
+      "triangulos_construcciones": 59025,
+      "triangulos_estimados": 59025,
+      "diferencia_estimador": 0,
+      "ms": 45488
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 118502,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 95567,
+     "huellas_en_la_localidad": 95567,
+     "sueltas": 426,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 95141,
+     "sueltas_juntadas": 368,
+     "bloques_cerrados": 2549,
+     "patios_rellenos": 6433,
+     "patios_que_quedan": 263,
+     "fid_mas_alta": 1577377,
+     "regularizacion": {
+      "rectangulo": 669,
+      "ortogonal": 1244,
+      "simplificada": 1004
+     },
+     "entrada": 2735,
+     "engrosadas_paso9": 78,
+     "rendijas": 626,
+     "piezas_en_compuestas": 12,
+     "manzanas_compuestas": 6,
+     "mayor_compuesta": 2,
+     "partes_que_quito_la_apertura": 110,
+     "partes_repuestas": 68,
+     "area_repuesta_m2": 3319.8382244999993,
+     "quitadas_por_par_final": 7,
+     "piezas": 2690,
+     "bisel": {
+      "esquinas_cortadas": 19,
+      "cunas_rellenas": 76,
+      "piezas": 87
+     },
+     "serruchos_probados": 406,
+     "serruchos_aceptados": 269,
+     "piezas_con_cierre_final": 124,
+     "retrocesos_finales": 2,
+     "abiertas_al_final": 3,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 1942.3779559999964,
+     "bajo_el_minimo_aprox": 45,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 0,
+     "quitadas_por_par_ultimo": 0,
+     "repasos_3b": 0,
+     "contenidas_al_final": 623,
+     "resueltas_por_monta": 135,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 0,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 1318,
+     "juntadas_probadas": 1850,
+     "bloques_que_crecen_al_juntar": 1665,
+     "piezas_juntadas_nuevas": 86,
+     "piezas_bloque": 2319,
+     "piezas_sueltas": 371,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 177,
+     "vertices": 22256,
+     "huellas_quitadas": 41,
+     "area_quitada_m2": 3831.691379895972,
+     "area_huellas_m2": 5498654.022544546,
+     "triangulos_estimados": {
+      "piezas": 2690,
+      "vertices": 22256,
+      "muros": 42028,
+      "techos": 16997,
+      "triangulos": 59025,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 1403,
+      "en_90_120": 1400,
+      "fraccion": 0.9978617248752673,
+      "bajo_90": 3,
+      "sobre_120": 0
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "005510016",
+      "huellas_m2": 354,
+      "piezas_m2": 315,
+      "razon": 0.89,
+      "causa": "mínimo: al cerrar se quitan NaN m² en piezas de menos de 0,5 mm²"
+     },
+     {
+      "grupo": "007305023",
+      "huellas_m2": 557,
+      "piezas_m2": 497,
+      "razon": 0.892,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "005305008",
+      "huellas_m2": 586,
+      "piezas_m2": 523,
+      "razon": 0.893,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 45488,
+    "triangulos_estimados": 59025,
+    "triangulos_construcciones": 59025
+   },
+   "techos": {
+    "piezas": 2690,
+    "con_color": 2672,
+    "fraccion": 0.993
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-1-1221-0700.usdz",
+     "bytes": 3734588,
+     "sha256": "da812b913582296ee44e68f4d234c542fe8acc2c90fb6c0d2508c9d9fe8f602c",
+     "triangulos": 62539,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 178,
+     "textura": {
+      "bytes": 902700,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 1 de 6, Barrios Unidos y el Simón Bolívar · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 20,
+      "fraccion_sombra": 0.5732,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 13.098412544460057,
+      "alturaGeometrica": 13.04854090272022,
+      "azimut": 115.37685161672056
+     },
+     "vector_sombra": [
+      -3.8830838889223025,
+      1.8419016150239824
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 1 de 6, Barrios Unidos y el Simón Bolívar · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 1 de 6, Barrios Unidos y el Simón Bolívar · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 566,
+    "malla_terreno": 32,
+    "orto": 4417,
+    "construcciones": 46452,
+    "sombras": 37,
+    "atlas": 3201,
+    "glb": 238,
+    "usdz": 252,
+    "total": 58327
+   },
+   "memoria_mb": 1292,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-2",
+   "nombre": "Pieza 2: Chapinero y la Calle 72",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.0655010966291,
+    4.64996669431761,
+    -74.0294489033709,
+    4.68589930568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.40007760298023226,
+    0.4003065
+   ],
+   "alto_m": 0.09519463032484055,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m); los nodos sin dato, con el mosaico de terreno de Bogotwin (unos 30 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m); los nodos sin dato, con el mosaico de terreno de Bogotwin (unos 30 m)"
+    },
+    "paso_fuente_m": 10,
+    "nodos_rellenos_con_mosaico": 14,
+    "nx": 201,
+    "ny": 201,
+    "min": 2544.041259765625,
+    "max": 3293.6611328125,
+    "triangulos": 8562,
+    "error_simplificacion_mm": 0.293
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 3773,
+    "objetos_mvt_js": 3773,
+    "piezas": 3773,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 3056,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 4091
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 1243,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 30,
+    "alto_max_m": 90,
+    "techo_por_ladera_mas_de_1m": 416,
+    "revision": {
+     "huellas": 3773,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 35,
+     "huellas_con_esquina_menor_30": 43,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 57868,
+       "area0": 0,
+       "astillas": 64,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 25459,
+       "area0": 0,
+       "astillas": 305,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 83327,
+    "triangulos_estimados": 83327
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 29,
+     "urbana": 137
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0
+   },
+   "triangulos": 93891,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 10564,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 57868,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 25459
+   },
+   "glb": {
+    "archivo": "rompecabezas-2.glb",
+    "bytes": 4766112,
+    "sha256": "ec42271e4733ac1ef5c6257090583195af5f73c1dffc0542519ea8f99bee68c3",
+    "textura": {
+     "bytes": 3224630,
+     "px": [
+      3872,
+      4082
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 2 de 6, Chapinero y la Calle 72 · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 45
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 2,
+    "codigo": "rompecabezas-2",
+    "nombre": "Pieza 2: Chapinero y la Calle 72",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 1,
+     "fila": 2,
+     "lugar": "Chapinero y la Calle 72",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 3773,
+      "triangulos": 93891,
+      "triangulos_construcciones": 83327,
+      "triangulos_estimados": 83327,
+      "diferencia_estimador": 0,
+      "ms": 61736
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 49103,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 37262,
+     "huellas_en_la_localidad": 37262,
+     "sueltas": 2357,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 34905,
+     "sueltas_juntadas": 2101,
+     "bloques_cerrados": 2467,
+     "patios_rellenos": 2049,
+     "patios_que_quedan": 339,
+     "fid_mas_alta": 97055,
+     "regularizacion": {
+      "rectangulo": 1711,
+      "ortogonal": 1590,
+      "simplificada": 1267
+     },
+     "entrada": 3828,
+     "engrosadas_paso9": 598,
+     "rendijas": 2077,
+     "piezas_en_compuestas": 4,
+     "manzanas_compuestas": 2,
+     "mayor_compuesta": 2,
+     "partes_que_quito_la_apertura": 400,
+     "partes_repuestas": 127,
+     "area_repuesta_m2": 8084.787055500003,
+     "quitadas_por_par_final": 44,
+     "piezas": 3773,
+     "bisel": {
+      "esquinas_cortadas": 34,
+      "cunas_rellenas": 103,
+      "piezas": 115
+     },
+     "serruchos_probados": 614,
+     "serruchos_aceptados": 227,
+     "piezas_con_cierre_final": 187,
+     "retrocesos_finales": 15,
+     "abiertas_al_final": 13,
+     "quitadas_por_guarda_final": 2,
+     "area_cierre_final_m2": 4976.538065999996,
+     "bajo_el_minimo_aprox": 53,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 1,
+     "quitadas_por_par_ultimo": 1,
+     "repasos_3b": 0,
+     "contenidas_al_final": 285,
+     "resueltas_por_monta": 488,
+     "bloques_con_alta_recortada": 3,
+     "abiertas_repaso_final": 1,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 814,
+     "juntadas_probadas": 1607,
+     "bloques_que_crecen_al_juntar": 1152,
+     "piezas_juntadas_nuevas": 117,
+     "piezas_bloque": 2066,
+     "piezas_sueltas": 1707,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 338,
+     "vertices": 34176,
+     "huellas_quitadas": 212,
+     "area_quitada_m2": 22941.163733045196,
+     "area_huellas_m2": 4141021.9776610048,
+     "triangulos_estimados": {
+      "piezas": 3773,
+      "vertices": 34176,
+      "muros": 57868,
+      "techos": 25459,
+      "triangulos": 83327,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 833,
+      "en_90_120": 815,
+      "fraccion": 0.978391356542617,
+      "bajo_90": 17,
+      "sobre_120": 1
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "008308016",
+      "huellas_m2": 4047,
+      "piezas_m2": 2924,
+      "razon": 0.723,
+      "causa": "apertura: se quitaron 269 m² de huellas"
+     },
+     {
+      "grupo": "007305016",
+      "huellas_m2": 377,
+      "piezas_m2": 299,
+      "razon": 0.794,
+      "causa": "apertura y separación: se pierden 6 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008307045",
+      "huellas_m2": 3069,
+      "piezas_m2": 2484,
+      "razon": 0.809,
+      "causa": "apertura: se quitaron 337 m² de huellas"
+     },
+     {
+      "grupo": "008315006",
+      "huellas_m2": 2740,
+      "piezas_m2": 2225,
+      "razon": 0.812,
+      "causa": "apertura: se quitaron 382 m² de huellas"
+     },
+     {
+      "grupo": "008304031",
+      "huellas_m2": 1107,
+      "piezas_m2": 900,
+      "razon": 0.813,
+      "causa": "apertura: se quitaron 197 m² de huellas"
+     },
+     {
+      "grupo": "008303003",
+      "huellas_m2": 2690,
+      "piezas_m2": 2263,
+      "razon": 0.841,
+      "causa": "apertura: se quitaron 320 m² de huellas"
+     },
+     {
+      "grupo": "008301058",
+      "huellas_m2": 3830,
+      "piezas_m2": 3222,
+      "razon": 0.841,
+      "causa": "apertura: se quitaron 344 m² de huellas"
+     },
+     {
+      "grupo": "008412051",
+      "huellas_m2": 789,
+      "piezas_m2": 675,
+      "razon": 0.855,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008303019",
+      "huellas_m2": 7381,
+      "piezas_m2": 6325,
+      "razon": 0.857,
+      "causa": "apertura y separación: se pierden 858 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008301013",
+      "huellas_m2": 3277,
+      "piezas_m2": 2878,
+      "razon": 0.878,
+      "causa": "apertura: se quitaron 194 m² de huellas"
+     },
+     {
+      "grupo": "008214001",
+      "huellas_m2": 4566,
+      "piezas_m2": 4019,
+      "razon": 0.88,
+      "causa": "apertura: se quitaron 346 m² de huellas"
+     },
+     {
+      "grupo": "008311001",
+      "huellas_m2": 6829,
+      "piezas_m2": 6018,
+      "razon": 0.881,
+      "causa": "separacion: se quitaron 468 m² de huellas"
+     },
+     {
+      "grupo": "008301062",
+      "huellas_m2": 10777,
+      "piezas_m2": 9541,
+      "razon": 0.885,
+      "causa": "apertura: se quitaron 474 m² de huellas"
+     },
+     {
+      "grupo": "008411005",
+      "huellas_m2": 1540,
+      "piezas_m2": 1370,
+      "razon": 0.89,
+      "causa": "apertura y separación: se pierden 218 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008203014",
+      "huellas_m2": 1016,
+      "piezas_m2": 905,
+      "razon": 0.891,
+      "causa": "apertura y separación: se pierden 68 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008308058",
+      "huellas_m2": 4142,
+      "piezas_m2": 3695,
+      "razon": 0.892,
+      "causa": "separacion: se quitaron 165 m² de huellas"
+     },
+     {
+      "grupo": "008203007",
+      "huellas_m2": 3260,
+      "piezas_m2": 2930,
+      "razon": 0.899,
+      "causa": "apertura: se quitaron 135 m² de huellas"
+     },
+     {
+      "grupo": "108104004",
+      "huellas_m2": 138,
+      "piezas_m2": 169,
+      "razon": 1.225,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 61736,
+    "triangulos_estimados": 83327,
+    "triangulos_construcciones": 83327
+   },
+   "techos": {
+    "piezas": 3773,
+    "con_color": 3658,
+    "fraccion": 0.97
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-2-1221-0700.usdz",
+     "bytes": 4800077,
+     "sha256": "8d7ee4f8b90996a99282ae3c15fddcfac95ad40166141f9cd2783127f3f051d6",
+     "triangulos": 93891,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2282,
+     "textura": {
+      "bytes": 768538,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 2 de 6, Chapinero y la Calle 72 · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.8094,
+      "fraccion_sombra_cerros": 0.5147
+     },
+     "sol": {
+      "altura": 13.130752548502695,
+      "alturaGeometrica": 13.081003473688767,
+      "azimut": 115.38335923150038
+     },
+     "vector_sombra": [
+      -3.872969512263152,
+      1.8376428551867927
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 2 de 6, Chapinero y la Calle 72 · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 2 de 6, Chapinero y la Calle 72 · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 543,
+    "malla_terreno": 26,
+    "orto": 4561,
+    "construcciones": 62400,
+    "sombras": 48,
+    "atlas": 2859,
+    "glb": 204,
+    "usdz": 331,
+    "total": 71042
+   },
+   "memoria_mb": 1059,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-3",
+   "nombre": "Pieza 3: Teusaquillo y la Nacional",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.10155017714625,
+    4.61403369431761,
+    -74.06549982285374,
+    4.64996630568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.4001662,
+    0.4000000059604645
+   ],
+   "alto_m": 0.03843761811714294,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 201,
+    "ny": 201,
+    "min": 2545.853515625,
+    "max": 2651.452880859375,
+    "triangulos": 1334,
+    "error_simplificacion_mm": 0.293
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 3671,
+    "objetos_mvt_js": 3671,
+    "piezas": 3671,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 2893,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 4112
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 1515,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 46,
+    "alto_max_m": 138,
+    "techo_por_ladera_mas_de_1m": 129,
+    "revision": {
+     "huellas": 3671,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 31,
+     "huellas_con_esquina_menor_30": 59,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 63006,
+       "area0": 0,
+       "astillas": 34,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 28835,
+       "area0": 0,
+       "astillas": 378,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 91841,
+    "triangulos_estimados": 91841
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 2,
+     "urbana": 196
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0.00001
+   },
+   "triangulos": 95177,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 3336,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 63006,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 28835
+   },
+   "glb": {
+    "archivo": "rompecabezas-3.glb",
+    "bytes": 5946484,
+    "sha256": "d3af0a83f8728ae93717e24ceddf8714c6cf0c20c9efbab2c03488bc7ce3e596",
+    "textura": {
+     "bytes": 4029924,
+     "px": [
+      3872,
+      4082
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 3 de 6, Teusaquillo y la Nacional · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 44
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 3,
+    "codigo": "rompecabezas-3",
+    "nombre": "Pieza 3: Teusaquillo y la Nacional",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 0,
+     "fila": 1,
+     "lugar": "Teusaquillo y la Nacional",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 3671,
+      "triangulos": 95177,
+      "triangulos_construcciones": 91841,
+      "triangulos_estimados": 91841,
+      "diferencia_estimador": 0,
+      "ms": 67318
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 68019,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 56095,
+     "huellas_en_la_localidad": 56095,
+     "sueltas": 1705,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 54390,
+     "sueltas_juntadas": 1429,
+     "bloques_cerrados": 2878,
+     "patios_rellenos": 4658,
+     "patios_que_quedan": 415,
+     "fid_mas_alta": 2042699,
+     "regularizacion": {
+      "rectangulo": 1349,
+      "ortogonal": 1501,
+      "simplificada": 1457
+     },
+     "entrada": 3755,
+     "engrosadas_paso9": 357,
+     "rendijas": 2240,
+     "piezas_en_compuestas": 0,
+     "manzanas_compuestas": 0,
+     "mayor_compuesta": null,
+     "partes_que_quito_la_apertura": 241,
+     "partes_repuestas": 121,
+     "area_repuesta_m2": 6947.306637000009,
+     "quitadas_por_par_final": 15,
+     "piezas": 3671,
+     "bisel": {
+      "esquinas_cortadas": 44,
+      "cunas_rellenas": 153,
+      "piezas": 174
+     },
+     "serruchos_probados": 650,
+     "serruchos_aceptados": 337,
+     "piezas_con_cierre_final": 192,
+     "retrocesos_finales": 11,
+     "abiertas_al_final": 8,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 2762.459920999994,
+     "bajo_el_minimo_aprox": 84,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 1,
+     "quitadas_por_par_ultimo": 1,
+     "repasos_3b": 0,
+     "contenidas_al_final": 488,
+     "resueltas_por_monta": 443,
+     "bloques_con_alta_recortada": 2,
+     "abiertas_repaso_final": 1,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 1133,
+     "juntadas_probadas": 1837,
+     "bloques_que_crecen_al_juntar": 1431,
+     "piezas_juntadas_nuevas": 100,
+     "piezas_bloque": 2405,
+     "piezas_sueltas": 1266,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 276,
+     "vertices": 36880,
+     "huellas_quitadas": 158,
+     "area_quitada_m2": 16043.67768142718,
+     "area_huellas_m2": 5898876.242179075,
+     "triangulos_estimados": {
+      "piezas": 3671,
+      "vertices": 36880,
+      "muros": 63006,
+      "techos": 28835,
+      "triangulos": 91841,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 1178,
+      "en_90_120": 1156,
+      "fraccion": 0.9813242784380306,
+      "bajo_90": 20,
+      "sobre_120": 2
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "006106020",
+      "huellas_m2": 62,
+      "piezas_m2": 26,
+      "razon": 0.427,
+      "causa": "apertura y separación: se pierden 34 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008212013",
+      "huellas_m2": 272,
+      "piezas_m2": 157,
+      "razon": 0.577,
+      "causa": "apertura: se quitaron 52 m² de huellas"
+     },
+     {
+      "grupo": "007104045",
+      "huellas_m2": 295,
+      "piezas_m2": 195,
+      "razon": 0.662,
+      "causa": "apertura y separación: se pierden 127 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008101010",
+      "huellas_m2": 6001,
+      "piezas_m2": 4720,
+      "razon": 0.786,
+      "causa": "separacion: se quitaron 935 m² de huellas"
+     },
+     {
+      "grupo": "008101014",
+      "huellas_m2": 2198,
+      "piezas_m2": 1790,
+      "razon": 0.814,
+      "causa": "apertura: se quitaron 290 m² de huellas"
+     },
+     {
+      "grupo": "008108016",
+      "huellas_m2": 3316,
+      "piezas_m2": 2782,
+      "razon": 0.839,
+      "causa": "apertura: se quitaron 185 m² de huellas"
+     },
+     {
+      "grupo": "006103038",
+      "huellas_m2": 124,
+      "piezas_m2": 106,
+      "razon": 0.855,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008109007",
+      "huellas_m2": 1283,
+      "piezas_m2": 1105,
+      "razon": 0.862,
+      "causa": "apertura: se quitaron 56 m² de huellas"
+     },
+     {
+      "grupo": "008108015",
+      "huellas_m2": 11176,
+      "piezas_m2": 9665,
+      "razon": 0.865,
+      "causa": "apertura: se quitaron 370 m² de huellas"
+     },
+     {
+      "grupo": "006201005",
+      "huellas_m2": 4191,
+      "piezas_m2": 3664,
+      "razon": 0.874,
+      "causa": "apertura: se quitaron 140 m² de huellas"
+     },
+     {
+      "grupo": "006216004",
+      "huellas_m2": 4438,
+      "piezas_m2": 3887,
+      "razon": 0.876,
+      "causa": "apertura y separación: se pierden 534 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "004201026",
+      "huellas_m2": 205,
+      "piezas_m2": 180,
+      "razon": 0.878,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "005107003",
+      "huellas_m2": 3853,
+      "piezas_m2": 3398,
+      "razon": 0.882,
+      "causa": "apertura y separación: se pierden 461 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "006202002",
+      "huellas_m2": 1847,
+      "piezas_m2": 1631,
+      "razon": 0.883,
+      "causa": "apertura: se quitaron 171 m² de huellas"
+     },
+     {
+      "grupo": "006217042",
+      "huellas_m2": 787,
+      "piezas_m2": 698,
+      "razon": 0.886,
+      "causa": "apertura: se quitaron 85 m² de huellas"
+     },
+     {
+      "grupo": "008107008",
+      "huellas_m2": 1370,
+      "piezas_m2": 1217,
+      "razon": 0.888,
+      "causa": "apertura y separación: se pierden 130 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "006201055",
+      "huellas_m2": 4758,
+      "piezas_m2": 4249,
+      "razon": 0.893,
+      "causa": "apertura: se quitaron 333 m² de huellas"
+     },
+     {
+      "grupo": "007205038",
+      "huellas_m2": 5372,
+      "piezas_m2": 4804,
+      "razon": 0.894,
+      "causa": "apertura: se quitaron 310 m² de huellas"
+     },
+     {
+      "grupo": "003101001",
+      "huellas_m2": 2849,
+      "piezas_m2": 2553,
+      "razon": 0.896,
+      "causa": "apertura y separación: se pierden 220 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "007203016",
+      "huellas_m2": 10919,
+      "piezas_m2": 9806,
+      "razon": 0.898,
+      "causa": "apertura y separación: se pierden 69 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "006217028",
+      "huellas_m2": 690,
+      "piezas_m2": 840,
+      "razon": 1.218,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "006216010",
+      "huellas_m2": 123,
+      "piezas_m2": 162,
+      "razon": 1.313,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 67318,
+    "triangulos_estimados": 91841,
+    "triangulos_construcciones": 91841
+   },
+   "techos": {
+    "piezas": 3671,
+    "con_color": 3632,
+    "fraccion": 0.989
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-3-1221-0700.usdz",
+     "bytes": 5118213,
+     "sha256": "cbab8674675356e0cd8557e84a4cac619ae22f758feaa5bcabced681f3e68ef8",
+     "triangulos": 95177,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1029,
+     "textura": {
+      "bytes": 903122,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 3 de 6, Teusaquillo y la Nacional · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.6765,
+      "fraccion_sombra_cerros": 0.0911
+     },
+     "sol": {
+      "altura": 13.113752017003222,
+      "alturaGeometrica": 13.063938580732298,
+      "azimut": 115.36932249436336
+     },
+     "vector_sombra": [
+      -3.8786211664035743,
+      1.8391604472915009
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 3 de 6, Teusaquillo y la Nacional · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 3 de 6, Teusaquillo y la Nacional · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 526,
+    "malla_terreno": 20,
+    "orto": 4449,
+    "construcciones": 68030,
+    "sombras": 49,
+    "atlas": 3250,
+    "glb": 233,
+    "usdz": 334,
+    "total": 76965
+   },
+   "memoria_mb": 1331,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-4",
+   "nombre": "Pieza 4: La Javeriana y los cerros",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.06550017714626,
+    4.61403369431761,
+    -74.02944982285375,
+    4.64996630568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.40003060298023224,
+    0.4000000059604645
+   ],
+   "alto_m": 0.09852217137813568,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m); los nodos sin dato, con el mosaico de terreno de Bogotwin (unos 30 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m); los nodos sin dato, con el mosaico de terreno de Bogotwin (unos 30 m)"
+    },
+    "paso_fuente_m": 10,
+    "nodos_rellenos_con_mosaico": 43,
+    "nx": 201,
+    "ny": 201,
+    "min": 2564.615478515625,
+    "max": 3326.9365234375,
+    "triangulos": 14986,
+    "error_simplificacion_mm": 0.297
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 1592,
+    "objetos_mvt_js": 1592,
+    "piezas": 1592,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 714,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 1133
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 767,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 30,
+    "alto_max_m": 90,
+    "techo_por_ladera_mas_de_1m": 575,
+    "revision": {
+     "huellas": 1592,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 11,
+     "huellas_con_esquina_menor_30": 24,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 25006,
+       "area0": 0,
+       "astillas": 36,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 10250,
+       "area0": 0,
+       "astillas": 96,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 35256,
+    "triangulos_estimados": 35256
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 56,
+     "urbana": 50
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0.00046
+   },
+   "triangulos": 52244,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 16988,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 25006,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 10250
+   },
+   "glb": {
+    "archivo": "rompecabezas-4.glb",
+    "bytes": 2929092,
+    "sha256": "cc16d83505a1b320114ac2c19d1c6508f4e1e7a06bec35375210fb3b6ca49dd2",
+    "textura": {
+     "bytes": 2015458,
+     "px": [
+      3872,
+      4082
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 4 de 6, La Javeriana y los cerros · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 45
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 4,
+    "codigo": "rompecabezas-4",
+    "nombre": "Pieza 4: La Javeriana y los cerros",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 1,
+     "fila": 1,
+     "lugar": "La Javeriana y los cerros",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 1592,
+      "triangulos": 52244,
+      "triangulos_construcciones": 35256,
+      "triangulos_estimados": 35256,
+      "diferencia_estimador": 0,
+      "ms": 17236
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 24583,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 17420,
+     "huellas_en_la_localidad": 17420,
+     "sueltas": 599,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 16821,
+     "sueltas_juntadas": 543,
+     "bloques_cerrados": 1382,
+     "patios_rellenos": 727,
+     "patios_que_quedan": 71,
+     "fid_mas_alta": 2121694,
+     "regularizacion": {
+      "rectangulo": 602,
+      "ortogonal": 743,
+      "simplificada": 580
+     },
+     "entrada": 1701,
+     "engrosadas_paso9": 176,
+     "rendijas": 774,
+     "piezas_en_compuestas": 28,
+     "manzanas_compuestas": 11,
+     "mayor_compuesta": 7,
+     "partes_que_quito_la_apertura": 102,
+     "partes_repuestas": 47,
+     "area_repuesta_m2": 2454.3808495000017,
+     "quitadas_por_par_final": 10,
+     "piezas": 1592,
+     "bisel": {
+      "esquinas_cortadas": 22,
+      "cunas_rellenas": 63,
+      "piezas": 71
+     },
+     "serruchos_probados": 254,
+     "serruchos_aceptados": 99,
+     "piezas_con_cierre_final": 84,
+     "retrocesos_finales": 6,
+     "abiertas_al_final": 6,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 1427.288841999993,
+     "bajo_el_minimo_aprox": 110,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 3,
+     "quitadas_por_par_ultimo": 1,
+     "repasos_3b": 0,
+     "contenidas_al_final": 89,
+     "resueltas_por_monta": 136,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 0,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 399,
+     "juntadas_probadas": 897,
+     "bloques_que_crecen_al_juntar": 649,
+     "piezas_juntadas_nuevas": 67,
+     "piezas_bloque": 1153,
+     "piezas_sueltas": 439,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 146,
+     "vertices": 13864,
+     "huellas_quitadas": 42,
+     "area_quitada_m2": 3468.3952995095397,
+     "area_huellas_m2": 1292633.3609349024,
+     "triangulos_estimados": {
+      "piezas": 1592,
+      "vertices": 13864,
+      "muros": 25006,
+      "techos": 10250,
+      "triangulos": 35256,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 426,
+      "en_90_120": 414,
+      "fraccion": 0.971830985915493,
+      "bajo_90": 11,
+      "sobre_120": 1
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "008212026",
+      "huellas_m2": 1091,
+      "piezas_m2": 562,
+      "razon": 0.515,
+      "causa": "separacion: se quitaron 51 m² de huellas"
+     },
+     {
+      "grupo": "008305025",
+      "huellas_m2": 97,
+      "piezas_m2": 72,
+      "razon": 0.741,
+      "causa": "apertura y separación: se pierden 26 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008212016",
+      "huellas_m2": 373,
+      "piezas_m2": 303,
+      "razon": 0.812,
+      "causa": "apertura y separación: se pierden 3 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "101502029",
+      "huellas_m2": 151,
+      "piezas_m2": 126,
+      "razon": 0.836,
+      "causa": "apertura y separación: se pierden 20 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "201408001",
+      "huellas_m2": 174,
+      "piezas_m2": 147,
+      "razon": 0.844,
+      "causa": "apertura y separación: se pierden 8 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008213030",
+      "huellas_m2": 3115,
+      "piezas_m2": 2635,
+      "razon": 0.846,
+      "causa": "apertura: se quitaron 111 m² de huellas"
+     },
+     {
+      "grupo": "101502039",
+      "huellas_m2": 313,
+      "piezas_m2": 276,
+      "razon": 0.883,
+      "causa": "apertura y separación: se pierden 23 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008211025",
+      "huellas_m2": 831,
+      "piezas_m2": 739,
+      "razon": 0.889,
+      "causa": "mínimo: al cerrar se quitan NaN m² en piezas de menos de 0,5 mm²"
+     },
+     {
+      "grupo": "008212022",
+      "huellas_m2": 1948,
+      "piezas_m2": 1737,
+      "razon": 0.891,
+      "causa": "apertura y separación: se pierden 197 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008111005",
+      "huellas_m2": 4084,
+      "piezas_m2": 3662,
+      "razon": 0.897,
+      "causa": "apertura y separación: se pierden 340 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008211035",
+      "huellas_m2": 482,
+      "piezas_m2": 434,
+      "razon": 0.899,
+      "causa": "apertura y separación: se pierden 31 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "101201006",
+      "huellas_m2": 120,
+      "piezas_m2": 147,
+      "razon": 1.226,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 17236,
+    "triangulos_estimados": 35256,
+    "triangulos_construcciones": 35256
+   },
+   "techos": {
+    "piezas": 1592,
+    "con_color": 1574,
+    "fraccion": 0.989
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-4-1221-0700.usdz",
+     "bytes": 2696207,
+     "sha256": "8493866360a84828441f0fbf2cf738f9e6743a004cf5ee526c5d17cade2257f6",
+     "triangulos": 52244,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1479,
+     "textura": {
+      "bytes": 640039,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 4 de 6, La Javeriana y los cerros · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.5726,
+      "fraccion_sombra_cerros": 0.5558
+     },
+     "sol": {
+      "altura": 13.1460959529087,
+      "alturaGeometrica": 13.09640483377865,
+      "azimut": 115.37581112730982
+     },
+     "vector_sombra": [
+      -3.8685286194442834,
+      1.8349114117185448
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 4 de 6, La Javeriana y los cerros · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 4 de 6, La Javeriana y los cerros · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 554,
+    "malla_terreno": 38,
+    "orto": 4520,
+    "construcciones": 18013,
+    "sombras": 24,
+    "atlas": 2212,
+    "glb": 158,
+    "usdz": 210,
+    "total": 28857
+   },
+   "memoria_mb": 714,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-5",
+   "nombre": "Pieza 5: La Candelaria y el Centro",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.10154926484607,
+    4.57810069431761,
+    -74.06550073515392,
+    4.61403330568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.4003904029802322,
+    0.4001918
+   ],
+   "alto_m": 0.059147730469703674,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 201,
+    "ny": 201,
+    "min": 2555.102294921875,
+    "max": 2933.192138671875,
+    "triangulos": 3934,
+    "error_simplificacion_mm": 0.293
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 4587,
+    "objetos_mvt_js": 4587,
+    "piezas": 4587,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 2474,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 3813
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 2237,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 67,
+    "alto_max_m": 201,
+    "techo_por_ladera_mas_de_1m": 1085,
+    "revision": {
+     "huellas": 4587,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 31,
+     "huellas_con_esquina_menor_30": 68,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 76022,
+       "area0": 0,
+       "astillas": 76,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 32632,
+       "area0": 0,
+       "astillas": 401,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 108654,
+    "triangulos_estimados": 108654
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 10,
+     "urbana": 194
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0.00001
+   },
+   "triangulos": 114590,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 5936,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 76022,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 32632
+   },
+   "glb": {
+    "archivo": "rompecabezas-5.glb",
+    "bytes": 4982536,
+    "sha256": "850ea7c1a2884765f61b4699fbe1971e2993a957398cbc9bd4836623d87861c6",
+    "textura": {
+     "bytes": 2694592,
+     "px": [
+      2904,
+      3062
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 5 de 6, La Candelaria y el Centro · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 33
+    },
+    "textura_respaldo_3072": true
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 5,
+    "codigo": "rompecabezas-5",
+    "nombre": "Pieza 5: La Candelaria y el Centro",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 0,
+     "fila": 0,
+     "lugar": "La Candelaria y el Centro",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 4587,
+      "triangulos": 114590,
+      "triangulos_construcciones": 108654,
+      "triangulos_estimados": 108654,
+      "diferencia_estimador": 0,
+      "ms": 99676
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 113330,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 96510,
+     "huellas_en_la_localidad": 96510,
+     "sueltas": 1541,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 94969,
+     "sueltas_juntadas": 1310,
+     "bloques_cerrados": 3767,
+     "patios_rellenos": 6446,
+     "patios_que_quedan": 370,
+     "fid_mas_alta": 155805,
+     "regularizacion": {
+      "rectangulo": 1169,
+      "ortogonal": 1968,
+      "simplificada": 1940
+     },
+     "entrada": 4728,
+     "engrosadas_paso9": 310,
+     "rendijas": 2269,
+     "piezas_en_compuestas": 66,
+     "manzanas_compuestas": 31,
+     "mayor_compuesta": 3,
+     "partes_que_quito_la_apertura": 277,
+     "partes_repuestas": 134,
+     "area_repuesta_m2": 6735.175065000006,
+     "quitadas_por_par_final": 31,
+     "piezas": 4587,
+     "bisel": {
+      "esquinas_cortadas": 61,
+      "cunas_rellenas": 140,
+      "piezas": 187
+     },
+     "serruchos_probados": 823,
+     "serruchos_aceptados": 368,
+     "piezas_con_cierre_final": 237,
+     "retrocesos_finales": 12,
+     "abiertas_al_final": 16,
+     "quitadas_por_guarda_final": 1,
+     "area_cierre_final_m2": 3785.000634000004,
+     "bajo_el_minimo_aprox": 144,
+     "manzanas_sin_cierre_por_tope": 2,
+     "piezas_con_ranura_ensanchada": 2,
+     "quitadas_por_par_ultimo": 3,
+     "repasos_3b": 0,
+     "contenidas_al_final": 665,
+     "resueltas_por_monta": 433,
+     "bloques_con_alta_recortada": 3,
+     "abiertas_repaso_final": 0,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 1691,
+     "juntadas_probadas": 2738,
+     "bloques_que_crecen_al_juntar": 2171,
+     "piezas_juntadas_nuevas": 157,
+     "piezas_bloque": 3417,
+     "piezas_sueltas": 1170,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 354,
+     "vertices": 42765,
+     "huellas_quitadas": 134,
+     "area_quitada_m2": 13984.255563260998,
+     "area_huellas_m2": 7301078.168019402,
+     "triangulos_estimados": {
+      "piezas": 4587,
+      "vertices": 42765,
+      "muros": 76022,
+      "techos": 32632,
+      "triangulos": 108654,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 1781,
+      "en_90_120": 1761,
+      "fraccion": 0.9887703537338574,
+      "bajo_90": 20,
+      "sobre_120": 0
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "001202 01",
+      "huellas_m2": 51,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "apertura y separación: se pierden 51 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "003109012",
+      "huellas_m2": 123,
+      "piezas_m2": 58,
+      "razon": 0.471,
+      "causa": "apertura y separación: se pierden 76 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "001205023",
+      "huellas_m2": 836,
+      "piezas_m2": 553,
+      "razon": 0.661,
+      "causa": "apertura: se quitaron 303 m² de huellas"
+     },
+     {
+      "grupo": "003207037",
+      "huellas_m2": 111,
+      "piezas_m2": 79,
+      "razon": 0.707,
+      "causa": "mínimo: al cerrar se quitan 33 m² en piezas de menos de 0,5 mm²"
+     },
+     {
+      "grupo": "003101022",
+      "huellas_m2": 945,
+      "piezas_m2": 722,
+      "razon": 0.764,
+      "causa": "apertura y separación: se pierden 197 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "002102029",
+      "huellas_m2": 1987,
+      "piezas_m2": 1566,
+      "razon": 0.788,
+      "causa": "apertura: se quitaron 270 m² de huellas"
+     },
+     {
+      "grupo": "003109028",
+      "huellas_m2": 2177,
+      "piezas_m2": 1775,
+      "razon": 0.815,
+      "causa": "apertura y separación: se pierden 431 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "003106032",
+      "huellas_m2": 5705,
+      "piezas_m2": 4717,
+      "razon": 0.827,
+      "causa": "separacion: se quitaron 1041 m² de huellas"
+     },
+     {
+      "grupo": "003109025",
+      "huellas_m2": 4931,
+      "piezas_m2": 4181,
+      "razon": 0.848,
+      "causa": "apertura: se quitaron 167 m² de huellas"
+     },
+     {
+      "grupo": "006107003",
+      "huellas_m2": 12552,
+      "piezas_m2": 10719,
+      "razon": 0.854,
+      "causa": "apertura y separación: se pierden 94 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "003103007",
+      "huellas_m2": 2998,
+      "piezas_m2": 2591,
+      "razon": 0.864,
+      "causa": "separacion: se quitaron 73 m² de huellas"
+     },
+     {
+      "grupo": "006104035",
+      "huellas_m2": 655,
+      "piezas_m2": 568,
+      "razon": 0.868,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "003109011",
+      "huellas_m2": 3556,
+      "piezas_m2": 3090,
+      "razon": 0.869,
+      "causa": "apertura y separación: se pierden 445 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "003101023",
+      "huellas_m2": 868,
+      "piezas_m2": 754,
+      "razon": 0.87,
+      "causa": "apertura y separación: se pierden 63 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "008105023",
+      "huellas_m2": 341,
+      "piezas_m2": 298,
+      "razon": 0.874,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004105047",
+      "huellas_m2": 2211,
+      "piezas_m2": 1934,
+      "razon": 0.875,
+      "causa": "apertura: se quitaron 276 m² de huellas"
+     },
+     {
+      "grupo": "008107004",
+      "huellas_m2": 932,
+      "piezas_m2": 823,
+      "razon": 0.883,
+      "causa": "apertura y separación: se pierden 72 m² por el ancho mínimo de 0,4 mm y la rendija entre piezas"
+     },
+     {
+      "grupo": "004101034",
+      "huellas_m2": 13899,
+      "piezas_m2": 12365,
+      "razon": 0.89,
+      "causa": "recorte por separación y contención (rendija entre piezas y borde a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "003102007",
+      "huellas_m2": 3640,
+      "piezas_m2": 3257,
+      "razon": 0.895,
+      "causa": "apertura: se quitaron 290 m² de huellas"
+     },
+     {
+      "grupo": "006106011",
+      "huellas_m2": 10066,
+      "piezas_m2": 9011,
+      "razon": 0.895,
+      "causa": "apertura: se quitaron 764 m² de huellas"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 99676,
+    "triangulos_estimados": 108654,
+    "triangulos_construcciones": 108654
+   },
+   "techos": {
+    "piezas": 4587,
+    "con_color": 4560,
+    "fraccion": 0.994
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-5-1221-0700.usdz",
+     "bytes": 5964164,
+     "sha256": "7359186319070c23530ba51ab4020a0f8112375cae3a49b77e4c3e383d056ac5",
+     "triangulos": 114590,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2241,
+     "textura": {
+      "bytes": 926587,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 5 de 6, La Candelaria y el Centro · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.8327,
+      "fraccion_sombra_cerros": 0.3053
+     },
+     "sol": {
+      "altura": 13.129087361632676,
+      "alturaGeometrica": 13.079331989479087,
+      "azimut": 115.36178370831703
+     },
+     "vector_sombra": [
+      -3.874170163983447,
+      1.836425549235104
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 5 de 6, La Candelaria y el Centro · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 5 de 6, La Candelaria y el Centro · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 518,
+    "malla_terreno": 21,
+    "orto": 4414,
+    "construcciones": 100434,
+    "sombras": 54,
+    "atlas": 2328,
+    "glb": 2747,
+    "usdz": 379,
+    "total": 112061
+   },
+   "memoria_mb": 1518,
+   "cumple_topes": true
+  },
+  {
+   "zona": "rompecabezas-6",
+   "nombre": "Pieza 6: Monserrate y los cerros",
+   "escala": 10000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.06549926484608,
+    4.57810069431761,
+    -74.02945073515393,
+    4.61403330568239
+   ],
+   "tamano_m": [
+    4000,
+    4000
+   ],
+   "base_m": [
+    0.4000000059604645,
+    0.4000000059604645
+   ],
+   "alto_m": 0.12033825367689133,
+   "hbase": 2341.71484375,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 201,
+    "ny": 201,
+    "min": 2631.68017578125,
+    "max": 3545.097412109375,
+    "triangulos": 17094,
+    "error_simplificacion_mm": 0.293
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 331,
+    "objetos_mvt_js": 331,
+    "piezas": 331,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 42,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 39
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 287,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 8,
+    "alto_max_m": 24,
+    "techo_por_ladera_mas_de_1m": 217,
+    "revision": {
+     "huellas": 331,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 1,
+     "huellas_con_esquina_menor_30": 7,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 4236,
+       "area0": 0,
+       "astillas": 2,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 1480,
+       "area0": 0,
+       "astillas": 4,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 0,
+    "afuera_pisos_min": null,
+    "triangulos_construcciones": 5716,
+    "triangulos_estimados": 5716
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 56,
+     "urbana": 19
+    },
+    "px_nativo": [
+     3360,
+     3360
+    ],
+    "px": [
+     3872,
+     3872
+    ],
+    "sin_foto": 0
+   },
+   "triangulos": 24812,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 19096,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 4236,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 1480
+   },
+   "glb": {
+    "archivo": "rompecabezas-6.glb",
+    "bytes": 2008968,
+    "sha256": "1f9ce0919d92f7e1b62bf9029abee1cbb113be25b4e54bed6738d0c2189dd56b",
+    "textura": {
+     "bytes": 1508480,
+     "px": [
+      3872,
+      4082
+     ],
+     "rotulo_dibujado": [
+      "Rompecabezas del centro de Bogotá · pieza 6 de 6, Monserrate y los cerros · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 45
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 6,
+    "codigo": "rompecabezas-6",
+    "nombre": "Pieza 6: Monserrate y los cerros",
+    "nivel": "M",
+    "pieza": {
+     "rompecabezas": "centro-ampliado",
+     "columna": 1,
+     "fila": 0,
+     "lugar": "Monserrate y los cerros",
+     "cota_base_m": 2341.71484375,
+     "cortar_borde": true
+    }
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 331,
+      "triangulos": 24812,
+      "triangulos_construcciones": 5716,
+      "triangulos_estimados": 5716,
+      "diferencia_estimador": 0,
+      "ms": 2385
+     }
+    ],
+    "elegido": {
+     "umbral_pisos": 8
+    },
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 10000,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.4999999999999998,
+     "r": 2,
+     "sep": 1.5,
+     "contencion": 2.9999999999999996,
+     "patio": 200,
+     "tope_patio": 1.15,
+     "tol": 2.9999999999999996,
+     "minimo": 50,
+     "minimo_huella": 100,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 2,
+     "serrucho": 2.9999999999999996,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.4999999999999998,
+      "angtol": 0.2617993877991494,
+      "lmin": 4,
+      "tol_orto": 2.9999999999999996
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 5335,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 1371,
+     "huellas_en_la_localidad": 1371,
+     "sueltas": 20,
+     "torres_afuera": 0,
+     "huellas_en_bloques": 1351,
+     "sueltas_juntadas": 19,
+     "bloques_cerrados": 444,
+     "patios_rellenos": 36,
+     "patios_que_quedan": 3,
+     "fid_mas_alta": 345,
+     "regularizacion": {
+      "rectangulo": 200,
+      "ortogonal": 150,
+      "simplificada": 113
+     },
+     "entrada": 413,
+     "engrosadas_paso9": 7,
+     "rendijas": 87,
+     "piezas_en_compuestas": 6,
+     "manzanas_compuestas": 3,
+     "mayor_compuesta": 2,
+     "partes_que_quito_la_apertura": 33,
+     "partes_repuestas": 27,
+     "area_repuesta_m2": 1233.193220000001,
+     "quitadas_por_par_final": 1,
+     "piezas": 331,
+     "bisel": {
+      "esquinas_cortadas": 6,
+      "cunas_rellenas": 7,
+      "piezas": 9
+     },
+     "serruchos_probados": 26,
+     "serruchos_aceptados": 11,
+     "piezas_con_cierre_final": 5,
+     "retrocesos_finales": 1,
+     "abiertas_al_final": 1,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 187.50104400000063,
+     "bajo_el_minimo_aprox": 82,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 0,
+     "quitadas_por_par_ultimo": 0,
+     "repasos_3b": 0,
+     "contenidas_al_final": 10,
+     "resueltas_por_monta": 11,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 0,
+     "quitadas_sin_estabilizar": 0,
+     "manzanas_con_faltante": 45,
+     "juntadas_probadas": 191,
+     "bloques_que_crecen_al_juntar": 157,
+     "piezas_juntadas_nuevas": 18,
+     "piezas_bloque": 312,
+     "piezas_sueltas": 19,
+     "piezas_afuera": 0,
+     "piezas_engrosadas": 32,
+     "vertices": 2175,
+     "huellas_quitadas": 8,
+     "area_quitada_m2": 207.24488517477565,
+     "area_huellas_m2": 121937.33289393017,
+     "triangulos_estimados": {
+      "piezas": 331,
+      "vertices": 2175,
+      "muros": 4236,
+      "techos": 1480,
+      "triangulos": 5716,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 48,
+      "en_90_120": 48,
+      "fraccion": 1,
+      "bajo_90": 0,
+      "sobre_120": 0
+     }
+    },
+    "manzanas_fuera": [],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 2385,
+    "triangulos_estimados": 5716,
+    "triangulos_construcciones": 5716
+   },
+   "techos": {
+    "piezas": 331,
+    "con_color": 331,
+    "fraccion": 1
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "rompecabezas-6-1221-0700.usdz",
+     "bytes": 1398233,
+     "sha256": "6a7b3acff587caf909066f9a45b77bebbcb0fdcda37579923ea1cc440f46154e",
+     "triangulos": 24812,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 279,
+     "textura": {
+      "bytes": 596342,
+      "px": [
+       1936,
+       2041
+      ],
+      "rotulo_dibujado": [
+       "Rompecabezas del centro de Bogotá · pieza 6 de 6, Monserrate y los cerros · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.533,
+      "fraccion_sombra_cerros": 0.5295
+     },
+     "sol": {
+      "altura": 13.161435218056242,
+      "alturaGeometrica": 13.111801914074789,
+      "azimut": 115.3682533527982
+     },
+     "vector_sombra": [
+      -3.864099369797902,
+      1.832186201470555
+     ],
+     "rotulo": "Rompecabezas del centro de Bogotá · pieza 6 de 6, Monserrate y los cerros · 21 dic, 7:00 a. m. · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Rompecabezas del centro de Bogotá · pieza 6 de 6, Monserrate y los cerros · sol en vivo · escala 1:10000 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 523,
+    "malla_terreno": 28,
+    "orto": 4574,
+    "construcciones": 2800,
+    "sombras": 9,
+    "atlas": 1988,
+    "glb": 108,
+    "usdz": 127,
+    "total": 10183
+   },
+   "memoria_mb": 1470,
    "cumple_topes": true
   }
  ]

@@ -67,6 +67,35 @@ button:disabled { opacity: .6; cursor: default; }
 .qr img { display: block; width: 180px; height: 180px; }
 .pie { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--borde); }
 
+/* Los dos modos y el rompecabezas (panel/ar/ROMPECABEZAS.md). Plano, sin degradados. */
+.modos { display: grid; gap: 8px; margin: 4px 0 18px; }
+.modo { padding: 12px 14px; border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); }
+.modo h2 { font-size: 17px; margin: 0 0 4px; color: var(--acento); }
+.modo p { margin: 0; color: var(--tinta-2); }
+a.boton { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 16px; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 600; text-decoration: none; }
+@media (min-width: 700px) { .modos { grid-template-columns: 1fr 1fr; } }
+.rc-pasos { margin: 0 0 12px; padding-left: 22px; }
+.rc-pasos li { margin: 0 0 6px; }
+.rc-dibujo svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 6px 0 12px; }
+.rc-mesa { fill: #e9e3d6; stroke: var(--borde); stroke-width: 1; }
+.rc-borde { stroke: var(--acento); stroke-width: 5; stroke-linecap: round; }
+.rc-esquina { fill: var(--acento); }
+.rc-rotulo { font: 600 13px system-ui, sans-serif; fill: var(--tinta-2); }
+.rc-pieza { fill: var(--papel); stroke: var(--tinta-2); stroke-width: 1.5; }
+.rc-pieza.rc-tuya { fill: var(--acento); stroke: var(--acento); }
+.rc-numero { font: 700 28px system-ui, sans-serif; fill: var(--tinta); pointer-events: none; }
+.rc-lugar { font: 500 11px system-ui, sans-serif; fill: var(--tinta-2); pointer-events: none; }
+.rc-tuya ~ .rc-numero, .rc-tuya ~ .rc-lugar { fill: #fff; }
+.rc-dibujo a:hover .rc-pieza, .rc-dibujo a:focus-visible .rc-pieza { fill: #dfe6ee; }
+.rc-norte { fill: var(--tinta); }
+.rc h2 { font-size: 17px; margin: 12px 0 6px; }
+.rc-lista { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.rc-lista a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); text-decoration: none; color: var(--tinta); }
+.rc-lista strong { color: var(--acento); }
+.rc-lista img { width: 96px; height: 96px; flex: none; }
+@media (min-width: 900px) { .rc-lista { grid-template-columns: 1fr 1fr; } }
+.rc-donde-txt { font-weight: 600; margin: 0 0 4px; }
+
 /* Escena: a pantalla completa cuando hay maqueta */
 #escena { position: fixed; inset: 0; display: none; touch-action: none; }
 body.con-escena #escena { display: block; }

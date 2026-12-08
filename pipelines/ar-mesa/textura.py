@@ -63,6 +63,17 @@ def bilineal(a, cf, ff):
             + a[f0 + 1, c0] * (1 - dc) * df + a[f0 + 1, c0 + 1] * dc * df)
 
 
+def mosaico(t, lons, lats):
+    buf = Path(t["mosaico"]).read_bytes()
+    hl = int.from_bytes(buf[8:10], "little")
+    cab = buf[10:10 + hl].decode()
+    m = leer_json(t["mosaico_json"])["rejilla"]
+    a = np.frombuffer(buf[10 + hl:], dtype="<f4").reshape(m["nfil"], m["ncol"])
+    cf = (lons - m["lon_min_centro"]) / m["paso_grados"]
+    ff = (m["lat_max_centro"] - lats) / m["paso_grados"]
+    return bilineal(a, cf, ff), cab
+
+
 def terreno(carpeta):
     t = leer_json(carpeta / "terreno-trabajo.json")
     lons = np.array(t["lons"])[None, :]
@@ -82,19 +93,22 @@ def terreno(carpeta):
         malos = ~np.isfinite(vec) | (vec < -1000) | (vec > 9000)
         if malos.any():
             print(f"terreno: {Path(ruta).name} cubre la caja pero con {int(malos.any(axis=0).sum())} nodos sin dato", file=sys.stderr)
+            # Piezas del rompecabezas (rellenar_huecos): cada nodo con dato va con el MDT de 10 m y solo los
+            # huecos con el mosaico. Así un nodo del borde vale lo mismo en las dos piezas que lo comparten.
+            if t.get("rellenar_huecos"):
+                h10 = bilineal(np.where(np.isfinite(g["a"]) & (g["a"] > -1000) & (g["a"] < 9000), g["a"], 0), cf, ff)
+                hueco = malos.any(axis=0)
+                h30, _ = mosaico(t, lons, lats)
+                elegido = {"h": np.where(hueco, h30, h10), "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m); los nodos sin dato, con el mosaico de terreno de Bogotwin (unos 30 m)",
+                           "archivo": Path(ruta).name, "paso_fuente_m": 10, "nodos_rellenos_con_mosaico": int(hueco.sum())}
+                break
             continue
         elegido = {"h": bilineal(g["a"], cf, ff), "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
                    "archivo": Path(ruta).name, "paso_fuente_m": 10}
         break
     if elegido is None:
-        buf = Path(t["mosaico"]).read_bytes()
-        hl = int.from_bytes(buf[8:10], "little")
-        cab = buf[10:10 + hl].decode()
-        m = leer_json(t["mosaico_json"])["rejilla"]
-        a = np.frombuffer(buf[10 + hl:], dtype="<f4").reshape(m["nfil"], m["ncol"])
-        cf = (lons - m["lon_min_centro"]) / m["paso_grados"]
-        ff = (m["lat_max_centro"] - lats) / m["paso_grados"]
-        elegido = {"h": bilineal(a, cf, ff), "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
+        h30, cab = mosaico(t, lons, lats)
+        elegido = {"h": h30, "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
                    "archivo": Path(t["mosaico"]).name, "paso_fuente_m": 30, "cabecera": cab[:60]}
     h = elegido.pop("h").astype("<f4")
     (carpeta / "terreno.bin").write_bytes(h.tobytes())

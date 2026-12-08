@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import qrcode from 'qrcode-generator';
 import { limiteDe } from './generalizar.mjs';
+import { piezasDe } from './rompecabezas.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const ZONAS = JSON.parse(fs.readFileSync(path.join(AQUI, 'zonas.json'), 'utf8'));
@@ -17,15 +18,18 @@ const NOMBRES = JSON.parse(fs.readFileSync(path.join(AQUI, 'nombres.json'), 'utf
 const destino = path.join(AQUI, '..', '..', 'site', 'ar', 'qr');
 fs.mkdirSync(destino, { recursive: true });
 const TODAS = [...ZONAS.zonas, ...ZONAS.localidades.map((l) => ({ ...l, tipo: 'localidad' }))];
-for (const z of TODAS) {
-  const url = `${ZONAS.url_publica}?zona=${z.id}`;
+// Piezas del rompecabezas (modo en grupo): su QR abre la pieza en ese modo. No entran a ZONAS de zonas.js: el
+// modo solo no cambia.
+const PIEZAS = piezasDe(ZONAS);
+for (const z of [...TODAS, ...PIEZAS]) {
+  const url = z.pieza ? `${ZONAS.url_publica}?modo=rompecabezas&pieza=${z.id}` : `${ZONAS.url_publica}?zona=${z.id}`;
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
   const n = qr.getModuleCount(), m = 4, lado = n + 2 * m;
   let d = '';
   for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) if (qr.isDark(f, c)) d += `M${c + m} ${f + m}h1v1h-1z`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="Código QR de ${url}"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}" fill="#1d1d1b"/></svg>\n`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="Código QR de ${url.replace(/&/g, '&amp;')}"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}" fill="#1d1d1b"/></svg>\n`;
   fs.writeFileSync(path.join(destino, `${z.id}.svg`), svg);
   console.log(`${z.id}: ${url} · ${n} × ${n} módulos · ${svg.length} B`);
 }
@@ -33,7 +37,7 @@ for (const z of TODAS) {
 // chapinero.svg es el de ella; si alguna vez sale de localidades, su SVG sobra.
 if (!TODAS.some((z) => z.id === 'chapinero')) fs.rmSync(path.join(destino, 'chapinero.svg'), { force: true });
 // Los QR de las maquetas que ya no están (Usaquén entera pasó a dos mitades) sobran.
-for (const f of fs.readdirSync(destino)) if (f.endsWith('.svg') && !TODAS.some((z) => `${z.id}.svg` === f)) { fs.rmSync(path.join(destino, f)); console.log(`${f}: sobra, se quita`); }
+for (const f of fs.readdirSync(destino)) if (f.endsWith('.svg') && ![...TODAS, ...PIEZAS].some((z) => `${z.id}.svg` === f)) { fs.rmSync(path.join(destino, f)); console.log(`${f}: sobra, se quita`); }
 
 // zonas.js para la página: caja en lon y lat con la misma proyección local de generar.mjs. Cada zona dice
 // de dónde se bajan sus modelos (modelos_base y modelos_base_localidades de zonas.json).
@@ -53,11 +57,17 @@ const zonas = TODAS.map((z) => {
 });
 // maqueta: la localidad tiene una o dos (mitades); deLocalidad (en ar.js) dice cuáles.
 const localidades = NOMBRES.map((l) => ({ numero: l.numero, id: l.id, nombre: l.nombre, maqueta: ZONAS.localidades.some((z) => z.id === l.id || z.localidad === l.id) }));
+// El rompecabezas (modo en grupo): la cuadrícula, el momento común y cada pieza con su caja.
+const rc = ZONAS.rompecabezas;
+const cajaDe = (z) => { const [lon0, lat0] = z.centro, k = R * RAD, c = Math.cos(lat0 * RAD), [w, h] = z.tamano_m; return [r6(lon0 - w / 2 / (k * c)), r6(lat0 - h / 2 / k), r6(lon0 + w / 2 / (k * c)), r6(lat0 + h / 2 / k)]; };
+const rompecabezas = rc && { id: rc.id, nombre: rc.nombre, titulo: rc.titulo, escala: rc.receta.escala, columnas: rc.columnas, filas: rc.filas,
+  pieza_cm: rc.receta.base_cm[0], margen_cm: rc.margen_mesa_cm, momento: rc.momento, modelos: rc.modelos_base,
+  piezas: PIEZAS.map((p) => ({ id: p.id, numero: p.numero, columna: p.columna, fila: p.fila, lugar: p.lugar, nombre: p.nombre, titulo: p.titulo, bajada: p.bajada, base_cm: p.base_cm, centro: p.centro, caja: cajaDe(p) })) };
 const js = `// Escrito por pipelines/ar-mesa/qr.mjs a partir de pipelines/ar-mesa/zonas.json y nombres.json. No editar a mano.
 export const ZONAS = ${JSON.stringify(zonas, null, 1)};
 export const MOMENTOS = ${JSON.stringify(ZONAS.momentos, null, 1)};
 export const LOCALIDADES = ${JSON.stringify(localidades)};
-`;
+${rompecabezas ? `export const ROMPECABEZAS = ${JSON.stringify(rompecabezas, null, 1)};\n` : ''}`;
 fs.writeFileSync(path.join(destino, '..', 'zonas.js'), js);
 console.log('site/ar/zonas.js: ' + js.length + ' B');
 

@@ -31,6 +31,7 @@ import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
 import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe, medianeras, enAnillo } from './geometria.mjs';
 import { generalizar, procedenciaCorte, versionDuckdb, limiteDe, LIMITES, CORTE } from './generalizar.mjs';
 import { leerCsv, wktAnillos } from './regularizar.mjs';
+import { piezasDe } from './rompecabezas.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -284,6 +285,7 @@ function prepararTerreno(zona, carpeta) {
   fs.writeFileSync(path.join(carpeta, 'terreno-trabajo.json'), JSON.stringify({
     lons, lats, mdt10: fs.readdirSync(mdt).filter((f) => f.endsWith('.tif')).map((f) => path.join(mdt, f)),
     mosaico: path.join(SALIDA_MAPA, 'terreno', 'mosaico.npy'), mosaico_json: path.join(SALIDA_MAPA, 'terreno', 'mosaico.json'),
+    ...(zona.pieza ? { rellenar_huecos: true } : {}),
   }));
   python('terreno', carpeta);
   const info = JSON.parse(fs.readFileSync(path.join(carpeta, 'terreno.json'), 'utf8'));
@@ -744,13 +746,31 @@ function escribirUsdaVariantes(base, techos, momentos, materialDe, meta, salida)
   fs.writeFileSync(salida, L.join('\n'));
 }
 
+// Cota base común del rompecabezas: el punto más bajo del terreno de todas las piezas (la misma rejilla de
+// prepararTerreno en cada una). Se calcula una vez por corrida, aunque se pida una sola pieza.
+let cotaComun = null;
+function cotaBase() {
+  if (cotaComun != null) return cotaComun;
+  let min = Infinity;
+  for (const p of piezasDe(ZONAS)) {
+    const carpeta = path.join(TRABAJO, p.id);
+    fs.mkdirSync(carpeta, { recursive: true });
+    for (const v of prepararTerreno(prepararZona(p), carpeta).h) if (v < min) min = v;
+  }
+  cotaComun = min;
+  console.log(`rompecabezas: cota base común ${min.toFixed(2)} m (el punto más bajo del terreno de las ${piezasDe(ZONAS).length} piezas)`);
+  return cotaComun;
+}
+
 // ── Una zona ──────────────────────────────────────────────────────────────
 async function generarZona(zBase, entradas, zoomForzado) {
   const zona = prepararZona(zoomForzado ? { ...zBase, zoom_catastro: zoomForzado } : zBase);
   ZONA_ACTUAL = zona;
   const esLoc = zona.tipo === 'localidad';
   // Localidades: cuatro momentos, sin mediodía (SINTESIS-LOCALIDADES.md §1.4)
-  const MOMS = esLoc ? ZONAS.momentos.filter((m) => ZONAS.momentos_localidades.includes(m.id)) : ZONAS.momentos;
+  // Piezas del rompecabezas: un solo momento, el mismo para todas (panel/ar/ROMPECABEZAS.md)
+  const MOMS = zona.pieza ? ZONAS.momentos.filter((m) => m.id === ZONAS.rompecabezas.momento)
+    : esLoc ? ZONAS.momentos.filter((m) => ZONAS.momentos_localidades.includes(m.id)) : ZONAS.momentos;
   const TOPES = esLoc ? { glb_bytes: ZONAS.topes_localidades.glb_bytes, usdz_bytes: ZONAS.topes_localidades.usdz_bytes, triangulos: ZONAS.topes_localidades.triangulos, textura_lado: ZONAS.topes_localidades.textura_usdz_lado } : ZONAS.topes;
   const peticiones0 = PETICIONES.construcciones;
   const t0 = performance.now(), tiempos = {};
@@ -768,7 +788,8 @@ async function generarZona(zBase, entradas, zoomForzado) {
       + ' Límites de localidades: Secretaría Distrital de Planeación (SDP), Datos Abiertos Bogotá, CC BY 4.0.' : CREDITOS)
     + (zona.conGlo30 ? ' Relieve fuera del Distrito: Copernicus DEM GLO-30, con el mismo aviso y la misma exención.' : '');
   const licenciaZona = zona.conGlo30 ? LICENCIA.replace('en la sombra de los cerros', 'en la sombra de los cerros y en el relieve fuera del Distrito') : LICENCIA;
-  const hbase = hmin - zona.zocaloM;
+  // (piezas del rompecabezas: una sola cota base para todas, así el piso y el zócalo casan en los bordes)
+  const hbase = zona.pieza ? cotaBase() - zona.zocaloM : hmin - zona.zocaloM;
 
   // Hitos (antes de leer Catastro: dan los ids de las cajas que se quitan)
   const grupos = { muro: grupo(), 'techo-gris': grupo() };
@@ -801,7 +822,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
       // orto «lejos» (Bogotá entera): la vista lejana publicada (urbana, cerros y rural de IDECA reducidas, z10 a z15)
       caja: zona.caja, zoom: zona.zoom_orto, zoom_max_cerros: zona.orto === 'lejos' ? zona.zoom_orto : 16, salida_px: ortoPx,
       cerros: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoCerros.ruta, urbana: zona.orto === 'lejos' ? entradas.ortoLejos.ruta : entradas.ortoUrbana.ruta,
-      mascara: esLoc ? mascaraLocalidad(zona, ortoPx) : null,
+      mascara: esLoc && !zona.pieza ? mascaraLocalidad(zona, ortoPx) : null,   // (la pieza no tiene afuera: sin velo ni límite)
     }));
     python('orto', carpeta);
     tiempos.orto = performance.now() - t3;
@@ -920,7 +941,10 @@ async function generarZona(zBase, entradas, zoomForzado) {
 
   // Rótulos y atlas
   const umbralFinal = esLoc ? cons.generalizacion.parametros_m.umbral_pisos : null;
-  const rotulo = (m) => esLoc ? [
+  const rotulo = (m) => zona.pieza ? [
+    `${ZONAS.rompecabezas.titulo} · pieza ${zona.numero} de ${ZONAS.rompecabezas.piezas.length}, ${zona.lugar} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · Casas juntadas por manzana; torres de ${umbralFinal} pisos o más, una por una`,
+    `Catastro Bogotá (UAECD), ${CORTE.texto}, e IDECA, CC BY 4.0 · Bogotwin, gemelo abierto e independiente`,
+  ] : esLoc ? [
     `${zona.nombre} · localidad ${zona.numero} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.nivel === 'E' ? zona.rotulo_detalle : `Casas juntadas por manzana; torres de ${umbralFinal} pisos o más, una por una`}`,
     `Catastro Bogotá (UAECD), ${CORTE.texto}, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente`,
   ] : [
@@ -989,6 +1013,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
       cerros: vivo, edificios_muestra: muestra,
       hitos: hitos.map((h) => ({ id: h.id, alto_m: h.alto, origenY: h.origenY, malla: 'hito-' + h.id })),
       ...(esLoc ? { localidad: { numero: zona.numero, nombre: zona.nombre, nivel: zona.nivel, umbral_pisos: umbralFinal }, corte: CORTE.id, mas_alta: masAlta } : {}),
+      ...(zona.pieza ? { pieza: { rompecabezas: zona.rompecabezas, numero: zona.numero, columna: zona.columna, fila: zona.fila, columnas: ZONAS.rompecabezas.columnas, filas: ZONAS.rompecabezas.filas, pieza_m: ZONAS.rompecabezas.pieza_m, cota_base_m: hbase } } : {}),
     },
   };
   let glbBytes = await escribirGlb(mallasBase, fs.readFileSync(path.join(carpeta, vivoNombre)), extras, glbRuta, esLoc ? 'image/webp' : 'image/jpeg');
@@ -1075,7 +1100,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
 
   const vista = path.join(RAIZ, 'site', 'ar', 'vista', `${zona.id}.jpg`);
   fs.mkdirSync(path.dirname(vista), { recursive: true });
-  execFileSync('sips', ['-Z', '480', '-s', 'format', 'jpeg', '-s', 'formatOptions', '55', path.join(carpeta, esLoc ? `atlas-${MOMS[1].id}.jpg` : 'atlas-vivo.jpg'), '--out', vista], { stdio: 'ignore' });
+  execFileSync('sips', ['-Z', '480', '-s', 'format', 'jpeg', '-s', 'formatOptions', '55', path.join(carpeta, esLoc ? `atlas-${(MOMS[1] || MOMS[0]).id}.jpg` : 'atlas-vivo.jpg'), '--out', vista], { stdio: 'ignore' });
 
   // Procedencia propia de las localidades
   function localidadProc() {
@@ -1084,7 +1109,8 @@ async function generarZona(zBase, entradas, zoomForzado) {
     Object.assign(cons, { piezas_en_hitos: enHito, afuera: af.length, afuera_pisos_min: af.length ? Math.min(...af.map((p) => p.pisos)) : null });
     return {
       tipo: 'localidad', localidad: { numero: zona.numero, codigo: zona.codigo, nombre: zona.nombre, nivel: zona.nivel,
-        ...(zona.recorte ? { de: zona.localidad, mitad: zona.mitad, recorte: zona.recorte, limite: JSON.parse(fs.readFileSync(limiteDe(zona), 'utf8')).features[0].properties } : {}) },
+        ...(zona.recorte ? { de: zona.localidad, mitad: zona.mitad, recorte: zona.recorte, limite: JSON.parse(fs.readFileSync(limiteDe(zona), 'utf8')).features[0].properties } : {}),
+        ...(zona.pieza ? { pieza: { rompecabezas: zona.rompecabezas, columna: zona.columna, fila: zona.fila, lugar: zona.lugar, cota_base_m: hbase, cortar_borde: true } } : {}) },
       corte: procedenciaCorte(), duckdb: versionDuckdb(),
       generalizacion: { escalera: cons.historia, elegido: cons.generalizacion.peldano, parametros_m: cons.generalizacion.parametros_m, resumen: cons.generalizacion.resumen,
         manzanas_fuera: cons.generalizacion.manzanas_fuera ?? null,
@@ -1149,8 +1175,12 @@ const entradas = {
 const resultados = [];
 // (las de localidades_en_espera solo si se piden por su id: así se arma el modelo de una que ya pasa la puerta
 // antes de subirla a bogotwin-mesa, sin que entre a la página)
+// (las piezas del rompecabezas, solo si se piden: «rompecabezas» las arma todas, o una por su id)
+const PIEZAS = piezasDe(ZONAS);
+if (pedidas.includes('rompecabezas')) pedidas.splice(pedidas.indexOf('rompecabezas'), 1, ...PIEZAS.map((p) => p.id));
 const TODAS = [...ZONAS.zonas, ...ZONAS.localidades.map((l) => ({ ...l, tipo: 'localidad' })),
-  ...(ZONAS.localidades_en_espera || []).filter((l) => pedidas.includes(l.id)).map((l) => ({ ...l, tipo: 'localidad' }))];
+  ...(ZONAS.localidades_en_espera || []).filter((l) => pedidas.includes(l.id)).map((l) => ({ ...l, tipo: 'localidad' })),
+  ...PIEZAS.filter((p) => pedidas.includes(p.id))];
 for (const z of TODAS.filter((z) => !pedidas.length || pedidas.includes(z.id))) {
   let r = await generarZona(z, entradas);
   const T = z.tipo === 'localidad' ? ZONAS.topes_localidades : ZONAS.topes;
@@ -1170,7 +1200,7 @@ for (const z of TODAS.filter((z) => !pedidas.length || pedidas.includes(z.id))) 
 
 // Procedencia: se conserva lo de las zonas que no se rehicieron.
 const procRuta = path.join(AQUI, 'procedencia.json');
-const CONOCIDAS = [...ZONAS.zonas, ...ZONAS.localidades, ...(ZONAS.localidades_en_espera || [])];
+const CONOCIDAS = [...ZONAS.zonas, ...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []), ...PIEZAS];
 const previa = fs.existsSync(procRuta) ? JSON.parse(fs.readFileSync(procRuta, 'utf8')) : { zonas: [] };
 const zonasProc = [...previa.zonas.filter((z) => !resultados.some((r) => r.zona === z.zona)), ...resultados]
   .filter((z) => CONOCIDAS.some((t) => t.id === z.zona))
@@ -1179,7 +1209,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(AQUI, 'package.json'), 'utf8'))
 const proc = {
   _nota: 'Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.',
   generado: new Date().toISOString(),
-  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'regularizar.mjs', 'generalizar-separar.sql', 'generalizar-cerrar.sql', 'generalizar-juntar.sql', 'generalizar-salida.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
+  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'regularizar.mjs', 'generalizar-separar.sql', 'generalizar-cerrar.sql', 'generalizar-juntar.sql', 'generalizar-salida.sql', 'cajas.sql', 'rompecabezas.mjs', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
     node: process.version, dependencias: pkg.devDependencies, usd: (() => { try { return execFileSync('usdcat', ['--version'], { encoding: 'utf8' }).trim(); } catch { return 'usdcat, usdzip y usdchecker de macOS (/usr/bin)'; } })() },
   entradas: Object.fromEntries(Object.entries(entradas).map(([k, v]) => [k, { ...v, ruta: path.relative(RAIZ, v.ruta).startsWith('..') ? v.ruta.replace(process.env.HOME, '~') : path.relative(RAIZ, v.ruta) }])),
   hitos_catalogo: { archivo: 'site/hitos/catalogo.json', sha256: shaArchivo(path.join(RAIZ, 'site', 'hitos', 'catalogo.json')) },

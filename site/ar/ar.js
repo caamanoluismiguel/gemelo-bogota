@@ -17,6 +17,10 @@ const estado = { capacidad: null, fase: 'inicio', modo: null, zona: null, norte:
 window.__ar = estado;            // para las pruebas automáticas (pruebas/ar-mesa-xr.mjs)
 const ua = navigator.userAgent;
 const tactil = matchMedia('(pointer: coarse)').matches;
+// Modo en grupo, el rompecabezas (?modo=rompecabezas, panel/ar/ROMPECABEZAS.md). Su código va en otro archivo
+// y solo se pide en ese modo: el modo solo no carga nada de más ni cambia de pasos.
+const RC = params.get('modo') === 'rompecabezas' ? await import('./rompecabezas.js') : null;
+estado.grupo = !!RC;
 
 // ---------- zona ----------
 // ?zona=<id> abre esa maqueta. Un id que es alias solo sirve si ninguna maqueta lleva ese id: ?zona=chapinero
@@ -69,7 +73,7 @@ async function resolverZona() {
   // Usme; Sumapaz no cabe en ella y va al selector)
   return ZONAS.find((z) => z.tipo === 'ciudad' && (enCaja(z, en) || (loc && loc.numero !== 20))) || null;
 }
-let zona = await resolverZona();
+let zona = RC ? RC.piezaPedida(params) : await resolverZona();
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
 // que empiece con ? o # (queda relativo a ../, nunca otra página ni otro sitio).
 const volver = params.get('volver');
@@ -80,7 +84,10 @@ estado.zona = zona?.id ?? null;
 const extra = volver ? '&volver=' + encodeURIComponent(volver) : '';
 const conTilde = (id) => LOCALIDADES.find((l) => l.id === id)?.nombre;
 
-if (!zona) {
+if (!zona && RC) pintarGrupo();
+else if (!zona) {
+  $('modos').hidden = false;
+  if (volverOk) $('a-grupo').href = '?modo=rompecabezas&volver=' + encodeURIComponent(volver);
   $('zonas').hidden = false;
   $('bajada').textContent = hayEn
     ? 'El centro del mapa no cae en ninguna maqueta. Elige una.'
@@ -99,6 +106,25 @@ if (!zona) {
   if (hayEn && zona.tipo === 'localidad') $('venias').textContent = `Estabas mirando ${zona.nombre}.`;
   else if (hayEn && zona.tipo === 'ciudad' && loc) $('venias').textContent = `Estabas mirando ${loc}. Su maqueta todavía no está; por ahora puedes poner Bogotá entera.`;
   $('venias').hidden = !$('venias').textContent;
+  if (RC) {
+    $('otra-enlace').href = './?modo=rompecabezas' + extra;
+    $('otra-enlace').textContent = 'Elegir otra pieza';
+    $('rc-donde').hidden = false;
+    $('rc-donde-txt').textContent = RC.dondeVa(zona);
+    $('rc-dibujo-tuya').append(RC.dibujo({ elegida: zona.id, enlaces: false }));
+  }
+}
+
+// ---------- modo en grupo: elegir pieza ----------
+function pintarGrupo() {
+  const R = RC.RC;
+  $('titulo').textContent = R.titulo; document.title = `${R.titulo} · Bogotwin`;
+  $('bajada').textContent = `${RC.total} piezas de ${R.pieza_cm} por ${R.pieza_cm} cm, a escala 1:${R.escala}. Armado mide ${R.columnas * R.pieza_cm} por ${R.filas * R.pieza_cm} cm y va de Monserrate y la Plaza de Bolívar al Parque Simón Bolívar y la Calle 72.`;
+  $('como').hidden = true;
+  $('rc-elegir').hidden = false;
+  $('otra').hidden = false; $('otra-enlace').href = './' + (volverOk ? '?volver=' + encodeURIComponent(volver) : ''); $('otra-enlace').textContent = 'Volver a las maquetas para una persona';
+  $('rc-dibujo').append(RC.dibujo({ extra }));
+  $('rc-lista').innerHTML = R.piezas.map((p) => `<li><a href="?modo=rompecabezas&pieza=${p.id}${extra}"><img class="rc-qr" src="qr/${p.id}.svg" alt="" width="96" height="96" hidden><span><strong>Pieza ${p.numero}</strong><br>${p.lugar}</span></a></li>`).join('');
 }
 
 // ---------- selector: de cerca, Bogotá entera y las 20 localidades ----------
@@ -160,6 +186,11 @@ async function capacidad() {
 // ---------- iPhone: momentos y Quick Look ----------
 function prepararIphone() {
   const lista = $('lista-momentos');
+  if (RC) {
+    // (un solo momento, el mismo para todas las piezas: no hay qué elegir)
+    $('iphone-txt').textContent = `La sombra es la del ${RC.momento.texto}, la misma en todas las piezas. Abre tu pieza y ponla a ojo en su lugar, como en el dibujo.`;
+    lista.closest('fieldset').hidden = true;
+  }
   lista.innerHTML = MOMENTOS.filter((m) => zona.momentos.includes(m.id)).map((m) => `<label><input type="radio" name="momento" value="${m.id}"${m.id === zona.momento_inicial ? ' checked' : ''}> ${m.texto}</label>`).join('');
   const poner = () => {
     const m = lista.querySelector('input:checked')?.value || zona.momento_inicial;
@@ -184,6 +215,11 @@ const minAhora = () => { const a = B.sol.enBogota(Date.now()); return Math.round
   if (m >= +$('hora').min && m <= +$('hora').max) S.min = m;
   $('hora').value = S.min;
   $('fecha').value = `${S.fecha.y}-${dos(S.fecha.m)}-${dos(S.fecha.d)}`;
+}
+if (RC) {
+  // En grupo todos arrancan en el mismo momento (el del USDZ del iPhone), así las sombras casan entre piezas.
+  const [y, m, d] = RC.momento.fecha.split('-').map(Number), [h, mi] = RC.momento.hora.split(':').map(Number);
+  S.fecha = { y, m, d }; S.min = h * 60 + mi; $('hora').value = S.min; $('fecha').value = RC.momento.fecha;
 }
 export function hora12(min) {
   const h = Math.floor(min / 60), mm = dos(Math.round(min) % 60);
@@ -240,7 +276,7 @@ function escena() {
   return E;
 }
 function cargar() {
-  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); actualizar(); return info; })
+  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); if (RC) ayudas = RC.crearAyudas(THREE, E.scene, zona.id); actualizar(); return info; })
     .catch((e) => { cargaModelo = null; throw e; });
   return cargaModelo;
 }
@@ -338,7 +374,7 @@ estado.medir = () => (E?.estado.cargado ? { ...E.medir(), reticula: reticula?.us
 
 // ---------- sobre la mesa (WebXR) ----------
 const M = { sesion: null, viewer: null, fuente: null, hit: null, fwd: new THREE.Vector3(0, 0, -1), base: new THREE.Vector3(), offset: new THREE.Vector3(), theta: 0, ancla: null };
-let reticula = null;
+let reticula = null, ayudas = null;
 const angXZ = (v) => Math.atan2(-v.z, v.x);   // antihorario visto desde arriba, como rotation.y
 const NORTE_MODELO = Math.PI / 2;             // el norte del modelo es -Z
 
@@ -398,7 +434,7 @@ async function abrirCamara() {
     document.body.classList.add('con-escena', 'en-mesa');
     $('barra').hidden = true; $('paso-norte').hidden = true; $('b-cerrar').hidden = false;
     E.maqueta.visible = false;
-    estado.fase = 'buscar';
+    estado.fase = RC ? 'esquina' : 'buscar';
     avisar('Cargando la maqueta…');
     addEventListener('deviceorientationabsolute', enOrientacion);
     E.renderer.setAnimationLoop(bucle);
@@ -421,6 +457,7 @@ function cuadroMesa(frame) {
     reticula.visible = !!M.hit;
     avisar(M.hit ? '¿Cabe? Toca para ponerla aquí.' : 'Mueve el teléfono despacio sobre la mesa.');
   }
+  if (RC) cuadroGrupo(frame, ref);
   if (M.ancla && frame.trackedAnchors?.has(M.ancla)) {
     const p = frame.getPose(M.ancla.anchorSpace, ref);
     if (p) M.base.set(p.transform.position.x, p.transform.position.y, p.transform.position.z);
@@ -429,10 +466,57 @@ function cuadroMesa(frame) {
     E.maqueta.position.copy(M.base).add(M.offset);
     E.maqueta.rotation.set(0, M.theta, 0);
   }
+  if (RC && ayudas && estado.fase === 'puesta' && M.so) {
+    ayudas.otras.position.copy(M.base).add(M.so); ayudas.otras.rotation.set(0, M.theta, 0);
+  }
   estado.mesa = { fase: estado.fase, hit: !!M.hit, base: M.base.toArray(), offset: M.offset.toArray(), theta: M.theta, norte: estado.norte, ancla: !!M.ancla };
 }
 
+// ---------- modo en grupo: dos toques (esquina y borde largo) ----------
+function cuadroGrupo(frame, ref) {
+  if (!(estado.fase === 'esquina' || estado.fase === 'borde') || !M.fuente || !ayudas) return;
+  const r = frame.getHitTestResults(M.fuente);
+  M.hit = r.length ? r[0] : null;
+  if (M.hit) { const p = M.hit.getPose(ref).transform.matrix; ayudas.mira.position.set(p[12], p[13], p[14]); }
+  ayudas.mira.visible = !!M.hit;
+  if (performance.now() > (M.avisoHasta || 0)) avisar(M.hit ? RC.TEXTOS[estado.fase] : RC.TEXTOS.buscar);
+}
+function tocarGrupo() {
+  if (!(estado.fase === 'esquina' || estado.fase === 'borde') || !M.hit || !E?.estado.cargado) return;
+  const m = M.hit.getPose(E.renderer.xr.getReferenceSpace()).transform.matrix, q = new THREE.Vector3(m[12], m[13], m[14]);
+  if (estado.fase === 'esquina') {
+    M.esquina = q; M.ancla = null;
+    // (el ancla va en la esquina: la pieza se mueve con ella si el teléfono corrige el rastreo)
+    if (estado.anclas && typeof M.hit.createAnchor === 'function') M.hit.createAnchor().then((a) => { M.ancla = a; estado.ancla = true; }).catch(() => { estado.ancla = false; });
+    ayudas.marca.position.copy(q); ayudas.marca.visible = true;
+    estado.fase = 'borde'; M.avisoHasta = 0; avisar(RC.TEXTOS.borde);
+    return;
+  }
+  const c = RC.calibrar(M.esquina, q);
+  if (c.error) { M.avisoHasta = performance.now() + 2500; avisar(RC.TEXTOS[c.error]); estado.rechazos = (estado.rechazos || 0) + 1; return; }
+  const centro = c.centros[zona.id], mm = RC.RC.margen_cm / 100;
+  M.base.copy(M.esquina);
+  M.offset.set(centro.x - M.esquina.x, c.y - M.esquina.y, centro.z - M.esquina.z);
+  M.so = new THREE.Vector3(mm * (c.u.x + c.e.x), c.y - M.esquina.y, mm * (c.u.z + c.e.z));
+  M.theta = c.theta;
+  ayudas.mira.visible = false; ayudas.marca.visible = false; ayudas.otras.visible = true;
+  E.maqueta.position.copy(M.base).add(M.offset); E.maqueta.rotation.set(0, M.theta, 0); E.maqueta.visible = true;
+  $('b-cerrar').hidden = true; $('barra').hidden = false; $('b-marcar').hidden = false;
+  estado.fase = 'puesta'; estado.norte = 'mesa';
+  estado.calibracion = { esquina: M.esquina.toArray(), borde: q.toArray(), theta: c.theta, centro: [centro.x, centro.y, centro.z] };
+  avisar(RC.TEXTOS.puesta(zona.numero));
+  actualizar();
+}
+function marcarOtraVez() {
+  M.ancla?.delete?.(); M.ancla = null; M.so = null; M.esquina = null; M.offset.set(0, 0, 0);
+  E.maqueta.visible = false; ayudas.otras.visible = false; ayudas.marca.visible = false;
+  $('barra').hidden = true; $('b-marcar').hidden = true; $('b-cerrar').hidden = false; parar();
+  estado.fase = 'esquina'; M.avisoHasta = 0; avisar(RC.TEXTOS.esquina);
+}
+$('b-marcar').addEventListener('click', () => { if (RC && estado.modo === 'mesa') marcarOtraVez(); });
+
 function tocar() {
+  if (RC) { tocarGrupo(); return; }
   if (estado.fase !== 'buscar' || !M.hit || !E?.estado.cargado) return;
   const p = M.hit.getPose(E.renderer.xr.getReferenceSpace()).transform.matrix;
   M.base.set(p[12], p[13], p[14]);
@@ -481,7 +565,8 @@ function puntoMesa(x, y) {
   return rayo.ray.intersectPlane(plano, _p) ? _p.clone() : null;
 }
 addEventListener('touchstart', (e) => {
-  if (estado.modo !== 'mesa' || !(estado.fase === 'norte' || estado.fase === 'puesta') || enControl(e.target)) return;
+  // (en grupo la pieza no se arrastra ni se gira: saldría de su lugar respecto a la esquina)
+  if (RC || estado.modo !== 'mesa' || !(estado.fase === 'norte' || estado.fase === 'puesta') || enControl(e.target)) return;
   const t = e.touches;
   if (t.length === 1) gesto = { tipo: 'mover', p: puntoMesa(t[0].clientX, t[0].clientY) };
   else if (t.length >= 2) gesto = { tipo: 'girar', a: Math.atan2(t[1].clientY - t[0].clientY, t[1].clientX - t[0].clientX) };
@@ -510,6 +595,7 @@ function finMesa() {
   E.renderer.setAnimationLoop(null); E.renderer.xr.enabled = false;
   E.maqueta.position.set(0, 0, 0); E.maqueta.rotation.set(0, 0, 0);
   if (reticula) reticula.visible = false;
+  if (ayudas) { ayudas.mira.visible = ayudas.otras.visible = ayudas.marca.visible = false; $('b-marcar').hidden = true; M.so = null; }
   parar();
   volverAlInicio();
 }
@@ -538,7 +624,12 @@ document.addEventListener('visibilitychange', () => {
 $('abrir-camara').addEventListener('click', abrirCamara);
 for (const id of ['sin-camara', 'sin-camara-ios', 'ver-aqui', 'sin-camara-2']) $(id).addEventListener('click', (e) => verSinCamara(e.currentTarget));
 (async () => {
-  if (!zona) { estado.capacidad = await capacidad(); estado.listo = true; return; }
+  if (!zona) {
+    estado.capacidad = await capacidad();
+    // (en grupo, en un computador: cada pieza muestra su QR para escanearlo con el celular)
+    if (RC && estado.capacidad === 'escritorio') { for (const i of document.querySelectorAll('.rc-qr')) i.hidden = false; $('rc-qr-nota').hidden = false; }
+    estado.listo = true; return;
+  }
   estado.capacidad = await capacidad();
   const secciones = { mesa: 'android', quicklook: 'iphone', escritorio: 'escritorio', 'android-sin-ar': 'android-sin-ar' };
   $(secciones[estado.capacidad]).hidden = false;

@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { regularizar, biselar, leerCsv, wktAnillos, area } from './regularizar.mjs';
 import { medianeras } from './geometria.mjs';
+import { piezasDe } from './rompecabezas.mjs';
 const { ShapeUtils, Vector2 } = await import('three');
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -114,6 +115,7 @@ export function cajas({ mitades = [], escala = 0 } = {}) {
 // Escribe trabajo/<id>/limite.geojson (lon y lat, propiedad codigo de la localidad) y devuelve la ruta.
 // Sin recorte devuelve el límite de la SDP de siempre.
 export function limiteDe(loc) {
+  if (loc.pieza) return limitePieza(loc);
   if (!loc.recorte) return LIMITES;
   const carpeta = path.join(TRABAJO, loc.id);
   fs.mkdirSync(carpeta, { recursive: true });
@@ -138,6 +140,20 @@ SELECT ST_AsGeoJSON(ag(${r.complemento ? 'b.g' : 'a.g'})) AS geo, ST_Area(l.g) A
   const geometry = typeof f.geo === 'string' ? JSON.parse(f.geo) : f.geo;
   const info = { area_localidad_km2: f.area_localidad / 1e6, area_mitad_km2: (r.complemento ? f.area_b : f.area_a) / 1e6, area_otra_km2: (r.complemento ? f.area_a : f.area_b) / 1e6, solape_m2: f.solape };
   fs.writeFileSync(salida, JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { codigo: loc.codigo, id: loc.id, nombre: loc.nombre, recorte: r, ...info }, geometry }] }) + '\n');
+  return salida;
+}
+
+// Pieza del rompecabezas (rompecabezas.mjs): el límite de adentro es el rectángulo de la pieza, con la misma
+// proyección local de generalizar.sql (kx en la latitud del centro), así nada de la pieza queda «afuera».
+function limitePieza(loc) {
+  const carpeta = path.join(TRABAJO, loc.id);
+  fs.mkdirSync(carpeta, { recursive: true });
+  const salida = path.join(carpeta, 'limite.geojson');
+  const [lon0, lat0] = loc.centro, kx = R * RAD * Math.cos(lat0 * RAD), ky = R * RAD, [W, H] = loc.tamano_m;
+  const w = lon0 - W / 2 / kx, e = lon0 + W / 2 / kx, s = lat0 - H / 2 / ky, n = lat0 + H / 2 / ky;
+  fs.writeFileSync(salida, JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature',
+    properties: { codigo: loc.codigo, id: loc.id, nombre: loc.nombre, rompecabezas: loc.rompecabezas },
+    geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } }] }) + '\n');
   return salida;
 }
 
@@ -337,6 +353,7 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
     lon0, lat0, kx, ky, W, H, retiro: 1.5, codigo: loc.codigo, nivel: P.nivel, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area,
     afuera_pisos: P.afuera_pisos, c: P.c, patio: P.patio, tope_patio: P.tope_patio, tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla,
     hitos: hitosWkt(loc), limites: limiteDe(loc), dir: carpeta, losa_max_m2: ZONAS.generalizacion.losa_max_m2, losa_manzanas: ZONAS.generalizacion.losa_manzanas.join(','), losa_manzana_m2: ZONAS.generalizacion.losa_manzana_m2,
+    ...(loc.pieza ? { cortar_borde: true } : {}),
     lon_w: lon0 - W / 2 / kx - margen, lon_e: lon0 + W / 2 / kx + margen, lat_s: lat0 - H / 2 / ky - margen, lat_n: lat0 + H / 2 / ky + margen,
   }, db, carpeta);
   ms.etapa1 = performance.now() - t0;
@@ -370,7 +387,8 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
 }
 
 // (también las que esperan: localidades_en_espera guarda las que no pasaron la puerta, con su receta, para rehacerlas)
-export const localidad = (id) => [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || [])].find((l) => l.id === id);
+// (y las piezas del rompecabezas, que se arman con la misma receta)
+export const localidad = (id) => [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []), ...piezasDe(ZONAS)].find((l) => l.id === id);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const pedidas = process.argv.slice(2);

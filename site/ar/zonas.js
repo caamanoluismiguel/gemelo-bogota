@@ -810,3 +810,161 @@ export const MOMENTOS = [
  }
 ];
 export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":true},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":true},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":true},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":true},{"numero":5,"id":"usme","nombre":"Usme","maqueta":true},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":true},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":true},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":true},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":true},{"numero":11,"id":"suba","nombre":"Suba","maqueta":true},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":true},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":true},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":true},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":true},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":true},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":true},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];
+export const ROMPECABEZAS = {
+ "id": "centro-ampliado",
+ "nombre": "Centro ampliado",
+ "titulo": "Rompecabezas del centro de Bogotá",
+ "escala": 10000,
+ "columnas": 2,
+ "filas": 3,
+ "pieza_cm": 40,
+ "margen_cm": 5,
+ "momento": "1221-0700",
+ "modelos": "modelos/",
+ "piezas": [
+  {
+   "id": "rompecabezas-1",
+   "numero": 1,
+   "columna": 0,
+   "fila": 2,
+   "lugar": "Barrios Unidos y el Simón Bolívar",
+   "nombre": "Pieza 1: Barrios Unidos y el Simón Bolívar",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 1",
+   "bajada": "Pieza 1 de 6 del rompecabezas del centro de Bogotá: Barrios Unidos y el Simón Bolívar. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.083525,
+    4.667933
+   ],
+   "caja": [
+    -74.101551,
+    4.649967,
+    -74.065499,
+    4.685899
+   ]
+  },
+  {
+   "id": "rompecabezas-2",
+   "numero": 2,
+   "columna": 1,
+   "fila": 2,
+   "lugar": "Chapinero y la Calle 72",
+   "nombre": "Pieza 2: Chapinero y la Calle 72",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 2",
+   "bajada": "Pieza 2 de 6 del rompecabezas del centro de Bogotá: Chapinero y la Calle 72. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.047475,
+    4.667933
+   ],
+   "caja": [
+    -74.065501,
+    4.649967,
+    -74.029449,
+    4.685899
+   ]
+  },
+  {
+   "id": "rompecabezas-3",
+   "numero": 3,
+   "columna": 0,
+   "fila": 1,
+   "lugar": "Teusaquillo y la Nacional",
+   "nombre": "Pieza 3: Teusaquillo y la Nacional",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 3",
+   "bajada": "Pieza 3 de 6 del rompecabezas del centro de Bogotá: Teusaquillo y la Nacional. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.083525,
+    4.632
+   ],
+   "caja": [
+    -74.10155,
+    4.614034,
+    -74.0655,
+    4.649966
+   ]
+  },
+  {
+   "id": "rompecabezas-4",
+   "numero": 4,
+   "columna": 1,
+   "fila": 1,
+   "lugar": "La Javeriana y los cerros",
+   "nombre": "Pieza 4: La Javeriana y los cerros",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 4",
+   "bajada": "Pieza 4 de 6 del rompecabezas del centro de Bogotá: La Javeriana y los cerros. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.047475,
+    4.632
+   ],
+   "caja": [
+    -74.0655,
+    4.614034,
+    -74.02945,
+    4.649966
+   ]
+  },
+  {
+   "id": "rompecabezas-5",
+   "numero": 5,
+   "columna": 0,
+   "fila": 0,
+   "lugar": "La Candelaria y el Centro",
+   "nombre": "Pieza 5: La Candelaria y el Centro",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 5",
+   "bajada": "Pieza 5 de 6 del rompecabezas del centro de Bogotá: La Candelaria y el Centro. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.083525,
+    4.596067
+   ],
+   "caja": [
+    -74.101549,
+    4.578101,
+    -74.065501,
+    4.614033
+   ]
+  },
+  {
+   "id": "rompecabezas-6",
+   "numero": 6,
+   "columna": 1,
+   "fila": 0,
+   "lugar": "Monserrate y los cerros",
+   "nombre": "Pieza 6: Monserrate y los cerros",
+   "titulo": "Rompecabezas del centro de Bogotá, pieza 6",
+   "bajada": "Pieza 6 de 6 del rompecabezas del centro de Bogotá: Monserrate y los cerros. Mide 40 por 40 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una.",
+   "base_cm": [
+    40,
+    40
+   ],
+   "centro": [
+    -74.047475,
+    4.596067
+   ],
+   "caja": [
+    -74.065499,
+    4.578101,
+    -74.029451,
+    4.614033
+   ]
+  }
+ ]
+};

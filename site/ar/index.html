@@ -22,6 +22,38 @@
   <p id="como" class="como">Elige una maqueta. Con el teléfono la pones sobre tu mesa y en el computador la ves aquí.</p>
   <p id="venias" class="venias" hidden></p>
 
+  <!-- Los dos modos (panel/ar/ROMPECABEZAS.md): solo es lo de siempre, con su lista justo debajo; en grupo abre el rompecabezas. -->
+  <section id="modos" class="modos" aria-label="Dos maneras de usarla" hidden>
+    <div class="modo">
+      <h2>Solo</h2>
+      <p>Para ti, con tu celular. Eliges una maqueta y la pones en la mesa con un toque.</p>
+    </div>
+    <div class="modo">
+      <h2>En grupo</h2>
+      <p>Para 2 a 6 personas, cada una con su celular. Cada quien pone una pieza y entre todos arman el centro de Bogotá.</p>
+      <a id="a-grupo" class="boton" href="?modo=rompecabezas">Armar el rompecabezas</a>
+    </div>
+  </section>
+
+  <section id="rc-elegir" class="rc" hidden>
+    <ol class="rc-pasos">
+      <li>Necesitan una mesa de 100 por 150 cm o más, o dos mesas juntas.</li>
+      <li>Elijan juntos una esquina. Mírenla desde afuera: el borde largo tiene que quedar a su izquierda. Todos marcan esa esquina y ese borde.</li>
+      <li>Cada quien toca su pieza en el dibujo o en la lista.</li>
+    </ol>
+    <div id="rc-dibujo" class="rc-dibujo"></div>
+    <h2 id="t-piezas">Las piezas</h2>
+    <p id="rc-qr-nota" class="nota" hidden>Cada persona escanea el código de su pieza con el celular.</p>
+    <ul id="rc-lista" class="rc-lista" aria-labelledby="t-piezas"></ul>
+    <p class="nota">En iPhone la pieza se pone a ojo, mirando el dibujo. En Android el celular la pone en su lugar con dos toques.</p>
+  </section>
+
+  <section id="rc-donde" class="rc" hidden>
+    <p id="rc-donde-txt" class="rc-donde-txt"></p>
+    <p class="nota">Recuerda: la esquina que eligieron, mirada desde afuera, con el borde largo a la izquierda.</p>
+    <div id="rc-dibujo-tuya" class="rc-dibujo"></div>
+  </section>
+
   <div id="en-app" class="aviso-app" hidden>
     <p>Desde aquí no se puede abrir la cámara. Abre esta página en Chrome o en Safari.</p>
     <button type="button" id="copiar">Copiar el enlace</button>
@@ -47,7 +79,7 @@
   </section>
 
   <section id="iphone" hidden>
-    <p>En el iPhone la sombra no cambia una vez abierta. Elige el momento y luego ábrela.</p>
+    <p id="iphone-txt">En el iPhone la sombra no cambia una vez abierta. Elige el momento y luego ábrela.</p>
     <fieldset class="momentos">
       <legend>Momento</legend>
       <div id="lista-momentos"></div>
@@ -108,6 +140,7 @@
     <div class="botones">
       <button type="button" id="b-ahora">Ahora</button>
       <button type="button" id="b-correr" aria-pressed="false">Correr el día</button>
+      <button type="button" id="b-marcar" hidden>Marcar otra vez</button>
       <button type="button" id="b-salir">Salir</button>
     </div>
   </div>

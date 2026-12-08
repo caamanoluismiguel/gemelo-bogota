@@ -306,5 +306,27 @@
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
       "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): prueba 6 a 1:15000 con 97,51 % entre 90 y 120 % (pasa) y 99,48 % entre 75 y 135 % (4430 de 4453; faltan 2 manzanas para el 99,5 %). Todo lo demás pasa. Las 23 de afuera son manzanas chicas de ladera: la pieza nueva no llega al mínimo de 0,5 mm² tras la rendija, o con el mínimo pasa del 135 %."
     }
-  ]
+  ],
+  "rompecabezas": {
+    "_nota": "Rompecabezas de la ciudad (panel/ar/ROMPECABEZAS.md, decisión del crítico, 8 dic 2026). Seis piezas de 4 × 4 km a 1:10000 (40 × 40 cm en la mesa), 2 columnas (0 oeste, 1 este) por 3 filas (0 sur, 2 norte), con la receta M de las localidades y las mismas pruebas sin bajar umbrales. Los centros salen de una sola proyección con origen en centro (kx en su latitud): las piezas de una misma fila casan exacto y entre filas el borde se corre menos de 0,03 mm. Tres reglas solo para las piezas: el límite de adentro es el rectángulo de la pieza (sin velo ni torres de afuera), una construcción que cruza el borde entra a las dos piezas con su parte (cortar_borde en generalizar.sql) y una sola cota base para las seis (la más baja del terreno de las seis menos el zócalo). Un solo momento para todos (un USDZ por pieza). Los modelos no van a git; para probar en local van en site/ar/modelos/ (modelos_base); dónde se publican lo decide LM.",
+    "id": "centro-ampliado",
+    "nombre": "Centro ampliado",
+    "titulo": "Rompecabezas del centro de Bogotá",
+    "centro": [-74.0655,4.632],
+    "pieza_m": 4000,
+    "columnas": 2,
+    "filas": 3,
+    "margen_mesa_cm": 5,
+    "momento": "1221-0700",
+    "modelos_base": "modelos/",
+    "receta": {"nivel":"M","escala":10000,"base_cm":[40,40],"tamano_m":[4000,4000],"zocalo_cm":2,"zoom_orto":17,"terreno_paso_m":20,"terreno_error_mm":0.3,"oscuridad_sombra":0.5,"hitos":[],"calidad_jpeg":74,"calidad_webp":78,"barra_m":500},
+    "piezas": [
+      {"id":"rompecabezas-1","numero":1,"columna":0,"fila":2,"lugar":"Barrios Unidos y el Simón Bolívar","centro":[-74.083525,4.667933]},
+      {"id":"rompecabezas-2","numero":2,"columna":1,"fila":2,"lugar":"Chapinero y la Calle 72","centro":[-74.047475,4.667933]},
+      {"id":"rompecabezas-3","numero":3,"columna":0,"fila":1,"lugar":"Teusaquillo y la Nacional","centro":[-74.083525,4.632]},
+      {"id":"rompecabezas-4","numero":4,"columna":1,"fila":1,"lugar":"La Javeriana y los cerros","centro":[-74.047475,4.632]},
+      {"id":"rompecabezas-5","numero":5,"columna":0,"fila":0,"lugar":"La Candelaria y el Centro","centro":[-74.083525,4.596067]},
+      {"id":"rompecabezas-6","numero":6,"columna":1,"fila":0,"lugar":"Monserrate y los cerros","centro":[-74.047475,4.596067]}
+    ]
+  }
 }
