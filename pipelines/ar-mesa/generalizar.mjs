@@ -15,6 +15,8 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { regularizar, biselar, leerCsv, wktAnillos, area } from './regularizar.mjs';
+import { medianeras } from './geometria.mjs';
+const { ShapeUtils, Vector2 } = await import('three');
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, '..', '..');
@@ -39,7 +41,7 @@ export function shaArchivo(p) {
 const duck = (sql, db, { soloLectura = false } = {}) => execFileSync('duckdb', ['-no-agent', ...(soloLectura ? ['-readonly'] : []), db, '-json'], { input: sql, encoding: 'utf8', maxBuffer: 1 << 28 });
 const lit = (v) => typeof v === 'string' ? `'${v.replace(/'/g, "''")}'` : typeof v === 'boolean' ? String(v) : Number.isInteger(v) ? `${v}` : `${v}::DOUBLE`;
 export function versionDuckdb() {
-  const v = execFileSync('duckdb', ['-no-agent', '-c', "LOAD spatial; SELECT version() AS v, (SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'spatial') AS s;", '-json'], { encoding: 'utf8' });
+  const v = execFileSync('duckdb', ['-no-agent', '-json', '-c', "LOAD spatial; SELECT version() AS v, (SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'spatial') AS s;"], { encoding: 'utf8' });
   const [r] = JSON.parse(v); return { duckdb: r.v, spatial: r.s };
 }
 
@@ -107,21 +109,68 @@ export function parametros(loc, peldano = {}) {
 // Triángulos que dibujará generar.mjs, con sus mismas reglas (panel/ar/medidas/replan/tri.py): dos por borde
 // salvo la medianera que no asoma (borde inverso en otra pieza con techo igual o más alto, 0,3 m de holgura) y
 // un techo de n − 2 más 2 por hueco. Lo que no es edificio (terreno, zócalo, hitos) lo suma generar.mjs.
-export function estimarTriangulos(piezas, ladoMax, rejilla = 0.05) {
-  const q3 = 3 * ladoMax / 65535, key = (p) => `${Math.round(p[0] / rejilla)},${Math.round(p[1] / rejilla)}`;
-  const bordes = new Map(), alt = piezas.map((p) => Math.max(1, +p.pisos) * 3);
-  piezas.forEach((p, k) => { for (const r of p.anillos) for (let i = 0; i < r.length; i++) { const kk = key(r[i]) + '|' + key(r[(i + 1) % r.length]); if (!bordes.has(kk)) bordes.set(kk, []); bordes.get(kk).push(k); } });
+// Terreno de la zona si generar.mjs ya lo preparó (trabajo/<id>/terreno.bin): la misma bilineal.
+export function terrenoDe(loc, carpeta) {
+  const fb = path.join(carpeta, 'terreno.bin');
+  if (!fs.existsSync(fb) || !loc.terreno_paso_m) return null;
+  const [W, H] = loc.tamano_m, paso = loc.terreno_paso_m, nx = Math.round(W / paso) + 1, ny = Math.round(H / paso) + 1;
+  const b = fs.readFileSync(fb), h = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  if (h.length !== nx * ny) return null;
+  return (x, n) => {
+    const cf = Math.min(Math.max(((x + W / 2) / W) * (nx - 1), 0), nx - 1), ff = Math.min(Math.max(((H / 2 - n) / H) * (ny - 1), 0), ny - 1);
+    const c0 = Math.min(Math.floor(cf), nx - 2), f0 = Math.min(Math.floor(ff), ny - 2), dc = cf - c0, df = ff - f0, g = (i, j) => h[j * nx + i];
+    return (g(c0, f0) * (1 - dc) + g(c0 + 1, f0) * dc) * (1 - df) + (g(c0, f0 + 1) * (1 - dc) + g(c0 + 1, f0 + 1) * dc) * df;
+  };
+}
+// Techo como alturas() de generar.mjs: pisos × 3 m sobre el suelo del centro, y nunca a menos de un piso
+// sobre el punto más alto del suelo (vértices y un punto cada 10 m de borde).
+function techoSobre(anillos, pisos, altura) {
+  if (!altura) return pisos * 3;
+  let sMax = -Infinity, sx = 0, sn = 0;
+  for (const r of anillos) for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10));
+    for (let q = 0; q < k; q++) sMax = Math.max(sMax, altura(a[0] + (b[0] - a[0]) * q / k, a[1] + (b[1] - a[1]) * q / k));
+  }
+  for (const [x, n] of anillos[0]) { sx += x; sn += n; }
+  const sc = altura(sx / anillos[0].length, sn / anillos[0].length);
+  return Math.max(sc + pisos * 3, Math.max(sMax, sc) + 3);
+}
+export function estimarTriangulos(piezas, ladoMax, altura = null) {
+  // Las mismas reglas que generar.mjs: medianeras de geometria.mjs (borde igual o tapado por un borde vecino
+  // colineal), muro solo si asoma 30 cm o más sobre el techo vecino, nada que la cuantización de 16 bits deje
+  // sin área, y techo con earcut sin los triángulos casi alineados. Con el terreno de generar.mjs, si ya está,
+  // el techo sigue la ladera; si no, suelo plano.
+  const q3 = 3 * ladoMax / 65535;
+  // (exterior antihorario y huecos horarios, como leerPiezas de generar.mjs: la medianera casa bordes opuestos)
+  const orientar = (rs) => rs.map((r, i) => ((i === 0) !== (area(r) > 0) ? r.slice().reverse() : r));
+  const ps = piezas.map((p) => { const anillos = orientar(p.anillos); return { anillos, techoM: techoSobre(anillos, Math.max(1, +p.pisos), altura) }; });
+  medianeras(ps);
   let muros = 0, techos = 0, vertices = 0;
-  piezas.forEach((p, k) => p.anillos.forEach((r, ri) => {
-    const n = r.length; vertices += n; techos += ri === 0 ? n - 2 : n;
-    for (let i = 0; i < n; i++) {
-      const a = r[i], b = r[(i + 1) % n];
-      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < q3) continue;
-      const vec = (bordes.get(key(b) + '|' + key(a)) || []).filter((j) => j !== k);
-      if (vec.length && alt[k] <= Math.max(...vec.map((j) => alt[j])) + 0.3) continue;
-      muros += 2;
+  for (const p of ps) {
+    let m = 0;
+    p.anillos.forEach((r, ri) => {
+      vertices += r.length;
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i], b = r[(i + 1) % r.length];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < q3) continue;
+        const v = p.vecino[ri][i];
+        if (v != null && (p.techoM <= v + 0.3 || p.techoM - v < q3)) continue;
+        m += 2;
+      }
+    });
+    const todos = [].concat(...p.anillos);
+    const tris = ShapeUtils.triangulateShape(p.anillos[0].map(([x, n]) => new Vector2(x, n)), p.anillos.slice(1).map((r) => r.map(([x, n]) => new Vector2(x, n))));
+    let t = 0;
+    for (const [i, j, k] of tris) {
+      const A = todos[i], B = todos[j], C = todos[k];
+      const cr = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+      if (Math.abs(cr) < 0.02) continue;
+      const lmax = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(C[0] - A[0], C[1] - A[1]), Math.hypot(C[0] - B[0], C[1] - B[1]));
+      if (Math.abs(cr) / lmax < q3) continue;
+      t++;
     }
-  }));
+    if (t > 0) { muros += m; techos += t; }   // generar.mjs no dibuja la pieza sin techo
+  }
   return { piezas: piezas.length, vertices, muros, techos, triangulos: muros + techos };
 }
 
@@ -226,7 +275,8 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   const leerJ = (f) => JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8').trim().split('\n')[0]);
   const e1 = leerJ('etapa1.json'), e2 = leerJ('etapa2.json'), e3 = leerJ('etapa3.json');
   const piezas = leerCsv(path.join(carpeta, 'piezas.csv')).map((f) => ({ pisos: +f.pisos, anillos: wktAnillos(f.wkt) }));
-  const tri = estimarTriangulos(piezas, Math.max(W, H));
+  const alturaTer = terrenoDe(loc, carpeta);
+  const tri = { ...estimarTriangulos(piezas, Math.max(W, H), alturaTer), terreno: alturaTer ? 'el de generar.mjs (trabajo/<id>/terreno.bin)' : 'plano (generar.mjs aún no preparó el terreno)' };
   const res = { ...e1, regularizacion: reg, ...e2, bisel, ...e3, piezas: e3.piezas, vertices: e3.vertices,
     triangulos_estimados: { ...tri, nota: 'Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte.' } };
   const mf = manzanasFuera(carpeta, P.minimo);

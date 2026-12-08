@@ -147,7 +147,7 @@
     {
       "id": "usaquen", "codigo": "01", "numero": 1, "nombre": "Usaquén",
       "titulo": "Usaquén en tu mesa",
-      "bajada": "Usaquén en tu mesa. Mide 38 por 61 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres.",
+      "bajada": "Usaquén en tu mesa. Mide 38 por 61 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
       "nivel": "M", "escala": 20000, "base_cm": [38, 61], "tamano_m": [7600, 12200], "centro": [-74.024948, 4.725983],
       "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000

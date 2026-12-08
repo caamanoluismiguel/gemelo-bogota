@@ -42,7 +42,10 @@ CREATE OR REPLACE TEMP TABLE bruto AS
   WHERE k.x1 >= getvariable('lon_w') AND k.x0 <= getvariable('lon_e') AND k.y1 >= getvariable('lat_s') AND k.y0 <= getvariable('lat_n');
 CREATE OR REPLACE TEMP TABLE ent AS
   WITH d AS (
-    SELECT b.fid, b.manzana, b.pisos, ST_Contains(l.g, b.p) AS dentro, ST_Intersection(rp(b.g), caja.g) AS g
+    -- (lo que se mete en el contorno de un hito se recorta: el modelo del hito ocupa ese lugar)
+    SELECT b.fid, b.manzana, b.pisos, ST_Contains(l.g, b.p) AS dentro,
+           CASE WHEN ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.g) THEN ST_Intersection(rp(b.g), caja.g)
+                ELSE ST_Difference(ST_Intersection(rp(b.g), caja.g), h.g) END AS g
     FROM bruto b, caja, loc l, hito h
     WHERE ST_Contains(caja.g, b.p) AND (ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.p))
   )

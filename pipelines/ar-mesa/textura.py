@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 Image.MAX_IMAGE_PIXELS = None
 RAD = math.pi / 180
@@ -164,16 +164,18 @@ def mascara_localidad(im, m):
     """Localidades (SINTESIS-LOCALIDADES.md §1.1): fuera de la localidad, velo de papel; fuera del Distrito,
     papel liso sin foto; el límite de la SDP como una línea oscura de limite_px. Polígonos ya en píxeles."""
     ancho, alto = im.size
-    loc = Image.new("L", (ancho, alto), 0)
-    dist = Image.new("L", (ancho, alto), 0)
-    dl, dd = ImageDraw.Draw(loc), ImageDraw.Draw(dist)
-    # par-impar por anillo: el exterior suma y los huecos restan
-    for poli in m["localidad"]:
-        for k, anillo in enumerate(poli):
-            dl.polygon([tuple(p) for p in anillo], fill=255 if k == 0 else 0)
-    for poli in m["distrito"]:
-        for k, anillo in enumerate(poli):
-            dd.polygon([tuple(p) for p in anillo], fill=255 if k == 0 else 0)
+    def capa(polis):
+        # cada polígono en su propia capa (el exterior suma y sus huecos restan) y luego la unión:
+        # así el hueco de Santa Fe, que es La Candelaria, no borra a La Candelaria del Distrito
+        total = Image.new("L", (ancho, alto), 0)
+        for poli in polis:
+            una = Image.new("L", (ancho, alto), 0)
+            d1 = ImageDraw.Draw(una)
+            for k, anillo in enumerate(poli):
+                d1.polygon([tuple(p) for p in anillo], fill=255 if k == 0 else 0)
+            total = ImageChops.lighter(total, una)
+        return total
+    loc, dist = capa(m["localidad"]), capa(m["distrito"])
     a = np.asarray(im).astype(np.float32)
     L = np.asarray(loc).astype(np.float32)[:, :, None] / 255
     D = np.asarray(dist).astype(np.float32)[:, :, None] / 255

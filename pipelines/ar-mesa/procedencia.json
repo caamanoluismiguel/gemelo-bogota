@@ -1,13 +1,20 @@
 {
  "_nota": "Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.",
- "generado": "2026-12-07T15:12:05.240Z",
+ "generado": "2026-12-08T02:08:13.243Z",
  "script": {
   "archivos": {
-   "generar.mjs": "6c4a1958a1ccf6d1dae75345ca49f385b12df5770316f7c4f31d37b8b0c42dd7",
+   "generar.mjs": "6df46af78cacefa288af714631493a5057cce8f64044b95ab4aa38f58d0c932d",
+   "generalizar.mjs": "37e39a90c46fc81be04108e52de7de6c7ca83156945507e42bd0770f53dc1bea",
+   "generalizar.sql": "a855d2167772b9658dd505ff491847b3bcc44847cad5f9871d71c5c905805716",
+   "regularizar.mjs": "90b55d65cc62a58721a720979a80d972663ab2c3f35795d18ec28ac7a4bf1c69",
+   "generalizar-separar.sql": "b4f6a2b4a41f40d9914b6d64545ac3e62cb6169e7011cddc4ff1320471642900",
+   "generalizar-cerrar.sql": "18e2d0b099e2d7b6187ec3e07d5929e84119d3ace4079e5cd5e6d72c5c3ee498",
+   "cajas.sql": "851a366a3fe3db7e5c044f8a3c94029e12041e3be3aeb54c4ce13ef8596354e7",
    "sombras.mjs": "be25a13dc69c8b9e1e052dfd9cebdf6eec66060fdce23c8bdafca8ad63a5b12a",
-   "textura.py": "c367ebc044ba7ed14352fc8ff4c8b2bbcf04827b05a62a88aba99bb461ea0d4d",
-   "empacar.sh": "7054159ef3a31765ae73b19b9cca2fc25d07bbb0884b628fdfff067cdc20cf5c",
-   "zonas.json": "e6c603ff588d1846eaaddddd34bf1af871ab6709475613f085c1848b8199c149",
+   "textura.py": "021b0002203a2d0bd327dc16b88c2ea05fe83d1e551cb35f3430202293d4ec94",
+   "empacar.sh": "f63e5107198e07dced7ad31191cd03231b75c5799f368a7d5e097c8c856dcbc0",
+   "zonas.json": "c2204964e8c4eff4acabbdb99361e178125b5446189ab7b25a65ccc0af1a41a9",
+   "nombres.json": "6269686fb12f44fb69b6bca1774cefa9cf822fa1e1dff25f19c2a8966643430b",
    "package.json": "088e23a7bf8bd5706cc9989f3d856546004b8e08305a3cbf130c4db77e6392c5"
   },
   "node": "v22.16.0",
@@ -492,8 +499,8 @@
    "cumple_topes": true
   },
   {
-   "zona": "chapinero",
-   "nombre": "Chapinero por la Calle 72",
+   "zona": "calle72",
+   "nombre": "Calle 72, de cerca",
    "escala": 2000,
    "zoom_catastro": 16,
    "caja_lonlat": [
@@ -585,7 +592,8 @@
        "noHorizontales": 0
       }
      }
-    }
+    },
+    "peticiones_teselas_construcciones": 10
    },
    "hitos": [],
    "orto": {
@@ -611,39 +619,40 @@
     "catastro-uaecd (color: ortoimagen-ideca-2025)": 16547
    },
    "glb": {
-    "archivo": "chapinero.glb",
-    "bytes": 2071492,
-    "sha256": "ffc498da549dd751378df0afb6696a138b0ffc6abee17c643a141db957e4ee23",
+    "archivo": "calle72.glb",
+    "bytes": 2070292,
+    "sha256": "6e3705801af60b658c6d7c9548a47fdedda61f298bae8b818a6b5358d81f6592",
     "textura": {
-     "bytes": 1138505,
+     "bytes": 1137318,
      "px": [
       1936,
       2041
      ],
      "rotulo_dibujado": [
-      "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+      "Calle 72, de cerca · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
       "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
      ],
      "letra_px": 27
-    }
+    },
+    "textura_respaldo_3072": false
    },
    "usdz": [
     {
      "momento": "1221-0700",
-     "archivo": "chapinero-1221-0700.usdz",
-     "bytes": 3275031,
-     "sha256": "69ea766664ba7e33925008f15add02a62432212f83784678ec787b4771cbe8cb",
+     "archivo": "calle72-1221-0700.usdz",
+     "bytes": 3273508,
+     "sha256": "a84372eb168529234b2854e11c0d6f021574ddaa5f8b634cc81bb88888950153",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 3214,
      "textura": {
-      "bytes": 783603,
+      "bytes": 782074,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -659,24 +668,24 @@
       -3.8732897410431435,
       1.8374313703705298
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 dic, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     },
     {
      "momento": "1221-1200",
-     "archivo": "chapinero-1221-1200.usdz",
-     "bytes": 3472954,
-     "sha256": "c0af026b4877c364bcdd3cbd116cacadcd6a49e386ab6ecf0390e383596b32b2",
+     "archivo": "calle72-1221-1200.usdz",
+     "bytes": 3471670,
+     "sha256": "8596272b1aa49f595ba0cdf015037c3e24cca529cea8edb56a09fd8c082cf05a",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 978,
      "textura": {
-      "bytes": 980038,
+      "bytes": 978748,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -692,24 +701,24 @@
       0.025409505614197844,
       0.5337522717142139
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 dic, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     },
     {
      "momento": "1221-1630",
-     "archivo": "chapinero-1221-1630.usdz",
-     "bytes": 3337266,
-     "sha256": "c4443b73424464209c6ca2fc0ec0335d9952f91f5dc1771de8ca150dab60a815",
+     "archivo": "calle72-1221-1630.usdz",
+     "bytes": 3335668,
+     "sha256": "b59cdc20f3d5216ba5a04166befcbeaa0af8830b8ccbf5042df42c30e7835e89",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 1983,
      "textura": {
-      "bytes": 844112,
+      "bytes": 842636,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -725,24 +734,24 @@
       2.8722630091162786,
       1.4205123505815493
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 dic, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     },
     {
      "momento": "0621-0700",
-     "archivo": "chapinero-0621-0700.usdz",
-     "bytes": 3320174,
-     "sha256": "c7b93c632fc8cd61604aae3b242b4bc18ad72eb5a0caa5b34b3c4ccf40f438e8",
+     "archivo": "calle72-0621-0700.usdz",
+     "bytes": 3318917,
+     "sha256": "06303b4660170a2b527607f4eea39b7103c3cb18c994bc1ff83966715ca8662c",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 2196,
      "textura": {
-      "bytes": 827029,
+      "bytes": 825894,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -758,24 +767,24 @@
       -3.1894650516439786,
       -1.3583939119102566
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 jun, 7:00 a. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     },
     {
      "momento": "0621-1200",
-     "archivo": "chapinero-0621-1200.usdz",
-     "bytes": 3484661,
-     "sha256": "120977d542dd8abd6aa5f5db15eca51b250ab0b15a1b1d8e705b8c99570d6341",
+     "archivo": "calle72-0621-1200.usdz",
+     "bytes": 3483582,
+     "sha256": "35a8b95c63088b2d41e3e227dd578c11066ceb05634afab8b5b7ae39c13db0e7",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 756,
      "textura": {
-      "bytes": 991656,
+      "bytes": 990571,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -791,24 +800,24 @@
       0.008076652997559941,
       -0.34005563431397223
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 jun, 12:00 m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     },
     {
      "momento": "0621-1630",
-     "archivo": "chapinero-0621-1630.usdz",
-     "bytes": 3392619,
-     "sha256": "f35be878e53232c13cdf5bbe588f2fe83aaaaa770a28ff69580fa9d247f84c97",
+     "archivo": "calle72-0621-1630.usdz",
+     "bytes": 3391431,
+     "sha256": "f688f074705f96c38daa8133ef2b6376738ddd7f09120df21ae931ba60473ba4",
      "triangulos": 56539,
      "usdchecker": "usdchecker --arkit --strict: aprobado",
      "techos_a_la_sombra": 1746,
      "textura": {
-      "bytes": 899495,
+      "bytes": 898301,
       "px": [
        1936,
        2041
       ],
       "rotulo_dibujado": [
-       "Chapinero por la Calle 72 · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
+       "Calle 72, de cerca · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente",
        "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
       ],
       "letra_px": 27,
@@ -824,22 +833,22 @@
       2.262769082243577,
       -0.9804276734494607
      ],
-     "rotulo": "Chapinero por la Calle 72 · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
+     "rotulo": "Calle 72, de cerca · 21 jun, 4:30 p. m. · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0"
     }
    ],
-   "rotulo_vivo": "Chapinero por la Calle 72 · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
+   "rotulo_vivo": "Calle 72, de cerca · sol en vivo · escala 1:2000 · N ↑ · Alturas a 3 m por piso · Bogotwin, gemelo abierto e independiente · Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0",
    "tiempos_ms": {
-    "terreno": 530,
-    "construcciones": 177,
-    "malla_terreno": 7,
-    "orto": 1293,
-    "sombras": 155,
-    "atlas": 847,
-    "glb": 44,
-    "usdz": 1222,
-    "total": 4319
+    "terreno": 512,
+    "malla_terreno": 12,
+    "construcciones": 199,
+    "orto": 1187,
+    "sombras": 158,
+    "atlas": 867,
+    "glb": 73,
+    "usdz": 1228,
+    "total": 4299
    },
-   "memoria_mb": 708,
+   "memoria_mb": 377,
    "cumple_topes": true
   },
   {
@@ -1220,6 +1229,4011 @@
     "total": 14886
    },
    "memoria_mb": 708,
+   "cumple_topes": true
+  },
+  {
+   "zona": "la-candelaria",
+   "nombre": "La Candelaria",
+   "escala": 5000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.08542765425526,
+    4.584677058948507,
+    -74.05028034574474,
+    4.607134941051494
+   ],
+   "tamano_m": [
+    3900,
+    2500
+   ],
+   "base_m": [
+    0.78,
+    0.5
+   ],
+   "alto_m": 0.17390775680541992,
+   "hbase": 2475.49560546875,
+   "terreno": {
+    "fuente": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/crudos/terreno/mdt2025/mdt_c702_f576-1583.tif",
+     "sha256": "6374f63b6862960dd7a2c90b6786d1e7d091360f40ee7aecbc096985670a3675",
+     "bytes": 15538079,
+     "nota": "MDT 2025 SDP y UAECD, exporte local a 1/3 de segundo de arco (unos 10 m)"
+    },
+    "paso_fuente_m": 10,
+    "nx": 391,
+    "ny": 251,
+    "min": 2575.49560546875,
+    "max": 3345.90478515625,
+    "triangulos": 12084,
+    "error_simplificacion_mm": 0.399
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 6435,
+    "objetos_mvt_js": 6435,
+    "piezas": 6435,
+    "cajas_de_hitos_quitadas": 14,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 8893,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 20442
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 2735,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 67,
+    "alto_max_m": 201,
+    "techo_por_ladera_mas_de_1m": 660,
+    "revision": {
+     "huellas": 6435,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 2,
+     "huellas_con_esquina_menor_30": 19,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 79404,
+       "area0": 0,
+       "astillas": 108,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 40452,
+       "area0": 0,
+       "astillas": 128,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 278,
+    "afuera_pisos_min": 10,
+    "triangulos_construcciones": 119856,
+    "triangulos_estimados": 119856
+   },
+   "hitos": [
+    {
+     "id": "catedral-primada",
+     "nombre": "Catedral Primada de Colombia",
+     "alto": 52,
+     "x": -796.1269635092568,
+     "n": 209.79271234894313,
+     "suelo": 2607.6648577770193,
+     "origenY": 0.026433850461653856,
+     "archivo": "site/hitos/catedral-primada.glb",
+     "sha256": "7c7518bed8847929dfac01dd81e4bd4eba1559c88f19c18b29648583d283e83e",
+     "triangulos": 326,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 1
+    },
+    {
+     "id": "capitolio",
+     "nombre": "Capitolio Nacional",
+     "alto": 21,
+     "x": -963.3238343093633,
+     "n": 143.59101117421383,
+     "suelo": 2602.0749536531425,
+     "origenY": 0.025315869636878506,
+     "archivo": "site/hitos/capitolio.glb",
+     "sha256": "354fc119c45ddceeb2dd94d1f2b02799f16e3db95aaa5bb4bf0be4c201175fbf",
+     "triangulos": 1259,
+     "licencia": "CC BY 4.0",
+     "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+     "ids_quitados": 2
+    }
+   ],
+   "orto": {
+    "zoom": 18,
+    "teselas": {
+     "cerros": 21,
+     "urbana": 284
+    },
+    "px_nativo": [
+     6552,
+     4200
+    ],
+    "px": [
+     4096,
+     2626
+    ],
+    "sin_foto": 0,
+    "velo": 0.55,
+    "limite_px": 3,
+    "dentro_de_la_localidad": 0.2129,
+    "fuera_del_distrito": 0
+   },
+   "triangulos": 136867,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025": 15426,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 79404,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 40452,
+    "hitos-bogotwin (huella catastro-uaecd)": 1585
+   },
+   "glb": {
+    "archivo": "la-candelaria.glb",
+    "bytes": 4343196,
+    "sha256": "45fd6914b295223da2e20a1d044f2a27df92239cfc4c970ebc78893db79c6875",
+    "textura": {
+     "bytes": 1521986,
+     "px": [
+      4096,
+      2748
+     ],
+     "rotulo_dibujado": [
+      "La Candelaria · localidad 17 · sol en vivo · escala 1:5000 · N ↑ · Cada construcción, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 30
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 17,
+    "codigo": "17",
+    "nombre": "La Candelaria",
+    "nivel": "E"
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 1,
+      "piezas": 6435,
+      "triangulos": 136867,
+      "triangulos_construcciones": 119856,
+      "triangulos_estimados": 119856,
+      "diferencia_estimador": 0,
+      "ms": 109424
+     }
+    ],
+    "elegido": {},
+    "parametros_m": {
+     "nivel": "E",
+     "escala": 5000,
+     "puentes": 1,
+     "umbral_pisos": 1,
+     "umbral_area": 0,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 0.7499999999999999,
+     "r": 1,
+     "sep": 1.4999999999999998,
+     "patio": 50,
+     "tope_patio": 1.15,
+     "tol": 1.4999999999999998,
+     "minimo": 12.5,
+     "minimo_huella": 25,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 1,
+     "serrucho": 1.4999999999999998,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 0.7499999999999999,
+      "angtol": 0.2617993877991494,
+      "lmin": 2,
+      "tol_orto": 1.4999999999999998
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 36059,
+     "quitadas_por_hito": 14,
+     "huellas_en_la_caja": 26306,
+     "huellas_en_la_localidad": 7134,
+     "sueltas": 7134,
+     "torres_afuera": 305,
+     "huellas_en_bloques": 0,
+     "sueltas_juntadas": 7440,
+     "bloques_cerrados": 0,
+     "patios_rellenos": 0,
+     "patios_que_quedan": 0,
+     "fid_mas_alta": 5731,
+     "regularizacion": {
+      "rectangulo": 3638,
+      "ortogonal": 2824,
+      "simplificada": 978
+     },
+     "entrada": 6702,
+     "engrosadas_paso9": 1000,
+     "rendijas": 4994,
+     "piezas_en_compuestas": 0,
+     "manzanas_compuestas": 0,
+     "mayor_compuesta": null,
+     "partes_que_quito_la_apertura": 0,
+     "partes_repuestas": 0,
+     "area_repuesta_m2": 0,
+     "quitadas_por_par_final": 83,
+     "piezas": 6435,
+     "bisel": {
+      "esquinas_cortadas": 416,
+      "cunas_rellenas": 21,
+      "piezas": 394
+     },
+     "serruchos_probados": 0,
+     "serruchos_aceptados": 0,
+     "piezas_con_cierre_final": 54,
+     "retrocesos_finales": 17,
+     "abiertas_al_final": 247,
+     "quitadas_por_guarda_final": 8,
+     "area_cierre_final_m2": 92.46850950000008,
+     "bajo_el_minimo_aprox": 258,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 6,
+     "quitadas_por_par_ultimo": 247,
+     "repasos_3b": 1,
+     "contenidas_al_final": 0,
+     "resueltas_por_monta": 2327,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 32,
+     "quitadas_sin_estabilizar": 1,
+     "piezas_bloque": 0,
+     "piezas_sueltas": 6157,
+     "piezas_afuera": 278,
+     "piezas_engrosadas": 203,
+     "vertices": 64882,
+     "huellas_quitadas": 182,
+     "area_quitada_m2": 6564.867803321097,
+     "area_huellas_m2": 937394.8875409234,
+     "triangulos_estimados": {
+      "piezas": 6435,
+      "vertices": 64882,
+      "muros": 79404,
+      "techos": 40452,
+      "triangulos": 119856,
+      "terreno": "el de generar.mjs (trabajo/<id>/terreno.bin)",
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 186,
+      "en_90_120": 182,
+      "fraccion": 0.978494623655914,
+      "bajo_90": 4,
+      "sobre_120": 0
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "003204011",
+      "huellas_m2": 1834,
+      "piezas_m2": 1540,
+      "razon": 0.84,
+      "causa": "separacion: se quitaron 218 m² de huellas"
+     },
+     {
+      "grupo": "003204020",
+      "huellas_m2": 2720,
+      "piezas_m2": 2394,
+      "razon": 0.88,
+      "causa": "separacion: se quitaron 62 m² de huellas"
+     },
+     {
+      "grupo": "003215018",
+      "huellas_m2": 1527,
+      "piezas_m2": 1352,
+      "razon": 0.886,
+      "causa": "separacion: se quitaron 67 m² de huellas"
+     },
+     {
+      "grupo": "003204015",
+      "huellas_m2": 2592,
+      "piezas_m2": 2318,
+      "razon": 0.894,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 109424,
+    "triangulos_estimados": 119856,
+    "triangulos_construcciones": 119856
+   },
+   "techos": {
+    "piezas": 6157,
+    "con_color": 6124,
+    "fraccion": 0.995
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "la-candelaria-1221-0700.usdz",
+     "bytes": 6550132,
+     "sha256": "c8e2f69edb03f0504aaaed7b000349f177bf98ab0d1b2adcf493a3e90d9a6021",
+     "triangulos": 136867,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 6081,
+     "textura": {
+      "bytes": 428973,
+      "px": [
+       2048,
+       1374
+      ],
+      "rotulo_dibujado": [
+       "La Candelaria · localidad 17 · 21 dic, 7:00 a. m. · escala 1:5000 · N ↑ · Cada construcción, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 15,
+      "fraccion_sombra": 0.6637,
+      "fraccion_sombra_cerros": 0.6064
+     },
+     "sol": {
+      "altura": 13.143217887170163,
+      "alturaGeometrica": 13.093515906434902,
+      "azimut": 115.36456100307646
+     },
+     "vector_sombra": [
+      -3.869766508406294,
+      1.8345678700654575
+     ],
+     "rotulo": "La Candelaria · localidad 17 · 21 dic, 7:00 a. m. · escala 1:5000 · N ↑ · Cada construcción, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "la-candelaria-1221-1630.usdz",
+     "bytes": 6633253,
+     "sha256": "fddd7a3e11f193d9baf09048c3b3d547c700469bd646b30066c051588f0d2cf6",
+     "triangulos": 136867,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2257,
+     "textura": {
+      "bytes": 509514,
+      "px": [
+       2048,
+       1374
+      ],
+      "rotulo_dibujado": [
+       "La Candelaria · localidad 17 · 21 dic, 4:30 p. m. · escala 1:5000 · N ↑ · Cada construcción, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 15,
+      "fraccion_sombra": 0.2185,
+      "fraccion_sombra_cerros": 0.0044
+     },
+     "sol": {
+      "altura": 17.36889231679331,
+      "alturaGeometrica": 17.33148723084932,
+      "azimut": 243.69803361657284
+     },
+     "vector_sombra": [
+      2.8660953768432487,
+      1.416634956362172
+     ],
+     "rotulo": "La Candelaria · localidad 17 · 21 dic, 4:30 p. m. · escala 1:5000 · N ↑ · Cada construcción, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "la-candelaria-0621-0700.usdz",
+     "bytes": 6597471,
+     "sha256": "d19b542362d0be1a3d877bfff368e862862616c1163ea762b13e8d02b44a25f3",
+     "triangulos": 136867,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 2872,
+     "textura": {
+      "bytes": 473593,
+      "px": [
+       2048,
+       1374
+      ],
+      "rotulo_dibujado": [
+       "La Candelaria · localidad 17 · 21 jun, 7:00 a. m. · escala 1:5000 · N ↑ · Cada construcción, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 15,
+      "fraccion_sombra": 0.4356,
+      "fraccion_sombra_cerros": 0.2516
+     },
+     "sol": {
+      "altura": 16.056452607004974,
+      "alturaGeometrica": 16.015876875478853,
+      "azimut": 66.91601407114467
+     },
+     "vector_sombra": [
+      -3.196291917535483,
+      -1.3622782728363956
+     ],
+     "rotulo": "La Candelaria · localidad 17 · 21 jun, 7:00 a. m. · escala 1:5000 · N ↑ · Cada construcción, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "la-candelaria-0621-1630.usdz",
+     "bytes": 6642609,
+     "sha256": "29e588ad205807b14f078c2716b762b485b97794530ffe5a8b76fb4a89f66846",
+     "triangulos": 136867,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1874,
+     "textura": {
+      "bytes": 521244,
+      "px": [
+       2048,
+       1374
+      ],
+      "rotulo_dibujado": [
+       "La Candelaria · localidad 17 · 21 jun, 4:30 p. m. · escala 1:5000 · N ↑ · Cada construcción, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 15,
+      "fraccion_sombra": 0.1841,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.061816981472244,
+      "alturaGeometrica": 22.032829537021556,
+      "azimut": 293.4488590076505
+     },
+     "vector_sombra": [
+      2.26364870091788,
+      -0.9818609180635665
+     ],
+     "rotulo": "La Candelaria · localidad 17 · 21 jun, 4:30 p. m. · escala 1:5000 · N ↑ · Cada construcción, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "La Candelaria · localidad 17 · sol en vivo · escala 1:5000 · N ↑ · Cada construcción, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente",
+   "variantes": {
+    "archivo": "la-candelaria-variantes.usdz",
+    "bytes": 8114058,
+    "sha256": "bf99f197cadb42063b1dbdec0224f53fd50e4b9bba15b1f3e09a6ca25578265c",
+    "usdchecker": "usdchecker --arkit --strict: aprobado",
+    "momentos": [
+     "1221-0700",
+     "1221-1630",
+     "0621-0700",
+     "0621-1630"
+    ],
+    "destino": "kit de aparato (site/ar/prueba-aparato.html), no la página ni el release"
+   },
+   "tiempos_ms": {
+    "terreno": 598,
+    "malla_terreno": 79,
+    "orto": 8029,
+    "construcciones": 792,
+    "sombras": 250,
+    "atlas": 2359,
+    "glb": 181,
+    "usdz": 1561,
+    "total": 14392
+   },
+   "memoria_mb": 774,
+   "cumple_topes": true
+  },
+  {
+   "zona": "kennedy",
+   "nombre": "Kennedy",
+   "escala": 15000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.18638806323816,
+    4.592064440382429,
+    -74.12149793676184,
+    4.660785559617572
+   ],
+   "tamano_m": [
+    7200,
+    7650
+   ],
+   "base_m": [
+    0.48000000000000004,
+    0.51
+   ],
+   "alto_m": 0.02733863861063031,
+   "hbase": 2236.074462890625,
+   "terreno": {
+    "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/terreno/mosaico.npy",
+     "sha256": "1e3fc77e3b4a5b0c6bbf03e207a54b344069edafb82cae7816005397da4de401",
+     "bytes": 85536128,
+     "nota": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30"
+    },
+    "paso_fuente_m": 30,
+    "cabecera": "{'descr': '<f4', 'fortran_order': False, 'shape': (3600, 594",
+    "nx": 289,
+    "ny": 307,
+    "min": 2536.074462890625,
+    "max": 2613.311767578125,
+    "triangulos": 1614,
+    "error_simplificacion_mm": 0.298
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 7814,
+    "objetos_mvt_js": 7814,
+    "piezas": 7814,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 842,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 1246
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 1429,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 30,
+    "alto_max_m": 90,
+    "techo_por_ladera_mas_de_1m": 31,
+    "revision": {
+     "huellas": 7814,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 10,
+     "huellas_con_esquina_menor_30": 32,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 98308,
+       "area0": 0,
+       "astillas": 12,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 33956,
+       "area0": 0,
+       "astillas": 229,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 136,
+    "afuera_pisos_min": 10,
+    "triangulos_construcciones": 132264,
+    "triangulos_estimados": 135581
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 0,
+     "urbana": 640
+    },
+    "px_nativo": [
+     6049,
+     6427
+    ],
+    "px": [
+     3680,
+     3910
+    ],
+    "sin_foto": 0.02428,
+    "velo": 0.55,
+    "limite_px": 5,
+    "dentro_de_la_localidad": 0.692,
+    "fuera_del_distrito": 0.0353
+   },
+   "triangulos": 136832,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025 + copernicus-dem-glo30 (relieve fuera del Distrito)": 4568,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 98308,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 33956
+   },
+   "glb": {
+    "archivo": "kennedy.glb",
+    "bytes": 5015428,
+    "sha256": "9659956de9b8f90a8ddca2916ac4450f334ae3d661ca67d8cdf3e014988ec3c8",
+    "textura": {
+     "bytes": 2095934,
+     "px": [
+      2760,
+      3060
+     ],
+     "rotulo_dibujado": [
+      "Kennedy · localidad 8 · sol en vivo · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 33
+    },
+    "textura_respaldo_3072": true
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 8,
+    "codigo": "08",
+    "nombre": "Kennedy",
+    "nivel": "M"
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 10,
+      "piezas": 7814,
+      "triangulos": 136832,
+      "triangulos_construcciones": 132264,
+      "triangulos_estimados": 135581,
+      "diferencia_estimador": 0.0251,
+      "ms": 131648
+     }
+    ],
+    "elegido": {},
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 15000,
+     "puentes": 0,
+     "umbral_pisos": 10,
+     "umbral_area": 1600,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 2.25,
+     "r": 3,
+     "sep": 4.5,
+     "patio": 450,
+     "tope_patio": 1.15,
+     "tol": 4.5,
+     "minimo": 112.5,
+     "minimo_huella": 225,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 3,
+     "serrucho": 4.5,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 2.25,
+      "angtol": 0.2617993877991494,
+      "lmin": 6,
+      "tol_orto": 4.5
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 453842,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 413067,
+     "huellas_en_la_localidad": 298665,
+     "sueltas": 885,
+     "torres_afuera": 239,
+     "huellas_en_bloques": 297780,
+     "sueltas_juntadas": 683,
+     "bloques_cerrados": 8382,
+     "patios_rellenos": 3403,
+     "patios_que_quedan": 530,
+     "fid_mas_alta": 2329520,
+     "regularizacion": null,
+     "entrada": 8103,
+     "engrosadas_paso9": 86,
+     "rendijas": 1054,
+     "piezas_en_compuestas": 918,
+     "manzanas_compuestas": 336,
+     "mayor_compuesta": 11,
+     "partes_que_quito_la_apertura": 221,
+     "partes_repuestas": 147,
+     "area_repuesta_m2": 17838.16490499999,
+     "quitadas_por_par_final": 37,
+     "piezas": 7814,
+     "bisel": {
+      "esquinas_cortadas": 51,
+      "cunas_rellenas": 109,
+      "piezas": 137
+     },
+     "serruchos_probados": 389,
+     "serruchos_aceptados": 169,
+     "piezas_con_cierre_final": 375,
+     "retrocesos_finales": 5,
+     "abiertas_al_final": 4,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 39031.6156925,
+     "bajo_el_minimo_aprox": 292,
+     "manzanas_sin_cierre_por_tope": 16,
+     "piezas_con_ranura_ensanchada": 15,
+     "quitadas_por_par_ultimo": 0,
+     "repasos_3b": 2,
+     "contenidas_al_final": 253,
+     "resueltas_por_monta": 158,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 1,
+     "quitadas_sin_estabilizar": 0,
+     "piezas_bloque": 7070,
+     "piezas_sueltas": 608,
+     "piezas_afuera": 136,
+     "piezas_engrosadas": 148,
+     "vertices": 51299,
+     "huellas_quitadas": 160,
+     "area_quitada_m2": 35482.315404364876,
+     "area_huellas_m2": 13422817.894791638,
+     "triangulos_estimados": {
+      "piezas": 7814,
+      "vertices": 51299,
+      "muros": 99910,
+      "techos": 35671,
+      "triangulos": 135581,
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 3995,
+      "en_90_120": 3878,
+      "fraccion": 0.9707133917396746,
+      "bajo_90": 82,
+      "sobre_120": 35
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "004627007",
+      "huellas_m2": 218,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004557084",
+      "huellas_m2": 135,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004564008",
+      "huellas_m2": 152,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004581056",
+      "huellas_m2": 118,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006514005",
+      "huellas_m2": 755,
+      "piezas_m2": 190,
+      "razon": 0.252,
+      "causa": "separacion: se quitaron 469 m² de huellas"
+     },
+     {
+      "grupo": "006518005",
+      "huellas_m2": 320,
+      "piezas_m2": 135,
+      "razon": 0.421,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004621083",
+      "huellas_m2": 259,
+      "piezas_m2": 149,
+      "razon": 0.577,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004537013",
+      "huellas_m2": 1345,
+      "piezas_m2": 823,
+      "razon": 0.612,
+      "causa": "apertura: se quitaron 126 m² de huellas"
+     },
+     {
+      "grupo": "004506046",
+      "huellas_m2": 408,
+      "piezas_m2": 252,
+      "razon": 0.617,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006504074",
+      "huellas_m2": 3292,
+      "piezas_m2": 2061,
+      "razon": 0.626,
+      "causa": "separacion: se quitaron 1307 m² de huellas"
+     },
+     {
+      "grupo": "205101041",
+      "huellas_m2": 225,
+      "piezas_m2": 144,
+      "razon": 0.64,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006514023",
+      "huellas_m2": 310,
+      "piezas_m2": 210,
+      "razon": 0.677,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004514041",
+      "huellas_m2": 175,
+      "piezas_m2": 120,
+      "razon": 0.687,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004628081",
+      "huellas_m2": 187,
+      "piezas_m2": 130,
+      "razon": 0.696,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004503087",
+      "huellas_m2": 577,
+      "piezas_m2": 416,
+      "razon": 0.722,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006508013",
+      "huellas_m2": 2716,
+      "piezas_m2": 1999,
+      "razon": 0.736,
+      "causa": "apertura: se quitaron 720 m² de huellas"
+     },
+     {
+      "grupo": "004614095",
+      "huellas_m2": 481,
+      "piezas_m2": 358,
+      "razon": 0.745,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006531099",
+      "huellas_m2": 4562,
+      "piezas_m2": 3416,
+      "razon": 0.749,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006517038",
+      "huellas_m2": 671,
+      "piezas_m2": 515,
+      "razon": 0.768,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004532063",
+      "huellas_m2": 218,
+      "piezas_m2": 168,
+      "razon": 0.772,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004515091",
+      "huellas_m2": 180,
+      "piezas_m2": 143,
+      "razon": 0.791,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004530008",
+      "huellas_m2": 1899,
+      "piezas_m2": 1506,
+      "razon": 0.793,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "205101036",
+      "huellas_m2": 911,
+      "piezas_m2": 726,
+      "razon": 0.797,
+      "causa": "apertura: se quitaron 40 m² de huellas"
+     },
+     {
+      "grupo": "006531016",
+      "huellas_m2": 3049,
+      "piezas_m2": 2458,
+      "razon": 0.806,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004502004",
+      "huellas_m2": 32721,
+      "piezas_m2": 26484,
+      "razon": 0.809,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006502049",
+      "huellas_m2": 875,
+      "piezas_m2": 714,
+      "razon": 0.817,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006531091",
+      "huellas_m2": 31276,
+      "piezas_m2": 25666,
+      "razon": 0.821,
+      "causa": "apertura: se quitaron 3034 m² de huellas"
+     },
+     {
+      "grupo": "004518011",
+      "huellas_m2": 1310,
+      "piezas_m2": 1076,
+      "razon": 0.821,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004544047",
+      "huellas_m2": 530,
+      "piezas_m2": 435,
+      "razon": 0.821,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004536033",
+      "huellas_m2": 311,
+      "piezas_m2": 257,
+      "razon": 0.825,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004510086",
+      "huellas_m2": 688,
+      "piezas_m2": 570,
+      "razon": 0.828,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004609073",
+      "huellas_m2": 1196,
+      "piezas_m2": 991,
+      "razon": 0.829,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004559079",
+      "huellas_m2": 990,
+      "piezas_m2": 826,
+      "razon": 0.835,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004511018",
+      "huellas_m2": 2093,
+      "piezas_m2": 1751,
+      "razon": 0.836,
+      "causa": "apertura: se quitaron 131 m² de huellas"
+     },
+     {
+      "grupo": "006514078",
+      "huellas_m2": 2514,
+      "piezas_m2": 2107,
+      "razon": 0.838,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004619010",
+      "huellas_m2": 463,
+      "piezas_m2": 389,
+      "razon": 0.84,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006515091",
+      "huellas_m2": 17826,
+      "piezas_m2": 14974,
+      "razon": 0.84,
+      "causa": "separacion: se quitaron 2038 m² de huellas"
+     },
+     {
+      "grupo": "004501043",
+      "huellas_m2": 4209,
+      "piezas_m2": 3545,
+      "razon": 0.842,
+      "causa": "apertura: se quitaron 454 m² de huellas"
+     },
+     {
+      "grupo": "006503035",
+      "huellas_m2": 378,
+      "piezas_m2": 322,
+      "razon": 0.852,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004514099",
+      "huellas_m2": 5549,
+      "piezas_m2": 4729,
+      "razon": 0.852,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "205101027",
+      "huellas_m2": 6628,
+      "piezas_m2": 5663,
+      "razon": 0.854,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004562013",
+      "huellas_m2": 444,
+      "piezas_m2": 381,
+      "razon": 0.857,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006507021",
+      "huellas_m2": 619,
+      "piezas_m2": 531,
+      "razon": 0.858,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004543039",
+      "huellas_m2": 860,
+      "piezas_m2": 740,
+      "razon": 0.861,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "205101013",
+      "huellas_m2": 2190,
+      "piezas_m2": 1891,
+      "razon": 0.864,
+      "causa": "apertura: se quitaron 60 m² de huellas"
+     },
+     {
+      "grupo": "004510082",
+      "huellas_m2": 1909,
+      "piezas_m2": 1650,
+      "razon": 0.864,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004517093",
+      "huellas_m2": 420,
+      "piezas_m2": 364,
+      "razon": 0.866,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004534077",
+      "huellas_m2": 540,
+      "piezas_m2": 468,
+      "razon": 0.866,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004510073",
+      "huellas_m2": 1133,
+      "piezas_m2": 981,
+      "razon": 0.866,
+      "causa": "apertura: se quitaron 227 m² de huellas"
+     },
+     {
+      "grupo": "004627043",
+      "huellas_m2": 3009,
+      "piezas_m2": 2609,
+      "razon": 0.867,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004566027",
+      "huellas_m2": 701,
+      "piezas_m2": 610,
+      "razon": 0.87,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004316006",
+      "huellas_m2": 15454,
+      "piezas_m2": 13470,
+      "razon": 0.872,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004503037",
+      "huellas_m2": 606,
+      "piezas_m2": 529,
+      "razon": 0.872,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004531001",
+      "huellas_m2": 2434,
+      "piezas_m2": 2122,
+      "razon": 0.872,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004512051",
+      "huellas_m2": 1666,
+      "piezas_m2": 1455,
+      "razon": 0.873,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004531034",
+      "huellas_m2": 368,
+      "piezas_m2": 322,
+      "razon": 0.875,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004537002",
+      "huellas_m2": 3327,
+      "piezas_m2": 2910,
+      "razon": 0.875,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004518038",
+      "huellas_m2": 2383,
+      "piezas_m2": 2093,
+      "razon": 0.878,
+      "causa": "apertura: se quitaron 253 m² de huellas"
+     },
+     {
+      "grupo": "105106016",
+      "huellas_m2": 583,
+      "piezas_m2": 513,
+      "razon": 0.88,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006507020",
+      "huellas_m2": 7700,
+      "piezas_m2": 6783,
+      "razon": 0.881,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006529001",
+      "huellas_m2": 1081,
+      "piezas_m2": 952,
+      "razon": 0.881,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004502017",
+      "huellas_m2": 18247,
+      "piezas_m2": 16096,
+      "razon": 0.882,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004517011",
+      "huellas_m2": 992,
+      "piezas_m2": 875,
+      "razon": 0.882,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004568051",
+      "huellas_m2": 350,
+      "piezas_m2": 309,
+      "razon": 0.884,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004620013",
+      "huellas_m2": 3101,
+      "piezas_m2": 2744,
+      "razon": 0.885,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004511026",
+      "huellas_m2": 5131,
+      "piezas_m2": 4546,
+      "razon": 0.886,
+      "causa": "separacion: se quitaron 349 m² de huellas"
+     },
+     {
+      "grupo": "004536049",
+      "huellas_m2": 1893,
+      "piezas_m2": 1678,
+      "razon": 0.887,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004621087",
+      "huellas_m2": 150,
+      "piezas_m2": 133,
+      "razon": 0.887,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004503044",
+      "huellas_m2": 974,
+      "piezas_m2": 865,
+      "razon": 0.888,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004609041",
+      "huellas_m2": 871,
+      "piezas_m2": 775,
+      "razon": 0.889,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004532060",
+      "huellas_m2": 634,
+      "piezas_m2": 565,
+      "razon": 0.89,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004510074",
+      "huellas_m2": 1677,
+      "piezas_m2": 1494,
+      "razon": 0.891,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006509021",
+      "huellas_m2": 4932,
+      "piezas_m2": 4405,
+      "razon": 0.893,
+      "causa": "apertura: se quitaron 106 m² de huellas"
+     },
+     {
+      "grupo": "004505031",
+      "huellas_m2": 1729,
+      "piezas_m2": 1545,
+      "razon": 0.894,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "006510016",
+      "huellas_m2": 1494,
+      "piezas_m2": 1338,
+      "razon": 0.895,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004601031",
+      "huellas_m2": 1509,
+      "piezas_m2": 1351,
+      "razon": 0.896,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "205101020",
+      "huellas_m2": 238,
+      "piezas_m2": 213,
+      "razon": 0.896,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004504088",
+      "huellas_m2": 1946,
+      "piezas_m2": 1745,
+      "razon": 0.897,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004559061",
+      "huellas_m2": 543,
+      "piezas_m2": 487,
+      "razon": 0.897,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004565060",
+      "huellas_m2": 4073,
+      "piezas_m2": 3662,
+      "razon": 0.899,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004510079",
+      "huellas_m2": 1244,
+      "piezas_m2": 1119,
+      "razon": 0.9,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004510078",
+      "huellas_m2": 2115,
+      "piezas_m2": 1903,
+      "razon": 0.9,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "004503024",
+      "huellas_m2": 5403,
+      "piezas_m2": 6485,
+      "razon": 1.2,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004509043",
+      "huellas_m2": 2597,
+      "piezas_m2": 3119,
+      "razon": 1.201,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004501029",
+      "huellas_m2": 1473,
+      "piezas_m2": 1772,
+      "razon": 1.203,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "006516018",
+      "huellas_m2": 15329,
+      "piezas_m2": 18452,
+      "razon": 1.204,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     },
+     {
+      "grupo": "004511019",
+      "huellas_m2": 1839,
+      "piezas_m2": 2224,
+      "razon": 1.209,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "006502071",
+      "huellas_m2": 1542,
+      "piezas_m2": 1868,
+      "razon": 1.211,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004502031",
+      "huellas_m2": 2816,
+      "piezas_m2": 3417,
+      "razon": 1.214,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004507056",
+      "huellas_m2": 2360,
+      "piezas_m2": 2866,
+      "razon": 1.215,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004596070",
+      "huellas_m2": 1720,
+      "piezas_m2": 2091,
+      "razon": 1.216,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004509041",
+      "huellas_m2": 1517,
+      "piezas_m2": 1847,
+      "razon": 1.218,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004507059",
+      "huellas_m2": 2719,
+      "piezas_m2": 3314,
+      "razon": 1.219,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004505034",
+      "huellas_m2": 5321,
+      "piezas_m2": 6505,
+      "razon": 1.223,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004534071",
+      "huellas_m2": 6579,
+      "piezas_m2": 8057,
+      "razon": 1.225,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "105106015",
+      "huellas_m2": 180,
+      "piezas_m2": 220,
+      "razon": 1.225,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     },
+     {
+      "grupo": "004505062",
+      "huellas_m2": 3826,
+      "piezas_m2": 4691,
+      "razon": 1.226,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004511056",
+      "huellas_m2": 1823,
+      "piezas_m2": 2243,
+      "razon": 1.23,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004515054",
+      "huellas_m2": 1542,
+      "piezas_m2": 1898,
+      "razon": 1.231,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004537032",
+      "huellas_m2": 1295,
+      "piezas_m2": 1594,
+      "razon": 1.231,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004537006",
+      "huellas_m2": 1399,
+      "piezas_m2": 1724,
+      "razon": 1.233,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004515053",
+      "huellas_m2": 1352,
+      "piezas_m2": 1669,
+      "razon": 1.234,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004559081",
+      "huellas_m2": 2350,
+      "piezas_m2": 2904,
+      "razon": 1.236,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "004509088",
+      "huellas_m2": 1675,
+      "piezas_m2": 2073,
+      "razon": 1.238,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004509010",
+      "huellas_m2": 899,
+      "piezas_m2": 1114,
+      "razon": 1.24,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004316005",
+      "huellas_m2": 10373,
+      "piezas_m2": 12898,
+      "razon": 1.243,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     },
+     {
+      "grupo": "004503022",
+      "huellas_m2": 3571,
+      "piezas_m2": 4462,
+      "razon": 1.249,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004596004",
+      "huellas_m2": 1963,
+      "piezas_m2": 2461,
+      "razon": 1.254,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "006506026",
+      "huellas_m2": 1776,
+      "piezas_m2": 2234,
+      "razon": 1.258,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "205109005",
+      "huellas_m2": 7615,
+      "piezas_m2": 9618,
+      "razon": 1.263,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004537003",
+      "huellas_m2": 919,
+      "piezas_m2": 1163,
+      "razon": 1.266,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "205109010",
+      "huellas_m2": 7954,
+      "piezas_m2": 10084,
+      "razon": 1.268,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004316018",
+      "huellas_m2": 14505,
+      "piezas_m2": 18411,
+      "razon": 1.269,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004515052",
+      "huellas_m2": 1347,
+      "piezas_m2": 1723,
+      "razon": 1.279,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004515050",
+      "huellas_m2": 1544,
+      "piezas_m2": 1976,
+      "razon": 1.28,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004316014",
+      "huellas_m2": 7208,
+      "piezas_m2": 9364,
+      "razon": 1.299,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "004627077",
+      "huellas_m2": 15500,
+      "piezas_m2": 20889,
+      "razon": 1.348,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 131648,
+    "triangulos_estimados": 135581,
+    "triangulos_construcciones": 132264
+   },
+   "techos": {
+    "piezas": 7678,
+    "con_color": 7668,
+    "fraccion": 0.999
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "kennedy-1221-0700.usdz",
+     "bytes": 7185412,
+     "sha256": "4a68ed63d74b514acaf71a725382342439ce670cbf2f2447849663617fdf1c5a",
+     "triangulos": 136832,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 407,
+     "textura": {
+      "bytes": 829916,
+      "px": [
+       1840,
+       2040
+      ],
+      "rotulo_dibujado": [
+       "Kennedy · localidad 8 · 21 dic, 7:00 a. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.4731,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 13.052948195952592,
+      "alturaGeometrica": 13.002903297633907,
+      "azimut": 115.35551368677784
+     },
+     "vector_sombra": [
+      -3.897779246274434,
+      1.8470943160059774
+     ],
+     "rotulo": "Kennedy · localidad 8 · 21 dic, 7:00 a. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "kennedy-1221-1630.usdz",
+     "bytes": 7204155,
+     "sha256": "06c16a8f0a4a1881f024d0a4149b70a1aebf16e4aa949d9488678f509ff4e9f7",
+     "triangulos": 136832,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 238,
+     "textura": {
+      "bytes": 849671,
+      "px": [
+       1840,
+       2040
+      ],
+      "rotulo_dibujado": [
+       "Kennedy · localidad 8 · 21 dic, 4:30 p. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.44,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 17.432138704918323,
+      "alturaGeometrica": 17.39487510506939,
+      "azimut": 243.6706645218319
+     },
+     "vector_sombra": [
+      2.854355617459515,
+      1.4125292807780094
+     ],
+     "rotulo": "Kennedy · localidad 8 · 21 dic, 4:30 p. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "kennedy-0621-0700.usdz",
+     "bytes": 7201768,
+     "sha256": "4646f9b9daf9875966fcf30fc55741919204f75623f8f059c4ec71f45ae88fb0",
+     "triangulos": 136832,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 288,
+     "textura": {
+      "bytes": 846751,
+      "px": [
+       1840,
+       2040
+      ],
+      "rotulo_dibujado": [
+       "Kennedy · localidad 8 · 21 jun, 7:00 a. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.4482,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 15.989647474195964,
+      "alturaGeometrica": 15.948897351672883,
+      "azimut": 66.92676866974932
+     },
+     "vector_sombra": [
+      -3.2106270006055384,
+      -1.3676759097716706
+     ],
+     "rotulo": "Kennedy · localidad 8 · 21 jun, 7:00 a. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "kennedy-0621-1630.usdz",
+     "bytes": 7206717,
+     "sha256": "958e6877fb4f60151766bb23a5403fab9b12b23ec85db4ace37c68de14d1c206",
+     "triangulos": 136832,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 178,
+     "textura": {
+      "bytes": 852076,
+      "px": [
+       1840,
+       2040
+      ],
+      "rotulo_dibujado": [
+       "Kennedy · localidad 8 · 21 jun, 4:30 p. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 21,
+      "fraccion_sombra": 0.4268,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.1525556316089,
+      "alturaGeometrica": 22.12369796555167,
+      "azimut": 293.4444303183782
+     },
+     "vector_sombra": [
+      2.2534659359858717,
+      -0.9772371830921135
+     ],
+     "rotulo": "Kennedy · localidad 8 · 21 jun, 4:30 p. m. · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Kennedy · localidad 8 · sol en vivo · escala 1:15000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 615,
+    "malla_terreno": 43,
+    "orto": 12855,
+    "construcciones": 843,
+    "sombras": 247,
+    "atlas": 2756,
+    "glb": 3149,
+    "usdz": 1655,
+    "total": 23286
+   },
+   "memoria_mb": 1094,
+   "cumple_topes": true
+  },
+  {
+   "zona": "teusaquillo",
+   "nombre": "Teusaquillo",
+   "escala": 7500,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.1080772328532,
+    4.613603092023408,
+    -74.06143676714679,
+    4.660090907976593
+   ],
+   "tamano_m": [
+    5175,
+    5175
+   ],
+   "base_m": [
+    0.6900000000000001,
+    0.6900000000000001
+   ],
+   "alto_m": 0.045669108629226685,
+   "hbase": 2394.592529296875,
+   "terreno": {
+    "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/terreno/mosaico.npy",
+     "sha256": "1e3fc77e3b4a5b0c6bbf03e207a54b344069edafb82cae7816005397da4de401",
+     "bytes": 85536128,
+     "nota": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30"
+    },
+    "paso_fuente_m": 30,
+    "cabecera": "{'descr': '<f4', 'fortran_order': False, 'shape': (3600, 594",
+    "nx": 346,
+    "ny": 346,
+    "min": 2544.592529296875,
+    "max": 2737.11083984375,
+    "triangulos": 2240,
+    "error_simplificacion_mm": 0.297
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 3023,
+    "objetos_mvt_js": 3023,
+    "piezas": 3023,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 3444,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 4197
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 786,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 46,
+    "alto_max_m": 138,
+    "techo_por_ladera_mas_de_1m": 22,
+    "revision": {
+     "huellas": 3023,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 2,
+     "huellas_con_esquina_menor_30": 27,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 74774,
+       "area0": 0,
+       "astillas": 64,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 35807,
+       "area0": 0,
+       "astillas": 468,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 401,
+    "afuera_pisos_min": 10,
+    "triangulos_construcciones": 110581,
+    "triangulos_estimados": 117940
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 17,
+    "teselas": {
+     "cerros": 8,
+     "urbana": 320
+    },
+    "px_nativo": [
+     4347,
+     4348
+    ],
+    "px": [
+     3936,
+     3936
+    ],
+    "sin_foto": 0.00001,
+    "velo": 0.55,
+    "limite_px": 3,
+    "dentro_de_la_localidad": 0.5174,
+    "fuera_del_distrito": 0
+   },
+   "triangulos": 116273,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025 + copernicus-dem-glo30 (relieve fuera del Distrito)": 5692,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 74774,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 35807
+   },
+   "glb": {
+    "archivo": "teusaquillo.glb",
+    "bytes": 5787228,
+    "sha256": "7ede0e2d5e718211818679f7513a5fddef3c2128aed8d4f22b8619ba7d83ff5a",
+    "textura": {
+     "bytes": 3479460,
+     "px": [
+      3936,
+      4066
+     ],
+     "rotulo_dibujado": [
+      "Teusaquillo · localidad 13 · sol en vivo · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 32
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 13,
+    "codigo": "13",
+    "nombre": "Teusaquillo",
+    "nivel": "M"
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 8,
+      "piezas": 3023,
+      "triangulos": 116273,
+      "triangulos_construcciones": 110581,
+      "triangulos_estimados": 117940,
+      "diferencia_estimador": 0.0665,
+      "ms": 36901
+     }
+    ],
+    "elegido": {},
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 7500,
+     "puentes": 0,
+     "umbral_pisos": 8,
+     "umbral_area": 900,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 1.125,
+     "r": 1.5,
+     "sep": 2.25,
+     "patio": 112.5,
+     "tope_patio": 1.15,
+     "tol": 2.25,
+     "minimo": 28.125,
+     "minimo_huella": 56.25,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 1.5,
+     "serrucho": 2.25,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 1.125,
+      "angtol": 0.2617993877991494,
+      "lmin": 3,
+      "tol_orto": 2.25
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 106292,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 89461,
+     "huellas_en_la_localidad": 48908,
+     "sueltas": 1050,
+     "torres_afuera": 619,
+     "huellas_en_bloques": 47858,
+     "sueltas_juntadas": 1471,
+     "bloques_cerrados": 2128,
+     "patios_rellenos": 5304,
+     "patios_que_quedan": 679,
+     "fid_mas_alta": 1626473,
+     "regularizacion": {
+      "rectangulo": 1145,
+      "ortogonal": 1115,
+      "simplificada": 1339
+     },
+     "entrada": 3147,
+     "engrosadas_paso9": 336,
+     "rendijas": 1627,
+     "piezas_en_compuestas": 0,
+     "manzanas_compuestas": 0,
+     "mayor_compuesta": null,
+     "partes_que_quito_la_apertura": 152,
+     "partes_repuestas": 76,
+     "area_repuesta_m2": 2170.2087209999995,
+     "quitadas_por_par_final": 19,
+     "piezas": 3023,
+     "bisel": {
+      "esquinas_cortadas": 32,
+      "cunas_rellenas": 81,
+      "piezas": 101
+     },
+     "serruchos_probados": 693,
+     "serruchos_aceptados": 462,
+     "piezas_con_cierre_final": 159,
+     "retrocesos_finales": 9,
+     "abiertas_al_final": 7,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 950.9228974999983,
+     "bajo_el_minimo_aprox": 125,
+     "manzanas_sin_cierre_por_tope": 0,
+     "piezas_con_ranura_ensanchada": 2,
+     "quitadas_por_par_ultimo": 0,
+     "repasos_3b": 0,
+     "contenidas_al_final": 619,
+     "resueltas_por_monta": 338,
+     "bloques_con_alta_recortada": 0,
+     "abiertas_repaso_final": 1,
+     "quitadas_sin_estabilizar": 0,
+     "piezas_bloque": 1772,
+     "piezas_sueltas": 850,
+     "piezas_afuera": 401,
+     "piezas_engrosadas": 108,
+     "vertices": 43144,
+     "huellas_quitadas": 162,
+     "area_quitada_m2": 8791.334541935033,
+     "area_huellas_m2": 4146266.683861275,
+     "triangulos_estimados": {
+      "piezas": 3023,
+      "vertices": 43144,
+      "muros": 80842,
+      "techos": 37098,
+      "triangulos": 117940,
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 924,
+      "en_90_120": 918,
+      "fraccion": 0.9935064935064936,
+      "bajo_90": 6,
+      "sobre_120": 0
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "005106040",
+      "huellas_m2": 41,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "007104045",
+      "huellas_m2": 295,
+      "piezas_m2": 165,
+      "razon": 0.56,
+      "causa": "separacion: se quitaron 112 m² de huellas"
+     },
+     {
+      "grupo": "005110052",
+      "huellas_m2": 153,
+      "piezas_m2": 120,
+      "razon": 0.785,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "005107003",
+      "huellas_m2": 3853,
+      "piezas_m2": 3218,
+      "razon": 0.835,
+      "causa": "separacion: se quitaron 153 m² de huellas"
+     },
+     {
+      "grupo": "006217039",
+      "huellas_m2": 1355,
+      "piezas_m2": 1194,
+      "razon": 0.881,
+      "causa": "apertura: se quitaron 192 m² de huellas"
+     },
+     {
+      "grupo": "005107001",
+      "huellas_m2": 2247,
+      "piezas_m2": 2002,
+      "razon": 0.891,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 36901,
+    "triangulos_estimados": 117940,
+    "triangulos_construcciones": 110581
+   },
+   "techos": {
+    "piezas": 2622,
+    "con_color": 2556,
+    "fraccion": 0.975
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "teusaquillo-1221-0700.usdz",
+     "bytes": 5951898,
+     "sha256": "5c1f11ee3c43c420845a33f00f2116c4b9baa778363e960f61ce79171ae59cca",
+     "triangulos": 116273,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 783,
+     "textura": {
+      "bytes": 834910,
+      "px": [
+       1968,
+       2033
+      ],
+      "rotulo_dibujado": [
+       "Teusaquillo · localidad 13 · 21 dic, 7:00 a. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 16,
+      "fraccion_sombra": 0.4318,
+      "fraccion_sombra_cerros": 0.1135
+     },
+     "sol": {
+      "altura": 13.110577768346122,
+      "alturaGeometrica": 13.060752297752742,
+      "azimut": 115.37011700362882
+     },
+     "vector_sombra": [
+      -3.8795683343193224,
+      1.8396754680739074
+     ],
+     "rotulo": "Teusaquillo · localidad 13 · 21 dic, 7:00 a. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "teusaquillo-1221-1630.usdz",
+     "bytes": 6000762,
+     "sha256": "959461bc130fc4f147c112e43e1531703380f8b765fbc1412629b29d6d81f7bc",
+     "triangulos": 116273,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 443,
+     "textura": {
+      "bytes": 884200,
+      "px": [
+       1968,
+       2033
+      ],
+      "rotulo_dibujado": [
+       "Teusaquillo · localidad 13 · 21 dic, 4:30 p. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 16,
+      "fraccion_sombra": 0.3338,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 17.36585615504795,
+      "alturaGeometrica": 17.328444252751737,
+      "azimut": 243.68289121441182
+     },
+     "vector_sombra": [
+      2.86625397208953,
+      1.4176560400237719
+     ],
+     "rotulo": "Teusaquillo · localidad 13 · 21 dic, 4:30 p. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "teusaquillo-0621-0700.usdz",
+     "bytes": 5990615,
+     "sha256": "2881dd44f575c5e66c732d4deebb3dfcf2765c8f65a8628885229979c86fd473",
+     "triangulos": 116273,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 492,
+     "textura": {
+      "bytes": 873726,
+      "px": [
+       1968,
+       2033
+      ],
+      "rotulo_dibujado": [
+       "Teusaquillo · localidad 13 · 21 jun, 7:00 a. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 16,
+      "fraccion_sombra": 0.3579,
+      "fraccion_sombra_cerros": 0.0188
+     },
+     "sol": {
+      "altura": 16.056999796563662,
+      "alturaGeometrica": 16.016425487841673,
+      "azimut": 66.92736102907281
+     },
+     "vector_sombra": [
+      -3.196446791129773,
+      -1.3615963231943493
+     ],
+     "rotulo": "Teusaquillo · localidad 13 · 21 jun, 7:00 a. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "teusaquillo-0621-1630.usdz",
+     "bytes": 6010060,
+     "sha256": "51b0f286b5331f17d38a2b4ed6a115ed8e1de76099b13843fb50f6544a80792b",
+     "triangulos": 116273,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 414,
+     "textura": {
+      "bytes": 893432,
+      "px": [
+       1968,
+       2033
+      ],
+      "rotulo_dibujado": [
+       "Teusaquillo · localidad 13 · 21 jun, 4:30 p. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 16,
+      "fraccion_sombra": 0.3026,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.093516237349977,
+      "alturaGeometrica": 22.064574243192595,
+      "azimut": 293.43500007680495
+     },
+     "vector_sombra": [
+      2.260292950985255,
+      -0.9797558344348639
+     ],
+     "rotulo": "Teusaquillo · localidad 13 · 21 jun, 4:30 p. m. · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Teusaquillo · localidad 13 · sol en vivo · escala 1:7500 · N ↑ · Casas juntadas por manzana; torres de 8 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 653,
+    "malla_terreno": 57,
+    "orto": 7203,
+    "construcciones": 662,
+    "sombras": 166,
+    "atlas": 3842,
+    "glb": 215,
+    "usdz": 1333,
+    "total": 14212
+   },
+   "memoria_mb": 1298,
+   "cumple_topes": true
+  },
+  {
+   "zona": "usaquen",
+   "nombre": "Usaquén",
+   "escala": 20000,
+   "zoom_catastro": null,
+   "caja_lonlat": [
+    -74.05920043475427,
+    4.671185767668709,
+    -73.99069556524572,
+    4.780780232331291
+   ],
+   "tamano_m": [
+    7600,
+    12200
+   ],
+   "base_m": [
+    0.38,
+    0.6101065571525575
+   ],
+   "alto_m": 0.05111827328801155,
+   "hbase": 2145.4541015625,
+   "terreno": {
+    "fuente": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30",
+    "archivo": {
+     "ruta": "~/projects/gemelo-bogota/mapa-base/salida/terreno/mosaico.npy",
+     "sha256": "1e3fc77e3b4a5b0c6bbf03e207a54b344069edafb82cae7816005397da4de401",
+     "bytes": 85536128,
+     "nota": "mosaico de terreno de Bogotwin a 1 segundo de arco (unos 30 m): MDT 2025 SDP y UAECD en el Distrito; fuera del Distrito, Copernicus DEM GLO-30"
+    },
+    "paso_fuente_m": 30,
+    "cabecera": "{'descr': '<f4', 'fortran_order': False, 'shape': (3600, 594",
+    "nx": 305,
+    "ny": 489,
+    "min": 2545.4541015625,
+    "max": 3167.819580078125,
+    "triangulos": 9792,
+    "error_simplificacion_mm": 0.298
+   },
+   "construcciones": {
+    "teselas": 0,
+    "objetos": 4987,
+    "objetos_mvt_js": 4987,
+    "piezas": 4987,
+    "cajas_de_hitos_quitadas": 0,
+    "cajas_de_hitos_en_el_modelo": [],
+    "limpieza": {
+     "invalidas": 0,
+     "menos_de_3_puntos": 0
+    },
+    "simplificacion": null,
+    "medianeras": {
+     "bordes_compartidos": 830,
+     "bordes_tapados_por_un_borde_vecino_mas_largo": 1603
+    },
+    "techo_de_z15": null,
+    "techo_por_ladera": 2058,
+    "sin_techo_no_dibujadas": 0,
+    "pisos_max": 46,
+    "alto_max_m": 138,
+    "techo_por_ladera_mas_de_1m": 744,
+    "revision": {
+     "huellas": 4987,
+     "huellas_invalidas": 0,
+     "huellas_triangulares": 12,
+     "huellas_con_esquina_menor_30": 38,
+     "techo_a_menos_de_un_piso_del_terreno": 0,
+     "holgura_min_m": 3,
+     "triangulos": {
+      "muros": {
+       "n": 78598,
+       "area0": 0,
+       "astillas": 6,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      },
+      "techos": {
+       "n": 29617,
+       "area0": 0,
+       "astillas": 125,
+       "noVerticales": 0,
+       "noHorizontales": 0
+      }
+     }
+    },
+    "peticiones_teselas_construcciones": 0,
+    "origen": [
+     "catastro-const-10.26"
+    ],
+    "piezas_en_hitos": 0,
+    "afuera": 276,
+    "afuera_pisos_min": 10,
+    "triangulos_construcciones": 108215,
+    "triangulos_estimados": 112586
+   },
+   "hitos": [],
+   "orto": {
+    "zoom": 16,
+    "teselas": {
+     "cerros": 95,
+     "urbana": 165
+    },
+    "px_nativo": [
+     3193,
+     5124
+    ],
+    "px": [
+     2432,
+     3904
+    ],
+    "sin_foto": 0.26684,
+    "velo": 0.55,
+    "limite_px": 4,
+    "dentro_de_la_localidad": 0.536,
+    "fuera_del_distrito": 0.2909
+   },
+   "triangulos": 121785,
+   "triangulos_por_fuente": {
+    "mdt2025-sdp-uaecd + ortoimagen-ideca-2025 + copernicus-dem-glo30 (relieve fuera del Distrito)": 13570,
+    "catastro-uaecd CONST.gpkg corte 10.26 (generalizado por Bogotwin)": 78598,
+    "catastro-uaecd CONST.gpkg corte 10.26 (color: mediana de la ortoimagen-ideca-2025)": 29617
+   },
+   "glb": {
+    "archivo": "usaquen.glb",
+    "bytes": 4304004,
+    "sha256": "4126d5472a519e71e868810a11987b7dbab20221d343241c41d267155de9476a",
+    "textura": {
+     "bytes": 1601530,
+     "px": [
+      2432,
+      4048
+     ],
+     "rotulo_dibujado": [
+      "Usaquén · localidad 1 · sol en vivo · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+      "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+     ],
+     "letra_px": 36
+    },
+    "textura_respaldo_3072": false
+   },
+   "tipo": "localidad",
+   "localidad": {
+    "numero": 1,
+    "codigo": "01",
+    "nombre": "Usaquén",
+    "nivel": "M"
+   },
+   "corte": {
+    "corte": "10.26",
+    "texto": "corte de octubre de 2026",
+    "fuente": "Catastro Bogotá (UAECD), Datos Abiertos Bogotá, CC BY 4.0",
+    "zip": {
+     "archivo": "const.gpkg.10.26.zip",
+     "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/2e619105-f07a-45c9-944b-ecc8ee206ef1/download/const.gpkg.10.26.zip",
+     "bajado": "2026-11-23T21:42:16Z",
+     "bytes": 392718847,
+     "sha256": "057ae7467fb6d671a381f3ff9337db5174fae2f733e0b66f1bca22f7ee9fbe61",
+     "comprobado": "mismo tamaño que la descarga"
+    },
+    "gpkg": {
+     "archivo": "CONST.gpkg (capa CONST_V2)",
+     "bytes": 829571072,
+     "sha256": "4a7418c9009253c8d5011aa1e473861d9ccb6f1fedee1c05f7acb5fff04634d2"
+    }
+   },
+   "duckdb": {
+    "duckdb": "v2.0.1",
+    "spatial": "37bff11aea"
+   },
+   "generalizacion": {
+    "escalera": [
+     {
+      "peldano": 0,
+      "umbral_pisos": 10,
+      "piezas": 4987,
+      "triangulos": 121785,
+      "triangulos_construcciones": 108215,
+      "triangulos_estimados": 112586,
+      "diferencia_estimador": 0.0404,
+      "ms": 68460
+     }
+    ],
+    "elegido": {},
+    "parametros_m": {
+     "nivel": "M",
+     "escala": 20000,
+     "puentes": 0,
+     "umbral_pisos": 10,
+     "umbral_area": 1600,
+     "tol_mm": 0.3,
+     "tol_rel": 0.15,
+     "c": 2.9999999999999996,
+     "r": 4,
+     "sep": 5.999999999999999,
+     "patio": 800,
+     "tope_patio": 1.15,
+     "tol": 5.999999999999999,
+     "minimo": 200,
+     "minimo_huella": 400,
+     "rejilla": 0.001,
+     "afuera_pisos": 10,
+     "cierre": 4,
+     "serrucho": 5.999999999999999,
+     "bisel_grados": 30,
+     "regularizar": {
+      "amrr": 0.15,
+      "dmax": 2.9999999999999996,
+      "angtol": 0.2617993877991494,
+      "lmin": 8,
+      "tol_orto": 5.999999999999999
+     }
+    },
+    "resumen": {
+     "leidas_en_la_caja": 180408,
+     "quitadas_por_hito": 0,
+     "huellas_en_la_caja": 168877,
+     "huellas_en_la_localidad": 120090,
+     "sueltas": 1245,
+     "torres_afuera": 622,
+     "huellas_en_bloques": 118845,
+     "sueltas_juntadas": 1341,
+     "bloques_cerrados": 5872,
+     "patios_rellenos": 1518,
+     "patios_que_quedan": 748,
+     "fid_mas_alta": 75474,
+     "regularizacion": {
+      "rectangulo": 2190,
+      "ortogonal": 3085,
+      "simplificada": 1938
+     },
+     "entrada": 5484,
+     "engrosadas_paso9": 445,
+     "rendijas": 1690,
+     "piezas_en_compuestas": 692,
+     "manzanas_compuestas": 180,
+     "mayor_compuesta": 60,
+     "partes_que_quito_la_apertura": 495,
+     "partes_repuestas": 327,
+     "area_repuesta_m2": 63714.202458999935,
+     "quitadas_por_par_final": 95,
+     "piezas": 4987,
+     "bisel": {
+      "esquinas_cortadas": 94,
+      "cunas_rellenas": 157,
+      "piezas": 225
+     },
+     "serruchos_probados": 609,
+     "serruchos_aceptados": 177,
+     "piezas_con_cierre_final": 393,
+     "retrocesos_finales": 20,
+     "abiertas_al_final": 9,
+     "quitadas_por_guarda_final": 0,
+     "area_cierre_final_m2": 37037.835259500025,
+     "bajo_el_minimo_aprox": 511,
+     "manzanas_sin_cierre_por_tope": 19,
+     "piezas_con_ranura_ensanchada": 28,
+     "quitadas_por_par_ultimo": 2,
+     "repasos_3b": 7,
+     "contenidas_al_final": 230,
+     "resueltas_por_monta": 234,
+     "bloques_con_alta_recortada": 1,
+     "abiertas_repaso_final": 5,
+     "quitadas_sin_estabilizar": 0,
+     "piezas_bloque": 3896,
+     "piezas_sueltas": 815,
+     "piezas_afuera": 276,
+     "piezas_engrosadas": 304,
+     "vertices": 41874,
+     "huellas_quitadas": 202,
+     "area_quitada_m2": 66306.31415871246,
+     "area_huellas_m2": 10271013.082789546,
+     "triangulos_estimados": {
+      "piezas": 4987,
+      "vertices": 41874,
+      "muros": 80686,
+      "techos": 31900,
+      "triangulos": 112586,
+      "nota": "Solo las construcciones (reglas de generar.mjs); el terreno, el zócalo y los hitos van aparte."
+     },
+     "prueba6": {
+      "grupos_con_minimo": 1681,
+      "en_90_120": 1500,
+      "fraccion": 0.892325996430696,
+      "bajo_90": 123,
+      "sobre_120": 58
+     }
+    },
+    "manzanas_fuera": [
+     {
+      "grupo": "008520027",
+      "huellas_m2": 276,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008527012",
+      "huellas_m2": 445,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008540017",
+      "huellas_m2": 422,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008504001",
+      "huellas_m2": 247,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008538013",
+      "huellas_m2": 237,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008501031",
+      "huellas_m2": 501,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008401053",
+      "huellas_m2": 205,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008551001",
+      "huellas_m2": 571,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "108113000",
+      "huellas_m2": 248,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008530021",
+      "huellas_m2": 249,
+      "piezas_m2": 0,
+      "razon": 0,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008515031",
+      "huellas_m2": 1540,
+      "piezas_m2": 571,
+      "razon": 0.371,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008538030",
+      "huellas_m2": 585,
+      "piezas_m2": 234,
+      "razon": 0.4,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008529038",
+      "huellas_m2": 1471,
+      "piezas_m2": 658,
+      "razon": 0.447,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008415054",
+      "huellas_m2": 2726,
+      "piezas_m2": 1448,
+      "razon": 0.531,
+      "causa": "apertura: se quitaron 1043 m² de huellas"
+     },
+     {
+      "grupo": "008519043",
+      "huellas_m2": 703,
+      "piezas_m2": 417,
+      "razon": 0.593,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008543025",
+      "huellas_m2": 639,
+      "piezas_m2": 387,
+      "razon": 0.606,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008501057",
+      "huellas_m2": 1029,
+      "piezas_m2": 626,
+      "razon": 0.609,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008415063",
+      "huellas_m2": 4094,
+      "piezas_m2": 2616,
+      "razon": 0.639,
+      "causa": "apertura: se quitaron 439 m² de huellas"
+     },
+     {
+      "grupo": "108102002",
+      "huellas_m2": 1287,
+      "piezas_m2": 834,
+      "razon": 0.648,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "108115001",
+      "huellas_m2": 3140,
+      "piezas_m2": 2033,
+      "razon": 0.648,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520053",
+      "huellas_m2": 778,
+      "piezas_m2": 508,
+      "razon": 0.653,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008506097",
+      "huellas_m2": 1086,
+      "piezas_m2": 713,
+      "razon": 0.657,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008519076",
+      "huellas_m2": 2882,
+      "piezas_m2": 1907,
+      "razon": 0.662,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520030",
+      "huellas_m2": 324,
+      "piezas_m2": 215,
+      "razon": 0.664,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008415062",
+      "huellas_m2": 5649,
+      "piezas_m2": 3763,
+      "razon": 0.666,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008538010",
+      "huellas_m2": 1018,
+      "piezas_m2": 689,
+      "razon": 0.677,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008513061",
+      "huellas_m2": 7382,
+      "piezas_m2": 5150,
+      "razon": 0.698,
+      "causa": "apertura: se quitaron 1225 m² de huellas"
+     },
+     {
+      "grupo": "008517012",
+      "huellas_m2": 4200,
+      "piezas_m2": 3050,
+      "razon": 0.726,
+      "causa": "separacion: se quitaron 665 m² de huellas"
+     },
+     {
+      "grupo": "008524004",
+      "huellas_m2": 773,
+      "piezas_m2": 565,
+      "razon": 0.731,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008535003",
+      "huellas_m2": 1194,
+      "piezas_m2": 875,
+      "razon": 0.733,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008414031",
+      "huellas_m2": 13015,
+      "piezas_m2": 9546,
+      "razon": 0.733,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008544008",
+      "huellas_m2": 570,
+      "piezas_m2": 422,
+      "razon": 0.74,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008403022",
+      "huellas_m2": 14197,
+      "piezas_m2": 10593,
+      "razon": 0.746,
+      "causa": "apertura: se quitaron 1512 m² de huellas"
+     },
+     {
+      "grupo": "008543036",
+      "huellas_m2": 2404,
+      "piezas_m2": 1801,
+      "razon": 0.749,
+      "causa": "separacion: se quitaron 99 m² de huellas"
+     },
+     {
+      "grupo": "008508037",
+      "huellas_m2": 1513,
+      "piezas_m2": 1138,
+      "razon": 0.752,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008411029",
+      "huellas_m2": 4088,
+      "piezas_m2": 3076,
+      "razon": 0.752,
+      "causa": "apertura: se quitaron 704 m² de huellas"
+     },
+     {
+      "grupo": "008504050",
+      "huellas_m2": 5133,
+      "piezas_m2": 3871,
+      "razon": 0.754,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008502038",
+      "huellas_m2": 465,
+      "piezas_m2": 351,
+      "razon": 0.755,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008526085",
+      "huellas_m2": 3722,
+      "piezas_m2": 2831,
+      "razon": 0.761,
+      "causa": "separacion: se quitaron 467 m² de huellas"
+     },
+     {
+      "grupo": "008406002",
+      "huellas_m2": 2319,
+      "piezas_m2": 1807,
+      "razon": 0.779,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008544016",
+      "huellas_m2": 1758,
+      "piezas_m2": 1378,
+      "razon": 0.784,
+      "causa": "apertura: se quitaron 128 m² de huellas"
+     },
+     {
+      "grupo": "008529047",
+      "huellas_m2": 6480,
+      "piezas_m2": 5140,
+      "razon": 0.793,
+      "causa": "separacion: se quitaron 1379 m² de huellas"
+     },
+     {
+      "grupo": "008415057",
+      "huellas_m2": 2409,
+      "piezas_m2": 1913,
+      "razon": 0.794,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008416062",
+      "huellas_m2": 3222,
+      "piezas_m2": 2564,
+      "razon": 0.796,
+      "causa": "apertura: se quitaron 549 m² de huellas"
+     },
+     {
+      "grupo": "008507024",
+      "huellas_m2": 1023,
+      "piezas_m2": 818,
+      "razon": 0.799,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008513054",
+      "huellas_m2": 13191,
+      "piezas_m2": 10554,
+      "razon": 0.8,
+      "causa": "separacion: se quitaron 785 m² de huellas"
+     },
+     {
+      "grupo": "008520009",
+      "huellas_m2": 34795,
+      "piezas_m2": 27889,
+      "razon": 0.802,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008514009",
+      "huellas_m2": 1459,
+      "piezas_m2": 1170,
+      "razon": 0.802,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008507022",
+      "huellas_m2": 2034,
+      "piezas_m2": 1632,
+      "razon": 0.803,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008543026",
+      "huellas_m2": 6021,
+      "piezas_m2": 4855,
+      "razon": 0.806,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008528042",
+      "huellas_m2": 1835,
+      "piezas_m2": 1482,
+      "razon": 0.808,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008507049",
+      "huellas_m2": 504,
+      "piezas_m2": 408,
+      "razon": 0.809,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008413022",
+      "huellas_m2": 7040,
+      "piezas_m2": 5709,
+      "razon": 0.811,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520065",
+      "huellas_m2": 4639,
+      "piezas_m2": 3788,
+      "razon": 0.816,
+      "causa": "separacion: se quitaron 191 m² de huellas"
+     },
+     {
+      "grupo": "008403023",
+      "huellas_m2": 9876,
+      "piezas_m2": 8069,
+      "razon": 0.817,
+      "causa": "separacion: se quitaron 468 m² de huellas"
+     },
+     {
+      "grupo": "008538080",
+      "huellas_m2": 1868,
+      "piezas_m2": 1530,
+      "razon": 0.819,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008408045",
+      "huellas_m2": 1005,
+      "piezas_m2": 824,
+      "razon": 0.82,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008406024",
+      "huellas_m2": 56968,
+      "piezas_m2": 46853,
+      "razon": 0.822,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008538087",
+      "huellas_m2": 3902,
+      "piezas_m2": 3220,
+      "razon": 0.825,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008406030",
+      "huellas_m2": 9857,
+      "piezas_m2": 8153,
+      "razon": 0.827,
+      "causa": "apertura: se quitaron 1305 m² de huellas"
+     },
+     {
+      "grupo": "008529049",
+      "huellas_m2": 12730,
+      "piezas_m2": 10532,
+      "razon": 0.827,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008533026",
+      "huellas_m2": 849,
+      "piezas_m2": 702,
+      "razon": 0.828,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008411013",
+      "huellas_m2": 1136,
+      "piezas_m2": 942,
+      "razon": 0.829,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008524012",
+      "huellas_m2": 1671,
+      "piezas_m2": 1385,
+      "razon": 0.829,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008519074",
+      "huellas_m2": 3751,
+      "piezas_m2": 3111,
+      "razon": 0.83,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008415073",
+      "huellas_m2": 1201,
+      "piezas_m2": 997,
+      "razon": 0.83,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520051",
+      "huellas_m2": 14656,
+      "piezas_m2": 12195,
+      "razon": 0.832,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008529044",
+      "huellas_m2": 7889,
+      "piezas_m2": 6566,
+      "razon": 0.832,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008529042",
+      "huellas_m2": 14100,
+      "piezas_m2": 11761,
+      "razon": 0.834,
+      "causa": "separacion: se quitaron 1283 m² de huellas"
+     },
+     {
+      "grupo": "008416061",
+      "huellas_m2": 2040,
+      "piezas_m2": 1705,
+      "razon": 0.836,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008513011",
+      "huellas_m2": 3486,
+      "piezas_m2": 2928,
+      "razon": 0.84,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008549080",
+      "huellas_m2": 686,
+      "piezas_m2": 577,
+      "razon": 0.841,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008416056",
+      "huellas_m2": 9211,
+      "piezas_m2": 7775,
+      "razon": 0.844,
+      "causa": "separacion: se quitaron 499 m² de huellas"
+     },
+     {
+      "grupo": "008405009",
+      "huellas_m2": 885,
+      "piezas_m2": 747,
+      "razon": 0.844,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008536012",
+      "huellas_m2": 3214,
+      "piezas_m2": 2715,
+      "razon": 0.845,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008535004",
+      "huellas_m2": 407,
+      "piezas_m2": 344,
+      "razon": 0.845,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008414036",
+      "huellas_m2": 4915,
+      "piezas_m2": 4156,
+      "razon": 0.845,
+      "causa": "separacion: se quitaron 928 m² de huellas"
+     },
+     {
+      "grupo": "008504016",
+      "huellas_m2": 1781,
+      "piezas_m2": 1506,
+      "razon": 0.845,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520056",
+      "huellas_m2": 12254,
+      "piezas_m2": 10365,
+      "razon": 0.846,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008515032",
+      "huellas_m2": 1237,
+      "piezas_m2": 1050,
+      "razon": 0.848,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008501025",
+      "huellas_m2": 2689,
+      "piezas_m2": 2284,
+      "razon": 0.849,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008505048",
+      "huellas_m2": 1083,
+      "piezas_m2": 921,
+      "razon": 0.85,
+      "causa": "separacion: se quitaron 183 m² de huellas"
+     },
+     {
+      "grupo": "008517017",
+      "huellas_m2": 14271,
+      "piezas_m2": 12134,
+      "razon": 0.85,
+      "causa": "separacion: se quitaron 929 m² de huellas"
+     },
+     {
+      "grupo": "008415060",
+      "huellas_m2": 5098,
+      "piezas_m2": 4332,
+      "razon": 0.85,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008417026",
+      "huellas_m2": 6984,
+      "piezas_m2": 5940,
+      "razon": 0.851,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008404014",
+      "huellas_m2": 3424,
+      "piezas_m2": 2913,
+      "razon": 0.851,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008417078",
+      "huellas_m2": 1602,
+      "piezas_m2": 1364,
+      "razon": 0.852,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008538006",
+      "huellas_m2": 4909,
+      "piezas_m2": 4184,
+      "razon": 0.852,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008406040",
+      "huellas_m2": 3146,
+      "piezas_m2": 2679,
+      "razon": 0.852,
+      "causa": "apertura: se quitaron 214 m² de huellas"
+     },
+     {
+      "grupo": "008416036",
+      "huellas_m2": 5165,
+      "piezas_m2": 4410,
+      "razon": 0.854,
+      "causa": "separacion: se quitaron 218 m² de huellas"
+     },
+     {
+      "grupo": "008538003",
+      "huellas_m2": 3699,
+      "piezas_m2": 3165,
+      "razon": 0.856,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008413026",
+      "huellas_m2": 4845,
+      "piezas_m2": 4162,
+      "razon": 0.859,
+      "causa": "apertura: se quitaron 499 m² de huellas"
+     },
+     {
+      "grupo": "008510003",
+      "huellas_m2": 8462,
+      "piezas_m2": 7297,
+      "razon": 0.862,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008406027",
+      "huellas_m2": 507,
+      "piezas_m2": 438,
+      "razon": 0.863,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520050",
+      "huellas_m2": 3615,
+      "piezas_m2": 3125,
+      "razon": 0.865,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008414030",
+      "huellas_m2": 1285,
+      "piezas_m2": 1116,
+      "razon": 0.868,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008406017",
+      "huellas_m2": 919,
+      "piezas_m2": 798,
+      "razon": 0.868,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008408003",
+      "huellas_m2": 3535,
+      "piezas_m2": 3074,
+      "razon": 0.87,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008532010",
+      "huellas_m2": 983,
+      "piezas_m2": 855,
+      "razon": 0.87,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "108102001",
+      "huellas_m2": 7636,
+      "piezas_m2": 6645,
+      "razon": 0.87,
+      "causa": "apertura: se quitaron 213 m² de huellas"
+     },
+     {
+      "grupo": "008503018",
+      "huellas_m2": 30792,
+      "piezas_m2": 26818,
+      "razon": 0.871,
+      "causa": "apertura: se quitaron 1517 m² de huellas"
+     },
+     {
+      "grupo": "008538029",
+      "huellas_m2": 12031,
+      "piezas_m2": 10480,
+      "razon": 0.871,
+      "causa": "apertura: se quitaron 383 m² de huellas"
+     },
+     {
+      "grupo": "008510001",
+      "huellas_m2": 4436,
+      "piezas_m2": 3870,
+      "razon": 0.872,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008529003",
+      "huellas_m2": 28803,
+      "piezas_m2": 25205,
+      "razon": 0.875,
+      "causa": "apertura: se quitaron 2748 m² de huellas"
+     },
+     {
+      "grupo": "008504024",
+      "huellas_m2": 305,
+      "piezas_m2": 266,
+      "razon": 0.875,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008529051",
+      "huellas_m2": 11425,
+      "piezas_m2": 10011,
+      "razon": 0.876,
+      "causa": "apertura: se quitaron 1387 m² de huellas"
+     },
+     {
+      "grupo": "008408039",
+      "huellas_m2": 2837,
+      "piezas_m2": 2488,
+      "razon": 0.877,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008513059",
+      "huellas_m2": 4588,
+      "piezas_m2": 4021,
+      "razon": 0.877,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "108104022",
+      "huellas_m2": 719,
+      "piezas_m2": 631,
+      "razon": 0.878,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008526079",
+      "huellas_m2": 3091,
+      "piezas_m2": 2717,
+      "razon": 0.879,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008401015",
+      "huellas_m2": 11120,
+      "piezas_m2": 9790,
+      "razon": 0.88,
+      "causa": "apertura: se quitaron 790 m² de huellas"
+     },
+     {
+      "grupo": "108104002",
+      "huellas_m2": 11000,
+      "piezas_m2": 9692,
+      "razon": 0.881,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008416043",
+      "huellas_m2": 2848,
+      "piezas_m2": 2517,
+      "razon": 0.884,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520047",
+      "huellas_m2": 4864,
+      "piezas_m2": 4310,
+      "razon": 0.886,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008404032",
+      "huellas_m2": 5708,
+      "piezas_m2": 5065,
+      "razon": 0.887,
+      "causa": "apertura: se quitaron 326 m² de huellas"
+     },
+     {
+      "grupo": "008502034",
+      "huellas_m2": 3238,
+      "piezas_m2": 2872,
+      "razon": 0.887,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008416052",
+      "huellas_m2": 14383,
+      "piezas_m2": 12794,
+      "razon": 0.889,
+      "causa": "separacion: se quitaron 347 m² de huellas"
+     },
+     {
+      "grupo": "008538005",
+      "huellas_m2": 7468,
+      "piezas_m2": 6648,
+      "razon": 0.89,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008520090",
+      "huellas_m2": 1261,
+      "piezas_m2": 1124,
+      "razon": 0.892,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008526071",
+      "huellas_m2": 3485,
+      "piezas_m2": 3120,
+      "razon": 0.895,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008524007",
+      "huellas_m2": 1192,
+      "piezas_m2": 1067,
+      "razon": 0.895,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008424001",
+      "huellas_m2": 2453,
+      "piezas_m2": 2198,
+      "razon": 0.896,
+      "causa": "recorte por separación y contención (rendijas de 0,3 mm entre piezas y bordes a 0,3 mm de las huellas)"
+     },
+     {
+      "grupo": "008412036",
+      "huellas_m2": 5192,
+      "piezas_m2": 4661,
+      "razon": 0.898,
+      "causa": "apertura: se quitaron 650 m² de huellas"
+     },
+     {
+      "grupo": "008505067",
+      "huellas_m2": 2638,
+      "piezas_m2": 3165,
+      "razon": 1.2,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008412054",
+      "huellas_m2": 7533,
+      "piezas_m2": 9040,
+      "razon": 1.2,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008526027",
+      "huellas_m2": 13452,
+      "piezas_m2": 16167,
+      "razon": 1.202,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008507014",
+      "huellas_m2": 1490,
+      "piezas_m2": 1792,
+      "razon": 1.202,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008415032",
+      "huellas_m2": 8475,
+      "piezas_m2": 10186,
+      "razon": 1.202,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008520031",
+      "huellas_m2": 6957,
+      "piezas_m2": 8364,
+      "razon": 1.202,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008507008",
+      "huellas_m2": 5806,
+      "piezas_m2": 6985,
+      "razon": 1.203,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008417003",
+      "huellas_m2": 8984,
+      "piezas_m2": 10814,
+      "razon": 1.204,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008406007",
+      "huellas_m2": 2183,
+      "piezas_m2": 2632,
+      "razon": 1.206,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008507023",
+      "huellas_m2": 5309,
+      "piezas_m2": 6417,
+      "razon": 1.209,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008414020",
+      "huellas_m2": 3551,
+      "piezas_m2": 4297,
+      "razon": 1.21,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008506084",
+      "huellas_m2": 775,
+      "piezas_m2": 941,
+      "razon": 1.214,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008506041",
+      "huellas_m2": 29094,
+      "piezas_m2": 35361,
+      "razon": 1.215,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008515028",
+      "huellas_m2": 8605,
+      "piezas_m2": 10466,
+      "razon": 1.216,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008404042",
+      "huellas_m2": 2244,
+      "piezas_m2": 2730,
+      "razon": 1.217,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008408019",
+      "huellas_m2": 2891,
+      "piezas_m2": 3521,
+      "razon": 1.218,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008404024",
+      "huellas_m2": 5742,
+      "piezas_m2": 6992,
+      "razon": 1.218,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008506083",
+      "huellas_m2": 881,
+      "piezas_m2": 1074,
+      "razon": 1.219,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008530033",
+      "huellas_m2": 3301,
+      "piezas_m2": 4031,
+      "razon": 1.221,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008537035",
+      "huellas_m2": 5073,
+      "piezas_m2": 6206,
+      "razon": 1.223,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008515051",
+      "huellas_m2": 6522,
+      "piezas_m2": 7980,
+      "razon": 1.224,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008515049",
+      "huellas_m2": 11875,
+      "piezas_m2": 14539,
+      "razon": 1.224,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008527022",
+      "huellas_m2": 1979,
+      "piezas_m2": 2426,
+      "razon": 1.226,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008526089",
+      "huellas_m2": 1233,
+      "piezas_m2": 1513,
+      "razon": 1.226,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008508026",
+      "huellas_m2": 2746,
+      "piezas_m2": 3375,
+      "razon": 1.229,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008506007",
+      "huellas_m2": 25157,
+      "piezas_m2": 30937,
+      "razon": 1.23,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008515016",
+      "huellas_m2": 8534,
+      "piezas_m2": 10503,
+      "razon": 1.231,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008414017",
+      "huellas_m2": 2540,
+      "piezas_m2": 3132,
+      "razon": 1.233,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008536059",
+      "huellas_m2": 2931,
+      "piezas_m2": 3617,
+      "razon": 1.234,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008522028",
+      "huellas_m2": 3593,
+      "piezas_m2": 4438,
+      "razon": 1.235,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008519048",
+      "huellas_m2": 3506,
+      "piezas_m2": 4339,
+      "razon": 1.238,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008405008",
+      "huellas_m2": 2056,
+      "piezas_m2": 2549,
+      "razon": 1.24,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008502022",
+      "huellas_m2": 14268,
+      "piezas_m2": 17716,
+      "razon": 1.242,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008519082",
+      "huellas_m2": 823,
+      "piezas_m2": 1025,
+      "razon": 1.245,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008406016",
+      "huellas_m2": 1519,
+      "piezas_m2": 1893,
+      "razon": 1.246,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008408004",
+      "huellas_m2": 2368,
+      "piezas_m2": 2955,
+      "razon": 1.248,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008502041",
+      "huellas_m2": 10762,
+      "piezas_m2": 13448,
+      "razon": 1.25,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008415067",
+      "huellas_m2": 2058,
+      "piezas_m2": 2572,
+      "razon": 1.25,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     },
+     {
+      "grupo": "008527024",
+      "huellas_m2": 4256,
+      "piezas_m2": 5335,
+      "razon": 1.254,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008526036",
+      "huellas_m2": 30177,
+      "piezas_m2": 37879,
+      "razon": 1.255,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008527019",
+      "huellas_m2": 993,
+      "piezas_m2": 1247,
+      "razon": 1.256,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008519066",
+      "huellas_m2": 2430,
+      "piezas_m2": 3087,
+      "razon": 1.27,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008519075",
+      "huellas_m2": 3038,
+      "piezas_m2": 3874,
+      "razon": 1.275,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008528004",
+      "huellas_m2": 2765,
+      "piezas_m2": 3537,
+      "razon": 1.279,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008517029",
+      "huellas_m2": 1476,
+      "piezas_m2": 1893,
+      "razon": 1.282,
+      "causa": "engrosada: piezas llevadas al ancho mínimo de 0,2 mm"
+     },
+     {
+      "grupo": "008406020",
+      "huellas_m2": 897,
+      "piezas_m2": 1153,
+      "razon": 1.286,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008504021",
+      "huellas_m2": 1191,
+      "piezas_m2": 1536,
+      "razon": 1.29,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008511010",
+      "huellas_m2": 3551,
+      "piezas_m2": 4580,
+      "razon": 1.29,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008511009",
+      "huellas_m2": 3912,
+      "piezas_m2": 5078,
+      "razon": 1.298,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008508020",
+      "huellas_m2": 2763,
+      "piezas_m2": 3586,
+      "razon": 1.298,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008540053",
+      "huellas_m2": 1068,
+      "piezas_m2": 1394,
+      "razon": 1.305,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008521006",
+      "huellas_m2": 6204,
+      "piezas_m2": 8189,
+      "razon": 1.32,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008508001",
+      "huellas_m2": 11166,
+      "piezas_m2": 14816,
+      "razon": 1.327,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008511011",
+      "huellas_m2": 3854,
+      "piezas_m2": 5131,
+      "razon": 1.331,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008506085",
+      "huellas_m2": 1551,
+      "piezas_m2": 2116,
+      "razon": 1.365,
+      "causa": "compuesta: el puente entre manzanas suma área"
+     },
+     {
+      "grupo": "008404041",
+      "huellas_m2": 2108,
+      "piezas_m2": 2933,
+      "razon": 1.391,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008502052",
+      "huellas_m2": 9655,
+      "piezas_m2": 13427,
+      "razon": 1.391,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     },
+     {
+      "grupo": "008502055",
+      "huellas_m2": 2510,
+      "piezas_m2": 3797,
+      "razon": 1.513,
+      "causa": "patios rellenos y cierre de 0,2 mm"
+     }
+    ],
+    "receta": [
+     "pipelines/ar-mesa/generalizar.sql",
+     "pipelines/ar-mesa/regularizar.mjs",
+     "pipelines/ar-mesa/generalizar-separar.sql",
+     "pipelines/ar-mesa/generalizar-cerrar.sql"
+    ],
+    "ms": 68460,
+    "triangulos_estimados": 112586,
+    "triangulos_construcciones": 108215
+   },
+   "techos": {
+    "piezas": 4711,
+    "con_color": 4703,
+    "fraccion": 0.998
+   },
+   "usdz": [
+    {
+     "momento": "1221-0700",
+     "archivo": "usaquen-1221-0700.usdz",
+     "bytes": 5822463,
+     "sha256": "6278fdd81bd2b150ac2714f2e6ef07b8b4d81b7c19f0e688e07d87a27e4e50dd",
+     "triangulos": 121785,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 1567,
+     "textura": {
+      "bytes": 393402,
+      "px": [
+       1216,
+       2024
+      ],
+      "rotulo_dibujado": [
+       "Usaquén · localidad 1 · 21 dic, 7:00 a. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 18,
+      "fraccion_sombra": 0.354,
+      "fraccion_sombra_cerros": 0.1602
+     },
+     "sol": {
+      "altura": 13.126160546968844,
+      "alturaGeometrica": 13.076394102720371,
+      "azimut": 115.39962356482806
+     },
+     "vector_sombra": [
+      -3.873851047247238,
+      1.8394085276057572
+     ],
+     "rotulo": "Usaquén · localidad 1 · 21 dic, 7:00 a. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "1221-1630",
+     "archivo": "usaquen-1221-1630.usdz",
+     "bytes": 5844007,
+     "sha256": "0f5cd84a77b26afbb3789d21042b1333e92cd7529f306c5d890418d7c2e1dacb",
+     "triangulos": 121785,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 348,
+     "textura": {
+      "bytes": 416726,
+      "px": [
+       1216,
+       2024
+      ],
+      "rotulo_dibujado": [
+       "Usaquén · localidad 1 · 21 dic, 4:30 p. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 18,
+      "fraccion_sombra": 0.2352,
+      "fraccion_sombra_cerros": 0.0005
+     },
+     "sol": {
+      "altura": 17.273111313740966,
+      "alturaGeometrica": 17.235490113376088,
+      "azimut": 243.67113984508103
+     },
+     "vector_sombra": [
+      2.882333177320344,
+      1.4263447126886606
+     ],
+     "rotulo": "Usaquén · localidad 1 · 21 dic, 4:30 p. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-0700",
+     "archivo": "usaquen-0621-0700.usdz",
+     "bytes": 5833867,
+     "sha256": "8b4bc92d064996672da18585be1997bfaefebe94776ed88ae62cba6e86888923",
+     "triangulos": 121785,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 847,
+     "textura": {
+      "bytes": 405491,
+      "px": [
+       1216,
+       2024
+      ],
+      "rotulo_dibujado": [
+       "Usaquén · localidad 1 · 21 jun, 7:00 a. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 18,
+      "fraccion_sombra": 0.2935,
+      "fraccion_sombra_cerros": 0.0766
+     },
+     "sol": {
+      "altura": 16.146530521115704,
+      "alturaGeometrica": 16.10618779568,
+      "azimut": 66.94913140440298
+     },
+     "vector_sombra": [
+      -3.1782710221587687,
+      -1.3524274303131867
+     ],
+     "rotulo": "Usaquén · localidad 1 · 21 jun, 7:00 a. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    },
+    {
+     "momento": "0621-1630",
+     "archivo": "usaquen-0621-1630.usdz",
+     "bytes": 5848116,
+     "sha256": "417aa591416565212b37e548687038ef7cba0b4fc545ca86227942ebb107d046",
+     "triangulos": 121785,
+     "usdchecker": "usdchecker --arkit --strict: aprobado",
+     "techos_a_la_sombra": 270,
+     "textura": {
+      "bytes": 421312,
+      "px": [
+       1216,
+       2024
+      ],
+      "rotulo_dibujado": [
+       "Usaquén · localidad 1 · 21 jun, 4:30 p. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una",
+       "Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+      ],
+      "letra_px": 18,
+      "fraccion_sombra": 0.2105,
+      "fraccion_sombra_cerros": 0
+     },
+     "sol": {
+      "altura": 22.07426670287028,
+      "alturaGeometrica": 22.045297123263197,
+      "azimut": 293.39714532919663
+     },
+     "vector_sombra": [
+      2.263121204380177,
+      -0.9792061286354202
+     ],
+     "rotulo": "Usaquén · localidad 1 · 21 jun, 4:30 p. m. · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente"
+    }
+   ],
+   "rotulo_vivo": "Usaquén · localidad 1 · sol en vivo · escala 1:20000 · N ↑ · Casas juntadas por manzana; torres de 10 pisos o más, una por una · Catastro Bogotá (UAECD), corte de octubre de 2026, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente",
+   "tiempos_ms": {
+    "terreno": 574,
+    "malla_terreno": 81,
+    "orto": 8621,
+    "construcciones": 528,
+    "sombras": 241,
+    "atlas": 2108,
+    "glb": 139,
+    "usdz": 1403,
+    "total": 13774
+   },
+   "memoria_mb": 1230,
    "cumple_topes": true
   }
  ]

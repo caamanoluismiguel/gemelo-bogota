@@ -28,7 +28,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { momento as sombraMomento, rejillaCerros } from './sombras.mjs';
-import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe } from './geometria.mjs';
+import { limpiarAnillo, revisarAnillo, anilloInvalido, revisarTriangulos, simplificarAnillo, clavePunto, anguloMinimo, dedupe, medianeras, enAnillo } from './geometria.mjs';
 import { generalizar, procedenciaCorte, versionDuckdb, LIMITES, CORTE } from './generalizar.mjs';
 import { leerCsv, wktAnillos } from './regularizar.mjs';
 
@@ -242,65 +242,6 @@ function simplificarHuellas(piezas, tol) {
     despues += n;
   }
   return { tolerancia_m: tol, vertices_antes: antes, vertices_despues: despues, anillos_revertidos: revertidos };
-}
-// Medianeras: un borde a→b de una huella que en otra huella va b→a. Cada borde guarda el techo más alto
-// de las vecinas que lo comparten.
-function medianeras(piezas) {
-  const bordes = new Map();
-  for (const [k, p] of piezas.entries()) for (const r of p.anillos) for (let i = 0; i < r.length; i++) {
-    const c = clavePunto(r[i]) + '>' + clavePunto(r[(i + 1) % r.length]);
-    if (!bordes.has(c)) bordes.set(c, []); bordes.get(c).push(k);
-  }
-  // Índice de bordes por celda de 20 m para hallar bordes vecinos colineales (la vecina puede tener un
-  // vértice de más en el mismo lado: el borde queda tapado si cae entero sobre un borde de ella, en
-  // sentido contrario y a menos de 5 cm).
-  const CEL = 20, celdas = new Map(), TOL = 0.05;
-  const lista = [];
-  for (const [k, p] of piezas.entries()) for (const r of p.anillos) for (let i = 0; i < r.length; i++) {
-    const a = r[i], b = r[(i + 1) % r.length]; const e = lista.length; lista.push([k, a, b]);
-    for (let x = Math.floor(Math.min(a[0], b[0]) / CEL); x <= Math.floor(Math.max(a[0], b[0]) / CEL); x++)
-      for (let y = Math.floor(Math.min(a[1], b[1]) / CEL); y <= Math.floor(Math.max(a[1], b[1]) / CEL); y++) {
-        const c = x + ',' + y; if (!celdas.has(c)) celdas.set(c, []); celdas.get(c).push(e);
-      }
-  }
-  const tapa = (a, b, c, d) => {   // ¿el borde a→b cae entero sobre d→c (sentido contrario)?
-    const ux = d[0] - c[0], uy = d[1] - c[1], L = Math.hypot(ux, uy); if (L < 1e-6) return false;
-    const vx = b[0] - a[0], vy = b[1] - a[1], M = Math.hypot(vx, vy); if (M < 1e-6) return false;
-    if ((ux * vx + uy * vy) / (L * M) > -0.995) return false;
-    const dist = (p) => Math.abs(ux * (c[1] - p[1]) - (c[0] - p[0]) * uy) / L, pr = (p) => ((p[0] - c[0]) * ux + (p[1] - c[1]) * uy) / L;
-    return dist(a) < TOL && dist(b) < TOL && Math.min(pr(a), pr(b)) > -TOL && Math.max(pr(a), pr(b)) < L + TOL;
-  };
-  let compartidos = 0, colineales = 0;
-  for (const [k, p] of piezas.entries()) {
-    p.vecino = p.anillos.map((r) => r.map((a, i) => {
-      const b = r[(i + 1) % r.length];
-      const otros = bordes.get(clavePunto(b) + '>' + clavePunto(a));
-      let t = otros ? Math.max(-Infinity, ...otros.filter((o) => o !== k).map((o) => piezas[o].techoM)) : -Infinity;
-      if (t > -Infinity) { compartidos++; return t; }
-      const vistos = new Set();
-      for (let x = Math.floor(Math.min(a[0], b[0]) / CEL); x <= Math.floor(Math.max(a[0], b[0]) / CEL); x++)
-        for (let y = Math.floor(Math.min(a[1], b[1]) / CEL); y <= Math.floor(Math.max(a[1], b[1]) / CEL); y++)
-          for (const e of celdas.get(x + ',' + y) || []) {
-            if (vistos.has(e)) continue; vistos.add(e);
-            const [q, c, d] = lista[e];
-            if (q === k || !tapa(a, b, c, d)) continue;
-            // y la vecina de verdad queda del otro lado (no otra huella recortada en el mismo borde de la caja)
-            const L = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) / L * 0.3, mn = (a[1] + b[1]) / 2 - (b[0] - a[0]) / L * 0.3;
-            if (enAnillo(piezas[q].anillos[0], mx, mn)) t = Math.max(t, piezas[q].techoM);
-          }
-      if (t > -Infinity) { colineales++; return t; }
-      return null;
-    }));
-  }
-  return { bordes_compartidos: compartidos, bordes_tapados_por_un_borde_vecino_mas_largo: colineales };
-}
-function enAnillo(r, x, n) {
-  let dentro = false;
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, ni] = r[i], [xj, nj] = r[j];
-    if ((ni > n) !== (nj > n) && x < (xj - xi) * (n - ni) / (nj - ni) + xi) dentro = !dentro;
-  }
-  return dentro;
 }
 function techoDesdeZ15(zona, pm, piezas) {
   const lec = leerConstrucciones(zona, pm, 15, new Set());

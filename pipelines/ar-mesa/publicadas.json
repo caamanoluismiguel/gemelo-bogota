@@ -1,9 +1,10 @@
 {
   "nota": "Modelos de «Bogotwin en tu mesa». No van a git: se suben como release y pages.yml los baja a ar/modelos/ y los compara con estas huellas. Mientras publicado sea false, pages.yml no publica ar/ ni el botón del visor.",
   "repo": "caamanoluismiguel/gemelo-bogota",
-  "release": "ar-mesa-2026-12-07b",
-  "publicado": true,
+  "release": "ar-mesa-2026-12-07c",
+  "publicado": false,
   "generado_con": "node pipelines/ar-mesa/generar.mjs (ver procedencia.json)",
+  "_nota_c": "Release c: el piloto 2 de localidades (La Candelaria, Kennedy, Teusaquillo y Usaquén) más las zonas vivas (Centro, Calle 72 y Bogotá entera). Centro y Bogotá entera son los mismos archivos del release b; la Calle 72 se regeneró con su nombre (calle72-*, antes chapinero-*). Sin publicar hasta el «publica» de LM; no se ha subido nada.",
   "archivos": {
     "bogota-0621-0700.usdz": {
       "bytes": 6011980,
@@ -40,6 +41,41 @@
       "sha256": "995767cf4fe72544330be65250212311011109e65217f6780a1b34677a9792a5",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros y en el relieve fuera del Distrito, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
+    "calle72-0621-0700.usdz": {
+      "bytes": 3318917,
+      "sha256": "06303b4660170a2b527607f4eea39b7103c3cb18c994bc1ff83966715ca8662c",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72-0621-1200.usdz": {
+      "bytes": 3483582,
+      "sha256": "35a8b95c63088b2d41e3e227dd578c11066ceb05634afab8b5b7ae39c13db0e7",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72-0621-1630.usdz": {
+      "bytes": 3391431,
+      "sha256": "f688f074705f96c38daa8133ef2b6376738ddd7f09120df21ae931ba60473ba4",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72-1221-0700.usdz": {
+      "bytes": 3273508,
+      "sha256": "a84372eb168529234b2854e11c0d6f021574ddaa5f8b634cc81bb88888950153",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72-1221-1200.usdz": {
+      "bytes": 3471670,
+      "sha256": "8596272b1aa49f595ba0cdf015037c3e24cca529cea8edb56a09fd8c082cf05a",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72-1221-1630.usdz": {
+      "bytes": 3335668,
+      "sha256": "b59cdc20f3d5216ba5a04166befcbeaa0af8830b8ccbf5042df42c30e7835e89",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "calle72.glb": {
+      "bytes": 2070292,
+      "sha256": "6e3705801af60b658c6d7c9548a47fdedda61f298bae8b818a6b5358d81f6592",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
     "centro-0621-0700.usdz": {
       "bytes": 7701510,
       "sha256": "0e6cb3870c91307d299375276323dedd3d52a3b0f26e435bc7a2b1ba79dafd34",
@@ -75,39 +111,104 @@
       "sha256": "c6d3c45048073d2630012c38d6ac905237544078ad70df0e2413395e33cf9358",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-0621-0700.usdz": {
-      "bytes": 3320174,
-      "sha256": "c7b93c632fc8cd61604aae3b242b4bc18ad72eb5a0caa5b34b3c4ccf40f438e8",
+    "kennedy-0621-0700.usdz": {
+      "bytes": 7201768,
+      "sha256": "4646f9b9daf9875966fcf30fc55741919204f75623f8f059c4ec71f45ae88fb0",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-0621-1200.usdz": {
-      "bytes": 3484661,
-      "sha256": "120977d542dd8abd6aa5f5db15eca51b250ab0b15a1b1d8e705b8c99570d6341",
+    "kennedy-0621-1630.usdz": {
+      "bytes": 7206717,
+      "sha256": "958e6877fb4f60151766bb23a5403fab9b12b23ec85db4ace37c68de14d1c206",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-0621-1630.usdz": {
-      "bytes": 3392619,
-      "sha256": "f35be878e53232c13cdf5bbe588f2fe83aaaaa770a28ff69580fa9d247f84c97",
+    "kennedy-1221-0700.usdz": {
+      "bytes": 7185412,
+      "sha256": "4a68ed63d74b514acaf71a725382342439ce670cbf2f2447849663617fdf1c5a",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-1221-0700.usdz": {
-      "bytes": 3275031,
-      "sha256": "69ea766664ba7e33925008f15add02a62432212f83784678ec787b4771cbe8cb",
+    "kennedy-1221-1630.usdz": {
+      "bytes": 7204155,
+      "sha256": "06c16a8f0a4a1881f024d0a4149b70a1aebf16e4aa949d9488678f509ff4e9f7",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-1221-1200.usdz": {
-      "bytes": 3472954,
-      "sha256": "c0af026b4877c364bcdd3cbd116cacadcd6a49e386ab6ecf0390e383596b32b2",
+    "kennedy.glb": {
+      "bytes": 5015428,
+      "sha256": "9659956de9b8f90a8ddca2916ac4450f334ae3d661ca67d8cdf3e014988ec3c8",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero-1221-1630.usdz": {
-      "bytes": 3337266,
-      "sha256": "c4443b73424464209c6ca2fc0ec0335d9952f91f5dc1771de8ca150dab60a815",
+    "la-candelaria-0621-0700.usdz": {
+      "bytes": 6597471,
+      "sha256": "d19b542362d0be1a3d877bfff368e862862616c1163ea762b13e8d02b44a25f3",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     },
-    "chapinero.glb": {
-      "bytes": 2071492,
-      "sha256": "ffc498da549dd751378df0afb6696a138b0ffc6abee17c643a141db957e4ee23",
+    "la-candelaria-0621-1630.usdz": {
+      "bytes": 6642609,
+      "sha256": "29e588ad205807b14f078c2716b762b485b97794530ffe5a8b76fb4a89f66846",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "la-candelaria-1221-0700.usdz": {
+      "bytes": 6550132,
+      "sha256": "c8e2f69edb03f0504aaaed7b000349f177bf98ab0d1b2adcf493a3e90d9a6021",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "la-candelaria-1221-1630.usdz": {
+      "bytes": 6633253,
+      "sha256": "fddd7a3e11f193d9baf09048c3b3d547c700469bd646b30066c051588f0d2cf6",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "la-candelaria.glb": {
+      "bytes": 4343196,
+      "sha256": "45fd6914b295223da2e20a1d044f2a27df92239cfc4c970ebc78893db79c6875",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "teusaquillo-0621-0700.usdz": {
+      "bytes": 5990615,
+      "sha256": "2881dd44f575c5e66c732d4deebb3dfcf2765c8f65a8628885229979c86fd473",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "teusaquillo-0621-1630.usdz": {
+      "bytes": 6010060,
+      "sha256": "51b0f286b5331f17d38a2b4ed6a115ed8e1de76099b13843fb50f6544a80792b",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "teusaquillo-1221-0700.usdz": {
+      "bytes": 5951898,
+      "sha256": "5c1f11ee3c43c420845a33f00f2116c4b9baa778363e960f61ce79171ae59cca",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "teusaquillo-1221-1630.usdz": {
+      "bytes": 6000762,
+      "sha256": "959461bc130fc4f147c112e43e1531703380f8b765fbc1412629b29d6d81f7bc",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "teusaquillo.glb": {
+      "bytes": 5787228,
+      "sha256": "7ede0e2d5e718211818679f7513a5fddef3c2128aed8d4f22b8619ba7d83ff5a",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "usaquen-0621-0700.usdz": {
+      "bytes": 5833867,
+      "sha256": "8b4bc92d064996672da18585be1997bfaefebe94776ed88ae62cba6e86888923",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "usaquen-0621-1630.usdz": {
+      "bytes": 5848116,
+      "sha256": "417aa591416565212b37e548687038ef7cba0b4fc545ca86227942ebb107d046",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "usaquen-1221-0700.usdz": {
+      "bytes": 5822463,
+      "sha256": "6278fdd81bd2b150ac2714f2e6ef07b8b4d81b7c19f0e688e07d87a27e4e50dd",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "usaquen-1221-1630.usdz": {
+      "bytes": 5844007,
+      "sha256": "0f5cd84a77b26afbb3789d21042b1333e92cd7529f306c5d890418d7c2e1dacb",
+      "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
+    },
+    "usaquen.glb": {
+      "bytes": 4304004,
+      "sha256": "4126d5472a519e71e868810a11987b7dbab20221d343241c41d267155de9476a",
       "licencia": "CC BY 4.0 (Catastro Bogotá UAECD; IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, licencia de Copernicus DEM GLO-30 (aviso y exención dentro del modelo)"
     }
   }

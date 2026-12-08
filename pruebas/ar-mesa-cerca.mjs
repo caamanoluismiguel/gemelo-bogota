@@ -50,6 +50,8 @@ const PAGINA = `<!doctype html><html><head><meta charset="utf-8"><style>html,bod
 <script type="module">
 import * as THREE from 'three'; import { crearEscena } from './escena.js';
 let E = null, zona = null;
+// alto del modelo (terreno o techo) bajo un punto de la mesa, en metros de mesa
+window.suelo = (x, z) => { const h = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)).intersectObject(E.scene, true)[0]; return h ? h.point.y : 0; };
 window.ver = async (glb, cam, obj, ms) => {
   if (zona !== glb) { const c = document.getElementById('c'); c.innerHTML = ''; E = crearEscena(c); E.renderer.setPixelRatio(1); E.renderer.setSize(1600, 1000); await E.cargar(glb); zona = glb; }
   const [W, H] = E.info.base_m, L = Math.max(W, H);
@@ -109,11 +111,13 @@ for (const z of LOCALIDADES) {
   const r0 = await p.evaluate(([g]) => window.ver(g, [0, 0.5, 0.01], [0, 0, 0], Date.parse('2026-12-07T09:40:00-05:00')), [glb]);
   const [W, H] = r0.info.base_m, t = r0.info.mas_alta?.posicion_m || [0, 0.01, 0];
   const cerros = ['usaquen', 'chapinero', 'santa-fe', 'san-cristobal', 'la-candelaria'].includes(z.id);
+  const sueloBorde = cerros ? await p.evaluate(([x, z]) => window.suelo(x, z), [W / 2 - 0.02, 0.05]) : 0;
   const ob = [t[0] - 0.13, t[1] + 0.12, t[2] + 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
   const vistas = {
     cenital: [{ m: [0, 0.30, 0] }, { m: [0, 0, 0] }],
     oblicua: [{ m: [t[0] + (ob[0] - t[0]) * 0.25 / d, t[1] + (ob[1] - t[1]) * 0.25 / d, t[2] + (ob[2] - t[2]) * 0.25 / d] }, { m: t }],
-    rasante: cerros ? [{ m: [W / 2 - 0.02, 0.06, 0.05] }, { m: [0, 0.01, 0] }] : [{ m: [0, 0.05, H / 2 + 0.02] }, { m: [0, 0.005, 0] }],
+    // (desde el borde de los cerros, 4 cm sobre la ladera: a 1:5000 los cerros suben más de 6 cm)
+    rasante: cerros ? [{ m: [W / 2 - 0.02, Math.max(0.06, sueloBorde + 0.04), 0.05] }, { m: [0, 0.01, 0] }] : [{ m: [0, 0.05, H / 2 + 0.02] }, { m: [0, 0.005, 0] }],
   };
   for (const [nombre, [cam, obj]] of Object.entries(vistas)) {
     const r = await p.evaluate(([g, c, o]) => window.ver(g, c, o, Date.parse('2026-12-21T16:30:00-05:00')), [glb, cam, obj]);

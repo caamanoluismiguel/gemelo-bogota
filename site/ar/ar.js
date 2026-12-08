@@ -56,7 +56,9 @@ async function resolverZona() {
   const loc = await localidadEn(en);
   estado.localidad = loc?.id ?? null;
   if (loc) { const z = ZONAS.find((x) => x.tipo === 'localidad' && x.id === loc.id); if (z) return z; }
-  return ZONAS.find((z) => z.tipo === 'ciudad' && enCaja(z, en)) || null;
+  // (una localidad sin maqueta abre Bogotá entera aunque el punto caiga fuera de su caja, como el sur rural de
+  // Usme; Sumapaz no cabe en ella y va al selector)
+  return ZONAS.find((z) => z.tipo === 'ciudad' && (enCaja(z, en) || (loc && loc.numero !== 20))) || null;
 }
 let zona = await resolverZona();
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
