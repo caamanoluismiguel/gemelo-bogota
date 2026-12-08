@@ -97,7 +97,7 @@
     }
   ],
   "_nota_arreglo": "Arreglo del 7 dic 2026 (panel/ar/ARREGLO.md): el Centro pasa a Catastro z16 como Chapinero (z15 son huellas unidas y simplificadas: el 63 % de 3 puntos, de cerca se veían como cuñas). techo_de_z15 toma el color del techo de la huella unida de z15 que contiene cada construcción. simplificar_mm y minimo_mm2 van en milímetros de la mesa. Topes subidos para S25+ y iPhone de gama alta: GLB 5 MB, USDZ 8 MB, 300.000 triángulos. Bogotá entera: caja de 26 × 40 km (área urbana de las 19 localidades sin Sumapaz y los cerros orientales), 1:50000, alturas reales sin exagerar, solo construcciones de 10 pisos o más (pisos_min), foto de la vista lejana publicada (orto «lejos», z14), relieve del mosaico de 30 m (fuera del Distrito, Copernicus DEM GLO-30) y barra de escala de 5 km.",
-  "_nota_localidades": "Localidades (panel/ar/REPLAN-LOCALIDADES.md, decisión del crítico; manda sobre SINTESIS-LOCALIDADES.md). Las piezas salen de CONST.gpkg corte 10.26 con generalizar.sql, regularizar.mjs, generalizar-separar.sql y generalizar-cerrar.sql (DuckDB y JavaScript), no de teselas. Niveles: E (solo La Candelaria, cada construcción una por una) y M (un bloque regularizado por manzana; torres y construcciones grandes una por una). Escalera de escalas 1:5000, 1:7500, 1:10000, 1:15000 y 1:20000 (1:25000 ya no va). Caja y escala por tamaño las propuso cajas.sql (node generalizar.mjs cajas, 7 dic 2026, mancha urbana por celdas densas de 250 m) y se copiaron aquí a mano. Kennedy: su caja cabe a 1:10000 por tamaño, pero a esa escala el USDZ pasa de 8 MB (REPLAN §2.2), así que va a 1:15000 en una pieza (decisión del crítico, REPLAN §3.3). Usaquén va a 1:20000 como manda el piloto (REPLAN §7); con la caja por densidad mide 38 × 61 cm y cabría a 1:15000 por tamaño: se mide en la tanda de los cerros. Teusaquillo a 1:7500. Los parámetros de la receta van en milímetros de mesa; generalizar.mjs los pasa a metros con la escala.",
+  "_nota_localidades": "Localidades (panel/ar/REPLAN-LOCALIDADES.md, decisión del crítico; manda sobre SINTESIS-LOCALIDADES.md). Las piezas salen de CONST.gpkg corte 10.26 con generalizar.sql, regularizar.mjs, generalizar-separar.sql y generalizar-cerrar.sql (DuckDB y JavaScript), no de teselas. Niveles: E (solo La Candelaria, cada construcción una por una) y M (un bloque regularizado por manzana; torres y construcciones grandes una por una). Escalera de escalas 1:5000, 1:7500, 1:10000, 1:15000 y 1:20000 (1:25000 ya no va). Caja y escala por tamaño las propuso cajas.sql (node generalizar.mjs cajas, 7 dic 2026, mancha urbana por celdas densas de 250 m) y se copiaron aquí a mano. Kennedy: su caja cabe a 1:10000 por tamaño, pero a esa escala el USDZ pasa de 8 MB (REPLAN §2.2), así que va a 1:15000 en una pieza (decisión del crítico, REPLAN §3.3). Usaquén va a 1:20000 como manda el piloto (REPLAN §7); con la caja por densidad mide 38 × 61 cm y cabría a 1:15000 por tamaño: se mide en la tanda de los cerros. Teusaquillo a 1:7500. Los parámetros de la receta van en milímetros de mesa; generalizar.mjs los pasa a metros con la escala. Tandas del 7 dic 2026 (panel/ar/TANDAS.md): Usaquén y Suba van en dos mitades, norte y sur (decisión de LM), con su propio límite (recorte: bordes de UPL de la SDP, generalizar.mjs limiteDe), su fila en el selector y su texto; Usaquén a 1:15000 y Suba a 1:20000. Las demás a la escala del REPLAN con la caja de cajas.sql a esa escala (node generalizar.mjs cajas <escala>); Santa Fe se midió también a 1:7500, la más detallada que cabe. Las que no pasan la prueba 6 van a localidades_en_espera.",
   "momentos_localidades": ["1221-0700", "1221-1630", "0621-0700", "0621-1630"],
   "topes_localidades": { "glb_bytes": 6000000, "usdz_bytes": 8000000, "triangulos": 165000, "triangulos_meta": 150000, "textura_usdz_lado": 2048, "textura_glb_lado": 4096, "textura_glb_lado_respaldo": 3072 },
   "_nota_topes_localidades": "Tope de triángulos: 165 mil, que es donde el USDZ llega a 8 MB (USDZ ≈ 1,12 MB + 41,8 B por triángulo, LOCALIDADES-medidas.md); la meta es 150 mil (REPLAN §1.1 y §3.2).",
@@ -119,14 +119,20 @@
   },
   "localidades": [
     {
-      "id": "la-candelaria", "codigo": "17", "numero": 17, "nombre": "La Candelaria",
-      "titulo": "La Candelaria en tu mesa",
-      "bajada": "La Candelaria en tu mesa. Mide 78 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
-      "nivel": "E", "escala": 5000, "base_cm": [78, 50], "tamano_m": [3900, 2500], "centro": [-74.067854, 4.595906],
-      "zocalo_cm": 2, "zoom_orto": 18, "terreno_paso_m": 10, "terreno_error_mm": 0.4, "oscuridad_sombra": 0.5,
-      "hitos": ["catedral-primada", "capitolio"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100,
-      "rotulo_detalle": "Cada construcción, una por una",
-      "variantes": true
+      "id": "tunjuelito", "codigo": "06", "numero": 6, "nombre": "Tunjuelito",
+      "titulo": "Tunjuelito en tu mesa",
+      "bajada": "Tunjuelito en tu mesa. Mide 63 por 71 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Tunjuelito la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [63, 71], "tamano_m": [4725, 5325], "centro": [-74.139454, 4.575491],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "bosa", "codigo": "07", "numero": 7, "nombre": "Bosa",
+      "titulo": "Bosa en tu mesa",
+      "bajada": "Bosa en tu mesa. Mide 74 por 61 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Bosa la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 10000, "base_cm": [74, 61], "tamano_m": [7400, 6100], "centro": [-74.184172, 4.620285],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
       "id": "kennedy", "codigo": "08", "numero": 8, "nombre": "Kennedy",
@@ -134,6 +140,22 @@
       "bajada": "Kennedy en tu mesa. Mide 48 por 51 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Kennedy la foto se ve más clara y solo quedan las torres.",
       "nivel": "M", "escala": 15000, "base_cm": [48, 51], "tamano_m": [7200, 7650], "centro": [-74.153943, 4.626425],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "fontibon", "codigo": "09", "numero": 9, "nombre": "Fontibón",
+      "titulo": "Fontibón en tu mesa",
+      "bajada": "Fontibón en tu mesa. Mide 78 por 71 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Fontibón la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 10000, "base_cm": [78, 71], "tamano_m": [7800, 7100], "centro": [-74.140847, 4.670433],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "barrios-unidos", "codigo": "12", "numero": 12, "nombre": "Barrios Unidos",
+      "titulo": "Barrios Unidos en tu mesa",
+      "bajada": "Barrios Unidos en tu mesa. Mide 55 por 69 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Barrios Unidos la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [55, 69], "tamano_m": [4125, 5175], "centro": [-74.073394, 4.669696],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
@@ -145,12 +167,143 @@
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     },
     {
-      "id": "usaquen", "codigo": "01", "numero": 1, "nombre": "Usaquén",
-      "titulo": "Usaquén en tu mesa",
-      "bajada": "Usaquén en tu mesa. Mide 38 por 61 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
-      "nivel": "M", "escala": 20000, "base_cm": [38, 61], "tamano_m": [7600, 12200], "centro": [-74.024948, 4.725983],
+      "id": "los-martires", "codigo": "14", "numero": 14, "nombre": "Los Mártires",
+      "titulo": "Los Mártires en tu mesa",
+      "bajada": "Los Mártires en tu mesa. Mide 80 por 79 cm, a escala 1:5000, y un piso mide 0,6 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Los Mártires la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 5000, "base_cm": [80, 79], "tamano_m": [4000, 3950], "centro": [-74.090173, 4.60816],
+      "zocalo_cm": 2, "zoom_orto": 18, "terreno_paso_m": 10, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100
+    },
+    {
+      "id": "antonio-narino", "codigo": "15", "numero": 15, "nombre": "Antonio Nariño",
+      "titulo": "Antonio Nariño en tu mesa",
+      "bajada": "Antonio Nariño en tu mesa. Mide 71 por 43 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Antonio Nariño la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [71, 43], "tamano_m": [5325, 3225], "centro": [-74.10658, 4.587202],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "puente-aranda", "codigo": "16", "numero": 16, "nombre": "Puente Aranda",
+      "titulo": "Puente Aranda en tu mesa",
+      "bajada": "Puente Aranda en tu mesa. Mide 76 por 71 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Puente Aranda la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [76, 71], "tamano_m": [5700, 5325], "centro": [-74.11288, 4.615443],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    },
+    {
+      "id": "la-candelaria", "codigo": "17", "numero": 17, "nombre": "La Candelaria",
+      "titulo": "La Candelaria en tu mesa",
+      "bajada": "La Candelaria en tu mesa. Mide 78 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
+      "nivel": "E", "escala": 5000, "base_cm": [78, 50], "tamano_m": [3900, 2500], "centro": [-74.067854, 4.595906],
+      "zocalo_cm": 2, "zoom_orto": 18, "terreno_paso_m": 10, "terreno_error_mm": 0.4, "oscuridad_sombra": 0.5,
+      "hitos": ["catedral-primada", "capitolio"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 100,
+      "rotulo_detalle": "Cada construcción, una por una",
+      "variantes": true
+    },
+    {
+      "id": "rafael-uribe-uribe", "codigo": "18", "numero": 18, "nombre": "Rafael Uribe Uribe",
+      "titulo": "Rafael Uribe Uribe en tu mesa",
+      "bajada": "Rafael Uribe Uribe en tu mesa. Mide 46 por 67 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Rafael Uribe Uribe la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 10000, "base_cm": [46, 67], "tamano_m": [4600, 6700], "centro": [-74.113475, 4.565198],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
+    }
+  ],
+  "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md).",
+  "localidades_en_espera": [
+    {
+      "id": "usaquen-norte", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "norte", "nombre": "Usaquén norte",
+      "titulo": "Usaquén norte en tu mesa",
+      "bajada": "Usaquén norte en tu mesa. Usaquén va en dos maquetas, norte y sur, partidas por la Avenida Calle 153. Mide 45 por 65 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén norte la foto se ve más clara y solo quedan las torres.",
+      "recorte": { "upl": ["UPL26", "UPL07"], "upl_partidas": [{ "upl": "UPL06", "lat_min": 4.7292813 }], "complemento": false, "linea": "Avenida Calle 153 (borde entre las UPL 25 Usaquén y 26 Toberín, Decreto 555 de 2021); en los cerros, la latitud donde esa línea llega a la UPL 6 Cerros Orientales" },
+      "nivel": "M", "escala": 15000, "base_cm": [45, 65], "tamano_m": [6750, 9750], "centro": [-74.021148, 4.768692],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000 (escala de LM): 92,53 % entre 90 y 120 % (meta 97 %) y 98,22 % entre 75 y 135 % (meta 99,5 %). 49 de las 58 manzanas bajo el 90 % se encogen por la separación de 0,3 mm y la contención en las huellas; la mitad norte no cabe a 1:10000."
+    },
+    {
+      "id": "usaquen-sur", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "sur", "nombre": "Usaquén sur",
+      "titulo": "Usaquén sur en tu mesa",
+      "bajada": "Usaquén sur en tu mesa. Usaquén va en dos maquetas, norte y sur, partidas por la Avenida Calle 153. Mide 51 por 55 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén sur la foto se ve más clara y solo quedan las torres.",
+      "recorte": { "upl": ["UPL26", "UPL07"], "upl_partidas": [{ "upl": "UPL06", "lat_min": 4.7292813 }], "complemento": true, "linea": "Avenida Calle 153 (borde entre las UPL 25 Usaquén y 26 Toberín, Decreto 555 de 2021); en los cerros, la latitud donde esa línea llega a la UPL 6 Cerros Orientales" },
+      "nivel": "M", "escala": 15000, "base_cm": [51, 55], "tamano_m": [7650, 8250], "centro": [-74.025516, 4.701681],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000 (escala de LM): 95,05 % entre 90 y 120 % (meta 97 %) y 98,91 % entre 75 y 135 % (meta 99,5 %). Causa principal: separación y contención (22 manzanas) y apertura (12); la mitad sur no cabe a 1:10000."
+    },
+    {
+      "id": "chapinero", "codigo": "02", "numero": 2, "nombre": "Chapinero",
+      "titulo": "Chapinero en tu mesa",
+      "bajada": "Chapinero en tu mesa. Mide 78 por 76 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Chapinero la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 10000, "base_cm": [78, 76], "tamano_m": [7800, 7600], "centro": [-74.036928, 4.655753],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:10000 (la más detallada que cabe): 93,27 % entre 90 y 120 % y 98,73 % entre 75 y 135 %. 38 de 68 manzanas bajas por separación y contención, 16 por separación y 14 por apertura (ladera de los cerros). A 1:15000 sería peor."
+    },
+    {
+      "id": "santa-fe", "codigo": "03", "numero": 3, "nombre": "Santa Fe",
+      "titulo": "Santa Fe en tu mesa",
+      "bajada": "Santa Fe en tu mesa. Mide 72 por 79 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Santa Fe la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 7500, "base_cm": [72, 79], "tamano_m": [5400, 5925], "centro": [-74.06579, 4.602019],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 15, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": ["colpatria", "santamaria"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Con la caja por densidad cabe a 1:7500 (72 × 79 cm; el REPLAN la tabuló a 1:15000 con la caja vieja): 97,58 % entre 90 y 120 % pasa, pero 99,24 % entre 75 y 135 % no llega al 99,5 % (faltan 2 manzanas). A 1:15000 da 90,0 % y a 1:10000 95,8 %."
+    },
+    {
+      "id": "san-cristobal", "codigo": "04", "numero": 4, "nombre": "San Cristóbal",
+      "titulo": "San Cristóbal en tu mesa",
+      "bajada": "San Cristóbal en tu mesa. Mide 47 por 57 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de San Cristóbal la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 15000, "base_cm": [47, 57], "tamano_m": [7050, 8550], "centro": [-74.076957, 4.552358],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000 (a 1:10000 mide 81 cm y no cabe): 93,92 % entre 90 y 120 % y 98,57 % entre 75 y 135 %. 102 de 107 manzanas bajas por separación y contención (barrios de ladera)."
+    },
+    {
+      "id": "usme", "codigo": "05", "numero": 5, "nombre": "Usme",
+      "titulo": "Usme en tu mesa",
+      "bajada": "Usme en tu mesa. Mide 40 por 61 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usme la foto se ve más clara y solo quedan las torres. Aquí va la parte urbana; la rural sigue al sur.",
+      "nivel": "M", "escala": 15000, "base_cm": [40, 61], "tamano_m": [6000, 9150], "centro": [-74.105584, 4.504811],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000 (no cabe a 1:10000): 90,31 % entre 90 y 120 % y 95,82 % entre 75 y 135 %. 195 de 201 manzanas bajas por separación y contención. También falla la 3b (una pieza con una ranura de 5,9 mm²)."
+    },
+    {
+      "id": "engativa", "codigo": "10", "numero": 10, "nombre": "Engativá",
+      "titulo": "Engativá en tu mesa",
+      "bajada": "Engativá en tu mesa. Mide 52 por 52 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Engativá la foto se ve más clara y solo quedan las torres.",
+      "nivel": "M", "escala": 15000, "base_cm": [52, 52], "tamano_m": [7800, 7800], "centro": [-74.113825, 4.697579],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000: 95,60 % entre 90 y 120 %; también fallan la 3b (una ranura de 12,5 mm²), la 8 (un bloque con una altura que no está en su manzana) y una manzana fuera sin causa. A 1:10000 pasa la prueba 6 (98,7 %) pero da 174 mil triángulos con umbral de 8 y de 10 pisos, más que el tope de 165 mil: en dos mitades a 1:10000 cabría."
+    },
+    {
+      "id": "suba-norte", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "norte", "nombre": "Suba norte",
+      "titulo": "Suba norte en tu mesa",
+      "bajada": "Suba norte en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 39 por 59 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba norte la foto se ve más clara y solo quedan las torres.",
+      "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": true, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
+      "nivel": "M", "escala": 20000, "base_cm": [39, 59], "tamano_m": [7800, 11800], "centro": [-74.073874, 4.773439],
       "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
+      "espera": "Prueba 6 a 1:20000 (escala del REPLAN): 75,28 % entre 90 y 120 % y 93,48 % entre 75 y 135 %. También fallan la 3b y la 7 (se quita el 1,53 % del área, tope 1 %). A 1:20000 la separación de 0,3 mm son 6 m: se come la trama de barrio."
+    },
+    {
+      "id": "suba-sur", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "sur", "nombre": "Suba sur",
+      "titulo": "Suba sur en tu mesa",
+      "bajada": "Suba sur en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 48 por 44 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba sur la foto se ve más clara y solo quedan las torres.",
+      "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": false, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
+      "nivel": "M", "escala": 20000, "base_cm": [48, 44], "tamano_m": [9600, 8800], "centro": [-74.091629, 4.723763],
+      "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
+      "espera": "Prueba 6 a 1:20000 (escala del REPLAN): 83,71 % entre 90 y 120 % y 96,76 % entre 75 y 135 %. Fuera: 98 manzanas bajas por separación y contención, 78 altas por patios y cierre y 77 altas por manzanas compuestas."
+    },
+    {
+      "id": "ciudad-bolivar", "codigo": "19", "numero": 19, "nombre": "Ciudad Bolívar",
+      "titulo": "Ciudad Bolívar en tu mesa",
+      "bajada": "Ciudad Bolívar en tu mesa. Mide 42 por 72 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Ciudad Bolívar la foto se ve más clara y solo quedan las torres. Aquí va la parte urbana; la rural sigue al sur.",
+      "nivel": "M", "escala": 15000, "base_cm": [42, 72], "tamano_m": [6300, 10800], "centro": [-74.158147, 4.551143],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "espera": "Prueba 6 a 1:15000 (no cabe a 1:10000): 91,93 % entre 90 y 120 % y 96,18 % entre 75 y 135 %. 256 de 258 manzanas bajas por separación y contención (barrios de ladera). También falla la 3b (una ranura de 5,6 mm²)."
     }
   ]
 }

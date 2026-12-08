@@ -103,26 +103,26 @@ export const ZONAS = [
   "modelos": "modelos/"
  },
  {
-  "id": "la-candelaria",
+  "id": "tunjuelito",
   "tipo": "localidad",
-  "nombre": "La Candelaria",
-  "lista": "La Candelaria",
-  "titulo": "La Candelaria en tu mesa",
-  "bajada": "La Candelaria en tu mesa. Mide 78 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
-  "escala": 5000,
+  "nombre": "Tunjuelito",
+  "lista": "Tunjuelito",
+  "titulo": "Tunjuelito en tu mesa",
+  "bajada": "Tunjuelito en tu mesa. Mide 63 por 71 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Tunjuelito la foto se ve más clara y solo quedan las torres.",
+  "escala": 7500,
   "base_cm": [
-   78,
-   50
+   63,
+   71
   ],
   "centro": [
-   -74.067854,
-   4.595906
+   -74.139454,
+   4.575491
   ],
   "caja": [
-   -74.085428,
-   4.584677,
-   -74.05028,
-   4.607135
+   -74.160745,
+   4.551573,
+   -74.118163,
+   4.599409
   ],
   "momentos": [
    "1221-0700",
@@ -132,8 +132,41 @@ export const ZONAS = [
   ],
   "momento_inicial": "1221-1630",
   "modelos": "modelos/",
-  "numero": 17,
-  "nivel": "E"
+  "numero": 6,
+  "nivel": "M"
+ },
+ {
+  "id": "bosa",
+  "tipo": "localidad",
+  "nombre": "Bosa",
+  "lista": "Bosa",
+  "titulo": "Bosa en tu mesa",
+  "bajada": "Bosa en tu mesa. Mide 74 por 61 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Bosa la foto se ve más clara y solo quedan las torres.",
+  "escala": 10000,
+  "base_cm": [
+   74,
+   61
+  ],
+  "centro": [
+   -74.184172,
+   4.620285
+  ],
+  "caja": [
+   -74.217518,
+   4.592886,
+   -74.150826,
+   4.647684
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 7,
+  "nivel": "M"
  },
  {
   "id": "kennedy",
@@ -166,6 +199,72 @@ export const ZONAS = [
   "momento_inicial": "1221-1630",
   "modelos": "modelos/",
   "numero": 8,
+  "nivel": "M"
+ },
+ {
+  "id": "fontibon",
+  "tipo": "localidad",
+  "nombre": "Fontibón",
+  "lista": "Fontibón",
+  "titulo": "Fontibón en tu mesa",
+  "bajada": "Fontibón en tu mesa. Mide 78 por 71 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Fontibón la foto se ve más clara y solo quedan las torres.",
+  "escala": 10000,
+  "base_cm": [
+   78,
+   71
+  ],
+  "centro": [
+   -74.140847,
+   4.670433
+  ],
+  "caja": [
+   -74.175998,
+   4.638543,
+   -74.105696,
+   4.702323
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 9,
+  "nivel": "M"
+ },
+ {
+  "id": "barrios-unidos",
+  "tipo": "localidad",
+  "nombre": "Barrios Unidos",
+  "lista": "Barrios Unidos",
+  "titulo": "Barrios Unidos en tu mesa",
+  "bajada": "Barrios Unidos en tu mesa. Mide 55 por 69 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Barrios Unidos la foto se ve más clara y solo quedan las torres.",
+  "escala": 7500,
+  "base_cm": [
+   55,
+   69
+  ],
+  "centro": [
+   -74.073394,
+   4.669696
+  ],
+  "caja": [
+   -74.091983,
+   4.646452,
+   -74.054805,
+   4.69294
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 12,
   "nivel": "M"
  },
  {
@@ -202,26 +301,26 @@ export const ZONAS = [
   "nivel": "M"
  },
  {
-  "id": "usaquen",
+  "id": "los-martires",
   "tipo": "localidad",
-  "nombre": "Usaquén",
-  "lista": "Usaquén",
-  "titulo": "Usaquén en tu mesa",
-  "bajada": "Usaquén en tu mesa. Mide 38 por 61 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Usaquén la foto se ve más clara y solo quedan las torres. Usaquén es larga: si no cabe en tu mesa, ponla en el piso.",
-  "escala": 20000,
+  "nombre": "Los Mártires",
+  "lista": "Los Mártires",
+  "titulo": "Los Mártires en tu mesa",
+  "bajada": "Los Mártires en tu mesa. Mide 80 por 79 cm, a escala 1:5000, y un piso mide 0,6 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Los Mártires la foto se ve más clara y solo quedan las torres.",
+  "escala": 5000,
   "base_cm": [
-   38,
-   61
+   80,
+   79
   ],
   "centro": [
-   -74.024948,
-   4.725983
+   -74.090173,
+   4.60816
   ],
   "caja": [
-   -74.0592,
-   4.671186,
-   -73.990696,
-   4.78078
+   -74.108198,
+   4.590418,
+   -74.072148,
+   4.625902
   ],
   "momentos": [
    "1221-0700",
@@ -231,7 +330,139 @@ export const ZONAS = [
   ],
   "momento_inicial": "1221-1630",
   "modelos": "modelos/",
-  "numero": 1,
+  "numero": 14,
+  "nivel": "M"
+ },
+ {
+  "id": "antonio-narino",
+  "tipo": "localidad",
+  "nombre": "Antonio Nariño",
+  "lista": "Antonio Nariño",
+  "titulo": "Antonio Nariño en tu mesa",
+  "bajada": "Antonio Nariño en tu mesa. Mide 71 por 43 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Antonio Nariño la foto se ve más clara y solo quedan las torres.",
+  "escala": 7500,
+  "base_cm": [
+   71,
+   43
+  ],
+  "centro": [
+   -74.10658,
+   4.587202
+  ],
+  "caja": [
+   -74.130575,
+   4.572717,
+   -74.082585,
+   4.601687
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 15,
+  "nivel": "M"
+ },
+ {
+  "id": "puente-aranda",
+  "tipo": "localidad",
+  "nombre": "Puente Aranda",
+  "lista": "Puente Aranda",
+  "titulo": "Puente Aranda en tu mesa",
+  "bajada": "Puente Aranda en tu mesa. Mide 76 por 71 cm, a escala 1:7500, y un piso mide 0,4 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Puente Aranda la foto se ve más clara y solo quedan las torres.",
+  "escala": 7500,
+  "base_cm": [
+   76,
+   71
+  ],
+  "centro": [
+   -74.11288,
+   4.615443
+  ],
+  "caja": [
+   -74.138565,
+   4.591525,
+   -74.087195,
+   4.639361
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 16,
+  "nivel": "M"
+ },
+ {
+  "id": "la-candelaria",
+  "tipo": "localidad",
+  "nombre": "La Candelaria",
+  "lista": "La Candelaria",
+  "titulo": "La Candelaria en tu mesa",
+  "bajada": "La Candelaria en tu mesa. Mide 78 por 50 cm, a escala 1:5000, y un piso mide 0,6 mm. Aquí va cada construcción, una por una.",
+  "escala": 5000,
+  "base_cm": [
+   78,
+   50
+  ],
+  "centro": [
+   -74.067854,
+   4.595906
+  ],
+  "caja": [
+   -74.085428,
+   4.584677,
+   -74.05028,
+   4.607135
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 17,
+  "nivel": "E"
+ },
+ {
+  "id": "rafael-uribe-uribe",
+  "tipo": "localidad",
+  "nombre": "Rafael Uribe Uribe",
+  "lista": "Rafael Uribe Uribe",
+  "titulo": "Rafael Uribe Uribe en tu mesa",
+  "bajada": "Rafael Uribe Uribe en tu mesa. Mide 46 por 67 cm, a escala 1:10000, y un piso mide 0,3 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Rafael Uribe Uribe la foto se ve más clara y solo quedan las torres.",
+  "escala": 10000,
+  "base_cm": [
+   46,
+   67
+  ],
+  "centro": [
+   -74.113475,
+   4.565198
+  ],
+  "caja": [
+   -74.134202,
+   4.535104,
+   -74.092748,
+   4.595292
+  ],
+  "momentos": [
+   "1221-0700",
+   "1221-1630",
+   "0621-0700",
+   "0621-1630"
+  ],
+  "momento_inicial": "1221-1630",
+  "modelos": "modelos/",
+  "numero": 18,
   "nivel": "M"
  }
 ];
@@ -273,4 +504,4 @@ export const MOMENTOS = [
   "texto": "21 jun, 4:30 p. m."
  }
 ];
-export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":true},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":false},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":false},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":false},{"numero":5,"id":"usme","nombre":"Usme","maqueta":false},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":false},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":false},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":false},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":false},{"numero":11,"id":"suba","nombre":"Suba","maqueta":false},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":false},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":true},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":false},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":false},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":false},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":false},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];
+export const LOCALIDADES = [{"numero":1,"id":"usaquen","nombre":"Usaquén","maqueta":false},{"numero":2,"id":"chapinero","nombre":"Chapinero","maqueta":false},{"numero":3,"id":"santa-fe","nombre":"Santa Fe","maqueta":false},{"numero":4,"id":"san-cristobal","nombre":"San Cristóbal","maqueta":false},{"numero":5,"id":"usme","nombre":"Usme","maqueta":false},{"numero":6,"id":"tunjuelito","nombre":"Tunjuelito","maqueta":true},{"numero":7,"id":"bosa","nombre":"Bosa","maqueta":true},{"numero":8,"id":"kennedy","nombre":"Kennedy","maqueta":true},{"numero":9,"id":"fontibon","nombre":"Fontibón","maqueta":true},{"numero":10,"id":"engativa","nombre":"Engativá","maqueta":false},{"numero":11,"id":"suba","nombre":"Suba","maqueta":false},{"numero":12,"id":"barrios-unidos","nombre":"Barrios Unidos","maqueta":true},{"numero":13,"id":"teusaquillo","nombre":"Teusaquillo","maqueta":true},{"numero":14,"id":"los-martires","nombre":"Los Mártires","maqueta":true},{"numero":15,"id":"antonio-narino","nombre":"Antonio Nariño","maqueta":true},{"numero":16,"id":"puente-aranda","nombre":"Puente Aranda","maqueta":true},{"numero":17,"id":"la-candelaria","nombre":"La Candelaria","maqueta":true},{"numero":18,"id":"rafael-uribe-uribe","nombre":"Rafael Uribe Uribe","maqueta":true},{"numero":19,"id":"ciudad-bolivar","nombre":"Ciudad Bolívar","maqueta":false},{"numero":20,"id":"sumapaz","nombre":"Sumapaz","maqueta":false}];
