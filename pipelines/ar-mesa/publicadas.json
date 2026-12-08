@@ -2,9 +2,9 @@
   "nota": "Modelos de «Bogotwin en tu mesa». No van a git: se suben como release y pages.yml los baja a ar/modelos/ y los compara con estas huellas. Mientras publicado sea false, pages.yml no publica ar/ ni el botón del visor.",
   "repo": "caamanoluismiguel/gemelo-bogota",
   "release": "ar-mesa-2026-12-07c",
-  "publicado": false,
+  "publicado": true,
   "generado_con": "node pipelines/ar-mesa/generar.mjs (ver procedencia.json)",
-  "_nota_c": "Release c: Centro, Calle 72 y Bogotá entera (21 archivos). Centro y Bogotá entera tienen la misma geometría y el mismo sha256 que el 07b. Calle 72 es la misma geometría regenerada con su nombre nuevo (calle72-* reemplaza a chapinero-*, con otro sha256). Las 12 localidades que pasan la puerta (Tunjuelito, Bosa, Kennedy, Fontibón, Barrios Unidos, Teusaquillo, Los Mártires, Antonio Nariño, Puente Aranda, La Candelaria, Rafael Uribe Uribe, Santa Fe) van en bogotwin-mesa (ver en_bogotwin_mesa). Usaquén va en dos mitades y las que aún no pasan la prueba 6 esperan en zonas.json (localidades_en_espera).",
+  "_nota_c": "Release c: Centro, Calle 72 y Bogotá entera (21 archivos). Centro y Bogotá entera tienen la misma geometría y el mismo sha256 que el 07b. Calle 72 es la misma geometría regenerada con su nombre nuevo (calle72-* reemplaza a chapinero-*, con otro sha256). Las 12 localidades que pasan la puerta (Tunjuelito, Bosa, Kennedy, Fontibón, Barrios Unidos, Teusaquillo, Los Mártires, Antonio Nariño, Puente Aranda, La Candelaria, Rafael Uribe Uribe, Santa Fe) van en bogotwin-mesa (ver en_bogotwin_mesa). Usaquén va en dos mitades y las que aún no pasan la prueba 6 esperan en zonas.json (localidades_en_espera). Publicado el 8 dic 2026 con el «publica» de LM: release ar-mesa-2026-12-07c creado y comprobado (21 assets, sha256 iguales). El 07b queda como respaldo.",
   "archivos": {
     "bogota-0621-0700.usdz": {
       "bytes": 6011980,
