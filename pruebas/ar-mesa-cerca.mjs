@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(raiz, 'pipelines', 'ar-mesa', 'package.json'));
+const { leerGlb } = createRequire(import.meta.url)('./ar-mesa-glb.js');
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
 const modelos = path.resolve(arg('modelos', path.join(raiz, 'pipelines', 'ar-mesa', 'salida')));
 const capturas = arg('capturas', null), sufijo = arg('sufijo', 'despues');
@@ -26,7 +27,11 @@ const pedidas = (arg('solo', '') || '').split(',').filter(Boolean);
 const ZONAS = ZJ.zonas.filter((z) => !pedidas.length || pedidas.includes(z.id));
 // Localidades (SINTESIS-LOCALIDADES.md §5.4): tres vistas fijas en metros de mesa. Cenital a 30 cm sobre el
 // centro, oblicua a 25 cm de la torre más alta (desde el lado del centro, a 15 cm o más de los bordes) y rasante desde el borde más bajo (los cerros quedan al fondo). Las capturas van a --capturas-piloto como piloto2-<id>-<vista>.png.
-const LOCALIDADES = ZJ.localidades.filter((z) => !pedidas.length || pedidas.includes(z.id));
+// (con las de localidades_en_espera que ya pasan y esperan la subida: lista_para_subir)
+const LOCALIDADES = [...ZJ.localidades, ...(ZJ.localidades_en_espera || []).filter((z) => z.lista_para_subir)].filter((z) => !pedidas.length || pedidas.includes(z.id));
+// --extra=id:nombre:cx,cy,cz:mx,my,mz[;…] agrega vistas de cerca (cámara y punto mirado, en metros de mesa) que
+// se guardan como tanda-<n>-<id>-<nombre>.png (por ejemplo, para mirar un detalle)
+const EXTRA = (arg('extra', '') || '').split(';').filter(Boolean).map((t) => { const [id, nombre, c, m] = t.split(':'); return { id, nombre, c: c.split(',').map(Number), m: m.split(',').map(Number) }; });
 const capturasPiloto = arg('capturas-piloto', null), capturasTanda = arg('capturas-tanda', null), tanda = arg('tanda', '1');
 let pasan = 0, fallan = 0;
 const res = (ok, txt, det = '') => { console.log(`${ok ? 'PASA ' : 'FALLA'}  ${txt}${det ? `  (${det})` : ''}`); ok ? pasan++ : fallan++; };
@@ -136,8 +141,12 @@ for (const z of LOCALIDADES) {
   const t = [W > 0.3 ? dentro(t1[0], W) : 0, t1[1], H > 0.3 ? dentro(t1[2], H) : 0];
   const sx = t[0] > 0 ? -1 : t[0] < 0 ? 1 : -1, sz = t[2] > 0 ? -1 : t[2] < 0 ? 1 : 1;
   const ob = [t[0] + sx * 0.13, t[1] + 0.12, t[2] + sz * 0.17], d = Math.hypot(ob[0] - t[0], ob[1] - t[1], ob[2] - t[2]);
+  const cc = (() => { const P = leerGlb(path.join(modelos, `${z.id}.glb`)).mallas.muros.P; let x = 0, zz = 0; const n = P.length / 3;
+    for (let i = 0; i < P.length; i += 3) { x += P[i]; zz += P[i + 2]; } return [W > 0.3 ? dentro(x / n, W) : 0, H > 0.3 ? dentro(zz / n, H) : 0]; })();
   const vistas = {
-    cenital: [{ m: [0, 0.30, 0] }, { m: [0, 0, 0] }],
+    // (cenital sobre el centro de las construcciones, el promedio de los vértices de los muros, y no sobre el de
+    // la caja: en San Cristóbal el centro de la caja cae en los cerros y la toma salía casi sin construcciones)
+    cenital: [{ m: [cc[0], 0.30, cc[1]] }, { m: [cc[0], 0, cc[1]] }],
     oblicua: [{ m: [t[0] + (ob[0] - t[0]) * 0.25 / d, t[1] + (ob[1] - t[1]) * 0.25 / d, t[2] + (ob[2] - t[2]) * 0.25 / d] }, { m: t }],
     // (2 cm afuera del borde elegido, mirando al centro y un poco hacia abajo)
     rasante: [{ m: [bx * (W / 2 + 0.02), altoDe[borde], bz * (H / 2 + 0.02)] }, { m: [0, Math.max(0.005, altoDe[borde] - 0.045), 0] }],
@@ -149,6 +158,10 @@ for (const z of LOCALIDADES) {
       `${(r.llenos * 100).toFixed(0)} % dibujado, ${(r.claros * 100).toFixed(1)} % de muros y techos claros`);
     if (capturasPiloto) await p.screenshot({ path: path.join(capturasPiloto, `piloto2-${z.id}-${nombre}.png`) });
     if (capturasTanda) await p.screenshot({ path: path.join(capturasTanda, `tanda-${tanda}-${z.id}-${nombre}.png`) });
+  }
+  for (const x of EXTRA.filter((x) => x.id === z.id)) {
+    await p.evaluate(([g, c, o]) => window.ver(g, c, o, Date.parse('2026-12-21T16:30:00-05:00')), [glb, x.c, x.m]);
+    if (capturasTanda) await p.screenshot({ path: path.join(capturasTanda, `tanda-${tanda}-${z.id}-${x.nombre}.png`) });
   }
 }
 res(errores.length === 0, 'render de cerca: cero errores de consola', errores.slice(0, 3).join(' | '));

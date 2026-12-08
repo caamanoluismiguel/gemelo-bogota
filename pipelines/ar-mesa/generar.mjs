@@ -80,6 +80,9 @@ const COPYRIGHT = 'Catastro Bogotá (UAECD); IDECA, SDP y UAECD. CC BY 4.0. Mode
 // La rejilla de horizonte mezcla el MDT 2025 (CC BY 4.0) con Copernicus DEM GLO-30 fuera del Distrito
 // (mapa-base/terreno/PROCEDENCIA.md, «Licencia de los productos»): la sombra horneada y el campo de
 // cerros que va en el GLB llevan también el aviso y la exención de Copernicus.
+// Bogotá entera usa además Copernicus DEM GLO-30 en el relieve fuera del Distrito (el mosaico de 30 m): su
+// copyright lo dice para el relieve y no solo para la sombra (VERIFICACION-3 §7).
+const COPYRIGHT_RELIEVE = COPYRIGHT.replace('Sombra de los cerros: produced', 'Relieve fuera del Distrito y sombra de los cerros: produced');
 const LICENCIA = 'CC BY 4.0 (Catastro, IDECA, SDP y UAECD; modelo Bogotwin) y, en la sombra de los cerros, la licencia de Copernicus DEM GLO-30';
 
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -314,6 +317,8 @@ function triangulo(g, a, b, c, nDeseada, uvs) {
   return 1;
 }
 
+// La construcción más alta de las de adentro (la que mide la prueba 11): más pisos y, a igual, el techo más alto.
+const masAltaDe = (piezas) => piezas.filter((p) => !p.afuera).sort((a, b) => b.pisos - a.pisos || b.techoM - a.techoM)[0] || {};
 // Alturas de una pieza sobre el terreno (suelo bajo la huella y techo).
 function alturas(p, ter) {
   let suelo = Infinity, sueloMax = -Infinity, sx = 0, sn = 0, cnt = 0;
@@ -353,7 +358,7 @@ function levantar(p, zona, ter, grupos, hbase) {
       // Lo que cuantizado a 16 bits (paso q en la mesa) queda sin área no se dibuja: ni se ve.
       if (Math.hypot(dx, dn) * s < 3 * q) continue;
       const nd = [dn, 0, dx];   // normal hacia afuera en ejes three (anillo antihorario en x-n)
-      const v = p.vecino && p.vecino[ri][i];
+      const v = p.vecino && !p.muroEntero && p.vecino[ri][i];
       let y0 = yAbajo;
       // menos de 30 cm de medianera a la vista: ni se ve, y cuantizada queda sin área
       if (v != null) { if (techoM <= v + 0.3 || (techoM - v) * s < 3 * q) continue; y0 = Math.max(yAbajo, (v - hbase) * s); }
@@ -548,7 +553,7 @@ async function escribirGlb(mallas, texturaJpg, extras, salida, mime = 'image/jpe
   }
   escena.setExtras(extras.escena);
   const asset = doc.getRoot().getAsset();
-  asset.copyright = COPYRIGHT;
+  asset.copyright = extras.copyright || COPYRIGHT;
   asset.generator = 'Bogotwin pipelines/ar-mesa/generar.mjs (gltf-transform 4.5.1)';
   asset.extras = extras.asset;
   await doc.transform(weld(), dedup(), prune(), quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 }));
@@ -826,6 +831,10 @@ async function generarZona(zBase, entradas, zoomForzado) {
       for (const p of leidas.piezas) alturas(p, ter);
       const med = medianeras(leidas.piezas);
       for (const [k, g] of Object.entries(grupos)) if (!k.startsWith('hito-')) grupos[k] = grupo();
+      // La más alta lleva sus muros enteros hasta el suelo aunque esté pegada a otra pieza (en Suba norte, una torre
+      // de 28 pisos en el hueco de un bloque de 1 piso): lo que queda dentro del bloque no se ve, y la prueba 11
+      // puede medir su altura desde el pie del muro.
+      masAltaDe(leidas.piezas).muroEntero = true;
       for (const p of leidas.piezas) levantar(p, zona, ter, grupos, hbase);
       const triCons = Object.entries(grupos).filter(([k]) => !k.startsWith('hito-')).reduce((a, [, g]) => a + g.idx.length / 3, 0);
       const total = triCons + triHitos + terr.g.idx.length / 3;
@@ -915,7 +924,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
     `${zona.nombre} · localidad ${zona.numero} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.nivel === 'E' ? zona.rotulo_detalle : `Casas juntadas por manzana; torres de ${umbralFinal} pisos o más, una por una`}`,
     `Catastro Bogotá (UAECD), ${CORTE.texto}, e IDECA, CC BY 4.0 · Límites: SDP · Bogotwin, gemelo abierto e independiente`,
   ] : [
-    `${zona.nombre} · ${m ? m.texto : 'sol en vivo'} · escala 1:${zona.escala} · N ↑ · ${zona.rotulo_alturas || 'Alturas a 3 m por piso'} · Bogotwin, gemelo abierto e independiente`,
+    `${zona.nombre} · ${m ? m.texto : (zona.rotulo_vivo || 'sol en vivo')} · escala 1:${zona.escala} · N ↑ · ${zona.rotulo_alturas || 'Alturas a 3 m por piso'} · Bogotwin, gemelo abierto e independiente`,
     zona.rotulo_creditos || 'Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0',
   ];
   const vivoNombre = esLoc ? 'atlas-vivo.webp' : 'atlas-vivo.jpg';
@@ -971,6 +980,7 @@ async function generarZona(zBase, entradas, zoomForzado) {
   const t6 = performance.now();
   const glbRuta = path.join(SALIDA, `${zona.id}.glb`);
   const extras = {
+    copyright: zona.conGlo30 ? COPYRIGHT_RELIEVE : COPYRIGHT,
     asset: { creditos: creditosZona, licencia: licenciaZona, rotulo: rotulo(null).join(' · '), independencia: 'Bogotwin es un proyecto independiente.' },
     escena: {
       zona: zona.id, nombre: zona.nombre, escala: zona.escala, base_m: [zona.Wm * zona.s, zona.Hm * zona.s], tamano_real_m: zona.tamano_m,
@@ -1137,7 +1147,10 @@ const entradas = {
   fuente: entradaLocal(path.join(ENTRADA, 'NotoSans-Medium.ttf'), 'Noto Sans Medium, SIL Open Font License 1.1 (notofonts/notofonts.github.io), para el rótulo'),
 };
 const resultados = [];
-const TODAS = [...ZONAS.zonas, ...ZONAS.localidades.map((l) => ({ ...l, tipo: 'localidad' }))];
+// (las de localidades_en_espera solo si se piden por su id: así se arma el modelo de una que ya pasa la puerta
+// antes de subirla a bogotwin-mesa, sin que entre a la página)
+const TODAS = [...ZONAS.zonas, ...ZONAS.localidades.map((l) => ({ ...l, tipo: 'localidad' })),
+  ...(ZONAS.localidades_en_espera || []).filter((l) => pedidas.includes(l.id)).map((l) => ({ ...l, tipo: 'localidad' }))];
 for (const z of TODAS.filter((z) => !pedidas.length || pedidas.includes(z.id))) {
   let r = await generarZona(z, entradas);
   const T = z.tipo === 'localidad' ? ZONAS.topes_localidades : ZONAS.topes;
@@ -1157,19 +1170,20 @@ for (const z of TODAS.filter((z) => !pedidas.length || pedidas.includes(z.id))) 
 
 // Procedencia: se conserva lo de las zonas que no se rehicieron.
 const procRuta = path.join(AQUI, 'procedencia.json');
+const CONOCIDAS = [...ZONAS.zonas, ...ZONAS.localidades, ...(ZONAS.localidades_en_espera || [])];
 const previa = fs.existsSync(procRuta) ? JSON.parse(fs.readFileSync(procRuta, 'utf8')) : { zonas: [] };
 const zonasProc = [...previa.zonas.filter((z) => !resultados.some((r) => r.zona === z.zona)), ...resultados]
-  .filter((z) => TODAS.some((t) => t.id === z.zona))
-  .sort((a, b) => TODAS.findIndex((z) => z.id === a.zona) - TODAS.findIndex((z) => z.id === b.zona));
+  .filter((z) => CONOCIDAS.some((t) => t.id === z.zona))
+  .sort((a, b) => CONOCIDAS.findIndex((z) => z.id === a.zona) - CONOCIDAS.findIndex((z) => z.id === b.zona));
 const pkg = JSON.parse(fs.readFileSync(path.join(AQUI, 'package.json'), 'utf8'));
 const proc = {
   _nota: 'Escrito por pipelines/ar-mesa/generar.mjs. Los modelos no van a git: se publican en un release y pages.yml los comprueba contra publicadas.json.',
   generado: new Date().toISOString(),
-  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'regularizar.mjs', 'generalizar-separar.sql', 'generalizar-cerrar.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
+  script: { archivos: Object.fromEntries(['generar.mjs', 'generalizar.mjs', 'generalizar.sql', 'regularizar.mjs', 'generalizar-separar.sql', 'generalizar-cerrar.sql', 'generalizar-juntar.sql', 'generalizar-salida.sql', 'cajas.sql', 'sombras.mjs', 'textura.py', 'empacar.sh', 'zonas.json', 'nombres.json', 'package.json'].map((f) => [f, shaArchivo(path.join(AQUI, f))])),
     node: process.version, dependencias: pkg.devDependencies, usd: (() => { try { return execFileSync('usdcat', ['--version'], { encoding: 'utf8' }).trim(); } catch { return 'usdcat, usdzip y usdchecker de macOS (/usr/bin)'; } })() },
   entradas: Object.fromEntries(Object.entries(entradas).map(([k, v]) => [k, { ...v, ruta: path.relative(RAIZ, v.ruta).startsWith('..') ? v.ruta.replace(process.env.HOME, '~') : path.relative(RAIZ, v.ruta) }])),
   hitos_catalogo: { archivo: 'site/hitos/catalogo.json', sha256: shaArchivo(path.join(RAIZ, 'site', 'hitos', 'catalogo.json')) },
-  creditos: CREDITOS, copyright_glb: COPYRIGHT,
+  creditos: CREDITOS, copyright_glb: COPYRIGHT, copyright_glb_con_glo30: COPYRIGHT_RELIEVE,
   fuera_del_modelo: 'OSM (ODbL), TransMilenio (CC BY-SA), árboles, capas de color, ventanas, persona y cielo: no se abren ni se incluyen.',
   supuestos: ['Alto de cada construcción = pisos × 3 m (como el visor).', 'Los muros bajan 6 m bajo el punto más bajo de la huella para no flotar en la ladera.',
     'Sombra horneada sobre suelo plano y con cielo despejado; no se pinta sobre las fachadas.', 'Hitos modelados por Bogotwin a partir de la huella y un alto con fuente pública: ilustrativos.'],

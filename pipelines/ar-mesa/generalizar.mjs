@@ -249,8 +249,11 @@ export function hitosWkt(loc) {
 }
 
 const sqlVars = (v) => Object.entries(v).map(([k, x]) => `SET VARIABLE ${k} = ${lit(x)};`).join('\n');
+// archivo: un .sql, o una lista de [archivo, variables de más] que corren en la misma sesión
 function correrSql(archivo, vars, db, carpeta) {
-  const sql = sqlVars(vars) + `\nSET memory_limit = '8GB';\nSET threads = 8;\n.read ${path.join(AQUI, archivo)}\n`;
+  const lista = Array.isArray(archivo) ? archivo : [[archivo, {}]];
+  const sql = sqlVars(vars) + `\nSET memory_limit = '8GB';\nSET threads = 8;\n` + lista.map(([a, v]) => `${sqlVars(v)}\n.read ${path.join(AQUI, a)}\n`).join('');
+  archivo = lista[0][0];
   if (process.env.GENERALIZAR_PERFIL) {
     const fd = fs.openSync(path.join(carpeta, `perfil-${path.basename(archivo, '.sql')}.txt`), 'w');
     execFileSync('duckdb', ['-no-agent', ...(db ? ['-readonly', db] : [':memory:'])], { input: '.timer on\n.echo on\n' + sql, stdio: ['pipe', fd, fd] });
@@ -333,7 +336,7 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   if (i0 <= 0) correrSql('generalizar.sql', {
     lon0, lat0, kx, ky, W, H, retiro: 1.5, codigo: loc.codigo, nivel: P.nivel, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area,
     afuera_pisos: P.afuera_pisos, c: P.c, patio: P.patio, tope_patio: P.tope_patio, tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla,
-    hitos: hitosWkt(loc), limites: limiteDe(loc), dir: carpeta,
+    hitos: hitosWkt(loc), limites: limiteDe(loc), dir: carpeta, losa_max_m2: ZONAS.generalizacion.losa_max_m2, losa_manzanas: ZONAS.generalizacion.losa_manzanas.join(','), losa_manzana_m2: ZONAS.generalizacion.losa_manzana_m2,
     lon_w: lon0 - W / 2 / kx - margen, lon_e: lon0 + W / 2 / kx + margen, lat_s: lat0 - H / 2 / ky - margen, lat_n: lat0 + H / 2 / ky + margen,
   }, db, carpeta);
   ms.etapa1 = performance.now() - t0;
@@ -344,7 +347,9 @@ export function generalizar(loc, peldano = {}, { desde = null } = {}) {
   ms.etapa2 = performance.now() - t; t = performance.now();
   const bisel = biselar(carpeta, P);
   ms.bisel = performance.now() - t; t = performance.now();
-  correrSql('generalizar-cerrar.sql', { dir: carpeta, patio: P.patio, r: P.r, sep: P.sep, contencion: P.contencion, minimo: P.minimo, minimo_huella: P.minimo_huella, patio_tope: P.tope_patio,
+  // 16b: tres pasadas de juntar (cierre de 0,95, 0,6 y 0,3 × contencion) y la elección por manzana
+  const pasadas = ZONAS.generalizacion.juntar_f.map((f, i) => ['generalizar-juntar.sql', { juntar_f: f, pasada: i + 1 }]);
+  correrSql([['generalizar-cerrar.sql', {}], ...pasadas, ['generalizar-salida.sql', {}]], { dir: carpeta, patio: P.patio, r: P.r, sep: P.sep, contencion: P.contencion, minimo: P.minimo, minimo_huella: P.minimo_huella, patio_tope: P.tope_patio,
     tol: P.tol, tol_rel: P.tol_rel, rejilla: P.rejilla, cierre: P.cierre, serrucho: P.serrucho, umbral_pisos: P.umbral_pisos, umbral_area: P.umbral_area }, null, carpeta);
   ms.etapa3 = performance.now() - t;
   const leerJ = (f) => JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8').trim().split('\n')[0]);

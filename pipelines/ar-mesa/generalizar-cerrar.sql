@@ -278,64 +278,41 @@ CREATE OR REPLACE TEMP TABLE par_ultimo AS
 CREATE OR REPLACE TEMP TABLE quitadas_ultimo AS SELECT g FROM piezas WHERE id IN (SELECT id FROM par_ultimo);
 DELETE FROM piezas WHERE id IN (SELECT id FROM par_ultimo);
 
--- ── 17. Salida ────────────────────────────────────────────────────────────
-COPY (
-  SELECT id, tipo, tipo = 'afuera' AS afuera, fuente, manzana, pisos, reg, engrosada,
-         concat_ws(' ', CASE WHEN reg = 'compuesta' THEN 'compuesta' END, CASE WHEN reg = 'repuesta' THEN 'repuesta' END,
-                   CASE WHEN serrucho THEN 'serrucho' END, CASE WHEN cerrada THEN 'cierre' END) AS causa,
-         area_original AS area_original_m2, ST_Area(g) AS area_m2, 'catastro-const-10.26' AS origen, ST_AsText(g) AS wkt
-  FROM piezas ORDER BY id
-) TO (getvariable('dir') || '/piezas.csv') (HEADER);
-
--- Huellas de 1 mm² o más que quedaron sin cubrir (algún vértice a más de contencion, los 0,3 mm de la
--- prueba 7, de toda pieza), con su causa
--- probable: el par final a menos de sep, el mínimo (la manzana no tiene pieza), la separación (hay una
--- pieza de otra manzana a menos de 2 sep) o la apertura.
-CREATE OR REPLACE TEMP TABLE vo AS
-  SELECT row_number() OVER () AS k, fid, v FROM (
-    SELECT o.fid, unnest(ST_Dump(ST_Points(o.g))).geom AS v FROM orig o WHERE o.dentro AND o.area_m2 >= getvariable('minimo_huella'));
-CREATE OR REPLACE TEMP TABLE vo_c AS
-  SELECT v.k, v.v, p.g FROM (SELECT k, v, ST_Buffer(v, getvariable('contencion') * 1.1) AS c FROM vo) v JOIN piezas p ON ST_Intersects(v.c, p.g);
-CREATE OR REPLACE TEMP TABLE vo_cerca AS SELECT DISTINCT k FROM vo_c WHERE ST_DWithin(v, g, getvariable('contencion'));
-CREATE OR REPLACE TEMP TABLE lejos AS
-  SELECT fid, count(*) AS vertices_lejos FROM vo WHERE k NOT IN (SELECT k FROM vo_cerca) GROUP BY fid;
-CREATE OR REPLACE TEMP TABLE etq AS SELECT DISTINCT unnest(string_split(manzana, '+')) AS manzana FROM piezas WHERE tipo <> 'afuera';
-CREATE OR REPLACE TEMP TABLE par_final AS
-  SELECT ST_GeomFromText(wkt) AS g FROM read_csv(getvariable('dir') || '/quitadas-par.csv', types = {'manzana': 'VARCHAR', 'wkt': 'VARCHAR'})
-  UNION ALL SELECT g FROM e3a WHERE id IN (SELECT id FROM siguen_cerca)
-  UNION ALL SELECT g FROM quitadas_ultimo;
-CREATE OR REPLACE TEMP TABLE q0 AS SELECT o.fid, o.manzana, o.pisos, o.area_m2, l.vertices_lejos, o.g, buf(o.g, 2 * getvariable('sep')) AS bg FROM orig o JOIN lejos l USING (fid);
-CREATE OR REPLACE TEMP TABLE q_pieza AS SELECT q.fid, p.id, p.tipo, p.manzana, p.g FROM q0 q JOIN piezas p ON ST_Intersects(q.bg, p.g);
-CREATE OR REPLACE TEMP TABLE q_cubre AS
-  SELECT q.fid, rp(ST_Union_Agg(x.g)) AS u FROM q0 q JOIN q_pieza x USING (fid) WHERE ST_Intersects(x.g, q.g) GROUP BY q.fid;
-CREATE OR REPLACE TEMP TABLE q_otra AS
-  SELECT DISTINCT q.fid FROM q0 q JOIN q_pieza x USING (fid) WHERE x.tipo <> 'afuera' AND NOT list_contains(string_split(x.manzana, '+'), q.manzana);
-CREATE OR REPLACE TEMP TABLE q_par AS SELECT DISTINCT q.fid FROM q0 q JOIN par_final f ON ST_Intersects(q.g, f.g);
-CREATE OR REPLACE TEMP TABLE quitadas AS
-  SELECT q.fid, q.manzana, q.pisos, q.area_m2, q.vertices_lejos, q.g,
-    CASE WHEN c.u IS NULL THEN ST_Area(q.g) ELSE ST_Area(ST_Difference(q.g, c.u)) END AS area_sin_cubrir_m2,
-    CASE WHEN q.fid IN (SELECT fid FROM q_par) THEN 'separacion'
-         WHEN q.manzana NOT IN (SELECT manzana FROM etq) THEN 'minimo'
-         WHEN q.fid IN (SELECT fid FROM q_otra) THEN 'separacion'
-         ELSE 'apertura' END AS causa
-  FROM q0 q LEFT JOIN q_cubre c USING (fid);
-COPY (SELECT fid, manzana, pisos, area_m2, area_sin_cubrir_m2, vertices_lejos, causa, ST_AsText(g) AS wkt FROM quitadas ORDER BY fid)
-  TO (getvariable('dir') || '/quitadas.csv') (HEADER);
-
-COPY (
-  SELECT (SELECT count(*) FROM e) AS entrada,
-         (SELECT count(*) FROM cand) AS serruchos_probados, (SELECT count(*) FROM serrucho_ok) AS serruchos_aceptados,
-         (SELECT count(*) FROM e3 WHERE cerrada) AS piezas_con_cierre_final,
-         (SELECT count(*) FROM malos) AS retrocesos_finales, (SELECT count(*) FROM apendice) AS abiertas_al_final, (SELECT count(*) FROM siguen_cerca) AS quitadas_por_guarda_final,
-         (SELECT coalesce(sum(ST_Area(extra)), 0) FROM agregado_ok) AS area_cierre_final_m2,
-         (SELECT count(*) FROM e3) - (SELECT count(DISTINCT fuente || id) FROM piezas) AS bajo_el_minimo_aprox, (SELECT count(*) FROM tope_cierre) AS manzanas_sin_cierre_por_tope, (SELECT count(*) FROM ensanchar) AS piezas_con_ranura_ensanchada, (SELECT count(*) FROM par_ultimo) AS quitadas_por_par_ultimo, (SELECT count(*) FROM r3b) + (SELECT count(*) FROM r3b_2) AS repasos_3b, (SELECT count(*) FROM cont) AS contenidas_al_final, (SELECT count(*) FROM monta) AS resueltas_por_monta, (SELECT count(*) FROM alta_en_bloque) AS bloques_con_alta_recortada, (SELECT count(*) FROM apendice2) + (SELECT count(*) FROM apendice3) AS abiertas_repaso_final, (SELECT count(*) FROM sin_estabilizar) AS quitadas_sin_estabilizar,
-         (SELECT count(*) FROM piezas) AS piezas,
-         (SELECT count(*) FROM piezas WHERE tipo = 'bloque') AS piezas_bloque,
-         (SELECT count(*) FROM piezas WHERE tipo = 'suelta') AS piezas_sueltas,
-         (SELECT count(*) FROM piezas WHERE tipo = 'afuera') AS piezas_afuera,
-         (SELECT count(*) FROM piezas WHERE engrosada) AS piezas_engrosadas,
-         (SELECT sum(ST_NPoints(g)::BIGINT - 1 - ST_NumInteriorRings(g)) FROM piezas) AS vertices,
-         (SELECT count(*) FROM quitadas) AS huellas_quitadas,
-         (SELECT coalesce(sum(area_sin_cubrir_m2), 0) FROM quitadas) AS area_quitada_m2,
-         (SELECT sum(area_m2) FROM orig WHERE dentro) AS area_huellas_m2
-) TO (getvariable('dir') || '/etapa3.json') (FORMAT JSON);
+-- ── 16b. Juntar lo suelto en vez de quitarlo ──────────────────────────────
+-- (decisión de LM, 8 dic 2026, panel/ar/TANDAS.md «Tanda 6») Las casas sueltas de menos del mínimo y las
+-- hileras de ladera más angostas que 2r ya no se pierden: lo que quedó sin cubrir de las huellas de cada
+-- manzana (o compuesta) se junta con un cierre de juntar = 0,95 × contencion, dentro de la envolvente de sus
+-- huellas (la de la prueba 7), y se suma al bloque de esa manzana que toca, o queda como pieza nueva a la
+-- altura con más huella de la manzana (engrosada al ancho y al mínimo si hace falta). Nada se acerca a menos
+-- de sep de otra pieza. Cada pieza cambiada se comprueba con las reglas de las pruebas 2, 3, 3b, 4, 7 y 8 y
+-- con el tope de 120 % de la prueba 6; la que no pase se queda como estaba. Solo suma área.
+-- (apertura que no sale de g: el inglete de la dilatación estira las puntas agudas hasta 5 r)
+CREATE OR REPLACE TEMP MACRO abrir_r(g) AS ST_Intersection(rp(buf(buf(g, -getvariable('r')), getvariable('r'))), rp(g));
+-- simplificar lo juntado como en la etapa 1 (Douglas-Peucker: solo quita vértices, así que la contención de la
+-- prueba 7 se mantiene); sin esto la unión del bloque con lo juntado sube los triángulos un 25 a 35 %.
+CREATE OR REPLACE TEMP MACRO simpl_j(g) AS CASE WHEN g IS NULL OR ST_IsEmpty(g) THEN g
+  ELSE rp(ST_SimplifyPreserveTopology(g, least(getvariable('tol'), getvariable('tol_rel') * sqrt(ST_Area(g))))) END;
+CREATE OR REPLACE TEMP MACRO mic_j(g) AS CASE WHEN g IS NULL OR ST_IsEmpty(g) OR ST_Area(g) < 1e-3 THEN 0 ELSE ST_MaximumInscribedCircle(g, getvariable('r') / 50).radius END;
+CREATE OR REPLACE TEMP TABLE j_etq AS
+  SELECT manzana, any_value(etiqueta) AS etiqueta FROM (SELECT DISTINCT manzana AS etiqueta, unnest(string_split(manzana, '+')) AS manzana FROM piezas WHERE tipo <> 'afuera') GROUP BY manzana;
+CREATE OR REPLACE TEMP TABLE j_o AS
+  SELECT coalesce(t.etiqueta, o.manzana) AS etiqueta, o.fid, o.pisos, o.area_m2, o.g,
+         (o.pisos >= getvariable('umbral_pisos') OR o.area_m2 >= getvariable('umbral_area')) AS alta
+  FROM orig o LEFT JOIN j_etq t USING (manzana) WHERE o.dentro;
+CREATE OR REPLACE TEMP TABLE j_h AS
+  SELECT etiqueta, sum(area_m2) AS a, rp(ST_Union_Agg(rp(g)) FILTER (WHERE NOT alta)) AS fu,
+         rp(ST_Buffer(rp(ST_Union_Agg(rp(g))), 0.98 * getvariable('contencion'), 1)) AS env0
+  FROM j_o GROUP BY etiqueta;
+CREATE OR REPLACE TEMP TABLE j_alto AS
+  SELECT etiqueta, arg_max(pisos, a) AS pisos FROM (SELECT etiqueta, pisos, sum(area_m2) AS a FROM j_o WHERE NOT alta GROUP BY ALL) GROUP BY etiqueta;
+CREATE OR REPLACE TEMP TABLE j_pp AS SELECT h.etiqueta, p.id FROM j_h h JOIN piezas p ON ST_Intersects(h.fu, p.g) WHERE h.fu IS NOT NULL;
+CREATE OR REPLACE TEMP TABLE j_cub AS SELECT x.etiqueta, rp(ST_Union_Agg(rp(p.g))) AS u FROM j_pp x JOIN piezas p ON p.id = x.id GROUP BY x.etiqueta;
+CREATE OR REPLACE TEMP TABLE j_env AS
+  SELECT etiqueta, rp(ST_Union_Agg(ST_MakePolygon(ST_ExteriorRing(pg)))) AS env FROM (SELECT etiqueta, unnest(poligonos(env0)) AS pg FROM j_h) GROUP BY etiqueta;
+CREATE OR REPLACE TEMP TABLE j_falta AS
+  SELECT h.etiqueta, h.a, rp(CASE WHEN c.u IS NULL THEN h.fu ELSE ST_Difference(h.fu, c.u) END) AS falta, e.env
+  FROM j_h h LEFT JOIN j_cub c USING (etiqueta) JOIN j_env e USING (etiqueta) WHERE h.fu IS NOT NULL;
+DELETE FROM j_falta WHERE falta IS NULL OR ST_IsEmpty(falta) OR ST_Area(falta) < getvariable('minimo') / 8;
+CREATE OR REPLACE TEMP TABLE j_antes AS SELECT manzana AS etiqueta, sum(ST_Area(g)) AS a FROM piezas WHERE tipo <> 'afuera' GROUP BY manzana;
+-- candidatas de las tres pasadas (generalizar-juntar.sql, una por cada cierre: 0,95, 0,6 y 0,3 × contencion)
+CREATE OR REPLACE TEMP TABLE j_todas (pasada INTEGER, id BIGINT, etiqueta VARCHAR, pisos INTEGER, engrosada BOOLEAN, nueva BOOLEAN, ok BOOLEAN, gana DOUBLE, area DOUBLE, area_antes DOUBLE, motivo VARCHAR, g GEOMETRY);

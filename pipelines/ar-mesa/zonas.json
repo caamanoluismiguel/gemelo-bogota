@@ -92,6 +92,7 @@
       "cerros_paso_vivo_m": 500,
       "cerros_paso_horneado_m": 100,
       "barra_m": 5000,
+      "rotulo_vivo": "sol en vivo, la sombra solo es fiel en los cerros",
       "rotulo_alturas": "Alturas reales, sin exagerar (3 m por piso) · Edificios de 10 pisos o más",
       "rotulo_creditos": "Construcciones: Catastro Bogotá (UAECD). Foto y terreno: IDECA, SDP y UAECD. CC BY 4.0. Relieve fuera del Distrito: Copernicus DEM GLO-30"
     }
@@ -112,6 +113,13 @@
     "rejilla_m": 0.001,
     "regularizar": { "amrr": 0.15, "dmax_mm": 0.15, "angtol_grados": 15, "lmin_mm": 0.4, "tol_orto_mm": 0.3 },
     "minimo_mm2": 0.5,
+    "_nota_juntar": "Decisión de LM (8 dic 2026, panel/ar/TANDAS.md «Tanda 6»): las casas sueltas de menos de minimo_mm2 y las hileras de ladera más angostas que 2 r ya no se quitan. Lo que queda sin cubrir de las huellas de cada manzana se junta (generalizar-juntar.sql) con un cierre de juntar_f × contencion_mm dentro de la envolvente de sus huellas, y se suma al bloque de la manzana que toca o queda como una pieza nueva a la altura con más huella de la manzana. Cada manzana toma la pasada que más área le devuelve sin pasar tope_patio; cada pieza cambiada pasa por las reglas de las pruebas 2, 3, 3b, 4, 7 y 8, o se queda como estaba.",
+    "juntar_f": [0.95, 0.6, 0.3],
+    "_nota_losa": "Las construcciones de un piso de más de losa_max_m2 no entran: son las pistas y plataformas del aeropuerto El Dorado (manzana 005624001, hasta 660.355 m² cada una), que Catastro registra como construcción. En Fontibón salían como una losa gris de 3 m junto al aeropuerto (VERIFICACION-3 §2). Fuera del aeropuerto, la construcción más grande del corte mide 76.441 m².",
+    "losa_max_m2": 100000,
+    "_nota_losa_manzanas": "En la manzana del aeropuerto (005624001) también salen las construcciones de un piso de más de losa_manzana_m2: sin eso, las plataformas y calles de rodaje de menos de 100.000 m² seguían juntas en una losa en L de 222.808 m² (captura tanda-6-fontibon-eldorado-cenital). Los edificios del aeropuerto de dos pisos o más y los de un piso más chicos se quedan.",
+    "losa_manzanas": ["005624001"],
+    "losa_manzana_m2": 20000,
     "bisel_grados": 30, "cierre_mm": 0.2, "serrucho_mm": 0.3,
     "umbral": { "≤10000": { "pisos": 8, "area_m2": 900 }, "≥15000": { "pisos": 10, "area_m2": 1600 } },
     "escalera": [{ "umbral_pisos": 8 }, { "umbral_pisos": 10 }, { "siguiente_escala": true }],
@@ -219,7 +227,7 @@
       "hitos": ["colpatria", "santamaria"], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500
     }
   ],
-  "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md).",
+  "_nota_en_espera": "Localidades que no pasaron la puerta de forma del REPLAN (prueba 6, sin bajar umbrales): su receta queda escrita aquí para rehacerlas con node pipelines/ar-mesa/generalizar.mjs <id>, pero no van a la página, ni al release, ni a qr.mjs. Cada una dice por qué en «espera» (panel/ar/TANDAS.md). Las que tienen lista_para_subir: true ya pasan la puerta y tienen modelo: entran a localidades (y a la página y a qr.mjs) cuando sus archivos estén subidos a bogotwin-mesa.",
   "localidades_en_espera": [
     {
       "id": "usaquen-norte", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "norte", "nombre": "Usaquén norte",
@@ -229,7 +237,8 @@
       "nivel": "M", "escala": 15000, "base_cm": [45, 65], "tamano_m": [6750, 9750], "centro": [-74.021148, 4.768692],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 93,94 % entre 90 y 120 % (meta 97 %) y 98,53 % entre 75 y 135 % (meta 99,5 %); antes 92,53 y 98,22. Lo demás pasa. Ya no manda la rendija: de 57 manzanas bajas, 31 pierden sus piezas de menos de 0,5 mm² al cerrar (casas sueltas de Torca) y 22 pierden en la apertura del ancho mínimo de 0,4 mm (hileras escalonadas de ladera). La mitad norte no cabe a 1:10000."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,34 % de las manzanas entre 90 y 120 % y 99,73 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "usaquen-sur", "codigo": "01", "numero": 1, "localidad": "usaquen", "mitad": "sur", "nombre": "Usaquén sur",
@@ -239,7 +248,8 @@
       "nivel": "M", "escala": 15000, "base_cm": [51, 55], "tamano_m": [7650, 8250], "centro": [-74.025516, 4.701681],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 95,40 % entre 90 y 120 % y 99,02 % entre 75 y 135 %; antes 95,05 y 98,91. Lo demás pasa. Causas: apertura y ancho mínimo (19 manzanas), mínimo de 0,5 mm² (12) y patios rellenos (10 altas). La mitad sur no cabe a 1:10000."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,06 % de las manzanas entre 90 y 120 % y 99,51 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "chapinero", "codigo": "02", "numero": 2, "nombre": "Chapinero",
@@ -248,7 +258,8 @@
       "nivel": "M", "escala": 10000, "base_cm": [78, 76], "tamano_m": [7800, 7600], "centro": [-74.036928, 4.655753],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 20, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:10000 (la más detallada que cabe) con 94,53 % entre 90 y 120 % y 98,94 % entre 75 y 135 %; antes 93,27 y 98,73. Causas: mínimo de 0,5 mm² (29 manzanas), apertura y ancho mínimo (19) y separación (8), en la ladera de los cerros."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:10000, con 97,79 % de las manzanas entre 90 y 120 % y 99,81 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "san-cristobal", "codigo": "04", "numero": 4, "nombre": "San Cristóbal",
@@ -257,7 +268,8 @@
       "nivel": "M", "escala": 15000, "base_cm": [47, 57], "tamano_m": [7050, 8550], "centro": [-74.076957, 4.552358],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 (a 1:10000 no cabe) con 94,66 % entre 90 y 120 % y 98,78 % entre 75 y 135 %; antes 93,92 y 98,57. Causas: mínimo de 0,5 mm² (65 manzanas), apertura y ancho mínimo (41) y patios rellenos (25 altas)."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,75 % de las manzanas entre 90 y 120 % y 99,85 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "usme", "codigo": "05", "numero": 5, "nombre": "Usme",
@@ -266,7 +278,8 @@
       "nivel": "M", "escala": 15000, "base_cm": [40, 61], "tamano_m": [6000, 9150], "centro": [-74.105584, 4.504811],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 (no cabe a 1:10000) con 91,44 % entre 90 y 120 % y 96,43 % entre 75 y 135 %; antes 90,31 y 95,82. También falla la 3b (una ranura de 5,9 mm²). Causas: mínimo de 0,5 mm² (151 manzanas) y apertura y ancho mínimo (65)."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,62 % de las manzanas entre 90 y 120 % y 99,58 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "engativa", "codigo": "10", "numero": 10, "nombre": "Engativá",
@@ -275,27 +288,30 @@
       "nivel": "M", "escala": 15000, "base_cm": [52, 52], "tamano_m": [7800, 7800], "centro": [-74.113825, 4.697579],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 96,60 % entre 90 y 120 % y 99,42 % entre 75 y 135 %; antes 95,60 y 99,22. También fallan la 3b (una ranura de 12,5 mm²), la 8 (una altura) y una manzana sin causa. Causas: patios rellenos (47 altas), mínimo de 0,5 mm² (38) y apertura (30). A 1:10000 pasaba la 6 pero pasa de 165 mil triángulos."
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,93 % de las manzanas entre 90 y 120 % y 99,79 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "suba-norte", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "norte", "nombre": "Suba norte",
       "titulo": "Suba norte en tu mesa",
-      "bajada": "Suba norte en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 39 por 59 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba norte la foto se ve más clara y solo quedan las torres.",
+      "bajada": "Suba norte en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 52 por 79 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba norte la foto se ve más clara y solo quedan las torres.",
       "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": true, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
-      "nivel": "M", "escala": 20000, "base_cm": [39, 59], "tamano_m": [7800, 11800], "centro": [-74.073874, 4.773439],
-      "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:20000 con 82,95 % entre 90 y 120 % y 95,18 % entre 75 y 135 %; antes 75,28 y 93,48. También falla la 7 (se quita el 1,28 %). Medida a 1:15000 (la mitad cabe en 52 × 79 cm): 92,8 %. En tres piezas también irían a 1:15000, así que no alcanzan el 97 %. Causas: mínimo de 0,5 mm² (74 manzanas), apertura y ancho mínimo (55) y patios rellenos (40 altas)."
+      "nivel": "M", "escala": 15000, "base_cm": [52, 79], "tamano_m": [7800, 11850], "centro": [-74.073874, 4.773439],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 97,91 % de las manzanas entre 90 y 120 % y 99,58 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "suba-sur", "codigo": "11", "numero": 11, "localidad": "suba", "mitad": "sur", "nombre": "Suba sur",
       "titulo": "Suba sur en tu mesa",
-      "bajada": "Suba sur en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 48 por 44 cm, a escala 1:20000, y un piso mide 0,15 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba sur la foto se ve más clara y solo quedan las torres.",
+      "bajada": "Suba sur en tu mesa. Suba va en dos maquetas, norte y sur, partidas por la Calle 138 y la Avenida Calle 145. Mide 64 por 59 cm, a escala 1:15000, y un piso mide 0,2 mm. Las torres y las construcciones grandes van una por una. Las casas se juntan por manzana, con la altura que más se repite en cada una. Afuera de Suba sur la foto se ve más clara y solo quedan las torres.",
       "recorte": { "upl": ["UPL27", "UPL28", "UPL10"], "complemento": false, "linea": "Calle 138 y Avenida Calle 145 (bordes de las UPL 27 Niza, 28 Rincón de Suba y 10 Tibabuyes con las UPL 8 Britalia, 9 Suba y 7 Torca, Decreto 555 de 2021)" },
-      "nivel": "M", "escala": 20000, "base_cm": [48, 44], "tamano_m": [9600, 8800], "centro": [-74.091629, 4.723763],
-      "zocalo_cm": 2, "zoom_orto": 16, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
-      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 1000,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:20000 con 91,88 % entre 90 y 120 % y 98,33 % entre 75 y 135 %; antes 83,71 y 96,76. Medida a 1:15000 (la mitad cabe en 64 × 59 cm): 96,83 %, a 0,17 puntos de la meta. Causas a 1:20000: patios rellenos (104 altas), mínimo de 0,5 mm² (55) y apertura y ancho mínimo (46)."
+      "nivel": "M", "escala": 15000, "base_cm": [64, 59], "tamano_m": [9600, 8850], "centro": [-74.091629, 4.723763],
+      "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
+      "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
+      "lista_para_subir": true,
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): pasa todas las pruebas de forma, contenido y peso a 1:15000, con 98,34 % de las manzanas entre 90 y 120 % y 99,94 % entre 75 y 135 %. Su modelo está hecho; espera la subida a bogotwin-mesa para pasar a localidades (panel/ar/TANDAS.md «Tanda 6»)."
     },
     {
       "id": "ciudad-bolivar", "codigo": "19", "numero": 19, "nombre": "Ciudad Bolívar",
@@ -304,7 +320,7 @@
       "nivel": "M", "escala": 15000, "base_cm": [42, 72], "tamano_m": [6300, 10800], "centro": [-74.158147, 4.551143],
       "zocalo_cm": 2, "zoom_orto": 17, "terreno_paso_m": 25, "terreno_error_mm": 0.3, "oscuridad_sombra": 0.5,
       "hitos": [], "calidad_jpeg": 74, "calidad_webp": 78, "barra_m": 500,
-      "espera": "Rendija proporcional (8 dic 2026): prueba 6 a 1:15000 con 92,57 % entre 90 y 120 % y 96,74 % entre 75 y 135 %; antes 91,93 y 96,18. También falla la 3b (una ranura de 5,6 mm²). Causas: mínimo de 0,5 mm² (199 manzanas) y apertura y ancho mínimo (94)."
+      "espera": "Tanda 6 (8 dic 2026, juntar lo suelto por manzana): prueba 6 a 1:15000 con 97,51 % entre 90 y 120 % (pasa) y 99,48 % entre 75 y 135 % (4430 de 4453; faltan 2 manzanas para el 99,5 %). Todo lo demás pasa. Las 23 de afuera son manzanas chicas de ladera: la pieza nueva no llega al mínimo de 0,5 mm² tras la rendija, o con el mínimo pasa del 135 %."
     }
   ]
 }

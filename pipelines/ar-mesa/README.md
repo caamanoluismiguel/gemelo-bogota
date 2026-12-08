@@ -64,6 +64,7 @@ Nada de OpenStreetMap (ODbL) ni de TransMilenio (CC BY-SA): `generar.mjs` no abr
 - Medianeras: el muro pegado a otra construcción solo se dibuja por encima del techo de la vecina. Muros siempre
   verticales.
 - Topes (para S25+ y iPhone de gama alta): GLB ≤ 5 MB, USDZ ≤ 8 MB, 300.000 triángulos, textura de 2048 px.
+  Localidades: `topes_localidades` de `zonas.json`.
 
 ## Bogotá entera
 
@@ -100,3 +101,26 @@ de IDECA: el piso queda en papel.
   2,25 m y a 1:20000 3 m. La contención en las huellas y el registro de lo quitado siguen en `contencion_mm` =
   0,3 mm, el tope de la prueba 7. La prueba 4 usa la misma regla de la rendija.
 - La oblicua de cerca mira a la torre más alta desde el lado del centro y a 15 cm o más de los bordes.
+- Juntar lo suelto (8 dic 2026, decisión de LM, paso 16b): las casas sueltas de menos de 0,5 mm² y las hileras de
+  ladera más angostas que 2 r ya no se quitan. Lo que quedó sin cubrir de las huellas de cada manzana se junta con
+  un cierre (`juntar_f` × `contencion_mm`: 0,95, 0,6 y 0,3, una pasada cada uno, `generalizar-juntar.sql`) dentro
+  de la envolvente de sus huellas, y se suma al bloque que toca o queda como una pieza nueva a la altura con más
+  huella de la manzana (si son varias chicas, una sola que suma su área, al menos el mínimo). Cada pieza cambiada
+  pasa por las reglas de las pruebas 2, 3, 3b, 4, 7 y 8 o se queda como estaba. `generalizar-salida.sql` elige una
+  pasada por manzana: la que más devuelve sin pasar `tope_patio` (o, si la manzana estaba bajo el 90 %, la que la
+  deja en la mejor banda de la prueba 6), con la localidad entera bajo 108,5 %. Lo probado queda en
+  `trabajo/<id>/juntar.csv` con el porqué de lo que no entró.
+- Las construcciones de un piso de más de `losa_max_m2` (100.000 m²) no entran: son las pistas y plataformas de
+  El Dorado, que Catastro registra como construcción y salían como una losa gris en Fontibón. En las manzanas de
+  `losa_manzanas` (la del aeropuerto, 005624001) tampoco las de un piso de más de `losa_manzana_m2` (20.000 m²).
+- Lo juntado se simplifica como en la etapa 1 (`simpl_j`, Douglas-Peucker con `tol_mm`): solo quita vértices, así
+  que la contención se mantiene, y sin eso los triángulos subían 25 a 35 %.
+- Rarezas de GEOS que la salida corrige antes de escribir: un anillo con el que el cierre o la apertura menos la
+  pieza da toda la pieza se escribe al revés (pruebas 3b y 3), y una pieza con la que la intersección con su
+  apertura lanza TopologyException pasa a una rejilla de 2 o 5 mm si así las pruebas 3 y 3b se miden y pasan.
+- Un código de lote nulo, vacío o con «+» (el separador de las etiquetas compuestas) va como `sin-codigo-<fid>`.
+- `generar.mjs`: la construcción más alta de una localidad lleva sus muros enteros hasta el suelo aunque esté
+  pegada a otra pieza (la prueba 11 la mide desde el pie del muro).
+- `localidades_en_espera` con `lista_para_subir: true`: ya pasan la puerta y tienen modelo
+  (`node generar.mjs <id>` las arma si se piden por su id), pero esperan la subida a bogotwin-mesa para entrar a
+  `localidades` y a la página (`qr.mjs`).

@@ -71,8 +71,9 @@ const procRuta = path.join(AR, 'procedencia.json');
 const PROC = fs.existsSync(procRuta) ? JSON.parse(fs.readFileSync(procRuta, 'utf8')) : null;
 const corteSha = new Set();
 
-// (las de localidades_en_espera, que no pasaron la puerta, solo si se piden por su id)
-const todas = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((l) => pedidas.includes(l.id))];
+// (las de localidades_en_espera: las que ya pasan y esperan la subida, lista_para_subir, siempre; las que no
+// pasaron la puerta, solo si se piden por su id)
+const todas = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((l) => l.lista_para_subir || pedidas.includes(l.id))];
 for (const loc of todas.filter((l) => !pedidas.length || pedidas.includes(l.id))) {
   const dir = path.join(AR, 'trabajo', loc.id);
   const fp = path.join(dir, 'piezas.csv'), fo = path.join(dir, 'originales.csv'), fq = path.join(dir, 'quitadas.csv'), fg = path.join(dir, 'generalizar.json');

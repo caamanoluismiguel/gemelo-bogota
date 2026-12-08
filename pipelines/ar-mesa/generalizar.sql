@@ -12,7 +12,7 @@
 -- Niveles: E (La Candelaria: cada construcción una por una) y M (un bloque regularizado por manzana; torres
 -- y construcciones grandes una por una, con sus partes unidas). M1 y M2 ya no existen.
 -- Variables (SET VARIABLE): lon0 lat0 kx ky W H retiro codigo nivel umbral_pisos umbral_area afuera_pisos c
--- patio tope_patio tol tol_rel rejilla hitos limites dir lon_w lon_e lat_s lat_n.
+-- patio tope_patio tol tol_rel rejilla hitos limites dir lon_w lon_e lat_s lat_n losa_max_m2 losa_manzanas losa_manzana_m2.
 LOAD spatial;
 SET geometry_always_xy = true;
 SET preserve_insertion_order = true;
@@ -37,7 +37,9 @@ CREATE OR REPLACE TEMP TABLE loc AS
   SELECT aloc(geom) AS g FROM ST_Read(getvariable('limites')) WHERE codigo = getvariable('codigo');
 CREATE OR REPLACE TEMP TABLE hito AS SELECT aloc(ST_GeomFromText(getvariable('hitos'))) AS g;
 CREATE OR REPLACE TEMP TABLE bruto AS
-  SELECT k.fid, k.manzana, k.pisos, aloc(k.geom) AS g, aloc(k.pt) AS p
+  -- (23 construcciones del corte no tienen ni LOTECODIGO ni CONCODIGO, y en Engativá una tiene «+» de código, que es el separador de las etiquetas compuestas: cada una va como su propia manzana
+  -- «sin-codigo-<fid>». Con la etiqueta vacía, las pruebas la leían como nula y no le encontraban causa ni altura)
+  SELECT k.fid, coalesce(nullif(trim(replace(k.manzana, '+', '')), ''), 'sin-codigo-' || k.fid) AS manzana, k.pisos, aloc(k.geom) AS g, aloc(k.pt) AS p
   FROM construcciones k
   WHERE k.x1 >= getvariable('lon_w') AND k.x0 <= getvariable('lon_e') AND k.y1 >= getvariable('lat_s') AND k.y0 <= getvariable('lat_n');
 CREATE OR REPLACE TEMP TABLE ent AS
@@ -48,6 +50,13 @@ CREATE OR REPLACE TEMP TABLE ent AS
                 ELSE ST_Difference(ST_Intersection(rp(b.g), caja.g), h.g) END AS g
     FROM bruto b, caja, loc l, hito h
     WHERE ST_Contains(caja.g, b.p) AND (ST_IsEmpty(h.g) OR NOT ST_Intersects(h.g, b.p))
+      -- (las losas de un piso de más de losa_max_m2 no son techos: son las pistas y plataformas de El Dorado,
+      -- que Catastro registra como construcción en la manzana 005624001; en la maqueta salían como una losa
+      -- gris de 3 m del tamaño del aeropuerto. Quedan en la foto.)
+      -- (y en las manzanas de losa_manzanas, el aeropuerto, tampoco las de un piso de más de losa_manzana_m2: las
+      -- plataformas y calles de rodaje más chicas que se unían en una losa en L de 222.808 m²)
+      AND NOT (b.pisos <= 1 AND ST_Area(b.g) > getvariable('losa_max_m2'))
+      AND NOT (b.pisos <= 1 AND ST_Area(b.g) > getvariable('losa_manzana_m2') AND list_contains(string_split(getvariable('losa_manzanas'), ','), b.manzana))
   )
   SELECT fid, manzana, pisos, dentro, pg AS g, ST_Area(pg) AS area
   FROM (SELECT *, unnest(poligonos(g)) AS pg FROM d) WHERE ST_Area(pg) >= 0.5;

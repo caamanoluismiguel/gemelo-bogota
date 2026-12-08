@@ -214,6 +214,12 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
     const cr = g.json.asset.copyright || '';
     revisar(`6. ${z.id}: asset.copyright nombra a Catastro Bogotá (UAECD), IDECA, SDP y CC BY 4.0`, ['Catastro Bogotá (UAECD)', 'IDECA', 'SDP', 'CC BY 4.0'].every((x) => cr.includes(x)), cr);
     revisar(`6. ${z.id}: asset.copyright lleva el aviso de Copernicus (relieve de la sombra de los cerros)`, cr.includes('produced using Copernicus WorldDEM-30'), cr);
+    if (z.id === 'bogota') {
+      // (el relieve fuera del Distrito es Copernicus DEM GLO-30, y la sombra en vivo solo es fiel en los cerros: VERIFICACION-3 §7)
+      revisar('6. bogota: asset.copyright pone el aviso de Copernicus también para el relieve fuera del Distrito', cr.includes('Relieve fuera del Distrito y sombra de los cerros: produced using Copernicus'), cr);
+      const rv = g.json.asset.extras?.rotulo || '';
+      revisar('6. bogota: el rótulo del GLB dice que la sombra en vivo solo es fiel en los cerros', rv.includes('sol en vivo, la sombra solo es fiel en los cerros'), rv);
+    }
     const atlas = JSON.parse(fs.readFileSync(path.join(AR, 'trabajo', z.id, 'atlas.json'), 'utf8'));
     revisar(`6. ${z.id}: el rótulo de procedencia.json es el que se dibujó`, pzU.every((u) => u.rotulo === atlas[`atlas-${u.momento}.jpg`].rotulo_dibujado.join(' · '))
       && pz.rotulo_vivo === atlas['atlas-vivo.jpg'].rotulo_dibujado.join(' · ') && pzU.every((u) => /Catastro Bogotá \(UAECD\)/.test(u.rotulo) && /independiente/.test(u.rotulo)));
@@ -250,9 +256,18 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   const pub = JSON.parse(fs.readFileSync(path.join(AR, 'publicadas.json'), 'utf8'));
   const crypto = require('crypto');
   const deZonas = ZONAS.zonas.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos.map((m) => `${z.id}-${m.id}.usdz`)]).sort();
-  const deLocalidades = ZONAS.localidades.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)]).sort();
+  // (las de localidades_en_espera con lista_para_subir ya pasan la puerta: sus modelos van anotados en
+  // en_bogotwin_mesa antes de subirlos, y entran a la página después, con qr.mjs)
+  const paraMesa = [...ZONAS.localidades, ...(ZONAS.localidades_en_espera || []).filter((z) => z.lista_para_subir)];
+  const deLocalidades = paraMesa.flatMap((z) => [`${z.id}.glb`, ...ZONAS.momentos_localidades.map((m) => `${z.id}-${m}.usdz`)]).sort();
   const enMesa = pub.en_bogotwin_mesa || {};
-  const todos = { ...pub.archivos, ...enMesa };
+  // (siguiente: el release que se prepara cuando cambian Centro, Calle 72 o Bogotá entera; pages.yml sigue con
+  // release y archivos, que nombran el release que existe)
+  const sig = pub.siguiente;
+  if (sig) revisar(`publicadas.json: el release siguiente (${sig.release}) nombra los mismos ${deZonas.length} modelos, con bytes, sha256 y licencia, y no es el vivo`,
+    sig.release !== pub.release && /^ar-mesa-\d{4}-\d{2}-\d{2}[a-z]?$/.test(sig.release) && JSON.stringify(Object.keys(sig.archivos).sort()) === JSON.stringify(deZonas)
+    && Object.values(sig.archivos).every((a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia)));
+  const todos = { ...(sig ? sig.archivos : pub.archivos), ...enMesa };
   const esperados = [...deZonas, ...deLocalidades].sort();
   const bien = (a) => a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256) && /CC BY 4\.0/.test(a.licencia);
   revisar(`publicadas.json: archivos (el release) nombra los ${deZonas.length} modelos de las zonas, cada uno con bytes, sha256 y licencia CC BY 4.0`, JSON.stringify(Object.keys(pub.archivos).sort()) === JSON.stringify(deZonas)
@@ -261,9 +276,9 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   revisar('las localidades se piden a bogotwin-mesa (mismo origen) y no al sitio', deLocalidades.length === 0 || ZONAS.modelos_base_localidades === '/bogotwin-mesa/modelos/');
   revisar('publicadas.json: release ar-mesa-2026-12-07c', pub.release === 'ar-mesa-2026-12-07c');
   revisar('publicadas.json: la prueba de variantes no va al release ni a bogotwin-mesa', !Object.keys(todos).some((f) => /variantes/.test(f)));
-  if (!faltan.length && ZONAS.localidades.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
+  if (!faltan.length && paraMesa.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
     const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !todos[f] || b.length !== todos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== todos[f].sha256; });
-    revisar('publicadas.json tiene las huellas de los modelos de salida/', distintos.length === 0, distintos.join(', ') || 'iguales');
+    revisar(`publicadas.json tiene las huellas de los modelos de salida/${sig ? ` (zonas: las del release siguiente, ${sig.release})` : ''}`, distintos.length === 0, distintos.join(', ') || 'iguales');
   }
 }
 cierre('AR en la mesa (modelos, textos, CSP)');
