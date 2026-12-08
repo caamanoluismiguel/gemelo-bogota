@@ -278,11 +278,14 @@
   // «Llévalo a tu mesa» (ar/): un enlace simple, no baja nada hasta tocarlo. Al tocarlo lleva el centro
   // del mapa y su zoom (la página elige la maqueta: de cerca, el Centro o la Calle 72, desde zoom 15; si no, la
   // localidad donde cae el punto) y la vista actual para volver a ella.
-  const irMesa = document.getElementById('ir-mesa');
-  if (irMesa) irMesa.addEventListener('click', () => {
-    const c = mapa.getCenter();
-    irMesa.href = 'ar/?en=' + c.lng.toFixed(5) + ',' + c.lat.toFixed(5) + '&z=' + mapa.getZoom().toFixed(1) + '&volver=' + encodeURIComponent(location.search + location.hash);
-  });
+  // Hay dos entradas iguales: la de la cabecera (siempre a la vista) y la de «La ciudad».
+  for (const id of ['ir-mesa-cabeza', 'ir-mesa']) {
+    const irMesa = document.getElementById(id);
+    if (irMesa) irMesa.addEventListener('click', () => {
+      const c = mapa.getCenter();
+      irMesa.href = 'ar/?en=' + c.lng.toFixed(5) + ',' + c.lat.toFixed(5) + '&z=' + mapa.getZoom().toFixed(1) + '&volver=' + encodeURIComponent(location.search + location.hash);
+    });
+  }
   // Relieve (paso 4): solo con el 3D. La fuente se agrega la primera vez que se prende, así
   // que con el 3D apagado no se pide ni una tesela del terreno.
   function ponerTerreno(on) {

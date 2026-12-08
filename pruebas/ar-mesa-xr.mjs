@@ -480,6 +480,16 @@ try {
     await p.goto(`${URL0}/`); await p.waitForLoadState('networkidle').catch(() => {}); await espera(1500);
     const deAr = pedidos.filter((u) => u.startsWith('/ar/'));
     res(deAr.length === 0, 'visor: la primera vista no pide nada de ar/', `${pedidos.length} pedidos, ${deAr.length} de ar/`);
+    // La entrada de la cabecera se ve sin abrir el panel, mide 44 px o más y cabe en la fila de «Bogotwin» a 390 px.
+    const cab = await p.evaluate(() => {
+      const a = document.getElementById('ir-mesa-cabeza'), h = document.querySelector('.cabeza h1'), m = document.getElementById('plegar');
+      const r = a.getBoundingClientRect(), rh = h.getBoundingClientRect(), rm = m.getBoundingClientRect();
+      return { tag: a.tagName, href: a.getAttribute('href'), texto: a.textContent.replace(/\s+/g, ' ').trim(), alto: r.height, dentro: r.left >= 0 && r.right <= innerWidth,
+        fila: Math.abs((r.top + r.bottom) / 2 - (rh.top + rh.bottom) / 2) < 12, solapa: r.left < rh.right || r.right > rm.left, h1Entero: h.scrollWidth <= h.clientWidth + 1 };
+    });
+    res(await p.isVisible('#ir-mesa-cabeza') && cab.tag === 'A' && cab.href === 'ar/' && cab.texto === 'Bogotá en tu mesa con la cámara o sin ella',
+      'visor: «Bogotá en tu mesa» se ve en la cabecera sin abrir el panel', JSON.stringify(cab));
+    res(cab.alto >= 44 && cab.dentro && cab.fila && !cab.solapa && cab.h1Entero, 'visor: la entrada de la cabecera mide 44 px o más y cabe junto a «Bogotwin» y «Más datos» a 390 px', `${Math.round(cab.alto)} px`);
     await p.click('#pe-ciudad'); await espera(300);
     res(await p.isVisible('#ir-mesa') && (await p.textContent('#ir-mesa')) === 'Llévalo a tu mesa', 'visor: «Llévalo a tu mesa» está en «La ciudad»');
     const r = await p.evaluate(() => document.getElementById('ir-mesa').getBoundingClientRect().height);
@@ -491,11 +501,19 @@ try {
     // unpkg y las pruebas no salen a la red, así que se lee el código), y ar/ lo usa: el mismo punto de La
     // Candelaria, dentro de la caja del Centro, abre la localidad de lejos (z 13) y el Centro de cerca (z 16) o sin z.
     const mapaJs = fs.readFileSync(path.join(raiz, 'site', 'mapa.js'), 'utf8');
+    res(/for \(const id of \['ir-mesa-cabeza', 'ir-mesa'\]\)/.test(mapaJs), 'visor: las dos entradas a la mesa (cabecera y «La ciudad») arman el mismo enlace');
     res(/irMesa\.href = 'ar\/\?en=' \+ c\.lng\.toFixed\(5\) \+ ',' \+ c\.lat\.toFixed\(5\) \+ '&z=' \+ mapa\.getZoom\(\)\.toFixed\(1\) \+ '&volver='/.test(mapaJs),
       'visor: «Llévalo a tu mesa» manda el centro y el zoom del mapa (?en=…&z=…)');
     const zonaEn = async (q) => { await p.goto(`${URL0}/ar/?en=-74.07350,4.59750${q}&volver=`); await listo(p); return p.evaluate(() => window.__ar.zona); };
     const d13 = await zonaEn('&z=13.0'), d16 = await zonaEn('&z=16.0'), dSin = await zonaEn('');
     res(d13 === 'la-candelaria' && d16 === 'centro' && dSin === 'centro', 'visor → ar/: La Candelaria de lejos abre la localidad, y de cerca o sin zoom el Centro', `${d13}, ${d16}, ${dSin}`);
+    // La dirección corta …/mesa/ lleva a ar/ (meta refresh, sin JS: la CSP no deja nada en línea).
+    await p.goto(`${URL0}/mesa/`); await p.waitForURL(/\/ar\/$/, { timeout: 5000 }).catch(() => {});
+    res(new URL(p.url()).pathname === '/ar/', 'mesa/ lleva a ar/', p.url());
+    // Con una maqueta abierta se puede volver a la lista sin perder la vuelta al visor.
+    await p.goto(`${URL0}/ar/?zona=centro&volver=${encodeURIComponent('?pestana=ciudad')}`); await listo(p);
+    const otra = await p.evaluate(() => ({ ve: !document.getElementById('otra').hidden, href: document.getElementById('otra-enlace').getAttribute('href'), como: document.getElementById('como').hidden }));
+    res(otra.ve && otra.href === './?volver=%3Fpestana%3Dciudad' && otra.como, 'ar/: con una maqueta abierta, «Elegir otra maqueta» vuelve a la lista y guarda la vuelta al visor', JSON.stringify(otra));
     await c.close();
   }
 } catch (e) {

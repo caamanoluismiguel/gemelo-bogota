@@ -47,7 +47,7 @@ revisar('noches frías: red', cl(BASE + 'datos/noches-frias/ultima.json') === nu
 revisar('el propio sw.js: red', cl(BASE + 'sw.js') === null);
 revisar('maquetas de la mesa (GLB y USDZ): red, sin guardar', cl(BASE + 'ar/modelos/centro.glb') === null && cl(BASE + 'ar/modelos/centro-1221-0700.usdz') === null
   && cl(BASE + 'ar/modelos/chapinero-0621-1630.usdz?v=2') === null);
-revisar('la página de la mesa y su JS sí se guardan', ['ar/', 'ar/index.html', 'ar/ar.js', 'ar/vendor/three/three.core.js', 'ar/qr/centro.svg'].every((r) => cl(BASE + r) === 'sitio'));
+revisar('la página de la mesa, su JS y la dirección corta mesa/ sí se guardan', ['ar/', 'ar/index.html', 'ar/ar.js', 'ar/vendor/three/three.core.js', 'ar/qr/centro.svg', 'mesa/', 'mesa/index.html'].every((r) => cl(BASE + r) === 'sitio'));
 revisar('otro sitio del mismo dominio: red', cl('https://caamanoluismiguel.github.io/otro/index.html') === null);
 revisar('?datos= a otro servidor: red', cl('https://ejemplo.org/teselas/osm-bogota.pmtiles') === null);
 revisar('solo GET', cl(u, 'POST') === null && cl(BASE + 'mapa.js', 'HEAD') === null);

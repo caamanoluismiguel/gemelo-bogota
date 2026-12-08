@@ -85,13 +85,16 @@ jobs:
                   print(f"ar/modelos/{nombre}: ok")
           else:
               import shutil
+              import re
               shutil.rmtree("publicar/ar")
+              shutil.rmtree("publicar/mesa")
               indice = pathlib.Path("publicar/index.html"); html = indice.read_text()
               boton = '<a class="boton-edn secundario" id="ir-mesa" href="ar/">Llévalo a tu mesa</a>'
-              if html.count(boton) != 1:
-                  sys.exit("index.html: no encuentro el botón de ar/ para quitarlo")
-              indice.write_text(html.replace(boton, ""))
-              print("ar/: modelos sin publicar; no sale ar/ ni el botón")
+              cabeza = re.compile(r'<a class="a-la-mesa" id="ir-mesa-cabeza" href="ar/">.*?</a>')
+              if html.count(boton) != 1 or len(cabeza.findall(html)) != 1:
+                  sys.exit("index.html: no encuentro las dos entradas a ar/ para quitarlas")
+              indice.write_text(cabeza.sub("", html.replace(boton, "")))
+              print("ar/: modelos sin publicar; no sale ar/, mesa/ ni las entradas del visor")
           PY
           touch publicar/.nojekyll
           # Service worker: se sella con la versión de lo publicado y la huella de cada tesela.

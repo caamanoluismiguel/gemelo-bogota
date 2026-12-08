@@ -24,6 +24,30 @@ a { color: var(--acento); }
 .cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid var(--borde); }
 .cabeza h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; margin: 0; }
 .sub { margin: 2px 0 0; color: var(--tinta-2); font-size: 13px; }
+/* La cabecera es una grilla: Bogotwin, la entrada a la mesa y «Más datos» en una fila; la bajada debajo, de lado a lado. */
+.cabeza { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 8px; }
+.cabeza > div { display: contents; }
+.cabeza .sub { grid-column: 1 / -1; grid-row: 2; }
+/* Entrada a «Bogotwin en tu mesa» (ar/): siempre a la vista, con borde de acento y 44 px de alto. */
+.a-la-mesa { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 7px; border: 1px solid var(--acento);
+  border-radius: 8px; background: var(--papel); color: var(--acento); text-decoration: none; line-height: 1.15; }
+.a-la-mesa:hover { background: #eef2f6; }
+.a-la-mesa-icono { flex: none; fill: currentColor; }
+.a-la-mesa-que { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.a-la-mesa-pista { display: block; font-size: 11.5px; color: var(--tinta-2); white-space: nowrap; }
+/* Teléfonos de menos de 384 px: «Bogotwin» no se recorta; la entrada parte su texto en dos líneas y suelta la pista. */
+@media (max-width: 383px) {
+  .cabeza { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .a-la-mesa { justify-self: end; min-width: 0; }
+  .a-la-mesa-que { white-space: normal; }
+  .a-la-mesa-pista { display: none; }
+}
+@media (max-width: 340px) { .a-la-mesa-icono { display: none; } }
+/* En el computador el panel mide 360 px y no caben los tres en una fila: la entrada baja a su propia fila, bajo el título. */
+@media (min-width: 601px) {
+  .a-la-mesa { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
+  .a-la-mesa-que, .a-la-mesa-pista { display: inline; }
+}
 #plegar { font: inherit; font-size: 13px; padding: 6px 10px; min-height: 36px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--tinta); cursor: pointer; }
 #cuerpo { overflow: auto; padding: 10px 14px 14px; flex: 1; }
 #panel.plegado #cuerpo { display: none; }
