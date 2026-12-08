@@ -238,6 +238,9 @@ async function atenderSitio(req, ctx) {
   // versión anterior no puede entrar a la versión nueva.
   const r = await ctx.fetch(clave, { cache: 'no-cache', credentials: 'same-origin' });
   if (r.status === 200 && r.type === 'basic' && !r.redirected) ctx.esperar(cache.put(clave, r.clone()));
+  // Una carpeta sin / final (…/mesa) llega redirigida por GitHub. Chrome rechaza una respuesta
+  // redirigida en una navegación (ERR_FAILED): se le devuelve un redireccionamiento a la dirección final.
+  if (r.redirected && r.url) return Response.redirect(r.url, 302);
   return r;
 }
 

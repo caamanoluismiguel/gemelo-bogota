@@ -183,6 +183,10 @@ function ctxFalso(extra) {
   // Una respuesta que no es 200 no se guarda.
   c = ctxFalso({ fetch: async () => new Response('no', { status: 404 }) });
   await sw.atender(pg(), 'sitio', c); await c.vaciar();
+  // …/mesa sin / final: GitHub redirige a …/mesa/. Se devuelve un 302 limpio (Chrome no acepta la respuesta redirigida).
+  c = ctxFalso({ fetch: async () => { const r = new Response('<p>mesa</p>', { status: 200 }); Object.defineProperty(r, 'redirected', { value: true }); Object.defineProperty(r, 'url', { value: BASE + 'mesa/' }); return r; } });
+  const rd = await sw.atender(new Request(BASE + 'mesa'), 'sitio', c); await c.vaciar();
+  revisar('sitio: carpeta sin / final, 302 a la dirección con / y sin guardar', rd.status === 302 && rd.headers.get('location') === BASE + 'mesa/' && (await (await c.caches.open(sw.cacheSitio(VERSION))).keys()).length === 0);
   revisar('sitio: un 404 no se guarda', (await (await c.caches.open(sw.cacheSitio(VERSION))).keys()).length === 0);
 
   // Con los reintentos de pmtiles-red.js: un 503 o una red caída pasan tal cual (sin guardarse)
