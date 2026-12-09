@@ -40,42 +40,32 @@ export function crearEscena(contenedor) {
   contacto.rotation.x = -Math.PI / 2; contacto.position.y = -0.0005; contacto.name = 'contacto';
   maqueta.add(contacto);
 
-  const estado = { cargado: false, zona: null, base: null, sol: null, multiplicador: null };
-  let modelo = null, info = null, campo = null, velo = null, alfaNodos = null;
-  const uVelo = { uVelo: { value: null }, uOscuro: { value: OSCURO_CERRO }, uBase: { value: new THREE.Vector2(1, 1) }, uDeMaqueta: { value: new THREE.Matrix4() } };
-  const construcciones = [];   // { attr (color), u, v (índices fraccionarios en la rejilla) }
+  const estado = { cargado: false, zona: null, base: null, caja: null, sol: null, multiplicador: null, otras: [] };
+  let modelo = null, info = null;
+  // Cada modelo cargado es una «parte»: la maqueta de siempre (marco = la maqueta) y, en el modo en grupo,
+  // las piezas de los demás, cada una en su propio grupo corrido dentro de la maqueta. Cada parte tiene su
+  // campo de cerros, su velo y sus construcciones; el sol y su cámara de sombra son uno solo para todas.
+  const partes = [];
 
-  async function cargar(url) {
-    const gltf = await new GLTFLoader().loadAsync(url);
-    modelo = gltf.scene;
-    info = modelo.userData;                     // extras de la escena (generar.mjs)
-    maqueta.add(modelo);
-    modelo.updateMatrixWorld(true);
-    const [W, H] = info.base_m;
-    estado.base = { ancho: W, fondo: H };
-    uVelo.uBase.value.set(W, H);
-    // Cámara de sombra: cubre la base entera con margen, en metros de la maqueta (la cámara de sombra
-    // no hereda escalas; aquí no hay ninguna).
-    const r = Math.hypot(W, H) / 2 * 1.08;
-    Object.assign(sol.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.01, far: 4 * r + 1 });
-    sol.shadow.camera.updateProjectionMatrix();
-    sol.shadow.normalBias = 0.0006;
-    contacto.scale.set(W + 0.012, H + 0.012, 1);
-
+  function prepararParte(mod, marco, desp) {
+    const inf = mod.userData;                   // extras de la escena (generar.mjs)
+    const [W, H] = inf.base_m;
+    const uVelo = { uVelo: { value: null }, uOscuro: { value: OSCURO_CERRO }, uBase: { value: new THREE.Vector2(W, H) }, uDeMaqueta: { value: new THREE.Matrix4() } };
     // Campo de horizonte de la zona (extras del GLB) en el formato de horizonte.armarCampo.
-    const c = info.cerros, bytes = Uint8Array.from(atob(c.datos), (ch) => ch.charCodeAt(0));
+    const c = inf.cerros, bytes = Uint8Array.from(atob(c.datos), (ch) => ch.charCodeAt(0));
     const nd = c.az.length, tam = c.nx * c.ny, Hh = new Float32Array(nd * tam);
     for (let i = 0; i < Hh.length; i++) Hh[i] = bytes[i] === 255 ? -90 : bytes[i] * c.escala + c.desplazamiento;
-    campo = { nc: c.nx, nf: c.ny, nd, az: c.az, H: Hh };
-    alfaNodos = new Uint8ClampedArray(tam);
-    velo = new THREE.DataTexture(new Uint8Array(tam), c.nx, c.ny, THREE.RedFormat, THREE.UnsignedByteType);
+    const campo = { nc: c.nx, nf: c.ny, nd, az: c.az, H: Hh };
+    const alfaNodos = new Uint8ClampedArray(tam);
+    const velo = new THREE.DataTexture(new Uint8Array(tam), c.nx, c.ny, THREE.RedFormat, THREE.UnsignedByteType);
     velo.magFilter = velo.minFilter = THREE.LinearFilter;
     velo.needsUpdate = true;
     uVelo.uVelo.value = velo;
-
-    const inv = new THREE.Matrix4().copy(modelo.matrixWorld).invert();
+    const construcciones = [];   // { attr (color), u, v (índices fraccionarios en la rejilla) }
     const v = new THREE.Vector3();
-    modelo.traverse((o) => {
+    mod.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(mod.matrixWorld).invert();
+    mod.traverse((o) => {
       if (!o.isMesh) return;
       const n = o.name || o.parent?.name || '';
       const esTerreno = /terreno/.test(n);
@@ -107,8 +97,72 @@ export function crearEscena(contenedor) {
       }
       construcciones.push({ attr: col, u, w, nombre: n });
     });
+    const parte = { modelo: mod, info: inf, marco, desp, W, H, campo, velo, alfaNodos, uVelo, construcciones };
+    partes.push(parte);
+    return parte;
+  }
+
+  // Cámara de sombra: cubre todas las partes con margen, en metros de la maqueta (la cámara de sombra no
+  // hereda escalas; aquí no hay ninguna). Con una sola parte queda centrada en 0, como siempre.
+  const centroSombra = new THREE.Vector3();
+  function cubrirSombra() {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of partes) {
+      x0 = Math.min(x0, p.desp[0] - p.W / 2); x1 = Math.max(x1, p.desp[0] + p.W / 2);
+      z0 = Math.min(z0, p.desp[1] - p.H / 2); z1 = Math.max(z1, p.desp[1] + p.H / 2);
+    }
+    estado.caja = { x0, x1, z0, z1 };
+    centroSombra.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    const r = Math.hypot(x1 - x0, z1 - z0) / 2 * 1.08;
+    Object.assign(sol.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.01, far: 4 * r + 1 });
+    sol.shadow.camera.updateProjectionMatrix();
+    sol.shadow.normalBias = 0.0006;
+    // (con varias piezas la cámara cubre más mesa: el mapa crece para que la sombra no se vuelva gruesa)
+    const lado = partes.length > 1 ? 4096 : 2048;
+    if (sol.shadow.mapSize.x !== lado) { sol.shadow.mapSize.set(lado, lado); sol.shadow.map?.dispose(); sol.shadow.map = null; }
+  }
+
+  async function cargar(url) {
+    const gltf = await new GLTFLoader().loadAsync(url);
+    modelo = gltf.scene;
+    info = modelo.userData;
+    maqueta.add(modelo);
+    const [W, H] = info.base_m;
+    estado.base = { ancho: W, fondo: H };
+    contacto.scale.set(W + 0.012, H + 0.012, 1);
+    prepararParte(modelo, maqueta, [0, 0]);
+    cubrirSombra();
     estado.cargado = true; estado.zona = info.zona;
     return info;
+  }
+
+  // Otra pieza junto a la de siempre (modo en grupo): desp = [este, sur] en metros de la maqueta, desde el
+  // centro de la pieza propia. Lleva su propio borde de contacto.
+  async function agregar(id, url, desp) {
+    if (partes.some((p) => p.id === id)) return;
+    const gltf = await new GLTFLoader().loadAsync(url);
+    if (partes.some((p) => p.id === id)) return;
+    const marco = new THREE.Group(); marco.name = 'otra-' + id; marco.position.set(desp[0], 0, desp[1]);
+    const [W, H] = gltf.scene.userData.base_m;
+    const ct = contacto.clone(); ct.scale.set(W + 0.012, H + 0.012, 1);
+    marco.add(ct, gltf.scene);
+    maqueta.add(marco);
+    maqueta.updateMatrixWorld(true);
+    prepararParte(gltf.scene, marco, desp).id = id;
+    cubrirSombra();
+    estado.otras = partes.filter((p) => p.id).map((p) => p.id);
+    if (estado.sol) ponerSol(estado.sol.ms);
+  }
+  function quitar(id) {
+    const i = partes.findIndex((p) => p.id === id);
+    if (i < 0) return;
+    const p = partes[i];
+    maqueta.remove(p.marco);
+    p.marco.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } });
+    p.velo.dispose();
+    partes.splice(i, 1);
+    cubrirSombra();
+    estado.otras = partes.filter((x) => x.id).map((x) => x.id);
   }
 
   // Pone el sol de un instante (ms UTC). Devuelve lo que se dibujó.
@@ -118,16 +172,18 @@ export function crearEscena(contenedor) {
     const alt = p.altura, az = p.azimut;
     const d = new THREE.Vector3(Math.sin(az * RAD) * Math.cos(alt * RAD), Math.sin(alt * RAD), -Math.cos(az * RAD) * Math.cos(alt * RAD));
     const r = sol.shadow.camera.right;
-    sol.position.copy(d).multiplyScalar(2 * r);
-    sol.target.position.set(0, 0, 0);
+    sol.position.copy(d).multiplyScalar(2 * r).add(centroSombra);
+    sol.target.position.copy(centroSombra);
     const dia = alt > 0;
     sol.visible = dia;
     sol.intensity = dia ? 2.7 * Math.min(1, Math.max(0.25, Math.sin(alt * RAD) * 3)) : 0;
     cielo.intensity = dia ? 0.9 : 0.35;
-    // Cerros: alfa por nodo con horizonte.alfas (0 sol pleno, 255 sombra) y el multiplicador.
-    const r0 = B.horizonte.alfas(campo, p, alfaNodos);
+    // Cerros: alfa por nodo con horizonte.alfas (0 sol pleno, 255 sombra) y el multiplicador, parte por parte.
+    let min = 1, bajo = 0, total = 0, r0 = null;
+    for (const { campo, alfaNodos, velo, construcciones } of partes) {
+    const ri = B.horizonte.alfas(campo, p, alfaNodos);
+    r0 ??= ri;
     velo.image.data.set(alfaNodos); velo.needsUpdate = true;
-    let min = 1, bajo = 0, total = 0;
     const nx = campo.nc;
     for (const c of construcciones) {
       const a = c.attr.array;
@@ -143,6 +199,7 @@ export function crearEscena(contenedor) {
       }
       c.attr.needsUpdate = true;
     }
+    }
     estado.sol = { ms, altura: alt, azimut: az, alturaGeometrica: p.alturaGeometrica, dir: d.toArray(), nodosEnSombra: r0.enSombra };
     estado.multiplicador = { min, bajo, total };
     return estado.sol;
@@ -150,7 +207,7 @@ export function crearEscena(contenedor) {
 
   function antesDeDibujar() {
     maqueta.updateMatrixWorld(true);
-    uVelo.uDeMaqueta.value.copy(maqueta.matrixWorld).invert();
+    for (const p of partes) p.uVelo.uDeMaqueta.value.copy(p.marco.matrixWorld).invert();
   }
 
   // Para las pruebas: caja de la base en el mundo, dirección del sol en el mundo, la cámara de sombra
@@ -168,5 +225,5 @@ export function crearEscena(contenedor) {
       giro: maqueta.rotation.y, posicion: maqueta.position.toArray(), multiplicador: estado.multiplicador };
   }
 
-  return { renderer, scene, maqueta, sol, cargar, ponerSol, antesDeDibujar, medir, estado, get info() { return info; } };
+  return { renderer, scene, maqueta, sol, cargar, agregar, quitar, ponerSol, antesDeDibujar, medir, estado, get info() { return info; } };
 }

@@ -95,6 +95,14 @@ a.boton { display: inline-flex; align-items: center; min-height: 44px; margin-to
 .rc-lista strong { color: var(--acento); }
 .rc-lista img { width: 96px; height: 96px; flex: none; }
 @media (min-width: 900px) { .rc-lista { grid-template-columns: 1fr 1fr; } }
+.rc-pieza.rc-otra { fill: #c9d6e4; stroke: var(--acento); }
+.rc-con { margin: 4px 0 8px; padding: 0; border: 0; }
+.rc-con legend { font-weight: 600; font-size: 17px; margin: 0 0 4px; padding: 0; }
+.rc-con-lista { display: grid; gap: 8px; margin-top: 8px; }
+.rc-con-op { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); cursor: pointer; }
+.rc-con-op input { width: 22px; height: 22px; flex: none; accent-color: var(--acento); }
+.rc-con-op strong { color: var(--acento); }
+@media (min-width: 900px) { .rc-con-lista { grid-template-columns: 1fr 1fr; } }
 .rc-donde-txt { font-weight: 600; margin: 0 0 4px; }
 
 /* Escena: a pantalla completa cuando hay maqueta */

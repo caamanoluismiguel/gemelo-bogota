@@ -74,6 +74,9 @@ async function resolverZona() {
   return ZONAS.find((z) => z.tipo === 'ciudad' && (enCaja(z, en) || (loc && loc.numero !== 20))) || null;
 }
 let zona = RC ? RC.piezaPedida(params) : await resolverZona();
+// En grupo: las piezas de los demás que esta persona marcó (?con=). Su teléfono también las pone en su lugar.
+let otras = RC && zona ? RC.otrasPedidas(params, zona) : [];
+estado.otras = otras;
 // Vuelta al visor en la misma vista: ?volver= trae la parte ?… y #… del visor. Solo se acepta algo
 // que empiece con ? o # (queda relativo a ../, nunca otra página ni otro sitio).
 const volver = params.get('volver');
@@ -111,8 +114,37 @@ else if (!zona) {
     $('otra-enlace').textContent = 'Elegir otra pieza';
     $('rc-donde').hidden = false;
     $('rc-donde-txt').textContent = RC.dondeVa(zona);
-    $('rc-dibujo-tuya').append(RC.dibujo({ elegida: zona.id, enlaces: false }));
+    pintarOtras();
   }
+}
+
+// ---------- modo en grupo: las piezas de los demás ----------
+// Casillas con las otras piezas. Lo marcado queda en la dirección (?con=), así sobrevive a recargar la página.
+function pintarOtras() {
+  $('rc-dibujo-tuya').replaceChildren(RC.dibujo({ elegida: zona.id, enlaces: false, otras }));
+  const lista = $('rc-con-lista');
+  if (!lista.childElementCount) {
+    lista.innerHTML = RC.RC.piezas.filter((p) => p.id !== zona.id).map((p) => `<label class="rc-con-op"><input type="checkbox" value="${p.id}"> <span><strong>Pieza ${p.numero}</strong> ${p.lugar}</span></label>`).join('');
+    lista.addEventListener('change', () => {
+      otras = [...lista.querySelectorAll('input:checked')].map((i) => i.value);
+      estado.otras = otras;
+      const q = new URLSearchParams(location.search);
+      if (otras.length) q.set('con', otras.join(',')); else q.delete('con');
+      history.replaceState(null, '', '?' + q.toString().replaceAll('%2C', ','));
+      pintarOtras();
+      if (E?.estado.cargado) sincronizarOtras();
+    });
+  }
+  for (const i of lista.querySelectorAll('input')) i.checked = otras.includes(i.value);
+}
+// Carga las piezas marcadas que faltan y quita las desmarcadas. No frena la pieza propia: llegan después.
+function sincronizarOtras() {
+  if (!RC || !E?.estado.cargado) return Promise.resolve();
+  for (const id of E.estado.otras) if (!otras.includes(id)) E.quitar(id);
+  estado.cargandoOtras = Promise.all(otras.map((id) => E.agregar(id, `${zona.modelos}${id}.glb`, RC.desplazamiento(zona, id))
+    .catch((e) => console.warn('no cargó la pieza', id, e))))
+    .then(() => { estado.otrasCargadas = [...E.estado.otras]; if (estado.modo === 'sin-camara') encuadre(); });
+  return estado.cargandoOtras;
 }
 
 // ---------- modo en grupo: elegir pieza ----------
@@ -190,6 +222,7 @@ function prepararIphone() {
     // (un solo momento, el mismo para todas las piezas: no hay qué elegir)
     $('iphone-txt').textContent = `La sombra es la del ${RC.momento.texto}, la misma en todas las piezas. Abre tu pieza y ponla a ojo en su lugar, como en el dibujo.`;
     lista.closest('fieldset').hidden = true;
+    $('rc-con').hidden = true;   // Quick Look abre un solo archivo: en iPhone se ve solo la pieza propia
   }
   lista.innerHTML = MOMENTOS.filter((m) => zona.momentos.includes(m.id)).map((m) => `<label><input type="radio" name="momento" value="${m.id}"${m.id === zona.momento_inicial ? ' checked' : ''}> ${m.texto}</label>`).join('');
   const poner = () => {
@@ -276,7 +309,7 @@ function escena() {
   return E;
 }
 function cargar() {
-  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); if (RC) ayudas = RC.crearAyudas(THREE, E.scene, zona.id); actualizar(); return info; })
+  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); if (RC) { ayudas = RC.crearAyudas(THREE, E.scene, zona.id); sincronizarOtras(); } actualizar(); return info; })
     .catch((e) => { cargaModelo = null; throw e; });
   return cargaModelo;
 }
@@ -342,11 +375,11 @@ function encuadre(nuevo) {
   camara.aspect = W / H;
   camara.setViewOffset(W, H, abajo ? 0 : (W - libreW) / 2, abajo ? (H - libreH) / 2 : 0, W, H);
   camara.updateProjectionMatrix();
-  const { ancho, fondo } = E.estado.base, alto = E.info.alto_m || 0.15;
-  const objetivo = new THREE.Vector3(0, alto * 0.15, 0);
+  const { x0: cx0, x1: cx1, z0: cz0, z1: cz1 } = E.estado.caja, alto = E.info.alto_m || 0.15;
+  const objetivo = new THREE.Vector3((cx0 + cx1) / 2, alto * 0.15, (cz0 + cz1) / 2);
   const dir = nuevo || !orbita ? new THREE.Vector3(0, 0.95, 0.8).normalize() : camara.position.clone().sub(orbita.target).normalize();
   const esquinas = [];
-  for (const x of [-ancho / 2, ancho / 2]) for (const z of [-fondo / 2, fondo / 2]) for (const y of [0, alto]) esquinas.push(new THREE.Vector3(x, y, z));
+  for (const x of [cx0, cx1]) for (const z of [cz0, cz1]) for (const y of [0, alto]) esquinas.push(new THREE.Vector3(x, y, z));
   const m = 14, x1 = abajo ? W : libreW, y1 = abajo ? libreH : H;
   const cabe = (d) => {
     camara.position.copy(objetivo).addScaledVector(dir, d); camara.lookAt(objetivo); camara.updateMatrixWorld(true);
@@ -370,6 +403,8 @@ estado.baseEnPantalla = () => {
   }
   return { x0, y0, x1, y1, barraTop: $('barra').getBoundingClientRect().top, W: innerWidth, H: innerHeight };
 };
+// (para las pruebas: el centro en el mundo de cada pieza de los demás que está cargada)
+estado.posOtras = () => { if (!E) return {}; E.maqueta.updateMatrixWorld(true); return Object.fromEntries(E.estado.otras.map((id) => [id, E.maqueta.getObjectByName('otra-' + id).getWorldPosition(new THREE.Vector3()).toArray()])); };
 estado.medir = () => (E?.estado.cargado ? { ...E.medir(), reticula: reticula?.userData.medida ?? null, info: { base_m: E.info.base_m, escala: E.info.escala } } : null);
 
 // ---------- sobre la mesa (WebXR) ----------
@@ -504,7 +539,7 @@ function tocarGrupo() {
   $('b-cerrar').hidden = true; $('barra').hidden = false; $('b-marcar').hidden = false;
   estado.fase = 'puesta'; estado.norte = 'mesa';
   estado.calibracion = { esquina: M.esquina.toArray(), borde: q.toArray(), theta: c.theta, centro: [centro.x, centro.y, centro.z] };
-  avisar(RC.TEXTOS.puesta(zona.numero));
+  avisar(RC.TEXTOS.puesta(zona.numero, otras));
   actualizar();
 }
 function marcarOtraVez() {

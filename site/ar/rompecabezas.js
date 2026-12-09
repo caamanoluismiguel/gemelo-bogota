@@ -20,6 +20,22 @@ export function piezaPedida(params) {
   return p ? { ...p, tipo: 'pieza', escala: RC.escala, modelos: RC.modelos, momentos: [RC.momento], momento_inicial: RC.momento } : null;
 }
 
+// Las piezas de los demás que esta persona marcó (?con=rompecabezas-4,rompecabezas-5): solo ids que existen y
+// que no son la propia, en el orden de la lista. Los teléfonos no se hablan: cada quien marca las que pusieron.
+export function otrasPedidas(params, mia) {
+  const pedidas = new Set((params.get('con') || '').split(','));
+  return RC.piezas.filter((p) => p.id !== mia?.id && pedidas.has(p.id)).map((p) => p.id);
+}
+// Dónde queda otra pieza desde el centro de la propia, en metros de la maqueta: [este, sur] (norte = −Z).
+export function desplazamiento(mia, otraId) {
+  const o = RC.piezas.find((p) => p.id === otraId), lado = RC.pieza_cm / 100;
+  return [(o.columna - mia.columna) * lado, -(o.fila - mia.fila) * lado];
+}
+const numeros = (ids) => {
+  const n = ids.map((id) => RC.piezas.find((p) => p.id === id).numero).sort((a, b) => a - b);
+  return n.length < 2 ? String(n[0]) : `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`;
+};
+
 // Dónde va: fila contada desde la esquina y columna contada desde el borde largo.
 export function dondeVa(p) {
   const fila = p.fila === 0 ? 'en la primera fila, la que toca la esquina' : p.fila === RC.filas - 1 ? 'en la última fila, la más lejos de la esquina' : 'en la fila del medio';
@@ -28,8 +44,9 @@ export function dondeVa(p) {
 }
 
 // Dibujo de la mesa vista desde arriba: la esquina abajo a la izquierda, el borde largo subiendo por la
-// izquierda, las piezas con su número (norte arriba). Con «elegida», esa pieza resalta y las demás no se tocan.
-export function dibujo({ elegida = null, enlaces = true, extra = '' } = {}) {
+// izquierda, las piezas con su número (norte arriba). Con «elegida», esa pieza resalta; las de «otras» (las que
+// esta persona también va a ver) van en un tono más claro.
+export function dibujo({ elegida = null, enlaces = true, extra = '', otras = [] } = {}) {
   const C = RC.columnas, F = RC.filas, k = 2.2, m = RC.margen_cm, lado = RC.pieza_cm;
   const mesaW = C * lado + 2 * m + 12, mesaH = F * lado + 2 * m + 18;   // una mesa de ejemplo, con aire
   const W = mesaW * k + 40, H = mesaH * k + 40, x0 = 30, y0 = 10;
@@ -46,7 +63,7 @@ export function dibujo({ elegida = null, enlaces = true, extra = '' } = {}) {
   for (const p of RC.piezas) {
     const x = x0 + (m + p.columna * lado) * k, y = y0 + (mesaH - m - (p.fila + 1) * lado) * k;
     const g = enlaces ? el('a', { href: `?modo=rompecabezas&pieza=${p.id}${extra}`, 'aria-label': `Pieza ${p.numero}: ${p.lugar}` }) : el('g', {});
-    el('rect', { x: x + 1.5, y: y + 1.5, width: lado * k - 3, height: lado * k - 3, rx: 4, class: 'rc-pieza' + (p.id === elegida ? ' rc-tuya' : '') }, g);
+    el('rect', { x: x + 1.5, y: y + 1.5, width: lado * k - 3, height: lado * k - 3, rx: 4, class: 'rc-pieza' + (p.id === elegida ? ' rc-tuya' : otras.includes(p.id) ? ' rc-otra' : '') }, g);
     const n = el('text', { x: x + lado * k / 2, y: y + lado * k / 2 + 4, class: 'rc-numero', 'text-anchor': 'middle' }, g); n.textContent = String(p.numero);
     const l = el('text', { x: x + lado * k / 2, y: y + lado * k / 2 + 26, class: 'rc-lugar', 'text-anchor': 'middle' }, g); l.textContent = p.lugar.split(' y ')[0];
   }
@@ -108,6 +125,10 @@ export const TEXTOS = {
   cerca: 'Ese punto quedó muy cerca de la esquina. Toca más lejos, sobre el mismo borde.',
   altura: 'Ese punto no está a la altura de la mesa. Toca sobre el borde de la mesa.',
   buscar: 'Mueve el teléfono despacio sobre la mesa.',
-  puesta: (n) => `Tu pieza es la ${n}. Las líneas blancas son las piezas de los demás.`,
+  puesta: (n, otras = []) => {
+    const quedan = total - 1 - otras.length;
+    const ves = otras.length ? ` También ves ${otras.length === 1 ? 'la' : 'las'} ${numeros(otras)}.` : '';
+    return `Tu pieza es la ${n}.${ves}${quedan ? ` Las líneas blancas son ${otras.length ? 'las que faltan' : 'las piezas de los demás'}.` : ''}`;
+  },
 };
 export { filaTxt };

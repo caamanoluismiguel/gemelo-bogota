@@ -254,6 +254,17 @@ try {
     res(/fila del medio, pegada al borde largo/.test(await p.textContent('#rc-donde-txt')), 'grupo: la pieza 3 dice que va en la fila del medio, pegada al borde largo', await p.textContent('#rc-donde-txt'));
     res(await p.textContent('#otra-enlace') === 'Elegir otra pieza', 'grupo: abajo, «Elegir otra pieza»');
     await foto(p, 'rc-03-grupo-pieza-390.png', v);
+    // Las piezas de los demás: casillas con las otras cinco; marcar la 4 la deja en la dirección y en el dibujo
+    const con0 = await p.evaluate(() => ({ n: document.querySelectorAll('#rc-con-lista input').length, marcadas: document.querySelectorAll('#rc-con-lista input:checked').length }));
+    res(await p.isVisible('#rc-con') && con0.n === 5 && con0.marcadas === 0, 'grupo: la pieza 3 pregunta qué piezas ponen los demás (las otras cinco, ninguna marcada)', JSON.stringify(con0));
+    await p.click('#rc-con-lista input[value="rompecabezas-4"]');
+    const con1 = await p.evaluate(() => ({ con: new URL(location.href).searchParams.get('con'), otra: [...document.querySelectorAll('#rc-dibujo-tuya .rc-otra')].length, estado: window.__ar.otras }));
+    res(con1.con === 'rompecabezas-4' && con1.otra === 1 && JSON.stringify(con1.estado) === '["rompecabezas-4"]', 'grupo: marcar la 4 la deja en la dirección (?con=) y en el dibujo', JSON.stringify(con1));
+    await foto(p, 'rc-03b-grupo-pieza-con-otra-390.png', v);
+    await p.reload(); await listo(p);
+    res(await p.isChecked('#rc-con-lista input[value="rompecabezas-4"]'), 'grupo: al recargar, la 4 sigue marcada');
+    await p.click('#rc-con-lista input[value="rompecabezas-4"]');
+    res(new URL(p.url()).searchParams.get('con') === null, 'grupo: desmarcarla la quita de la dirección');
     res(v.errores.length === 0 && (await cspDe(p)).length === 0, 'grupo (teléfono): cero errores de consola y de CSP', v.errores.concat(await cspDe(p)).join(' | '));
     await c.close();
     const d = await nuevo('chromium', { viewport: { width: 1440, height: 900 } }, false); const q = await d.newPage(); const w = vigilar(q);
@@ -329,6 +340,24 @@ try {
       const r = await q.evaluate(() => window.__ar.medir().posicion); await c2.close(); return r;
     };
     const p3 = await posDe('rompecabezas-3'), p4 = await posDe('rompecabezas-4');
+    // La pieza 3 con la 4 marcada: su teléfono pone la 4 justo donde la pone el teléfono de la 4
+    {
+      const c3 = await nuevo('chromium', TELEFONO); const q = await c3.newPage(); const v3 = vigilar(q);
+      await q.goto(`${URL0}/ar/?modo=rompecabezas&pieza=rompecabezas-3&con=rompecabezas-4`); await listo(q);
+      await apuntar(q, [-0.3, 0.45, 0.4], [0, 0, 0]); await q.click('#abrir-camara');
+      await q.waitForFunction(() => window.__ar.fase === 'esquina' && window.__ar.medir?.(), null, { timeout: 20000 });
+      await q.evaluate(() => window.__xrFalso.tocar()); await espera(150);
+      await apuntar(q, [-0.3, 0.45, 0.0], [0, 0, -0.6]); await espera(150);
+      await q.evaluate(() => window.__xrFalso.tocar()); await espera(250);
+      await q.waitForFunction(() => window.__ar.otrasCargadas?.length === 1, null, { timeout: 20000 });
+      const r = await q.evaluate(() => ({ pos: window.__ar.posOtras(), mia: window.__ar.medir().posicion, aviso: window.__ar.aviso }));
+      const p4b = r.pos['rompecabezas-4'];
+      res(!!p4b && cerca(p4b, p4, 1e-6) && cerca(r.mia, p3, 1e-6), 'grupo: con la 4 marcada, el teléfono de la 3 pone la 4 donde la pone el teléfono de la 4', p4b ? `Δ ${Math.hypot(p4b[0] - p4[0], p4b[2] - p4[2]).toExponential(1)} m` : 'sin la 4');
+      res(/También ves la 4\./.test(r.aviso) && /las que faltan/.test(r.aviso), 'grupo: el aviso dice qué otras piezas se ven', r.aviso);
+      await foto(q, 'rc-07b-grupo-puesta-con-otra-390.png', v3);
+      res(v3.errores.length === 0 && (await cspDe(q)).length === 0, 'grupo con otra pieza: cero errores de consola y de CSP', v3.errores.concat(await cspDe(q)).join(' | '));
+      await c3.close();
+    }
     res(Math.abs(p4[0] - p3[0] - 0.4) < 1e-6 && Math.abs(p4[2] - p3[2]) < 1e-6, 'grupo: dos teléfonos con la misma esquina y el mismo borde ponen las piezas 3 y 4 lado a lado, a 40 cm', `Δx ${(p4[0] - p3[0]).toFixed(4)} m`);
   }
 
@@ -339,6 +368,7 @@ try {
     const ql = await p.evaluate(() => ({ cap: window.__ar.capacidad, href: document.getElementById('quicklook').getAttribute('href'), momentos: document.querySelector('.momentos').hidden, txt: document.getElementById('iphone-txt').textContent, img: document.getElementById('ql-img').getAttribute('src') }));
     res(ql.cap === 'quicklook' && ql.href === `${RCJ.modelos_base}rompecabezas-6-${RCJ.momento}.usdz#allowsContentScaling=0` && ql.momentos && /21 dic, 7:00 a\. m\./.test(ql.txt) && ql.img === 'vista/rompecabezas-6.jpg',
       'grupo en iPhone: Quick Look con el USDZ del momento común a tamaño real, sin elegir momento, y el texto de ponerla a ojo', ql.href);
+    res(await p.isHidden('#rc-con'), 'grupo en iPhone: no pregunta por las piezas de los demás (Quick Look abre una sola)');
     res(fs.existsSync(path.join(raiz, 'site', 'ar', 'modelos', `rompecabezas-6-${RCJ.momento}.usdz`)) && fs.existsSync(path.join(raiz, 'site', 'ar', 'vista', 'rompecabezas-6.jpg')), 'grupo en iPhone: el USDZ y la vista existen');
     await foto(p, 'rc-08-grupo-iphone-390.png', v);
     res(v.errores.length === 0 && (await cspDe(p)).length === 0, 'grupo (iPhone): cero errores de consola y de CSP', v.errores.concat(await cspDe(p)).join(' | '));
