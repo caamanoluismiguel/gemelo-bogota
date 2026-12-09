@@ -204,9 +204,9 @@ try {
     res(JSON.stringify(zs) === JSON.stringify(ZONAS_MAIN), 'solo: ZONAS de zonas.js son las mismas 23 maquetas de main, en el mismo orden', zs.length);
     const enlaces = await p.evaluate(() => [...document.querySelectorAll('#zonas li a')].map((a) => new URLSearchParams(a.getAttribute('href').slice(1)).get('zona')));
     res(enlaces.length === ZONAS_MAIN.length && ZONAS_MAIN.every((id) => enlaces.includes(id)) && !enlaces.some((id) => /rompecabezas/.test(id)), 'solo: el selector lista las mismas maquetas y ninguna pieza', `${enlaces.length} filas`);
-    const modos = await p.evaluate(() => ({ ve: !document.getElementById('modos').hidden, h: [...document.querySelectorAll('#modos h2')].map((x) => x.textContent), boton: document.getElementById('a-grupo').getAttribute('href'),
+    const modos = await p.evaluate(() => ({ ve: !document.getElementById('modos').hidden, h: [...document.querySelectorAll('#modos h2')].map((x) => x.textContent), boton: document.getElementById('a-grupo').getAttribute('href'), solo: document.getElementById('a-solo')?.getAttribute('href'),
       antes: document.getElementById('modos').compareDocumentPosition(document.getElementById('zonas')) & Node.DOCUMENT_POSITION_FOLLOWING }));
-    res(modos.ve && JSON.stringify(modos.h) === '["Solo","En grupo"]' && modos.boton === '?modo=rompecabezas' && !!modos.antes, 'entrada: dos modos, «Solo» primero y «En grupo» con su botón; la lista de siempre sigue debajo', JSON.stringify(modos.h));
+    res(modos.ve && JSON.stringify(modos.h) === '["Solo","En grupo"]' && modos.boton === '?modo=rompecabezas' && modos.solo === '#zonas' && !!modos.antes, 'entrada: dos modos, cada uno con su botón (Solo baja a la lista de siempre, En grupo abre el rompecabezas)', JSON.stringify(modos.h));
     res(await p.isHidden('#rc-elegir') && await p.isHidden('#rc-donde'), 'solo: nada del rompecabezas en la entrada');
     // (sin las áreas del mapa SVG de localidades, que vienen así de main: se tocan también desde la lista)
     const chicosEntrada = (await botonesChicos(p)).filter((x) => !/^\d+ · /.test(x));

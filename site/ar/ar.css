@@ -40,6 +40,7 @@ button:disabled { opacity: .6; cursor: default; }
 .error { margin: 12px 0; padding: 10px 12px; border: 1px solid #c9a27a; border-radius: 10px; background: #fbf3e8; color: #5a3200; }
 .aviso-app { margin: 12px 0; padding: 10px 12px; border: 1px solid #c9a27a; border-radius: 10px; background: #fbf3e8; }
 
+.zonas { scroll-margin-top: 12px; }
 .zonas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .zonas a { display: block; padding: 12px 14px; min-height: 44px; border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); text-decoration: none; color: var(--tinta); }
 .zonas a strong { display: block; color: var(--acento); }
