@@ -18,7 +18,10 @@ Cada corrida (cada 10 minutos):
   2. Escribe canales/ahora.json (compacto, para el visor).
   3. Suma una fila a canales/serie-48h.ndjson.gz y borra lo de más de 48 h.
   4. Cada día de Bogotá ya cerrado que siga en la serie y no esté en el manifiesto se escribe
-     como canales-AAAA-MM-DD.ndjson.gz para la Release mensual canales-AAAA-MM.
+     como canales-AAAA-MM-DD.ndjson.gz para la Release mensual canales-AAAA-MM. APAGADO desde el
+     10 dic 2026 (ARCHIVAR_DIAS): guardar los días en una Release pública es redistribuir el dato,
+     y el permiso del IDIGER (oficio 2026EE25108) no cubre el nivel. Se prende solo si el IDIGER
+     lo autoriza por escrito.
 
 Licencia: la del SAB, CC BY-NC 4.0, con crédito al IDIGER. Este archivo solo lleva datos del
 SAB y cálculos hechos solo con datos del SAB: no se mezcla con nada CC BY-SA.
@@ -249,6 +252,9 @@ def documento(sensores: list, tot: dict, consulta: datetime) -> dict:
     }
 
 
+# Ver el punto 4 del encabezado: sin permiso escrito del IDIGER para el nivel, no se archiva.
+ARCHIVAR_DIAS = False
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sitio", type=Path, required=True)
@@ -274,7 +280,7 @@ def main() -> int:
     tam_serie = comun.escribir_ndjson_gz(ruta_serie, filas)
 
     cerrados = []
-    for d in dias_para_cerrar(filas, comun.dia_bogota(consulta)):
+    for d in (dias_para_cerrar(filas, comun.dia_bogota(consulta)) if ARCHIVAR_DIAS else []):
         e = cerrar_dia(d, filas, sensores, a.cierres, a.manifiestos)
         if e:
             cerrados.append(e)

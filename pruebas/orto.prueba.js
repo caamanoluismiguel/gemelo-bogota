@@ -83,5 +83,5 @@ revisar('créditos de la rural: UAECD, SIGLA, IDECA', /Ortoimagen satelital rura
 revisar('créditos de la foto de lejos y del satélite', /Foto del suelo en el 3D, de lejos<\/td><td>.*reducidas y unidas.*Modificada:/.test(fuentes) &&
   /ESA WorldCover project 2021 \/ Contains modified Copernicus Sentinel data \(2021\) processed by ESA WorldCover consortium\..*Modificada:.*licenses\/by\/4\.0/.test(fuentes));
 revisar('las tres filas dicen que la foto está modificada y que la servimos nosotros', fuentes.split(MOD).length - 1 === 3);
-revisar('privacidad: ya no se habla de pedirle la foto a Catastro', !/servidor de Catastro|dirección IP/.test(fuentes));
+revisar('privacidad: ya no se habla de pedirle la foto a Catastro', !/servidor de Catastro|Catastro[^.<]*dirección IP/.test(fuentes));
 cierre('Foto aérea propia: suelo, cerros y campo del sur');

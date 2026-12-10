@@ -10,7 +10,7 @@ Código (AGPL-3.0): https://github.com/caamanoluismiguel/gemelo-bogota
 
 Proyecto independiente: no es de la Alcaldía de Bogotá ni de sus entidades (TransMilenio S.A. incluida), ni el programa «Gemelo Digital de Bogotá» de la Secretaría Distrital de Planeación. Los nombres de las entidades aparecen solo para dar crédito a sus datos; no usamos sus logos ni marcas.
 
-Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que la copia viene de Bogotwin. Lo que derives de un archivo CC BY-SA sale con CC BY-SA. Nunca mezclamos en un mismo archivo datos CC BY-SA con datos CC BY-NC ni con OpenStreetMap (ODbL).
+Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que la copia viene de Bogotwin. Lo que derives de un archivo CC BY-SA sale con CC BY-SA. Nunca mezclamos en un mismo cálculo datos CC BY-SA con datos CC BY-NC ni con OpenStreetMap (ODbL). Si dos fuentes van en un mismo archivo vivo, van en bloques separados, cada uno con su licencia.
 
 ## Datos que puedes bajar
 
@@ -18,7 +18,7 @@ Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que l
 - [PM2,5 y PM10 de cada año en 22 estaciones, 2011 a 2025](https://caamanoluismiguel.github.io/gemelo-bogota/datos/aire/historia-estaciones.json): IDEAM, conjunto kekd-7v7h de datos.gov.co, con lo que midió la RMCAB. Promedio anual de los promedios diarios y porcentaje de días con dato. CC BY-SA 4.0. Conjunto actualizado el 19 oct 2026.
 - [Colegios](https://caamanoluismiguel.github.io/gemelo-bogota/datos/aire/colegios-sed.geojson): Secretaría de Educación del Distrito (SED), publicado por IDECA. CC BY-SA 4.0. Corte del 30 sep 2026.
 - [Sedes de la red pública de salud](https://caamanoluismiguel.github.io/gemelo-bogota/datos/aire/salud-red-publica.geojson): Secretaría Distrital de Salud (SDS). CC BY 4.0. Ficha del 13 jun 2025.
-- [Estaciones troncales de TransMilenio](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/troncales.geojson): TransMilenio S.A. CC BY 4.0. Bajado el 23 nov 2026.
+- [Estaciones troncales de TransMilenio](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/troncales.geojson): TransMilenio S.A. CC BY-SA 4.0 (la ficha dice CC BY 4.0 y el portal de TransMilenio CC BY-SA 4.0; usamos la más exigente). Bajado el 23 nov 2026.
 - [Metro línea 1, estaciones y trazado](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/metro-l1.geojson): Empresa Metro de Bogotá, publicado por IDECA. CC BY 4.0. Bajado el 23 nov 2026.
 - [Paraderos del SITP](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/paraderos-sitp.geojson): TransMilenio S.A., GTFS estático. CC BY-SA 4.0. Archivo del 13 oct 2026.
 - [Buses troncales programados por hora](https://caamanoluismiguel.github.io/gemelo-bogota/datos/transporte/troncal-frecuencia.json): calculado por Bogotwin con el GTFS de TransMilenio S.A. Es lo programado, no lo que pasa en la calle. CC BY-SA 4.0. 25 nov 2026.
@@ -30,6 +30,10 @@ Cómo citar: nombra la fuente original de cada archivo y su licencia, y di que l
 - [Procedencia de los archivos del aire](https://caamanoluismiguel.github.io/gemelo-bogota/datos/aire/procedencia.json): de dónde se bajó cada uno, cuándo y su huella sha256.
 - [Catálogo de los hitos 3D](https://caamanoluismiguel.github.io/gemelo-bogota/hitos/catalogo.json): cómo se hizo cada modelo y con qué licencia.
 
+## Realidad aumentada
+
+- [Bogotwin en tu mesa](https://caamanoluismiguel.github.io/gemelo-bogota/ar/): maquetas 3D (GLB y USDZ) de las localidades, hechas con los pisos de Catastro (UAECD), las ortoimágenes 2025 de la SDP y la UAECD (IDECA) y el MDT 2025, todo CC BY 4.0; la sombra de los cerros usa además Copernicus DEM GLO-30 con su licencia. Se sirven desde https://github.com/caamanoluismiguel/bogotwin-mesa y cada modelo lleva sus créditos dentro.
+
 ## Lo que no está aquí
 
-El mapa base (OpenStreetMap, ODbL), el 3D de Catastro y las fotos aéreas van en teselas y no tienen descarga en el sitio. Lo que cambia a cada rato (lluvia y ríos del IDIGER con CC BY-NC 4.0, bicis, pronóstico de Open-Meteo) lo toma el navegador de su fuente o de nuestro repo de datos y no se guarda aquí. Los buses troncales y duales de TransMilenio de hace unos 2 minutos (GTFS Realtime de TransMilenio S.A., CC BY-SA 4.0) los sirve nuestro servidor solo al visor y no tienen descarga: quien los necesite puede leer la fuente directamente. El detalle de cada uno está en fuentes.html.
+El mapa base (OpenStreetMap, ODbL), el 3D de Catastro y las fotos aéreas van en teselas y no tienen descarga en el sitio. Lo que cambia a cada rato (lluvia y ríos del SAB con CC BY-NC 4.0, bicis, pronóstico de Open-Meteo) lo baja nuestro repo de datos (https://github.com/caamanoluismiguel/gemelo-bogota-vivo) y el navegador lo lee de ahí; no se guarda aquí. La lluvia y el nivel de los ríos: Fuente: Instituto Distrital de Gestión de Riesgos y Cambio Climático - IDIGER / Sistema de Alerta de Bogotá (SAB). Bogotwin es una iniciativa independiente y no comercial; no es un canal oficial del IDIGER ni lo reemplaza. La API gratis de Open-Meteo es solo para uso no comercial. Los buses troncales y duales de TransMilenio de hace unos 2 minutos (GTFS Realtime de TransMilenio S.A., CC BY-SA 4.0) los sirve nuestro servidor solo al visor y no tienen descarga: quien los necesite puede leer la fuente directamente. El detalle de cada uno está en fuentes.html.

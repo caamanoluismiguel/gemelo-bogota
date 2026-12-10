@@ -2,7 +2,7 @@
 """Estaciones de transporte para Bogotwin (fase 1).
 
 Escribe en site/datos/transporte/:
-  troncales.geojson      estaciones troncales de TransMilenio (CC BY 4.0)
+  troncales.geojson      estaciones troncales de TransMilenio (CC BY-SA 4.0, ver abajo)
   metro-l1.geojson       estaciones y trazado de la Línea 1 del Metro (CC BY 4.0)
   paraderos-sitp.geojson paraderos del GTFS de TransMilenio (CC BY-SA 4.0), capa APARTE
 
@@ -87,7 +87,9 @@ def troncales() -> None:
         "fuente": "TransMilenio S.A., capa de planeación del SITP",
         "ficha": "https://datosabiertos.bogota.gov.co/dataset/estaciones-troncales-de-transmilenio1",
         "servicio": TM.removesuffix("/query"),
-        "licencia": CC_BY, "etiqueta": "de_fuente", "consultado_utc": consulta,
+        # La ficha dice CC BY 4.0, pero el portal y la carta de TransMilenio dicen CC BY-SA 4.0.
+        # BY-SA cumple las dos, así que se trata como BY-SA (panel/transmilenio/SINTESIS.md).
+        "licencia": CC_BY_SA, "etiqueta": "de_fuente", "consultado_utc": consulta,
         "nota": "La capa trae un código de etapa sin descripción publicada; no se interpreta ni se muestra.",
     })
 

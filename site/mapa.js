@@ -80,10 +80,10 @@
   const OSM = '<a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a> (ODbL)';
   const LIM = 'Límites: SDP y UAECD, Datos Abiertos Bogotá (CC BY 4.0)';
   const CAT = 'Pisos: UAECD (Catastro Bogotá), Datos Abiertos Bogotá (CC BY 4.0). Color de techo: Ortoimagen 2025 SDP/IDECA, CC BY 4.0. Modificada: color mediano de techo derivado';
-  const TM = 'Estaciones: TransMilenio S.A. (CC BY 4.0)';
+  const TM = 'Estaciones: TransMilenio S.A. (CC BY‑SA 4.0)';
   const MET = 'Metro L1: Empresa Metro de Bogotá vía IDECA (CC BY 4.0)';
   const SITP = 'Paraderos: GTFS de TransMilenio, 13 oct 2026 (CC BY‑SA 4.0)';
-  const SAB = 'Lluvia: IDIGER, SAB (CC BY‑NC 4.0)';
+  const SAB = `Lluvia. ${B.FUENTE_SAB}. CC BY‑NC 4.0, uso no comercial`;
   // Texto provisional: el definitivo lo da la revisión de licencias (ver fuentes.html).
   const CAJA_REL = [-74.27, 4.43, -73.93, 4.87];   // donde el relieve tiene datos (oeste, sur, este, norte)
   const REL = 'Relieve: MDT 2025 © SDP y UAECD, IDECA (CC BY 4.0); produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved';
@@ -917,7 +917,7 @@
       sw.style.background = c;
       filas.append(B.el('li', null, sw, t === 'sin dato hoy' ? t : t + ' mm'));
     }
-    caja.replaceChildren(filas, B.meta({ tipo: 'medido', hora: sab.hora_dato, viejoMin: 30, fuente: 'IDIGER, SAB',
+    caja.replaceChildren(filas, B.meta({ tipo: 'medido', hora: sab.hora_dato, viejoMin: 30, fuente: `${B.FUENTE_SAB}. ${B.AVISO_SAB}`,
       licencia: { nombre: 'CC BY‑NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.es' } }));
   }
 
@@ -1106,7 +1106,7 @@
     } else if (id === 'lluvia') {
       const con = p.con_dato === true || p.con_dato === 'true';
       ventana(ll, [['Pluviómetro', p.nombre], ['Localidad', B.nombrePropio(String(p.localidad || ''))], ['Lluvia de hoy', con ? B.num(Number(p.mm)) + ' mm' : 'sin dato hoy']],
-        { tipo: 'medido', hora: p.hora, viejoMin: 30, fuente: 'IDIGER, SAB. Crudo sin validar', licencia: { nombre: 'CC BY‑NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.es' } });
+        { tipo: 'medido', hora: p.hora, viejoMin: 30, fuente: `${B.FUENTE_SAB}. Crudo sin validar. ${B.AVISO_SAB}`, licencia: { nombre: 'CC BY‑NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.es' } });
     }
   });
   for (const id of consultables) {

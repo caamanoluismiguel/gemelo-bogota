@@ -15,6 +15,8 @@
   const CENTRO = [4.6097, -74.0817]; // el mismo centro que usa la barra del sol
   const ELDORADO = { lat: 4.706, lon: -74.151 };
 
+  // Crédito tal cual lo pide el IDIGER (oficio 2026EE25108); el mismo texto está en comun.js.
+  const FUENTE_SAB = 'Fuente: Instituto Distrital de Gestión de Riesgos y Cambio Climático - IDIGER / Sistema de Alerta de Bogotá (SAB)';
   const LIC = {
     ccby: { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' },
     ccbysa: { nombre: 'CC BY‑SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' },
@@ -248,7 +250,7 @@
         r.vuelo = { centro: { lat: top.lat, lon: top.lon }, zoom: 13 };
       }
       if (ahoraLl.length) r.bloques.push(['En el último minuto llovía en ', v(entero(ahoraLl.length), 'medido'), ahoraLl.length === 1 ? ' pluviómetro.' : ' pluviómetros.']);
-      r.procedencia.push({ tipo: 'medido', hora: sab.hora_dato, viejoMin: 30, fuente: 'IDIGER, SAB, pluviómetros', licencia: LIC.ccbync });
+      r.procedencia.push({ tipo: 'medido', hora: sab.hora_dato, viejoMin: 30, fuente: FUENTE_SAB + ', pluviómetros', licencia: LIC.ccbync });
       r.capas.push('[data-grupo="lluvia"]');
     }
     if (!r.vuelo) r.vuelo = { centro: ELDORADO, zoom: 11.5 };
@@ -369,7 +371,7 @@
     const sinU = cuenta('sin_umbrales');
     if (sinU) r.notas.push(`${sinU} sensores no tienen umbrales publicados; de esos solo mostramos el nivel.`);
     r.notas.push('El gemelo no emite alertas. Las alertas oficiales las da el IDIGER.');
-    r.procedencia.push({ tipo: 'medido', hora: c.hora, viejoMin: 2 * (c.cadencia || 10), fuente: 'IDIGER, SAB, sensores de nivel. Crudo, sin validar por completo', licencia: LIC.ccbync });
+    r.procedencia.push({ tipo: 'medido', hora: c.hora, viejoMin: 2 * (c.cadencia || 10), fuente: FUENTE_SAB + ', sensores de nivel. Crudo, sin validar por completo', licencia: LIC.ccbync });
     if (!r.vuelo) r.vuelo = { bbox: cajaDe(c.sensores) };
     r.capas.push('#ver-canales');
     r.sugerencias = otras('¿Hay algún canal en alerta?');

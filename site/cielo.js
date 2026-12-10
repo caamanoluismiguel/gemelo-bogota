@@ -75,8 +75,8 @@
       for (const l of locs.slice(0, 4)) filas.append(el('span', { texto: B.nombrePropio(l.localidad) }), valor(`${num(l.acumulado_hoy_max_mm)} mm`, 'medido', true));
       frag.append(el('span', { clase: 'que', texto: 'Donde más ha llovido desde la medianoche (máximo por localidad):' }), filas);
     }
-    frag.append(meta({ tipo: 'medido', hora: f.hora_dato, viejoMin: 30, licencia: lic(f), fuente: 'IDIGER, SAB' }));
-    frag.append(el('p', { clase: 'nota' }, 'Datos crudos sin validar por completo. Las alertas oficiales son del ', B.enlace('https://www.idiger.gov.co', 'IDIGER'), '. Marca «Lluvia de hoy» en el mapa para ver cada pluviómetro.'));
+    frag.append(meta({ tipo: 'medido', hora: f.hora_dato, viejoMin: 30, licencia: lic(f), fuente: B.FUENTE_SAB }));
+    frag.append(el('p', { clase: 'nota' }, 'Datos crudos sin validar por completo. Las alertas oficiales son del ', B.enlace('https://www.idiger.gov.co', 'IDIGER'), '. Marca «Lluvia de hoy» en el mapa para ver cada pluviómetro. ' + B.AVISO_SAB));
     return frag;
   }
 

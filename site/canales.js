@@ -56,8 +56,8 @@
       filas,
       el('p', { clase: 'nota', texto: 'El número junto a cada punto es lo que le falta al agua para llegar a la cota de desborde, en metros. Los niveles bajo, medio y alto son los umbrales del IDIGER, no nuestros. Toca un sensor para ver sus números.' +
         (t.sin_lectura_acueducto ? ` Hay ${t.sin_lectura_acueducto} sensores más del acueducto que el SAB lista sin lectura y no se dibujan.` : '') }),
-      el('p', { clase: 'nota' }, 'El gemelo no emite alertas. Las oficiales son del IDIGER: ', B.enlace(VISOR, 'visor de niveles del SAB'), '.'),
-      B.meta({ tipo: 'medido', licencia: LICENCIA, fuente: 'IDIGER, Sistema de Alerta de Bogotá (SAB). Crudo, sin validar por completo' }));
+      el('p', { clase: 'nota' }, 'El gemelo no emite alertas. Las oficiales son del IDIGER: ', B.enlace(VISOR, 'visor de niveles del SAB'), '. ' + B.AVISO_SAB),
+      B.meta({ tipo: 'medido', licencia: LICENCIA, fuente: `${B.FUENTE_SAB}. Crudo, sin validar por completo` }));
     leyendaCaja.hidden = false;
   }
 
@@ -214,8 +214,8 @@
       const que = s.tipo === 1 ? 'altura del agua sobre el fondo' : s.tipo === 2 ? 'distancia del sensor al agua' : 'sin interpretar';
       fila('Lectura del sensor', B.valor(m(s.lectura), et.lectura_m || 'medido'), ` (${que})`);
     }
-    caja.append(B.meta({ tipo: 'medido', hora: s.hora, viejoMin: V.MIN_SIN_LECTURA, licencia: LICENCIA, fuente: 'IDIGER, SAB. Crudo, sin validar por completo' }));
-    caja.append(el('p', { clase: 'nota' }, 'El gemelo no emite alertas. ', B.enlace(VISOR, 'Visor oficial del IDIGER'), '.'));
+    caja.append(B.meta({ tipo: 'medido', hora: s.hora, viejoMin: V.MIN_SIN_LECTURA, licencia: LICENCIA, fuente: `${B.FUENTE_SAB}. Crudo, sin validar por completo` }));
+    caja.append(el('p', { clase: 'nota' }, 'El gemelo no emite alertas. ', B.enlace(VISOR, 'Visor oficial del IDIGER'), '. ' + B.AVISO_SAB));
     const hueco = el('div', { clase: 'bicis-serie' });
     caja.append(hueco);
     if (s.cat !== 'dudoso' && s.cat !== 'sin_dato') {

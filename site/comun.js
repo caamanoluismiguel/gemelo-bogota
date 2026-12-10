@@ -228,6 +228,12 @@
     return { noche, cielo, sol: { altura: alt, azimut: pos.azimut } };
   }
 
+  // Lo que pide el IDIGER (oficio 2026EE25108, 7 dic 2026) para usar los datos del SAB: el crédito
+  // tal cual y el aviso de iniciativa independiente, no oficial y no comercial. Lo usan la lluvia
+  // (cielo.js, mapa.js) y el nivel de los ríos (canales.js).
+  const FUENTE_SAB = 'Fuente: Instituto Distrital de Gestión de Riesgos y Cambio Climático - IDIGER / Sistema de Alerta de Bogotá (SAB)';
+  const AVISO_SAB = 'Bogotwin es una iniciativa independiente y no comercial. No es un canal oficial del IDIGER ni lo reemplaza.';
+
   // Se suma a lo que ya haya (sol.js y sombra-geom.js cuelgan sus piezas aquí también).
-  window.Bogotwin = Object.assign(window.Bogotwin || {}, { el, enlace, marca, marcaDe, sello, meta, valor, edad, edadTexto, minutosDesde, num, numPar, valorFicha, horaLocal, fechaLocal, sinTildes, nombrePropio, frase, MARCAS, mezclarColor, mezclarValor, cieloArranque, colorFachada, exprFachada, PALETA_FACHADA, TECHO_COLOR, exprTecho });
+  window.Bogotwin = Object.assign(window.Bogotwin || {}, { el, enlace, marca, marcaDe, sello, meta, valor, edad, edadTexto, minutosDesde, num, numPar, valorFicha, horaLocal, fechaLocal, sinTildes, nombrePropio, frase, MARCAS, mezclarColor, mezclarValor, cieloArranque, colorFachada, exprFachada, PALETA_FACHADA, TECHO_COLOR, exprTecho, FUENTE_SAB, AVISO_SAB });
 })();
