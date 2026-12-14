@@ -146,6 +146,73 @@ revisar("emisiones de 5 días sin duplicados", [e["emitido"] for e in pron.podar
 revisar("rutas seguras", recuperar.ruta_segura("bicis/ahora.json") and not recuperar.ruta_segura("../x")
         and not recuperar.ruta_segura("/etc/x") and not recuperar.ruta_segura("indice.json"))
 
+# Artefacto de upload-pages-artifact: un zip con artifact.tar adentro, rutas con «./».
+def zip_de_sitio(archivos, extra=None):
+    import hashlib as _h, io as _io, json as _j, tarfile as _t, zipfile as _z
+    indice = {"generado": "2026-12-14T00:41:18Z", "archivos": {
+        n: {"bytes": len(b), "sha256": _h.sha256(b).hexdigest()} for n, b in archivos.items()}}
+    todo = dict(archivos, **{"indice.json": _j.dumps(indice).encode()}, **(extra or {}))
+    tb = _io.BytesIO()
+    with _t.open(fileobj=tb, mode="w") as t:
+        for n, b in todo.items():
+            ti = _t.TarInfo("./" + n); ti.size = len(b); t.addfile(ti, _io.BytesIO(b))
+    zb = _io.BytesIO()
+    with _z.ZipFile(zb, "w") as z:
+        z.writestr("artifact.tar", tb.getvalue())
+    return zb.getvalue()
+
+
+sitio = {"bicis/ahora.json": b'{"a":1}', "tm/tm-shapes-x.bin": b"\x00\x01"}
+with tempfile.TemporaryDirectory() as tmp:
+    ind = recuperar.guardar_verificado(recuperar.abrir_artefacto(zip_de_sitio(sitio)), Path(tmp))
+    revisar("artefacto: recupera los archivos del índice",
+            (Path(tmp) / "bicis/ahora.json").read_bytes() == b'{"a":1}' and len(ind["archivos"]) == 2)
+roto = recuperar.abrir_artefacto(zip_de_sitio(sitio))
+roto["bicis/ahora.json"] = b'{"a":2}'
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        recuperar.guardar_verificado(roto, Path(tmp))
+    revisar("artefacto: rechaza una huella que no coincide", False)
+except ValueError:
+    revisar("artefacto: rechaza una huella que no coincide", True)
+try:
+    recuperar.abrir_artefacto(zip_de_sitio(sitio, {"../fuera": b"x"}))
+    revisar("artefacto: rechaza rutas fuera del sitio", False)
+except ValueError:
+    revisar("artefacto: rechaza rutas fuera del sitio", True)
+
+# Elige el artefacto más nuevo cuya corrida sí publicó (la API no los ordena).
+import json as _json
+respuestas = {
+    "artifacts": {"artifacts": [
+        {"name": "github-pages", "expired": False, "created_at": "2026-12-14T00:31:35Z", "workflow_run": {"id": 1}},
+        {"name": "github-pages", "expired": False, "created_at": "2026-12-14T00:51:10Z", "workflow_run": {"id": 3}},
+        {"name": "github-pages", "expired": False, "created_at": "2026-12-14T00:41:18Z", "workflow_run": {"id": 2}},
+        {"name": "github-pages", "expired": True, "created_at": "2026-12-14T01:01:00Z", "workflow_run": {"id": 4}}]},
+    "runs/3/": {"jobs": [{"name": "publicar", "conclusion": "skipped"}]},
+    "runs/2/": {"jobs": [{"name": "publicar", "conclusion": "success"}]},
+    "runs/1/": {"jobs": [{"name": "publicar", "conclusion": "success"}]},
+}
+def api_falsa(url, token, **kw):
+    for clave, r in respuestas.items():
+        if clave in url:
+            return _json.dumps(r).encode()
+    raise AssertionError(url)
+original = recuperar.pedir_api
+recuperar.pedir_api = api_falsa
+art = recuperar.ultimo_publicado("x/y", "t")
+recuperar.pedir_api = original
+revisar("artefacto: el más nuevo que sí se publicó", art is not None and art["workflow_run"]["id"] == 2, str(art))
+
+# Respaldo por el sitio: un indice.json ilegible se reintenta en vez de rendirse.
+llegadas = [b"", b"<html>", b'{"archivos": {}}']
+orig_bajar, orig_sleep = recuperar.comun.bajar, recuperar.time.sleep
+recuperar.comun.bajar = lambda url, **kw: llegadas.pop(0)
+recuperar.time.sleep = lambda s: None
+ind = recuperar.leer_indice_publicado("https://x/", "1")
+recuperar.comun.bajar, recuperar.time.sleep = orig_bajar, orig_sleep
+revisar("sitio: reintenta un indice.json ilegible", ind == {"archivos": {}}, str(ind))
+
 # --- noches frías ------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
