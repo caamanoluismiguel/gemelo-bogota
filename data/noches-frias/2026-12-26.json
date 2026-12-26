@@ -1,0 +1,480 @@
+{
+  "esquema": "noches-frias/1",
+  "fecha": "2026-12-26",
+  "consultado_utc": "2026-12-26T11:41:07+00:00",
+  "relleno": false,
+  "pronostico_faltante": false,
+  "ventana_noche": {
+    "inicio_local": "2026-12-25T18:00:00-05:00",
+    "fin_local": "2026-12-26T06:00:00-05:00",
+    "regla": "Noche que termina la mañana de «fecha»: de 18:00 del día anterior a 06:00, hora de Bogotá (UTC-5), ambas incluidas. Misma ventana para lo medido y lo pronosticado."
+  },
+  "umbrales": {
+    "noche_fria_c": 6.0,
+    "helada_c": 0.0,
+    "nota": "«Helada» solo si una estación midió 0 °C o menos a 2 m. Esto es un registro, no una alerta: las alertas oficiales son del IDEAM y del IDIGER."
+  },
+  "medido": [
+    {
+      "estacion": "SKBO",
+      "nombre": "Aeropuerto El Dorado",
+      "lugar": "Fontibón, occidente de Bogotá",
+      "lat": 4.706,
+      "lon": -74.151,
+      "altura_m": 2547,
+      "etiqueta": "medido",
+      "minima_c": 8.0,
+      "hora_minima_local": "2026-12-26T06:00:00-05:00",
+      "reportes_en_punto": 13,
+      "reportes_esperados": 13,
+      "ventana_completa": true,
+      "observaciones": [
+        {
+          "hora_local": "2026-12-25T18:00:00-05:00",
+          "temperatura_c": 16.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 252300Z 30008KT 280V340 9999 FEW018 SCT060 16/14 Q1026 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-25T19:00:00-05:00",
+          "temperatura_c": 14.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260000Z 33003KT 9999 SCT030 BKN060 14/13 Q1026 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-25T20:00:00-05:00",
+          "temperatura_c": 15.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260100Z 29004KT 200V310 9999 SCT050 15/14 Q1027 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-25T21:00:00-05:00",
+          "temperatura_c": 16.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260200Z 27003KT 220V330 9999 SCT050 16/14 Q1028 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-25T22:00:00-05:00",
+          "temperatura_c": 15.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260300Z 31006KT 9999 SCT040 BKN080 15/14 Q1028 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-25T23:00:00-05:00",
+          "temperatura_c": 14.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260400Z VRB03KT 9999 FEW030 14/13 Q1028 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-26T00:00:00-05:00",
+          "temperatura_c": 14.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260500Z 28003KT 210V320 9999 NSC 14/13 Q1028 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-26T01:00:00-05:00",
+          "temperatura_c": 13.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260600Z 31004KT 9999 FEW030 13/13 Q1027 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-26T02:00:00-05:00",
+          "temperatura_c": 12.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260700Z 27002KT 9999 SCT030 12/12 Q1027 NOSIG"
+        },
+        {
+          "hora_local": "2026-12-26T03:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260800Z VRB02KT 9000 FEW010 SCT030 11/11 Q1026 TEMPO 5000 BR"
+        },
+        {
+          "hora_local": "2026-12-26T04:00:00-05:00",
+          "temperatura_c": 10.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 260900Z VRB01KT 9000 FEW010 BKN030 10/10 Q1026 TEMPO 5000 BR"
+        },
+        {
+          "hora_local": "2026-12-26T05:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 261000Z VRB02KT 7000 FEW010 BKN050 11/11 Q1026 TEMPO 5000 RMK BR"
+        },
+        {
+          "hora_local": "2026-12-26T05:30:00-05:00",
+          "temperatura_c": 9.0,
+          "tipo": "SPECI",
+          "texto": "SPECI SKBO 261030Z 01003KT 8000 MIFG SCT050 09/09 Q1026 TEMPO 5000 BR"
+        },
+        {
+          "hora_local": "2026-12-26T06:00:00-05:00",
+          "temperatura_c": 8.0,
+          "tipo": "METAR",
+          "texto": "METAR SKBO 261100Z 01003KT 6000 SCT040 08/08 Q1026 TEMPO 4000 RMK BR"
+        }
+      ],
+      "fuente": {
+        "nombre": "METAR de la Aerocivil, servidos por el Aviation Weather Center (NOAA/NWS)",
+        "url": "https://aviationweather.gov/api/data/metar",
+        "licencia": "Dominio público (NOAA/NWS): https://www.weather.gov/disclaimer",
+        "atribucion": "Observaciones METAR vía aviationweather.gov (NOAA/NWS)",
+        "notas": "El METAR da la temperatura en grados enteros y cada hora; la mínima real entre dos reportes puede ser más baja. Es el aire a 2 m en la pista del aeropuerto, no en cada calle.",
+        "url_consulta": "https://aviationweather.gov/api/data/metar?ids=SKBO%2CSKGY&format=json&hours=15&date=2026-12-26T12%3A00%3A00Z",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      },
+      "noche_fria": false,
+      "helada_a_2m": false
+    },
+    {
+      "estacion": "SKGY",
+      "nombre": "Aeropuerto Guaymaral",
+      "lugar": "Suba, norte de Bogotá",
+      "lat": 4.812,
+      "lon": -74.065,
+      "altura_m": 2557,
+      "etiqueta": "medido",
+      "minima_c": 11.0,
+      "hora_minima_local": "2026-12-26T01:00:00-05:00",
+      "reportes_en_punto": 12,
+      "reportes_esperados": 13,
+      "ventana_completa": false,
+      "observaciones": [
+        {
+          "hora_local": "2026-12-25T18:00:00-05:00",
+          "temperatura_c": 17.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 252300Z VRB02KT 9000 FEW045 OVC095 17/11 Q1026"
+        },
+        {
+          "hora_local": "2026-12-25T19:00:00-05:00",
+          "temperatura_c": 15.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260000Z AUTO 13003KT 100V160 9999NDV // OVC066/// 15/12 Q1026"
+        },
+        {
+          "hora_local": "2026-12-25T20:00:00-05:00",
+          "temperatura_c": 15.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260100Z AUTO 16004KT 9999NDV // SCT048/// OVC058/// 15/13 Q1027"
+        },
+        {
+          "hora_local": "2026-12-25T21:00:00-05:00",
+          "temperatura_c": 15.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260200Z AUTO VRB02KT 9999NDV // OVC052/// 15/12 Q1028"
+        },
+        {
+          "hora_local": "2026-12-25T22:00:00-05:00",
+          "temperatura_c": 13.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260300Z AUTO 12004KT CAVOK 13/12 Q1028"
+        },
+        {
+          "hora_local": "2026-12-25T23:00:00-05:00",
+          "temperatura_c": 13.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260400Z AUTO 11003KT CAVOK 13/12 Q1028"
+        },
+        {
+          "hora_local": "2026-12-26T00:00:00-05:00",
+          "temperatura_c": 12.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260500Z AUTO VRB01KT CAVOK 12/11 Q1028"
+        },
+        {
+          "hora_local": "2026-12-26T01:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260600Z AUTO VRB01KT CAVOK 11/11 Q1027"
+        },
+        {
+          "hora_local": "2026-12-26T03:00:00-05:00",
+          "temperatura_c": 12.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260800Z AUTO VRB02KT CAVOK 12/10 Q1026"
+        },
+        {
+          "hora_local": "2026-12-26T04:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 260900Z AUTO 29002KT CAVOK 11/10 Q1026"
+        },
+        {
+          "hora_local": "2026-12-26T05:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 261000Z AUTO 02004KT CAVOK 11/11 Q1026"
+        },
+        {
+          "hora_local": "2026-12-26T06:00:00-05:00",
+          "temperatura_c": 11.0,
+          "tipo": "METAR",
+          "texto": "METAR SKGY 261100Z 04004KT 9000 BKN063 11/10 Q1026"
+        }
+      ],
+      "fuente": {
+        "nombre": "METAR de la Aerocivil, servidos por el Aviation Weather Center (NOAA/NWS)",
+        "url": "https://aviationweather.gov/api/data/metar",
+        "licencia": "Dominio público (NOAA/NWS): https://www.weather.gov/disclaimer",
+        "atribucion": "Observaciones METAR vía aviationweather.gov (NOAA/NWS)",
+        "notas": "El METAR da la temperatura en grados enteros y cada hora; la mínima real entre dos reportes puede ser más baja. Es el aire a 2 m en la pista del aeropuerto, no en cada calle.",
+        "url_consulta": "https://aviationweather.gov/api/data/metar?ids=SKBO%2CSKGY&format=json&hours=15&date=2026-12-26T12%3A00%3A00Z",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      },
+      "noche_fria": false,
+      "helada_a_2m": false
+    }
+  ],
+  "pronostico": [
+    {
+      "estacion": "SKBO",
+      "nombre": "Aeropuerto El Dorado",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-27",
+      "ventana_local": {
+        "inicio": "2026-12-26T18:00:00-05:00",
+        "fin": "2026-12-27T06:00:00-05:00"
+      },
+      "anticipacion_dias": 1,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 12.9,
+        "ecmwf_aifs025_single": 13.9,
+        "gfs_seamless": 12.1,
+        "icon_seamless": 13.4,
+        "gem_seamless": 11.1,
+        "meteofrance_seamless": 15.2,
+        "jma_seamless": 11.8
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 11.1,
+        "alto": 15.2
+      },
+      "mediana_c": 12.9,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.25,
+        "altura_m": 2547.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    },
+    {
+      "estacion": "SKBO",
+      "nombre": "Aeropuerto El Dorado",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-28",
+      "ventana_local": {
+        "inicio": "2026-12-27T18:00:00-05:00",
+        "fin": "2026-12-28T06:00:00-05:00"
+      },
+      "anticipacion_dias": 2,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 13.9,
+        "ecmwf_aifs025_single": 14.1,
+        "gfs_seamless": 13.0,
+        "icon_seamless": 14.4,
+        "gem_seamless": 12.2,
+        "meteofrance_seamless": 14.3,
+        "jma_seamless": 12.8
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 12.2,
+        "alto": 14.4
+      },
+      "mediana_c": 13.9,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.25,
+        "altura_m": 2547.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    },
+    {
+      "estacion": "SKBO",
+      "nombre": "Aeropuerto El Dorado",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-29",
+      "ventana_local": {
+        "inicio": "2026-12-28T18:00:00-05:00",
+        "fin": "2026-12-29T06:00:00-05:00"
+      },
+      "anticipacion_dias": 3,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 12.7,
+        "ecmwf_aifs025_single": 14.1,
+        "gfs_seamless": 12.2,
+        "icon_seamless": 13.6,
+        "gem_seamless": 10.3,
+        "meteofrance_seamless": 14.3,
+        "jma_seamless": 11.1
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 10.3,
+        "alto": 14.3
+      },
+      "mediana_c": 12.7,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.25,
+        "altura_m": 2547.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    },
+    {
+      "estacion": "SKGY",
+      "nombre": "Aeropuerto Guaymaral",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-27",
+      "ventana_local": {
+        "inicio": "2026-12-26T18:00:00-05:00",
+        "fin": "2026-12-27T06:00:00-05:00"
+      },
+      "anticipacion_dias": 1,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 13.4,
+        "ecmwf_aifs025_single": 13.8,
+        "gfs_seamless": 12.6,
+        "icon_seamless": 14.1,
+        "gem_seamless": 10.7,
+        "meteofrance_seamless": 12.9,
+        "jma_seamless": 13.8
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 10.7,
+        "alto": 14.1
+      },
+      "mediana_c": 13.4,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.0,
+        "altura_m": 2557.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    },
+    {
+      "estacion": "SKGY",
+      "nombre": "Aeropuerto Guaymaral",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-28",
+      "ventana_local": {
+        "inicio": "2026-12-27T18:00:00-05:00",
+        "fin": "2026-12-28T06:00:00-05:00"
+      },
+      "anticipacion_dias": 2,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 13.9,
+        "ecmwf_aifs025_single": 13.8,
+        "gfs_seamless": 12.8,
+        "icon_seamless": 15.0,
+        "gem_seamless": 12.2,
+        "meteofrance_seamless": 13.9,
+        "jma_seamless": 13.9
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 12.2,
+        "alto": 15.0
+      },
+      "mediana_c": 13.9,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.0,
+        "altura_m": 2557.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    },
+    {
+      "estacion": "SKGY",
+      "nombre": "Aeropuerto Guaymaral",
+      "etiqueta": "estimado",
+      "noche_que_termina": "2026-12-29",
+      "ventana_local": {
+        "inicio": "2026-12-28T18:00:00-05:00",
+        "fin": "2026-12-29T06:00:00-05:00"
+      },
+      "anticipacion_dias": 3,
+      "minima_c_por_modelo": {
+        "ecmwf_ifs025": 13.2,
+        "ecmwf_aifs025_single": 13.9,
+        "gfs_seamless": 11.5,
+        "icon_seamless": 14.1,
+        "gem_seamless": 10.2,
+        "meteofrance_seamless": 13.6,
+        "jma_seamless": 12.8
+      },
+      "modelos_sin_dato": [],
+      "rango_c": {
+        "bajo": 10.2,
+        "alto": 14.1
+      },
+      "mediana_c": 13.2,
+      "modelos_bajo_umbral_noche_fria": 0,
+      "punto_modelo": {
+        "lat": 4.75,
+        "lon": -74.0,
+        "altura_m": 2557.0
+      },
+      "fuente": {
+        "nombre": "Open-Meteo, API de pronóstico",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "licencia": "CC BY 4.0: https://open-meteo.com/en/licence (API gratis solo para uso no comercial)",
+        "atribucion": "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+        "notas": "Temperatura a 2 m por hora de cada modelo, ajustada por Open-Meteo a la altura de la estación. El rango es entre modelos; que discrepen es lo esperado y es justo lo que el rango muestra.",
+        "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=4.706%2C4.812&longitude=-74.151%2C-74.065&elevation=2547%2C2557&hourly=temperature_2m&models=ecmwf_ifs025%2Cecmwf_aifs025_single%2Cgfs_seamless%2Cicon_seamless%2Cgem_seamless%2Cmeteofrance_seamless%2Cjma_seamless&timezone=GMT&start_date=2026-12-26&end_date=2026-12-29",
+        "consultado_utc": "2026-12-26T11:41:07+00:00"
+      }
+    }
+  ],
+  "errores": [],
+  "notas": [],
+  "licencia_registro": "CC BY 4.0. Cita las fuentes de cada valor."
+}
