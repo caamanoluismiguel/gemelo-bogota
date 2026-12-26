@@ -742,11 +742,21 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
     if (z >= MODELO.ZOOM_3D && cercanos && Date.now() - ultimaInteraccion < REGLAS.suaveMs) return mapa.getContainer().clientWidth < 600 ? 100 : 66;
     return z >= 13 ? 500 : 1000;
   }
+  // MapLibre 5.24: si se pinta otra vez antes de que termine el fundido de los rótulos (0,3 s), vuelve
+  // a empezar y el mapa se queda pintando a 60 cuadros. Mientras los buses van suaves se quita ese
+  // fundido (medido: de 56 a 15 cuadros por segundo) y después vuelve al de siempre.
+  let fundido = null;
+  function sinFundido(si) {
+    if (!mapa) return;
+    if (si && fundido === null && typeof mapa._fadeDuration === 'number') { fundido = mapa._fadeDuration; mapa._fadeDuration = 0; }
+    if (!si && fundido !== null) { mapa._fadeDuration = fundido; fundido = null; }
+  }
+  function pararReloj() { clearInterval(reloj); reloj = null; sinFundido(false); }
   function programarReloj() {
-    clearInterval(reloj);
-    reloj = null;
+    pararReloj();
     if (!encendida || reducido.matches || document.hidden || inactiva()) return;
     pasoReloj = paso();
+    sinFundido(pasoReloj < 300);
     reloj = setInterval(() => {
       if (pasoReloj < 500 && Date.now() - ultimaCuenta < 490) { mapa.triggerRepaint(); return; }
       actualizar();
@@ -755,7 +765,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
   }
   function alCambiarVista() {
     if (!encendida) return;
-    if (document.hidden || inactiva()) { clearInterval(reloj); reloj = null; return; }
+    if (document.hidden || inactiva()) { pararReloj(); return; }
     if (Date.now() - ultimoPedido >= REGLAS.pedirCadaMs - 1000) pedir();
     actualizar();
     programarReloj();
@@ -777,7 +787,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
   // Oculta o sin nadie tocando en 30 min: no se pide nada y el reloj del dibujo para.
   const sondear = () => {
     if (document.hidden) return;
-    if (inactiva()) { clearInterval(reloj); reloj = null; return; }
+    if (inactiva()) { pararReloj(); return; }
     pedir();
   };
 
@@ -807,7 +817,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
   }
   function apagar(m) {
     encendida = false;
-    clearInterval(reloj); clearInterval(sondeo); reloj = null; sondeo = null;
+    pararReloj(); clearInterval(sondeo); sondeo = null;
     document.removeEventListener('visibilitychange', alVisibilidad);
     for (const t of INTERACCIONES) document.removeEventListener(t, alInteractuar, { capture: true });
     if (reducido.removeEventListener) reducido.removeEventListener('change', alCambiarVista);
