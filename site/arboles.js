@@ -280,6 +280,8 @@ void main() {
   float cerca = 1.0 - smoothstep(0.35, 0.9, fwidth(v_q.x) + fwidth(v_q.y));
   float alSol = smoothstep(0.2, 0.8, dif / max(u_luz.x, 0.01));
   c *= 1.0 - 0.32 * smoothstep(0.35, 0.85, m) * cerca * (1.0 - 0.5 * alSol);
+  // La misma idea de la curva de cámara de edificios-luz.js: de día abre lo oscuro de la copa.
+  c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
   c = mix(c, c * vec3(0.32, 0.36, 0.48), u_luz.z);
   color = vec4(c, 1.0);
 }`;
