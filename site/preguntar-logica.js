@@ -561,6 +561,27 @@
     return r;
   }
 
+  // ¿Vale la pena buscar el texto como sitio? Sí, si ninguna regla lo entendió o si solo la activó
+  // una palabra del nombre («Torre Colpatria»); no, si de verdad pregunta algo.
+  function pareceSitio(texto, intencion) {
+    if (intencion === 'desconocida') return true;
+    return intencion === 'edificio_alto' && !/\b(mas alt[oa]s?|pisos|cuales?|cuant[oa]s?)\b/.test(normalizar(texto));
+  }
+  // o: un resultado de lugares.js. La cámara la mueve lugares.js, que resalta la vía o el punto.
+  function responderSitio(o) {
+    const r = nueva('sitio');
+    r.sitio = o;
+    if (o.clase === 'esquina') r.bloques.push(['Te llevo a la esquina de ', v(o.nombre, 'inferido'), '.']);
+    else r.bloques.push([`Te llevo a ${o.nombre}.`]);
+    if (o.clase === 'esquina') r.notas.push(o.entre ? `Una de las dos vías no está en el mapa en ese tramo (puede estar en obra): el punto queda ${o.entre}.` : 'El punto sale de cruzar los trazos de las dos vías; no es una dirección oficial.');
+    else if (o.marca) r.notas.push(`Lo ubicamos por su dirección, cruzando sus calles (dirección leída en ${o.de}). El punto es aproximado.`);
+    r.procedencia.push(o.clase === 'estacion' ? { tipo: 'de_fuente', fuente: o.fuente, licencia: /transmilenio/i.test(o.fuente) ? LIC.ccbysa : LIC.ccby }
+      : o.fuente === 'OpenStreetMap' ? { tipo: o.marca || 'de_fuente', fuente: '© colaboradores de OpenStreetMap', licencia: { nombre: 'ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' } }
+        : { tipo: 'de_fuente', fuente: o.fuente, licencia: LIC.ccby });
+    r.sugerencias = otras();
+    return r;
+  }
+
   function responderNoSe(texto) {
     const n = normalizar(texto);
     const t = TEMAS.find(([re]) => re.test(n));
@@ -568,7 +589,7 @@
   }
 
   const api = {
-    SUGERENCIAS, CENTRO, ELDORADO, LIC, normalizar, detectarIntencion, soloLugar, responderLugar, prepararIndice, buscarLugar, lugarNombrado, calleEn, puntoDeCalle,
+    SUGERENCIAS, CENTRO, ELDORADO, LIC, normalizar, detectarIntencion, soloLugar, responderLugar, pareceSitio, responderSitio, prepararIndice, buscarLugar, lugarNombrado, calleEn, puntoDeCalle,
     distanciaM, enPoligonos, centroAnillo, cajaDe, teselaALonLat, anillosALonLat, teselasDe, enLugar, nocheDe, inicioDia,
     responderLluvia, responderFrio, responderTemperatura, responderUV, responderSol, responderCanales, responderBicis,
     responderAire, responderColegios, sectorMasAlto, edificioEnSector, responderEdificio, responderNoSe, noSe
