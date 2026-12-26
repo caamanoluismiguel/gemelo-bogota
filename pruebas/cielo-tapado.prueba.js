@@ -22,4 +22,6 @@ revisar('los hitos entran al mapa de alturas', /modelos\.set\(op\.id, paraAltura
 const luz = fs.readFileSync(path.join(__dirname, '..', 'site', 'edificios-luz.js'), 'utf8');
 revisar('el número de color es la misma cuenta en los dos sombreadores', (src.match(/vec3\(0\.1031, 0\.2371, 0\.3717\)/g) || []).length === 2);
 revisar('las culatas no llevan ventanas y dicen que es inferido', /\* \(1\.0 - culata\)/.test(luz) && /culata/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8')));
+revisar('el agua usa los cuerpos de agua de OSM y deja por fuera los humedales', /\['==', \['get', 'clase'\], 'cuerpo'\]/.test(luz) && /'fill-opacity': 0/.test(luz));
+revisar('con cielo cubierto el agua no brilla con el sol', /brillo = sol\.intensidad < 0\.75 \? 0 : 1/.test(luz));
 cierre('Cielo tapado');

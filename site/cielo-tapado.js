@@ -473,7 +473,7 @@ void main() {
           const h = api.cielo, u = prPiso.u, ns = Math.hypot(1, solAhora[2]) || 1;
           gl.uniform3fv(u.u_bruma, h.bruma.slice(0, 3));
           gl.uniform3fv(u.u_alto_cielo, h.alto);
-          gl.uniform4f(u.u_sol, solAhora[0] / ns, solAhora[1] / ns, solAhora[2] / ns, solAhora[2] > 0 ? 1 : 0);
+          gl.uniform4f(u.u_sol, solAhora[0] / ns, solAhora[1] / ns, solAhora[2] / ns, solAhora[2] > 0 ? api.cielo.brillo : 0);
           gl.uniform1f(u.u_camara_alto, mapa.transform.getCameraAltitude ? mapa.transform.getCameraAltitude() : 300);
           const mLado = mapas[0].lado;
           gl.uniform1f(u.u_ladoC, mLado);
@@ -521,7 +521,7 @@ void main() {
 
     const api = {
       estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85,
-      cielo: { bruma: [0.78, 0.84, 0.9], alto: [0.45, 0.65, 0.85] },   // lo pone edificios-luz.js en cada cuadro
+      cielo: { bruma: [0.78, 0.84, 0.9], alto: [0.45, 0.65, 0.85], brillo: 1 },   // lo pone edificios-luz.js en cada cuadro
       AGUA,
       // Otras piezas que cuentan en el mapa de alturas (los hitos): función que las lista.
       modelos: new Map(),

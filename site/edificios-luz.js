@@ -838,7 +838,7 @@ void main() {
         if (F.prog) try { componerFoto(); } catch (e) { apagarFoto(e); }
         if (tapado && op.tinte) {
           const sol = solActual(), p = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM);
-          tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto;
+          tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto; tapado.cielo.brillo = sol.intensidad < 0.75 ? 0 : 1;
           tapado.componer(caminoCamara(), sol);
         }
       },
