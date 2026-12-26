@@ -34,7 +34,7 @@ def revisar(que, bien, detalle=""):
 def fila(lote, uso, area, anio, muros, fachada):
     f = dict.fromkeys(CABEZA, "")
     f.update(BARMANPRE=lote, PRECUSO="%03d" % uso, PREAUSO="%.8f" % area, PREACONST="%.8f" % area, PREVETUSTZ=str(anio),
-             PREEMUROS=str(muros), PREAFACHAD=str(fachada), PREDIRECC='"CL 1 2 3, SECRETA"', PRECHIP="AAA0000SECRETO")
+             PREEMUROS=str(muros), PREAFACHAD=str(fachada), PREDIRECC='"CL 1 2 3, SECRETA"', PRECHIP="CHIP-SECRETO")
     return ",".join(f[c] for c in CABEZA)
 
 
