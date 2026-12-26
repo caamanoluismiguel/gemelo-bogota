@@ -56,6 +56,18 @@ Notas de proyección:
 - **Edificios con forma de OSM (`osm-3d-bogota.pmtiles`, `scripts/osm3d.py`).** Entran las partes (`building:part`) con `height`, `min_height`, `building:levels` o techo no plano, y los edificios con `height`, `min_height` o techo no plano. Un edificio cuyas partes cubren el 80 % de su huella no se dibuja (las partes lo reemplazan). Alto: `height`; si falta, `building:levels` × 3 m más `roof:levels` × 3 m (supuesto). Base: `min_height`; si falta, `min_level` × 3 m (supuesto); si no, el suelo. Techo inclinado sin `roof:height` ni `roof:levels` cuando el alto salió de pisos: se le suma un techo de `min(0,6 × radio, cuerpo / 3)` (supuesto). Los techos (`roof:shape`) se dibujan en cuatro escalones: cúpula y redondo con perfil circular, a dos aguas y parecidos se angostan solo a lo ancho, los demás se encogen parejo. Es una aproximación, no la forma real.
 - **Huecos entre piezas.** Si una pieza termina entre 0 y 6 m por debajo de la que va encima, se sube hasta tocarla y la pieza lo dice en `aviso` («hueco de X m con la pieza de arriba, cerrado aquí»). Caso conocido: el BD Bacatá, Torre Sur, que en OSM tiene una pieza de 13 a 54 m y la siguiente desde 59 m.
 - **Comparación con Catastro.** Cada pieza se compara con la construcción de Catastro que tiene debajo (pisos × 3 m). Hasta 30 % de diferencia: se usa OSM (`decision = osm`). Más de 30 %: se usa OSM si su alto por piso queda entre 2,4 y 6 m (`osm-coherente`), o si es parte de un edificio armado pieza por pieza (`osm-conjunto`); si no, la pieza no entra y queda la caja de Catastro (`catastro`). Sin Catastro debajo: `osm-sin-catastro`. La comparación con sus números queda en `salida/trabajo/osm3d/reporte.json`; en la tesela solo viaja la decisión. Medido el 25 nov 2026: 2.832 piezas, 2.500 dibujadas, 341 con techo; 1.465 `osm`, 728 `osm-coherente`, 71 `osm-conjunto`, 236 `osm-sin-catastro` y 332 descartadas por Catastro.
+- **Bloques de OSM descartados a mano (26 dic 2026).** Seis edificios del Centro Internacional pasaban la regla de arriba y aun así estaban mal. Se dibujan con los pisos de Catastro (CC BY 4.0) × 3 m. Los altos de aquí son de OSM y de Catastro; de ninguna otra fuente se tomó un valor.
+
+  | Pieza de OSM | OSM | Catastro debajo | Qué pasaba |
+  |---|---|---|---|
+  | `way/528467446`, Centro Comercial San Martín | 171 m | 1 a 5 pisos y dos torres de 41 y 42 | El alto de la torre estaba puesto a toda la manzana |
+  | `way/463347462`, Bancolombia de la carrera 7 | 70 m | 8 pisos | Un bloque bajo con el alto de una torre |
+  | `way/24368604`, carrera 13 con calle 33 | 50 m | 9 y 10 pisos | Un solo bloque que además tapaba el patio |
+  | `way/24368605`, carrera 13A con calle 32 Bis A | 50 m | 12 pisos | Alto de más |
+  | `way/74113020`, Panorama | 60 m | 25 pisos | Alto de menos: 2,4 m por piso |
+  | `way/680409184`, una de las Torres del Parque | 117 m | 32 y 34 pisos | Alto de más |
+
+  La lista está en `scripts/osm3d.py` y, mientras se publica un archivo nuevo, en `site/partes-osm.js`, con los ids de las cajas de Catastro que vuelven a verse.
 - **Cajas de Catastro tapadas.** Una construcción de Catastro se esconde si las piezas dibujadas cubren al menos la mitad de su huella. Los ids (4.469 en z16 y 548 de las huellas unidas de z14 y z15) van en los metadatos (`ocultas`); son una lista de qué esconder, no valores de Catastro. Las cajas escondidas siguen haciendo sombra.
 - Las alturas de OSM y los pisos de Catastro nunca se mezclan en una misma capa ni en un mismo archivo. En `osm-3d-bogota.pmtiles`, `pisos` y `tono` salen del alto de OSM (alto / 3 m) para pintar con el mismo color de fachada; no son de Catastro.
 

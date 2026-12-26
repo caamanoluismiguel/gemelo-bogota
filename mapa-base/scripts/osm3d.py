@@ -42,6 +42,9 @@ UMBRAL = 0.30          # diferencia relativa con Catastro que marca la pieza
 HUECO_MAX = 6.0        # m: hueco entre piezas apiladas que se cierra
 CUBRE = 0.5            # fracción de la huella de Catastro cubierta para esconderla
 M_POR_NIVEL = (2.4, 6.0)
+# Bloques revisados uno por uno: el alto de OSM no cuadra con Catastro ni con la ortoimagen 2025
+# (motivos en FUENTES.md). No entran al archivo. La misma lista está en site/partes-osm.js.
+DESCARTADAS = {'way/528467446', 'way/463347462', 'way/24368604', 'way/24368605', 'way/74113020', 'way/680409184'}
 PASOS_TECHO = 4
 FORMAS = {'pyramidal', 'hipped', 'dome', 'onion', 'gabled', 'skillion', 'cone', 'round', 'half-hipped', 'gambrel', 'mansard'}
 NUM = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)\s*(m|mt|mts|metros)?\s*$", re.I)
@@ -602,6 +605,9 @@ def main(entrada, catastro, salida, ocultas_ruta, reporte_ruta):
             x['decision'] = 'catastro'
         x['avisos'].append(f"Catastro dibuja {cat_m:.0f} m; OSM {x['alto']:.0f} m ({dif * 100:+.0f} %)")
 
+    for x in piezas:
+        if x['osm'] in DESCARTADAS:
+            x['decision'] = 'catastro'
     dibujadas = [x for x in piezas if x['decision'] != 'catastro']
     rejd = Rejilla()
     for x in dibujadas:

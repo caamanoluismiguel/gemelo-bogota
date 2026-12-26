@@ -185,7 +185,7 @@ void main() {
           const [x, y] = k.split('/').map(Number);
           const listo = (lista) => { extras.set(k, lista); if (necesarias().has(k)) encolar(k); };
           ex.pmtiles.getZxy(Z, x, y)
-            .then((r) => listo(piezasExtra(r && r.data ? new Uint8Array(r.data) : null, ex.capa, G.EXTENSION)))
+            .then((r) => listo(piezasExtra(r && r.data ? new Uint8Array(r.data) : null, ex.capa, G.EXTENSION, ex.sin)))
             .catch(() => listo([]));
           continue;
         }
@@ -593,15 +593,16 @@ void main() {
   // Piezas de un archivo extra (partes de OSM) como construcciones para la sombra: el alto en
   // metros pasa a «pisos» de 3 m (la sombra mide pisos × u_m_piso) y los anillos a la
   // extensión de las teselas de Catastro. Una pieza que arranca en el aire (base) hace sombra
-  // desde el suelo: más larga no queda, porque la sombra de un piso alto cae más lejos igual.
-  function piezasExtra(bytes, capa, extDestino) {
+  // desde el suelo: más larga no queda, porque la sombra de un piso alto cae más lejos igual. «sin»: id_osm que el
+  // mapa no dibuja (partes-osm.js) y por eso tampoco hacen sombra.
+  function piezasExtra(bytes, capa, extDestino, sin) {
     const c = bytes && bytes.length ? B.mvt.leerCapa(bytes, capa) : null;
     if (!c) return [];
     const k = (extDestino || G.EXTENSION) / c.extension;
     const salida = [];
     for (const o of c.objetos) {
       const alto = Number(o.propiedades.alto);
-      if (!(alto > 0)) continue;
+      if (!(alto > 0) || (sin && sin.includes(o.propiedades.id_osm))) continue;
       salida.push(escalar({ anillos: o.anillos, pisos: Math.max(1, alto / 3) }, k));
     }
     return salida;

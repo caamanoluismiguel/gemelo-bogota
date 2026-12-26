@@ -60,6 +60,14 @@ const P = require(path.join(SITE, 'partes-osm.js'));
   revisar('ocultas desde texto JSON', JSON.stringify(P.leerOcultas({ ocultas: '{"cerca":[1,"2"],"lejos":[3]}' })) === '{"cerca":[1,2],"lejos":[3]}');
   revisar('ocultas rotas: no se esconde nada', JSON.stringify(P.leerOcultas({ ocultas: '{mal' })) === '{"cerca":[],"lejos":[]}' && P.leerOcultas(null).cerca.length === 0);
   revisar('sin archivo leído, nada para las sombras', P.paraSombras() === null);
+  // Bloques de OSM descartados: no se dibujan, no hacen sombra y vuelven las cajas de Catastro.
+  const D = P.DESCARTADAS, oc = { cerca: Array.from({ length: D.de[0] }, (_, i) => (i < D.cerca.length ? D.cerca[i] : i)), lejos: Array.from({ length: D.de[1] }, (_, i) => (i < D.lejos.length ? D.lejos[i] : i)) };
+  const s = P.sinDescartadas(oc);
+  revisar('vuelven las cajas de los bloques descartados', s.cerca.length === D.de[0] - D.cerca.length && s.lejos.length === D.de[1] - D.lejos.length && !s.cerca.includes(D.cerca[0]));
+  const otro = { cerca: D.cerca.slice(), lejos: [] };
+  revisar('con otro archivo de teselas los ids no se tocan', P.sinDescartadas(otro) === otro);
+  const py = fs.readFileSync(path.join(__dirname, '..', 'mapa-base', 'scripts', 'osm3d.py'), 'utf8').match(/^DESCARTADAS = \{([^}]*)\}/m)[1].match(/way\/\d+/g);
+  revisar('la misma lista en osm3d.py', JSON.stringify(py) === JSON.stringify(D.osm));
   revisar('licencia ODbL', P.ODBL.nombre === 'ODbL 1.0');
 }
 
@@ -91,6 +99,8 @@ function cargarSombras(mvt) {
   revisar('sombras: sin alto no hay pieza', p.length === 1);
   revisar('sombras: 16384 → 4096', p[0].anillos[0][1][0] === 4096 && p[0].anillos[0][2][1] === 2048);
   revisar('sombras: pisos = alto / 3', p[0].pisos === 30);
+  const con = { leerCapa: () => ({ extension: 4096, objetos: [{ anillos: [[[0, 0], [9, 0], [9, 9]]], propiedades: { alto: 171, id_osm: 'way/1' } }, { anillos: [[[0, 0], [9, 0], [9, 9]]], propiedades: { alto: 60, id_osm: 'way/2' } }] }) };
+  revisar('sombras: un bloque descartado no hace sombra', cargarSombras(con).piezasExtra(new Uint8Array([1]), 'partes', 4096, ['way/1']).map((q) => q.pisos).join() === '20');
   revisar('sombras: tesela vacía, nada', S.piezasExtra(null, 'partes').length === 0 && S.piezasExtra(new Uint8Array(0), 'partes').length === 0);
 }
 
@@ -106,6 +116,7 @@ if (!fs.existsSync(ARCHIVO)) {
   revisar('licencia ODbL en los metadatos', pm.metadatos.license === 'ODbL 1.0' && /OpenStreetMap/.test(pm.metadatos.attribution || ''));
   const oc = P.leerOcultas(pm.metadatos);
   revisar('esconde miles de cajas cerca y cientos lejos', oc.cerca.length > 2000 && oc.lejos.length > 100, oc.cerca.length + ' / ' + oc.lejos.length);
+  revisar('las descartadas salen de la lista publicada', P.sinDescartadas(oc).cerca.length === oc.cerca.length - P.DESCARTADAS.cerca.length && P.sinDescartadas(oc).lejos.length === oc.lejos.length - P.DESCARTADAS.lejos.length);
   const tile = (lon, lat, z) => { const n = 2 ** z, r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
   const piezas = (lon, lat) => { const [x, y] = tile(lon, lat, 16); const b = pm.tesela(16, x, y); const c = b && mvt.leerCapa(b, 'partes'); return c ? c.objetos.map((o) => o.propiedades) : []; };
   const bac = piezas(-74.0703, 4.6050);

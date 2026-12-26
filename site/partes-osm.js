@@ -18,6 +18,20 @@
   const FUENTE = 'osm-3d';
   const CAPA_TESELA = 'partes';
   const ODBL = { nombre: 'ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' };
+  // Bloques de OSM que no se dibujan aunque vengan en el archivo: su alto no cuadra con los pisos
+  // de Catastro ni con la foto aérea 2025 (el porqué de cada uno, en mapa-base/FUENTES.md). Vuelven
+  // las cajas de Catastro de debajo: cerca y lejos son sus ids en las teselas publicadas, y solo
+  // valen para el archivo que esconde «de» cajas. osm3d.py ya los deja por fuera del próximo.
+  const DESCARTADAS = {
+    osm: ['way/528467446', 'way/463347462', 'way/24368604', 'way/24368605', 'way/74113020', 'way/680409184'],
+    de: [4469, 548],
+    cerca: [564268, 564269, 564270, 564271, 564272, 564273, 564274, 564275, 564276, 564277, 564282, 564284, 564285, 564286,
+      564287, 564288, 564289, 564290, 564291, 564292, 564293, 564294, 564295, 564296, 564297, 564298, 564299, 564300,
+      564301, 564302, 564303, 564304, 564480, 564481, 564525, 564552, 564565, 564566, 564567, 564568, 564569, 564570,
+      564571, 564572, 564573, 564574, 564575, 564576, 564577, 564599, 564600, 564714, 564825, 564826, 610431, 614521, 614523],
+    lejos: [45178, 45179, 45180, 45182, 45183, 45184, 45185, 45186, 45187, 45189, 45190, 45191, 45221, 45242, 45248, 45249,
+      45274, 45309, 45310, 50810, 50812, 50813]
+  };
   let pm = null, listo = false, pidiendo = null;
 
   const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -52,8 +66,16 @@
     'osm-sin-catastro': 'Catastro no tiene construcción aquí'
   };
 
-  // Lo que necesitan las sombras (sombras-capa.js): el archivo abierto, cuando ya se leyó bien.
-  function paraSombras() { return listo && pm ? { pmtiles: pm, capa: CAPA_TESELA } : null; }
+  // Las cajas por esconder sin las que tapaban los bloques descartados.
+  function sinDescartadas(oc) {
+    if (oc.cerca.length !== DESCARTADAS.de[0] || oc.lejos.length !== DESCARTADAS.de[1]) return oc;
+    const quitar = (lista, fuera) => { const s = new Set(fuera); return lista.filter((id) => !s.has(id)); };
+    return { cerca: quitar(oc.cerca, DESCARTADAS.cerca), lejos: quitar(oc.lejos, DESCARTADAS.lejos) };
+  }
+
+  // Lo que necesitan las sombras (sombras-capa.js): el archivo abierto, cuando ya se leyó bien, y
+  // los id_osm que no se dibujan.
+  function paraSombras() { return listo && pm ? { pmtiles: pm, capa: CAPA_TESELA, sin: DESCARTADAS.osm } : null; }
 
   // op: { pmtiles (la librería), protocolo, href (dirección del archivo), color (expresión),
   //   alto (no se usa: el alto viene en la tesela), antes (capa de arriba), visible() }
@@ -79,7 +101,7 @@
           'fill-extrusion-base': ['to-number', ['get', 'base'], 0], 'fill-extrusion-opacity': 0.95,
           'fill-extrusion-vertical-gradient': false } }, antes);
       const C = B.cajasOcultas;
-      if (C) { C.agregar('osm', ocultas); C.aplicar(mapa); }
+      if (C) { C.agregar('osm', Object.assign({ osm: DESCARTADAS.osm }, sinDescartadas(ocultas))); C.aplicar(mapa); }
       return true;
     }).catch((e) => { console.warn('Edificios de OSM apagados:', e && e.message || e); return false; });
   }
@@ -93,7 +115,7 @@
     return { cerca: lista(o && o.cerca), lejos: lista(o && o.lejos) };
   }
 
-  const api = { poner, paraSombras, filas, leerOcultas, CAPA, FUENTE, ODBL };
+  const api = { poner, paraSombras, filas, leerOcultas, sinDescartadas, DESCARTADAS, CAPA, FUENTE, ODBL };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};
