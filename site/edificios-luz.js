@@ -271,11 +271,13 @@ vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
 
   // Lectura de lo que tapan los vecinos (cielo-tapado.js). Sin ese archivo, nada tapa nada.
   const TAPADO = (raiz.Bogotwin && raiz.Bogotwin.cieloTapado) || (typeof module === 'object' && module.exports ? require('./cielo-tapado.js') : null);
-  const TAPADO_GLSL = TAPADO ? TAPADO.GLSL : `
+  const TAPADO_GLSL = TAPADO ? TAPADO.GLSL + TAPADO.GLSL_VECINO : `
 const float u_tap = 0.0;
 vec4 leerTapado(vec2 m, vec2 gx, vec2 gy) { return vec4(1.0, 1.0, 1.0, 0.0); }
 float cieloEn(vec4 t, float z) { return 1.0; }
 float sombraEn(vec4 t, float z) { return 0.0; }
+vec3 vecinoEn(vec2 m) { return vec3(0.0); }
+float numeroColor(vec3 c) { return 0.0; }
 `;
 
   const VERTICE = `#version 300 es
@@ -454,6 +456,28 @@ void main() {
     // Local a la calle: solo el primer piso de edificios bajos (no sabemos qué muro da a la calle).
     bool tienda = torre < 0.5 && v_alto < 21.5 && hE < 0.5 && v_h < 3.0;
     // hondo: cuánto queda el vidrio detrás del muro.
+    // La mirada contra este muro: hacia afuera (nO) y a lo largo (T, en el sentido en que crece v_u).
+    vec3 V = normalize(v_vista);
+    vec2 nO = nMuro;
+    if (dot(nO, V.xy) > 0.0) nO = -nO;
+    vec2 T = vec2(-nO.y, nO.x);
+    if (dot(gVx, T) * gU.x + dot(gVy, T) * gU.y < 0.0) T = -T;
+    // Culata: si pegado al muro hay un vecino más bajo, lo que asoma por encima no lleva ventanas
+    // (el muro da a otro lote). Se mira cada metro y medio a lo largo del muro. El mismo número de
+    // color es el mismo lote (un volumen más alto de la misma construcción) y ese sí las lleva.
+    // Local: solo donde el muro da a un espacio abierto de unos 9 m, la calle. Las dos cosas se
+    // deducen de las huellas (inferido); el acabado del muro es supuesto.
+    float culata = 0.0, abierto = 1.0;
+    if (torre < 0.5) {
+      vec2 pm = v_mirada + T * ((floor(v_u / 1.5) + 0.5) * 1.5 - v_u);
+      vec3 pega = vecinoEn(pm + nO * 1.35);
+      culata = pega.z * step(2.0, pega.x) * step(pega.x, v_h + 1.5) * step(1.5, abs(pega.y - numeroColor(v_base)));
+      if (tienda) {
+        vec3 a1 = vecinoEn(v_mirada + nO * 4.5), a2 = vecinoEn(v_mirada + nO * 9.0);
+        abierto = a1.z > 0.0 ? step(a1.x, 1.0) * step(a2.x, 1.0) : 1.0;
+        tienda = abierto > 0.5 && culata < 0.5;
+      }
+    }
     float paso, ancho, y0, y1, falta = 0.0, hondo = 0.06, repisa = 0.0;
     if (tienda) { paso = 4.2 + 0.8 * hB; ancho = paso - 0.3; y0 = 0.15; y1 = 2.4; hondo = 0.25; }
     else if (tipo == 0) { paso = 3.0 + 0.8 * hB; ancho = (0.38 + 0.2 * hC) * paso; y0 = 1.0; y1 = 2.17; falta = 0.14; hondo = 0.2; repisa = 1.0; }
@@ -470,16 +494,10 @@ void main() {
     float r1 = azar(vec3(col, piso, v_semilla)), r2 = azar(vec3(col + 0.5, piso, v_semilla + 3.0));
     // Las ventanas sueltas de ladrillo salen desiguales, como en la r9.
     if (tipo == 0 && !tienda) { ancho *= 1.0 + (0.3 * r1 - 0.15) * celda; y0 += (0.2 * r2 - 0.1) * celda; y1 += (0.25 * r1 - 0.12) * celda; }
-    float hay = mix(1.0 - falta, step(falta, r2), celda) * step(piso * 3.0 + y1 + 0.1, v_alto);
+    float hay = mix(1.0 - falta, step(falta, r2), celda) * step(piso * 3.0 + y1 + 0.1, v_alto) * (1.0 - culata);
     float x0 = 0.5 * (paso - ancho), x1 = x0 + ancho;
 
-    // La mirada contra este muro: hacia afuera (nO), a lo largo (T, en el sentido en que crece v_u)
-    // y cuánto se corre lo que está hondo detrás del muro.
-    vec3 V = normalize(v_vista);
-    vec2 nO = normalize(v_n.xy + vec2(1e-6));
-    if (dot(nO, V.xy) > 0.0) nO = -nO;
-    vec2 T = vec2(-nO.y, nO.x);
-    if (dot(gVx, T) * gU.x + dot(gVy, T) * gU.y < 0.0) T = -T;
+    // Cuánto se corre lo que está hondo detrás del muro.
     float frente = clamp(-dot(nO, V.xy), 0.0, 1.0);
     vec2 corre = clamp(hondo * vec2(dot(V.xy, T), V.z) / max(frente, 0.12), vec2(-0.45 * ancho, -0.45), vec2(0.45 * ancho, 0.45));
     float hueco = hay * cubre(v_u, x0, x1, paso, w.x) * cubre(v_h, y0, y1, 3.0, w.y);
@@ -504,9 +522,11 @@ void main() {
 
     // El muro: un tono propio por edificio y lo que trae cada tipo de fachada.
     vec3 muro = c * (0.95 + 0.1 * hB);
+    // La culata va sin acabado: pañete gris en unos, ladrillo tolete más apagado en otros.
+    muro = mix(muro, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))) * vec3(1.03, 1.0, 0.95), c, hC < 0.45 ? 0.25 : 0.75) * (hC < 0.45 ? 1.12 : 0.9), culata);
     if (tienda) {
       muro *= 1.0 - 0.28 * caja(y, 2.45, 3.0, w.y);                    // franja de aviso
-    } else if (tipo == 2) {
+    } else if (tipo == 2 && culata < 0.5) {
       // Balcones: el piso va hundido (más oscuro) menos el canto de la losa y la baranda.
       muro *= mix(0.8, 1.1, cubre(v_h, 0.0, 0.16, 3.0, w.y));
     } else if (tipo == 4) {
@@ -530,7 +550,7 @@ void main() {
     vec3 calida = vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * r1);
     c = mix(muro, muro * 0.66, max(hueco - vent, 0.0));               // el canto del vano, a la sombra
     c = c * (1.0 - vent) + mix(vidrio, calida, mix(cuota, prendida, celda)) * vent;
-    if (tipo == 2 && !tienda) c *= 1.0 + 0.12 * cubre(v_h, 0.96, 1.06, 3.0, w.y);   // baranda
+    if (tipo == 2 && !tienda && culata < 0.5) c *= 1.0 + 0.12 * cubre(v_h, 0.96, 1.06, 3.0, w.y);   // baranda
   }
   if (v_techo > 0.5) c *= u_techo;
   else {
@@ -696,7 +716,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           prog = programa(gl, VERTICE, FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);

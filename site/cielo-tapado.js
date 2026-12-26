@@ -63,30 +63,53 @@ float cieloEn(vec4 t, float z) { return z < 8.0 ? mix(t.r, t.g, max(z, 0.0) / 8.
 float sombraEn(vec4 t, float z) { return smoothstep(-0.6, 1.4, t.a * 255.0 - z); }
 `;
 
+  // El vecino de un muro (solo edificios-luz.js): alto en m y número de color del edificio que hay
+  // en un punto. Sale del mapa fino, así que solo vale cerca; el tercer valor dice cuánto vale.
+  const GLSL_VECINO = `
+uniform sampler2D u_tapA;
+vec3 vecinoEn(vec2 m) {
+  if (u_tap < 0.5) return vec3(0.0);
+  vec2 u = m * u_tapUC.x + u_tapUC.yz;
+  float w = tapDentro(u);
+  if (w <= 0.0) return vec3(0.0);
+  vec2 v = texelFetch(u_tapA, ivec2(u * vec2(textureSize(u_tapA, 0))), 0).rg;
+  return vec3(v * 255.0, w);
+}
+float numeroColor(vec3 c) { return floor(fract(dot(floor(c * 255.0 + 0.5), vec3(0.1031, 0.2371, 0.3717))) * 254.0) + 1.0; }
+`;
+
+  // Rojo, el alto; verde, el número de color (las construcciones de un lote comparten tono).
   const ALTO_V = `#version 300 es
 precision highp float;
 in vec2 a_pos;
 in float a_height;
+in vec2 a_color;
 uniform vec3 u_uv;
-flat out float v_alto;
-void main() { v_alto = a_height; gl_Position = vec4((a_pos * u_uv.x + u_uv.yz) * 2.0 - 1.0, 0.0, 1.0); }`;
+flat out vec2 v_dato;
+vec2 desempacar(float v) { int i = int(v); int a = i / 256; return vec2(float(a), float(i - a * 256)); }
+void main() {
+  vec3 c = vec3(desempacar(a_color.x), desempacar(a_color.y).x);
+  float h = clamp(a_height, 0.0, 255.0) / 255.0;
+  v_dato = vec2(h, (floor(fract(dot(c, vec3(0.1031, 0.2371, 0.3717))) * 254.0) + 1.0) / 255.0);
+  gl_Position = vec4((a_pos * u_uv.x + u_uv.yz) * 2.0 - 1.0, 1.0 - 2.0 * h, 1.0);
+}`;
   const ALTO_F = `#version 300 es
 precision mediump float;
-flat in float v_alto;
+flat in vec2 v_dato;
 out vec4 color;
-void main() { color = vec4(clamp(v_alto, 0.0, 255.0) / 255.0); }`;
+void main() { color = vec4(v_dato, 0.0, 1.0); }`;
   // Los hitos (hitos.js): modelo en metros, x al este, y hacia arriba, z al sur, desde su suelo.
   const HITO_V = `#version 300 es
 precision highp float;
 in vec3 a_pos;
 uniform vec3 u_uv;
 out float v_alto;
-void main() { v_alto = a_pos.y; gl_Position = vec4((a_pos.xz * u_uv.x + u_uv.yz) * 2.0 - 1.0, 0.0, 1.0); }`;
+void main() { v_alto = clamp(a_pos.y, 0.0, 255.0) / 255.0; gl_Position = vec4((a_pos.xz * u_uv.x + u_uv.yz) * 2.0 - 1.0, 1.0 - 2.0 * v_alto, 1.0); }`;
   const HITO_F = `#version 300 es
 precision mediump float;
 in float v_alto;
 out vec4 color;
-void main() { color = vec4(clamp(v_alto, 0.0, 255.0) / 255.0); }`;
+void main() { color = vec4(v_alto, 0.0, 0.0, 1.0); }`;
   const TODO_V = `#version 300 es
 out vec2 v_uv;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -183,7 +206,7 @@ void main() {
     const idDe = (o) => { if (!ids.has(o)) ids.set(o, ++sig); return ids.get(o); };
     const m32 = new Float32Array(16);
 
-    function textura(px, filtro) {
+    function textura(px, filtro, conProf) {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texStorage2D(gl.TEXTURE_2D, filtro === gl.LINEAR_MIPMAP_LINEAR ? Math.log2(px) + 1 : 1, gl.RGBA8, px, px);
@@ -194,20 +217,28 @@ void main() {
       const f = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, f);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      let prof = null;
+      if (conProf) {
+        prof = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, prof);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, px, px);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, prof);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+      }
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no se pudo armar el mapa de alturas');
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      return { t, f };
+      return { t, f, prof };
     }
     function iniciar() {
       const movil = raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
-      prAlto = programa(gl, ALTO_V, ALTO_F, { a_pos: 0, a_height: 1 });
+      prAlto = programa(gl, ALTO_V, ALTO_F, { a_pos: 0, a_height: 1, a_color: 2 });
       prHito = programa(gl, HITO_V, HITO_F, { a_pos: 0 });
       prCielo = programa(gl, TODO_V, cieloF(movil ? 56 : 104), {});
       prPiso = programa(gl, PISO_V, PISO_F, { a_pos3d: 0 });
       vao = gl.createVertexArray(); vaoVacio = gl.createVertexArray(); vaoPiso = gl.createVertexArray();
       mapas = CASCADAS.map((c) => {
         const px = movil ? PX_MOVIL : c.px;
-        return { lado: c.lado, px, alto: textura(px, gl.LINEAR), cielo: textura(px, gl.LINEAR_MIPMAP_LINEAR), org: [0, 0], S: 1, clave: '' };
+        return { lado: c.lado, px, alto: textura(px, gl.LINEAR, true), cielo: textura(px, gl.LINEAR_MIPMAP_LINEAR), org: [0, 0], S: 1, clave: '' };
       });
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
@@ -216,7 +247,7 @@ void main() {
       if (!prAlto) return;
       for (const p of [prAlto, prHito, prCielo, prPiso]) if (p) gl.deleteProgram(p.p);
       for (const v of [vao, vaoVacio, vaoPiso]) if (v) gl.deleteVertexArray(v);
-      for (const m of mapas) for (const x of [m.alto, m.cielo]) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }
+      for (const m of mapas) for (const x of [m.alto, m.cielo]) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); if (x.prof) gl.deleteRenderbuffer(x.prof); }
       prAlto = null; mapas = []; est.listo = false;
     }
 
@@ -228,9 +259,12 @@ void main() {
         for (const coord of tm.getVisibleCoordinates()) {
           const tile = tm.getTile(coord), b = tile && tile.getBucket(capa);
           if (!b || !b.layoutVertexBuffer || !b.indexBuffer) continue;
-          let alto = null;
-          for (const vb of b.programConfigurations.get(capa.id).getPaintVertexBuffers()) if (vb.attributes[0] && vb.attributes[0].name === 'a_height') alto = vb;
-          if (alto) r.push({ c: coord.canonical, wrap: coord.wrap || 0, b, alto, id: idDe(alto) });
+          let alto = null, tinta = null;
+          for (const vb of b.programConfigurations.get(capa.id).getPaintVertexBuffers()) {
+            const n = vb.attributes[0] && vb.attributes[0].name;
+            if (n === 'a_height') alto = vb; else if (n === 'a_color') tinta = vb;
+          }
+          if (alto) r.push({ c: coord.canonical, wrap: coord.wrap || 0, b, alto, tinta, id: idDe(alto) + (tinta ? '.' + idDe(tinta) : '') });
         }
       }
       return r;
@@ -269,7 +303,6 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
-      gl.blendEquation(gl.FUNC_ADD);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
@@ -279,8 +312,9 @@ void main() {
       gl.viewport(0, 0, m.px, m.px);
       // 1. Altos vistos desde arriba: donde se cruzan dos piezas queda la más alta.
       gl.bindFramebuffer(gl.FRAMEBUFFER, m.alto.f);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.depthRange(0, 1);
+      gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND);
       gl.useProgram(prAlto.p);
       gl.bindVertexArray(vao);
       for (const p of ps) {
@@ -293,6 +327,8 @@ void main() {
           atributo(p.b.layoutVertexBuffer, 'a_pos', 0, g.vertexOffset);
           gl.bindBuffer(gl.ARRAY_BUFFER, p.alto.buffer);
           atributo(p.alto, 'a_height', 1, g.vertexOffset);
+          if (p.tinta) { gl.bindBuffer(gl.ARRAY_BUFFER, p.tinta.buffer); atributo(p.tinta, 'a_color', 2, g.vertexOffset); }
+          else { gl.disableVertexAttribArray(2); gl.vertexAttrib2f(2, 0, 0); }
           gl.drawElements(gl.TRIANGLES, g.primitiveLength * 3, gl.UNSIGNED_SHORT, g.primitiveOffset * 6);
         }
       }
@@ -304,7 +340,7 @@ void main() {
         for (const q of h.partes) { gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n, q.tipo, 0); }
       }
       // 2. El cielo y la sombra, en una sola pasada.
-      gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
+      gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, m.cielo.f);
       gl.useProgram(prCielo.p);
       gl.bindVertexArray(vaoVacio);
@@ -325,6 +361,7 @@ void main() {
       gl.uniform1f(loc.u_tap, si ? 1 : 0);
       gl.uniform1i(loc.u_tapC, 6);
       gl.uniform1i(loc.u_tapL, 7);
+      if (loc.u_tapA) gl.uniform1i(loc.u_tapA, 8);
       if (!si) return;
       const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * cam.y))) / RAD, merc = 1 / (CIRC * Math.cos(lat * RAD));
       mapas.forEach((m, i) => {
@@ -332,6 +369,7 @@ void main() {
         gl.bindTexture(gl.TEXTURE_2D, m.cielo.t);
         gl.uniform3f(i ? loc.u_tapUL : loc.u_tapUC, merc / m.S, (cam.x - m.org[0]) / m.S, (cam.y - m.org[1]) / m.S);
       });
+      if (loc.u_tapA) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, mapas[0].alto.t); }
       gl.activeTexture(gl.TEXTURE0);
     }
 
@@ -406,7 +444,7 @@ void main() {
     return api;
   }
 
-  const puro = { GLSL, crear, cieloVisto, origen, CASCADAS, RADIOS, NIVELES };
+  const puro = { GLSL, GLSL_VECINO, crear, cieloVisto, origen, CASCADAS, RADIOS, NIVELES };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
   raiz.Bogotwin = raiz.Bogotwin || {};
   raiz.Bogotwin.cieloTapado = puro;
