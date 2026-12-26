@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BusesVivo,
   CAB_BYTES,
+  claveBus,
   codificar,
   decodificar,
   emparejar,
@@ -337,6 +338,14 @@ describe("respuesta binaria", () => {
       if (x.t1 > x.t0) expect((x.m1 - x.m0) / (x.t1 - x.t0)).toBeLessThanOrEqual(REGLAS.velMaxMS);
       expect(x.t1).toBeLessThanOrEqual(f2.hora);
     }
+  });
+
+  it("la clave de emparejar es estable con la misma sal, cambia con otra y no trae el id", () => {
+    const ids = Array.from({ length: 5000 }, (_, i) => `BUS-${i}`);
+    expect(claveBus("BUS-1", 7)).toBe(claveBus("BUS-1", 7));
+    expect(claveBus("BUS-1", 7)).not.toBe(claveBus("BUS-1", 8));
+    expect(new Set(ids.map((x) => claveBus(x, 7))).size).toBe(ids.length);
+    expect(ids.some((x) => claveBus(x, 7).includes(x))).toBe(false);
   });
 
   it("espera tras un 429: respeta Retry-After y dobla sin pasar de 30 min", () => {

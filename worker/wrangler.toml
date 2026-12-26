@@ -69,7 +69,7 @@ tag = "v1"
 new_sqlite_classes = ["ContadorGasto", "LimiteVisitante"]
 
 # BusesVivo: un solo objeto que sondea TransMilenio cada 60 s mientras alguien mira.
-# No guarda nada en almacenamiento (solo su alarma); todo vive en memoria.
+# Guarda la última foto (sin ids de bus) para emparejarla con la siguiente: ver README.
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["BusesVivo"]
