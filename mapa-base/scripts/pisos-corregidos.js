@@ -1,19 +1,23 @@
 'use strict';
-// Pisos corregidos: construcciones donde la capa «Construcciones» de Catastro y su tabla «Predios» no
-// dicen lo mismo, y manda la tabla. Se escriben en las teselas al publicar, para no rehacerlas:
+// Pisos corregidos: construcciones de Catastro con los pisos mal puestos, revisadas una por una. Hay dos
+// motivos: «predios» (la tabla «Predios» de Catastro desmiente a su capa «Construcciones», y manda la
+// tabla) y «caja» (los pisos están en la caja de al lado, visto en la ortoimagen). Se escriben en las
+// teselas al publicar, para no rehacerlas:
 //   node mapa-base/scripts/pisos-corregidos.js <pisos.json> <teselas.pmtiles> <salida.pmtiles>
 //
 // La lista va aparte, en mapa-base/datos/pisos-corregidos.json (CC BY 4.0, UAECD), con el porqué de cada
-// una. De cada construcción cambia «pisos» y queda «pisos_const» con lo que decía la capa, para que la
-// ficha lo cuente. Con eso el dibujo, la sombra, la fachada y la ficha salen del mismo número.
+// una. De cada construcción cambia «pisos» y queda lo que decía la capa en «pisos_const» (motivo predios)
+// o en «pisos_caja» (motivo caja), para que la ficha lo cuente. Con eso el dibujo, la sombra, la fachada y la ficha salen del mismo número.
 //
 // En z16 la construcción se busca por id. De z12 a z15 las de una manzana con los mismos pisos vienen
-// unidas: solo se separan los polígonos que quedan junto a una construcción corregida. Los ids son de
+// unidas: se separa el polígono más cercano a cada construcción corregida. El motivo caja no va en z12 y
+// z13: ahí un corrimiento de una caja no se nota y la torre se perdería. Los ids son de
 // tippecanoe: si se rehacen las teselas, los pisos de antes no coinciden y el script para.
 const fs = require('fs');
 const zlib = require('zlib');
 const { campos, varint, escribirVarint, bloque, zxy, abrirPm, cerrarPm, abrirCapa, abrirTesela } = require('./clases-fachada');
 
+const CLAVE = { predios: 'pisos_const', caja: 'pisos_caja' };
 const M_GRADO = 40075016.686 / 360;
 // Hasta dónde se busca el polígono de lejos, en metros: cuanto más lejos, más corrido lo deja la simplificación.
 const radio = (z) => (z >= 14 ? 30 : 45);
@@ -22,7 +26,7 @@ function leerLista(ruta) {
   const l = JSON.parse(fs.readFileSync(ruta, 'utf8')).construcciones;
   if (!Array.isArray(l) || !l.length) throw new Error('pisos: la lista está vacía');
   for (const c of l) {
-    if (![c.id, c.de, c.a, c.lon, c.lat].every(Number.isFinite) || c.a < 1 || c.a > 80 || c.a === c.de) throw new Error('pisos: entrada inválida ' + JSON.stringify(c));
+    if (![c.id, c.de, c.a, c.lon, c.lat].every(Number.isFinite) || c.a < 1 || c.a > 80 || c.a === c.de || !CLAVE[c.motivo]) throw new Error('pisos: entrada inválida ' + JSON.stringify(c));
   }
   return l;
 }
@@ -77,54 +81,61 @@ function centro(q) {
 // Una capa «construcciones» con sus correcciones. cuenta(z, id) avisa cada cambio.
 function corregir(crudo, z, tx, ty, lista, cuenta) {
   const { cs, claves, valores, ext, objetos } = abrirCapa(crudo);
-  const kp = claves.indexOf('pisos'), kc = claves.length, nuevos = new Map();
+  const kp = claves.indexOf('pisos'), nuevos = new Map(), usadas = [];
   if (kp < 0) throw new Error('pisos: la capa no trae pisos');
   const valor = (n) => { if (!nuevos.has(n)) nuevos.set(n, valores + nuevos.size); return nuevos.get(n); };
+  const clave = (m) => { if (!usadas.includes(CLAVE[m])) usadas.push(CLAVE[m]); return claves.length + usadas.indexOf(CLAVE[m]); };
   const n = 2 ** z;
+  if (z < 14) lista = lista.filter((q) => q.motivo !== 'caja');
   // El objeto con otros pisos y, si se da, otra geometría.
-  const objeto = (c, a, de, ps) => bloque(2, Buffer.concat(campos(c.v).map((g) => {
+  const objeto = (c, r, ps) => bloque(2, Buffer.concat(campos(c.v).map((g) => {
     if (g.f === 4 && ps) return bloque(4, escribirGeo(ps));
-    if (g.f !== 2 || a === null) return g.crudo;
+    if (g.f !== 2 || !r) return g.crudo;
     const s = [];
-    for (let p = 0, k, v; p < g.v.length;) { [k, p] = varint(g.v, p); [v, p] = varint(g.v, p); escribirVarint(s, k); escribirVarint(s, k === kp ? valor(a) : v); }
-    escribirVarint(s, kc); escribirVarint(s, valor(de));
+    for (let p = 0, k, v; p < g.v.length;) { [k, p] = varint(g.v, p); [v, p] = varint(g.v, p); escribirVarint(s, k); escribirVarint(s, k === kp ? valor(r.a) : v); }
+    escribirVarint(s, clave(r.motivo)); escribirVarint(s, valor(r.de));
     return bloque(2, Buffer.from(s));
   })));
-  const cambios = new Map();
+  const cambios = new Map(), lejos = [], pares = [];
   for (const o of objetos) {
     const c = cs[o.i];
     if (z === 16) {
       const r = lista.find((q) => q.id === o.id);
       if (!r) continue;
       if (o.pisos !== r.de) throw new Error('pisos: la construcción ' + r.id + ' trae ' + o.pisos + ' pisos y se esperaban ' + r.de + '; ¿se rehicieron las teselas?');
-      cambios.set(o.i, [objeto(c, r.a, r.de)]);
+      cambios.set(o.i, [objeto(c, r)]);
       cuenta(z, r.id);
       continue;
     }
     const posibles = lista.filter((q) => q.de === o.pisos);
     if (!posibles.length) continue;
-    const quedan = [], salen = new Map();
-    for (const p of poligonos(campos(c.v).find((g) => g.f === 4).v)) {
+    const ps = poligonos(campos(c.v).find((g) => g.f === 4).v);
+    lejos.push({ i: o.i, ps });
+    ps.forEach((p, k) => {
       const [px, py] = centro(p[0]);
-      let mejor = null, d0 = Infinity;
       for (const r of posibles) {
         const [mx, my] = mundo(r.lon, r.lat);
         const d = Math.hypot((tx + px / ext) / n - mx, (ty + py / ext) / n - my) * metros(r.lat);
-        if (d < radio(z) && d < d0) { d0 = d; mejor = r; }
+        if (d < radio(z)) pares.push({ d, r, i: o.i, k });
       }
-      if (!mejor) { quedan.push(p); continue; }
-      if (!salen.has(mejor.a)) salen.set(mejor.a, []);
-      salen.get(mejor.a).push(p);
-      cuenta(z, mejor.id);
-    }
-    if (!salen.size) continue;
-    cambios.set(o.i, [...(quedan.length ? [objeto(c, null, null, quedan)] : []), ...[...salen].map(([a, ps]) => objeto(c, a, o.pisos, ps))]);
+    });
+  }
+  // De lejos: cada construcción se queda con su polígono más cercano, y cada polígono con una sola.
+  const deQuien = new Map(), listos = new Set();
+  for (const q of pares.sort((a, b) => a.d - b.d)) {
+    if (listos.has(q.r) || deQuien.has(q.i + ':' + q.k)) continue;
+    listos.add(q.r); deQuien.set(q.i + ':' + q.k, q.r); cuenta(z, q.r.id);
+  }
+  for (const { i, ps } of lejos) {
+    const quedan = ps.filter((p, k) => !deQuien.has(i + ':' + k)), salen = [];
+    ps.forEach((p, k) => { const r = deQuien.get(i + ':' + k); if (r) salen.push(objeto(cs[i], r, [p])); });
+    if (salen.length) cambios.set(i, [...(quedan.length ? [objeto(cs[i], null, quedan)] : []), ...salen]);
   }
   if (!cambios.size) return null;
   const ultimaClave = cs.map((c) => c.f).lastIndexOf(3), ultimoValor = cs.map((c) => c.f).lastIndexOf(4), partes = [];
   cs.forEach((c, i) => {
     partes.push(...(cambios.get(i) || [c.crudo]));
-    if (i === ultimaClave) partes.push(bloque(3, Buffer.from('pisos_const')));
+    if (i === ultimaClave) for (const k of usadas) partes.push(bloque(3, Buffer.from(k)));
     if (i === ultimoValor) for (const v of nuevos.keys()) { const e = [5 * 8]; escribirVarint(e, v); partes.push(bloque(4, Buffer.from(e))); }
   });
   return Buffer.concat(partes);
@@ -165,7 +176,7 @@ function aplicar(rutaLista, entrada, salida) {
   if (pm.e.some((x) => zxy(x.id)[0] === 16)) for (const r of lista) if (!(hechos[16] || {})[r.id]) throw new Error('pisos: no encontré la construcción ' + r.id);
   if (!teselas) throw new Error('pisos: no cambió ninguna tesela');
   const meta = Object.assign({}, pm.meta);
-  for (const l of meta.vector_layers || []) if (l.id === 'construcciones') l.fields = Object.assign({}, l.fields, { pisos_const: 'Number' });
+  for (const l of meta.vector_layers || []) if (l.id === 'construcciones') l.fields = Object.assign({}, l.fields, { pisos_const: 'Number', pisos_caja: 'Number' });
   fs.writeFileSync(salida, cerrarPm(crudo, entradas, trozos, meta));
   console.log(JSON.stringify({ teselas, hechos, bytes: fs.statSync(salida).size }));
   return hechos;

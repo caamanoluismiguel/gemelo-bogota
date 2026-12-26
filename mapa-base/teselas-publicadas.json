@@ -24,7 +24,7 @@
       },
       "pisos": {
         "archivo": "mapa-base/datos/pisos-corregidos.json",
-        "sha256": "1c8612748f06dd1e4e7a9defde165079f76e06c8f1f5da2e620a4c496a73df12",
+        "sha256": "ebd972d836d3fa46ca65a92a9b323a04396ae62c69c4f15f959838ffd1b893bf",
         "licencia": "CC BY 4.0"
       }
     },
@@ -34,7 +34,7 @@
       "licencia": "CC BY 4.0",
       "pisos": {
         "archivo": "mapa-base/datos/pisos-corregidos.json",
-        "sha256": "1c8612748f06dd1e4e7a9defde165079f76e06c8f1f5da2e620a4c496a73df12",
+        "sha256": "ebd972d836d3fa46ca65a92a9b323a04396ae62c69c4f15f959838ffd1b893bf",
         "licencia": "CC BY 4.0"
       }
     },

@@ -59,6 +59,14 @@ Notas de proyección:
   |---|---|---|
   | 614524, carrera 13 con calle 32, torre norte | 6 | 28 |
   | 610369, carrera 13 con calle 32, torre sur | 6 | 28 |
+
+  Un caso aparte es el edificio de la carrera 6B con calle 32: tres cajas de un mismo edificio con los pisos puestos una caja más al oriente de lo que va. La ortoimagen 2025 (SDP, IDECA, CC BY 4.0) está inclinada al oriente ahí: la fachada de occidente se ve en la primera caja y los techos caen sobre la segunda y la tercera, así que las cajas siguen los techos y no la base. Los pisos se corren una caja al occidente, con los mismos números de `CONNPISOS`; queda en `pisos_caja` lo que decía cada una. Es inferido. La tercera es la menos segura, porque la foto tapa ese suelo. Predios registra hasta el piso 24 en ese edificio. No se aplica en z12 y z13.
+
+  | Construcción, de occidente a oriente | `CONNPISOS` | Dibujado |
+  |---|---|---|
+  | 564563 | 2 | 18 |
+  | 564603 | 18 | 25 |
+  | 564597 | 25 | 2 |
 - **Edificios con forma de OSM (`osm-3d-bogota.pmtiles`, `scripts/osm3d.py`).** Entran las partes (`building:part`) con `height`, `min_height`, `building:levels` o techo no plano, y los edificios con `height`, `min_height` o techo no plano. Un edificio cuyas partes cubren el 80 % de su huella no se dibuja (las partes lo reemplazan). Alto: `height`; si falta, `building:levels` × 3 m más `roof:levels` × 3 m (supuesto). Base: `min_height`; si falta, `min_level` × 3 m (supuesto); si no, el suelo. Techo inclinado sin `roof:height` ni `roof:levels` cuando el alto salió de pisos: se le suma un techo de `min(0,6 × radio, cuerpo / 3)` (supuesto). Los techos (`roof:shape`) se dibujan en cuatro escalones: cúpula y redondo con perfil circular, a dos aguas y parecidos se angostan solo a lo ancho, los demás se encogen parejo. Es una aproximación, no la forma real.
 - **Huecos entre piezas.** Si una pieza termina entre 0 y 6 m por debajo de la que va encima, se sube hasta tocarla y la pieza lo dice en `aviso` («hueco de X m con la pieza de arriba, cerrado aquí»). Caso conocido: el BD Bacatá, Torre Sur, que en OSM tiene una pieza de 13 a 54 m y la siguiente desde 59 m.
 - **Comparación con Catastro.** Cada pieza se compara con la construcción de Catastro que tiene debajo (pisos × 3 m). Hasta 30 % de diferencia: se usa OSM (`decision = osm`). Más de 30 %: se usa OSM si su alto por piso queda entre 2,4 y 6 m (`osm-coherente`), o si es parte de un edificio armado pieza por pieza (`osm-conjunto`); si no, la pieza no entra y queda la caja de Catastro (`catastro`). Sin Catastro debajo: `osm-sin-catastro`. La comparación con sus números queda en `salida/trabajo/osm3d/reporte.json`; en la tesela solo viaja la decisión. Medido el 25 nov 2026: 2.832 piezas, 2.500 dibujadas, 341 con techo; 1.465 `osm`, 728 `osm-coherente`, 71 `osm-conjunto`, 236 `osm-sin-catastro` y 332 descartadas por Catastro.

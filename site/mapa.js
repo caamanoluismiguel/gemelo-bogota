@@ -1131,9 +1131,12 @@
           B.el('b', { texto: 'Construcción: ' }), B.CLASE_EPOCA[k.epoca] + ' ', B.marca('inferido'));
         extra = extra ? B.el('div', null, uso, extra) : uso;
       }
-      // pisos_const: lo que decía la capa de construcciones donde manda la tabla de predios (pisos-corregidos.js).
-      ventana(ll, [['Pisos', p.pisos], ...(p.pisos_const ? [['De dónde sale', `tabla de predios de Catastro; su mapa de construcciones dice ${p.pisos_const}`]] : []), lejos ? ['Huella', 'unida por manzana (vista lejana); acércate para ver cada construcción'] : ['Sótanos', p.sotanos], ['Altura en metros', 'no la publica Catastro'] ].concat(f.layer.id.endsWith('-3d') ? [['Alto dibujado', `${3 * Math.max(1, Number(p.pisos) || 1)} m (3 m por piso, supuesto)`]] : []),
-        { tipo: 'de_fuente', fuente: 'UAECD, Catastro Bogotá', licencia: { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' } }, extra);
+      // Lo que decía la capa de construcciones (pisos-corregidos.js). pisos_const: manda la tabla de
+      // predios. pisos_caja: los pisos estaban en la caja de al lado, inferido de la foto de 2025.
+      const deDonde = p.pisos_const ? `tabla de predios de Catastro; su mapa de construcciones dice ${p.pisos_const}`
+        : p.pisos_caja ? `Catastro, con los pisos corridos una caja al occidente según la foto de 2025; su mapa aquí dice ${p.pisos_caja}` : null;
+      ventana(ll, [['Pisos', p.pisos], ...(deDonde ? [['De dónde sale', deDonde]] : []), lejos ? ['Huella', 'unida por manzana (vista lejana); acércate para ver cada construcción'] : ['Sótanos', p.sotanos], ['Altura en metros', 'no la publica Catastro'] ].concat(f.layer.id.endsWith('-3d') ? [['Alto dibujado', `${3 * Math.max(1, Number(p.pisos) || 1)} m (3 m por piso, supuesto)`]] : []),
+        { tipo: p.pisos_caja ? 'inferido' : 'de_fuente', fuente: p.pisos_caja ? 'UAECD, Catastro Bogotá; foto: SDP e IDECA' : 'UAECD, Catastro Bogotá', licencia: { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' } }, extra);
     } else if (id === 'pisos-sector') {
       ventana(ll, [['Sector', B.nombrePropio(String(p.nombre || ''))], ['Pisos promedio', p.pisos_prom], ['Pisos máximo', p.pisos_max], ['Construcciones', p.construcciones]],
         { tipo: 'inferido', fuente: 'promedio ponderado por área, calculado aquí con datos de UAECD, Catastro Bogotá', licencia: { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' } });
