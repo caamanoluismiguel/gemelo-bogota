@@ -16,3 +16,4 @@ jobs:
           persist-credentials: false
       # Sin instalar nada: las pruebas usan solo Node. Las que piden archivos que no van a git se saltan.
       - run: node pruebas/correr.js
+      - run: python3 pruebas/lluvia_reciente.py
