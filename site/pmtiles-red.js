@@ -5,13 +5,15 @@
   // dejaba un hueco en el mapa hasta recargar. Ahora cada pedido se repite hasta dos veces,
   // con espera creciente (0,4 s y 1,2 s), si la red falló o el servidor respondió 5xx. Un 4xx,
   // un pedido cancelado o una huella (ETag) que no coincide no se repiten: no se arreglan solos.
+  // Recién publicado un archivo grande, Pages puede contestar el primer pedido con un 200 sin partes;
+  // al segundo ya responde bien. pmtiles corta esa descarga y lanza «no content-length»: se repite.
   const REINTENTOS = 2;
   const ESPERAS_MS = [400, 1200];
 
   function reintentable(e) {
     if (!e || e.name === 'AbortError') return false;
     if (e instanceof TypeError) return true;   // fetch: red caída, conexión cortada
-    return /Bad response code: 5\d\d\b/.test(String(e.message || ''));
+    return /Bad response code: 5\d\d\b|Server returned no content-length header/.test(String(e.message || ''));
   }
 
   function esperar(ms, senal) {

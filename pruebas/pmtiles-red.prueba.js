@@ -29,8 +29,8 @@ const RAPIDO = { esperas: [1, 2] };
   // Qué se repite y qué no.
   revisar('503, 502 y 500 se repiten', ['503', '502', '500'].every((c) => red.reintentable(new Error('Bad response code: ' + c))));
   revisar('una falla de red (TypeError de fetch) se repite', red.reintentable(errRed()));
-  revisar('404, 416 y 200 sin Range no se repiten', !red.reintentable(err404()) && !red.reintentable(new Error('Bad response code: 416')) &&
-    !red.reintentable(new Error('Server returned no content-length header or content-length exceeding request.')));
+  revisar('404 y 416 no se repiten', !red.reintentable(err404()) && !red.reintentable(new Error('Bad response code: 416')));
+  revisar('un 200 sin partes (Pages recién publicado) se repite', red.reintentable(new Error('Server returned no content-length header or content-length exceeding request.')));
   const cancelado = new Error('cancelado'); cancelado.name = 'AbortError';
   revisar('un pedido cancelado no se repite', !red.reintentable(cancelado));
 
