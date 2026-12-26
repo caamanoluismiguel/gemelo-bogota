@@ -75,6 +75,18 @@ precision mediump float;
 flat in float v_alto;
 out vec4 color;
 void main() { color = vec4(clamp(v_alto, 0.0, 255.0) / 255.0); }`;
+  // Los hitos (hitos.js): modelo en metros, x al este, y hacia arriba, z al sur, desde su suelo.
+  const HITO_V = `#version 300 es
+precision highp float;
+in vec3 a_pos;
+uniform vec3 u_uv;
+out float v_alto;
+void main() { v_alto = a_pos.y; gl_Position = vec4((a_pos.xz * u_uv.x + u_uv.yz) * 2.0 - 1.0, 0.0, 1.0); }`;
+  const HITO_F = `#version 300 es
+precision mediump float;
+in float v_alto;
+out vec4 color;
+void main() { color = vec4(clamp(v_alto, 0.0, 255.0) / 255.0); }`;
   const TODO_V = `#version 300 es
 out vec2 v_uv;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -140,7 +152,7 @@ ${GLSL}
 void main() {
   float c = leerTapado(v_m, dFdx(v_m), dFdy(v_m)).r;
   // Al pie de un muro solo se ve medio cielo: esa mitad es la sombra de contacto.
-  float k = mix(1.0, smoothstep(-0.25, 0.95, c), u_fuerza);
+  float k = mix(1.0, smoothstep(-0.1, 1.0, c), u_fuerza);
   color = vec4(mix(vec3(k * k * 0.25 + k * 0.75), vec3(1.0), step(0.999, k)), 1.0);
 }`;
 
@@ -167,7 +179,7 @@ void main() {
     const est = { listo: false, error: null, ms: 0, veces: 0, dibujos: 0 };
     const fuentes = new Map();
     const ids = new WeakMap();
-    let sig = 0, ultimo = -1e9, prAlto = null, prCielo = null, prPiso = null, vao = null, vaoVacio = null, vaoPiso = null, mapas = [], solAhora = [0, 0, 0];
+    let sig = 0, ultimo = -1e9, prAlto = null, prHito = null, prCielo = null, prPiso = null, vao = null, vaoVacio = null, vaoPiso = null, mapas = [], solAhora = [0, 0, 0];
     const idDe = (o) => { if (!ids.has(o)) ids.set(o, ++sig); return ids.get(o); };
     const m32 = new Float32Array(16);
 
@@ -188,6 +200,7 @@ void main() {
     }
     function iniciar() {
       prAlto = programa(gl, ALTO_V, ALTO_F, { a_pos: 0, a_height: 1 });
+      prHito = programa(gl, HITO_V, HITO_F, { a_pos: 0 });
       prCielo = programa(gl, TODO_V, CIELO_F, {});
       prPiso = programa(gl, PISO_V, PISO_F, { a_pos3d: 0 });
       vao = gl.createVertexArray(); vaoVacio = gl.createVertexArray(); vaoPiso = gl.createVertexArray();
@@ -201,7 +214,7 @@ void main() {
     function fallar(e) { est.error = String(e && e.message || e); est.listo = false; }
     function soltar() {
       if (!prAlto) return;
-      for (const p of [prAlto, prCielo, prPiso]) if (p) gl.deleteProgram(p.p);
+      for (const p of [prAlto, prHito, prCielo, prPiso]) if (p) gl.deleteProgram(p.p);
       for (const v of [vao, vaoVacio, vaoPiso]) if (v) gl.deleteVertexArray(v);
       for (const m of mapas) for (const x of [m.alto, m.cielo]) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }
       prAlto = null; mapas = []; est.listo = false;
@@ -238,15 +251,17 @@ void main() {
         const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * cam.y))) / RAD, merc = 1 / (CIRC * Math.cos(lat * RAD));
         const alt = Math.round(sol.altura * 2) / 2, az = Math.round(sol.azimut * 2) / 2 * RAD;
         solAhora = alt >= ALTURA_MIN_SOL ? [Math.sin(az), -Math.cos(az), Math.tan(alt * RAD)] : [0, 0, 0];
-        const firma = ps.map((p) => p.id).join(',') + '|' + solAhora.map((v) => v.toFixed(3)).join(',');
+        const hs = [];
+        for (const f of api.modelos.values()) hs.push(...f());
+        const firma = ps.map((p) => p.id).concat(hs.map((h) => h.id)).join(',') + '|' + solAhora.map((v) => v.toFixed(3)).join(',');
         const pend = mapas.map((m) => { const S = m.lado * merc, org = origen(cam.x, cam.y, mapa.getBearing(), S); return { m, S, org, clave: org.join(',') + '|' + firma }; }).filter((p) => p.clave !== p.m.clave);
         if (!pend.length) return;
         const ahora = performance.now();
         if (est.listo && ahora - ultimo < 200) { mapa.triggerRepaint(); return; }
         ultimo = ahora;
         // Uno por cuadro: el fino primero; el otro, en el cuadro siguiente.
-        rehacer(pend[0], ps);
-        if (pend.length > 1) { if (est.listo) { ultimo = -1e9; mapa.triggerRepaint(); } else for (const p of pend.slice(1)) rehacer(p, ps); }
+        rehacer(pend[0], ps, hs);
+        if (pend.length > 1) { if (est.listo) { ultimo = -1e9; mapa.triggerRepaint(); } else for (const p of pend.slice(1)) rehacer(p, ps, hs); }
         est.listo = true;
         est.veces++;
         est.ms = performance.now() - ahora;
@@ -258,7 +273,7 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
-    function rehacer({ m, S, org, clave }, ps) {
+    function rehacer({ m, S, org, clave }, ps, hs) {
       gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
       gl.colorMask(true, true, true, true);
       gl.viewport(0, 0, m.px, m.px);
@@ -280,6 +295,13 @@ void main() {
           atributo(p.alto, 'a_height', 1, g.vertexOffset);
           gl.drawElements(gl.TRIANGLES, g.primitiveLength * 3, gl.UNSIGNED_SHORT, g.primitiveOffset * 6);
         }
+      }
+      gl.useProgram(prHito.p);
+      for (const h of hs) {
+        const x0 = (h.x - org[0]) / S, y0 = (h.y - org[1]) / S, margen = 300 * h.s / S;
+        if (x0 > 1 + margen || y0 > 1 + margen || x0 < -margen || y0 < -margen) continue;
+        gl.uniform3f(prHito.u.u_uv, h.s / S, x0, y0);
+        for (const q of h.partes) { gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n, q.tipo, 0); }
       }
       // 2. El cielo y la sombra, en una sola pasada.
       gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
@@ -374,7 +396,9 @@ void main() {
     };
 
     const api = {
-      estado: est, componer, usar, capaPiso, fuerzaPiso: 0.6,
+      estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85,
+      // Otras piezas que cuentan en el mapa de alturas (los hitos): función que las lista.
+      modelos: new Map(),
       camara: () => ({ x: 0, y: 0 }),          // la pone edificios-luz.js
       sumar(id, capaML, fuente) { fuentes.set(id, { capaML, fuente }); },
       quitar(id) { fuentes.delete(id); if (!fuentes.size) soltar(); }

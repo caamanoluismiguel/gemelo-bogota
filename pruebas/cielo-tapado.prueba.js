@@ -1,0 +1,22 @@
+'use strict';
+// Cuánto cielo tapan los vecinos (site/cielo-tapado.js): la cuenta del cielo y el mapa.
+const fs = require('fs'), path = require('path');
+const { revisar, cierre } = require('./util.js');
+const T = require('../site/cielo-tapado.js');
+const plano = () => 0, muro = (dx) => (dx > 0 ? 30 : 0);
+const calle = (ancho, alto) => (dx) => (Math.abs(dx) > ancho / 2 ? alto : 0);
+revisar('en campo abierto se ve todo el cielo', T.cieloVisto(plano, 0) === 1);
+revisar('al pie de un muro alto se ve cerca de medio cielo', Math.abs(T.cieloVisto(muro, 0) - 0.5) < 0.08, T.cieloVisto(muro, 0).toFixed(2));
+revisar('una calle angosta ve menos cielo que una ancha', T.cieloVisto(calle(8, 18), 0) < T.cieloVisto(calle(30, 18), 0) - 0.15);
+revisar('más arriba se ve más cielo', T.cieloVisto(calle(8, 18), 8) > T.cieloVisto(calle(8, 18), 0) && T.cieloVisto(calle(8, 18), 24) === 1);
+const o = T.origen(0.3, 0.5, 0, 1e-5), o2 = T.origen(0.3 + 1e-8, 0.5, 0, 1e-5);
+revisar('el mapa no se mueve por un paso corto', o[0] === o2[0] && o[1] === o2[1]);
+revisar('la cámara queda dentro del mapa', o[0] < 0.3 && o[0] + 1e-5 > 0.3 && o[1] < 0.5 && o[1] + 1e-5 > 0.5);
+const src = fs.readFileSync(path.join(__dirname, '..', 'site', 'cielo-tapado.js'), 'utf8');
+revisar('dice que es aspecto y qué supone', /Es aspecto/.test(src) && /3 m por piso \(supuesto\)/.test(src));
+revisar('no pide cuadros por su cuenta', !/requestAnimationFrame|setInterval/.test(src));
+const mapa = fs.readFileSync(path.join(__dirname, '..', 'site', 'mapa.js'), 'utf8');
+revisar('se baja con la luz y, si falta, la luz sigue', /traerJs\('cielo-tapado\.js'\)\.catch/.test(mapa));
+const hitos = fs.readFileSync(path.join(__dirname, '..', 'site', 'hitos.js'), 'utf8');
+revisar('los hitos entran al mapa de alturas', /modelos\.set\(op\.id, paraAlturas\)/.test(hitos));
+cierre('Cielo tapado');
