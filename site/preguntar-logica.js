@@ -572,7 +572,7 @@
     const r = nueva('sitio');
     r.sitio = o;
     if (o.clase === 'esquina') r.bloques.push(['Te llevo a la esquina de ', v(o.nombre, 'inferido'), '.']);
-    else r.bloques.push([`Te llevo a ${o.nombre}.`]);
+    else r.bloques.push([`Te llevo a «${o.nombre}».`]);
     if (o.clase === 'esquina') r.notas.push(o.entre ? `Una de las dos vías no está en el mapa en ese tramo (puede estar en obra): el punto queda ${o.entre}.` : 'El punto sale de cruzar los trazos de las dos vías; no es una dirección oficial.');
     else if (o.marca) r.notas.push(`Lo ubicamos por su dirección, cruzando sus calles (dirección leída en ${o.de}). El punto es aproximado.`);
     r.procedencia.push(o.clase === 'estacion' ? { tipo: 'de_fuente', fuente: o.fuente, licencia: /transmilenio/i.test(o.fuente) ? LIC.ccbysa : LIC.ccby }
