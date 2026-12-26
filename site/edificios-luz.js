@@ -430,8 +430,8 @@ void main() {
   if (u_muros > 0.5 && terreno && v_techo < 0.5 && u_npaleta >= 21) {
     vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 81.0);
     int i = int(floor(fract(q.x * 0.7548777 + q.y * 0.5698403) * 15.99));
-    // Con clase, el mismo reparto de colorFachada() en comun.js: bodegas de concreto, lo de antes de
-    // 1950 de pañete y parte de las torres de apartamentos de ladrillo.
+    // Con clase, el mismo reparto de colorFachada() en comun.js: bodegas de concreto, lo de 1950 o
+    // antes de pañete y parte de las torres de apartamentos de ladrillo.
     int uso = int(mod(v_clase, 8.0)), epoca = int(mod(floor(v_clase / 8.0), 4.0));
     bool pinta = v_alto < 35.5 || (uso == 2 && i < 9);
     if (v_alto < 35.5 && uso == 5 && i >= 5) i = 16 + i % 5;

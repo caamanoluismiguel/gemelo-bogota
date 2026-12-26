@@ -168,12 +168,12 @@
   // clases-fachada.js). Uso y año vienen de la tabla de predios de Catastro, que los da por predio:
   // aquí van por lote, así que son inferidos. El color y el dibujo que salen de ahí, supuestos.
   const CLASE_USO = ['', 'casa', 'apartamentos', 'oficinas', 'comercio', 'bodega o industria', 'institución (colegio, iglesia, hospital u otra)', 'hotel'];
-  const CLASE_EPOCA = ['antes de 1950', 'entre 1950 y 1979', 'entre 1980 y 1999', 'de 2000 en adelante'];
+  const CLASE_EPOCA = ['1950 o antes, o muros de adobe o tapia', 'entre 1951 y 1979', 'entre 1980 y 1999', 'de 2000 en adelante'];
   function claseFachada(n) {
     const c = Math.round(Number(n) || 0);
     return c > 0 && c < 64 && c % 8 ? { uso: c % 8, epoca: Math.floor(c / 8) % 4, local: c >= 32 } : null;
   }
-  // Lo de antes de 1950 va casi todo de pañete claro u ocre; las bodegas, de concreto o lámina; y más
+  // Lo de 1950 o antes va casi todo de pañete claro u ocre; las bodegas, de concreto o lámina; y más
   // de la mitad de las torres de apartamentos, de ladrillo.
   const PANETE = ['#e4d9c6', '#ece6db', '#d9c8ae', '#d9b777', '#cdbb9d'];
   function colorFachada(pisos, tono, clase) {

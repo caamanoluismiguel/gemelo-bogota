@@ -13,7 +13,8 @@
 //
 // Qué es dato: uso y año vienen de la tabla de predios (de fuente), pero Catastro los da por predio y
 // no por construcción. En un lote con varias construcciones todas quedan iguales: es inferido.
-// Los muros no se usan: 98,6 % de las construcciones trae el mismo código («Bloque, ladrillo»).
+// El código de muros casi no distingue (98,6 % trae «Bloque, ladrillo»): solo se usa el 122,
+// «Bahareque, Adobe, Tapia», que va con la época más vieja aunque el año sea otro.
 //
 // Códigos de uso: dominio 300006 del catálogo de objetos «Predio» de IDECA,
 // https://www.ideca.gov.co/sites/default/files/CO_Predio_MR.pdf (leído el 26 dic 2026). PreVetustz es
@@ -36,15 +37,19 @@ const NUMERO = ['nada', 'casa', 'apartamentos', 'oficinas', 'comercio', 'bodega'
 const MUDOS = new Set([24, 48, 49, 50, 57, 62, 90, 96]);
 // Usos que abren un local a la calle: comercio puntual, corredor comercial y restaurantes.
 const LOCALES = new Set([3, 4, 39, 40, 56, 60]);
-const EPOCAS = [1950, 1980, 2000];     // antes de 1950, 1950 a 1979, 1980 a 1999, 2000 en adelante
+// 1950 o antes, 1951 a 1979, 1980 a 1999, 2000 en adelante. El corte va en 1951 porque Catastro usa
+// 1950 como cajón de lo viejo: 40.864 construcciones ese año (la Catedral Primada entre ellas), contra
+// 1.455 en 1949 y 2.800 en 1951.
+const EPOCAS = [1951, 1980, 2000];
+const ADOBE = 122;
 
 const grupoDe = new Uint8Array(65536);
 for (const [n, usos] of Object.entries(GRUPOS)) for (const u of usos) grupoDe[u] = NUMERO.indexOf(n);
 const epocaDe = (anio) => (anio < 1500 ? -1 : EPOCAS.filter((a) => anio >= a).length);
 
-function clase(uso, uso2, pct2, anio) {
+function clase(uso, uso2, pct2, anio, muros) {
   const manda = MUDOS.has(uso) && uso2 && !MUDOS.has(uso2) ? uso2 : uso;
-  const g = grupoDe[manda], e = epocaDe(anio);
+  const g = grupoDe[manda], e = muros === ADOBE ? 0 : epocaDe(anio);
   if (!g || e < 0) return 0;
   return g + 8 * e + (LOCALES.has(uso) || (LOCALES.has(uso2) && pct2 >= 5) ? 32 : 0);
 }
@@ -62,9 +67,9 @@ function leerPuntos(carpeta) {
     return s;
   };
   const suma = (d) => { let a = 0; for (let i = 0; i < n; i++) { a += d[i] % 2 ? -(d[i] + 1) / 2 : d[i] / 2; d[i] = a; } return d; };
-  const uso = columna('uso', 2), uso2 = columna('uso2', 2), pct = columna('uso2_pct', 1), anio = columna('anio', 2);
+  const uso = columna('uso', 2), uso2 = columna('uso2', 2), pct = columna('uso2_pct', 1), anio = columna('anio', 2), muros = columna('muros', 2);
   const c = new Uint8Array(n);
-  for (let i = 0; i < n; i++) c[i] = clase(uso[i], uso2[i], pct[i], anio[i]);
+  for (let i = 0; i < n; i++) c[i] = clase(uso[i], uso2[i], pct[i], anio[i], muros[i]);
   return { n, x: suma(columna('x', 4)), y: suma(columna('y', 4)), pisos: columna('pisos', 1), clase: c };
 }
 

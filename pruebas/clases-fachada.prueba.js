@@ -18,7 +18,8 @@ revisar('casa con comercio en el lote lleva local', k(1, 4, 12, 1960).local && !
 revisar('apartamentos con mucho parqueadero: manda la vivienda', k(49, 38, 40, 2010).uso === 2);
 revisar('corredor comercial: comercio con local', k(4, 0, 0, 1970).uso === 4 && k(4, 0, 0, 1970).local);
 revisar('centro comercial: comercio sin local a la calle', k(42, 0, 0, 1993).uso === 4 && !k(42, 0, 0, 1993).local);
-revisar('las épocas cortan en 1950, 1980 y 2000', [1949, 1950, 1979, 1980, 1999, 2000].map(C.epocaDe).join() === '0,1,1,2,2,3');
+revisar('las épocas cortan en 1951, 1980 y 2000', [1950, 1951, 1979, 1980, 1999, 2000].map(C.epocaDe).join() === '0,1,1,2,2,3');
+revisar('los muros de adobe o tapia van con lo más viejo', k(1, 0, 0, 1998, 122).epoca === 0 && k(1, 0, 0, 1998, 125).epoca === 2);
 revisar('sin uso, sin año o con código desconocido no hay clase', [C.clase(0, 0, 0, 1990), C.clase(1, 0, 0, 0), C.clase(499, 0, 0, 1990)].every((c) => c === 0));
 revisar('los nombres de uso del visor van en el orden del script', B.CLASE_USO.length === C.NUMERO.length && ['casa', 'apartamentos', 'oficinas', 'comercio', 'bodega', '', 'hotel'].every((n, i) => B.CLASE_USO[i + 1].startsWith(n)) && B.CLASE_EPOCA.length === C.EPOCAS.length + 1);
 const vistos = Object.values(C.GRUPOS).flat();
