@@ -187,7 +187,7 @@ revisar('la semilla del sombreador es la de semilla() en JS', /v_semilla = floor
   const este = L.haciaSol(90), sur = L.haciaSol(180);
   revisar('haciaSol: este a la derecha y sur hacia abajo, como las teselas', Math.abs(este[0] - 1) < 1e-9 && Math.abs(este[1]) < 1e-9 && Math.abs(sur[1] - 1) < 1e-9);
   const hitos = fs.readFileSync(path.join(__dirname, '..', 'site', 'hitos.js'), 'utf8');
-  revisar('edificios e hitos usan la misma luz y la misma curva', /out vec4 color;` \+ LUZ_GLSL \+ `/.test(fuente) && /B\.luzEdificios\.LUZ_GLSL\) \|\| LUZ_SIMPLE/.test(hitos));
+  revisar('edificios e hitos usan la misma luz y la misma curva', /out vec4 color;` \+ LUZ_GLSL \+ TAPADO_GLSL \+ `/.test(fuente) && /B\.luzEdificios\.LUZ_GLSL\) \|\| LUZ_SIMPLE/.test(hitos));
 }
 // Bruma del aire: sol-barra.js pasa el peso del aire sucio (0 a 1, pesoBruma) y la escala
 // 1 / extinción en metros (Koschmieder, vivo-datos.js).

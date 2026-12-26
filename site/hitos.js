@@ -251,9 +251,15 @@ void main() {
   // La luz por orientación, la curva de cámara y la bruma vienen de edificios-luz.js (LUZ_GLSL). Si
   // ese archivo no está, la cuenta simple: sol y sombra, sin curva.
   const LUZ_SIMPLE = `
-vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) { return mix(frio, calido, smoothstep(-0.05, 0.2, dot(n, normalize(L.xy + vec2(1e-6))))); }
+vec3 luzCaraTapada(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche, float cielo01, float sombra) { return mix(frio, calido, smoothstep(-0.05, 0.2, dot(n, normalize(L.xy + vec2(1e-6))))); }
 vec3 curvaCamara(vec3 c, float noche) { return c; }
 vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) { return bruma; }
+`;
+  // Lo que tapan los vecinos y el propio hito (cielo-tapado.js): rincones, patios y sombra.
+  const TAPADO_SIMPLE = `
+vec4 leerTapado(vec2 m, vec2 gx, vec2 gy) { return vec4(1.0, 1.0, 1.0, 0.0); }
+float cieloEn(vec4 t, float z) { return 1.0; }
+float sombraEn(vec4 t, float z) { return 0.0; }
 `;
   const fragmento = (luzGlsl) => `#version 300 es
 precision highp float;
@@ -283,14 +289,18 @@ void main() {
   vec3 nn = normalize(v_n);
   bool techo = nn.z > 0.5;
   vec3 luz;
-  if (techo) luz = mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z));
-  else if (nn.z < -0.5) luz = u_frio;    // caras que miran abajo (aleros): a la sombra
+  bool abajo = nn.z < -0.5;
+  vec4 tap = leerTapado(v_mirada + (techo || abajo ? vec2(0.0) : normalize(nn.xy + vec2(1e-6)) * 1.8), dFdx(v_mirada), dFdy(v_mirada));
+  float cieloV = techo ? cieloEn(tap, v_h + 1.0) : clamp(cieloEn(tap, v_h) * 1.9, 0.0, 1.0);
+  float tapaSol = sombraEn(tap, max(v_h, 0.0) + (techo ? 1.4 : 0.3));
+  if (techo) luz = mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z) * (1.0 - tapaSol * (1.0 - u_noche))) * mix(0.7, 1.0, cieloV);
+  else if (abajo) luz = u_frio * 0.8;    // caras que miran abajo (aleros): a la sombra
   else {
     // Las normales de las cajas de MapLibre (las que usa edificios-luz.js) miran hacia adentro y
     // la luz va con ellas; las del modelo miran hacia afuera: se dan vuelta para que la misma
     // luz deje la misma cara al sol.
     vec2 n = -normalize(nn.xy + vec2(1e-6));
-    luz = luzCara(n, L, u_frio, u_calido, u_noche);
+    luz = luzCaraTapada(n, L, u_frio, u_calido, u_noche, cieloV, tapaSol);
   }
   vec3 b = v_base;
   if (u_con_tex > 0.5) b = texture(u_tex, v_uv).rgb;
@@ -528,13 +538,14 @@ void main() {
         gl = contexto;
         try {
           if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
-          pr = programa(gl, VERTICE, fragmento((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || LUZ_SIMPLE), ['a_pos', 'a_nor', 'a_col', 'a_uv']);
+          pr = programa(gl, VERTICE, fragmento(((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || LUZ_SIMPLE) + ((B.cieloTapado && B.cieloTapado.GLSL) || TAPADO_SIMPLE)), ['a_pos', 'a_nor', 'a_col', 'a_uv']);
           mapa.on('idle', alQuedarQuieto);
           mapa.on('moveend', alQuedarQuieto);
           alQuedarQuieto();
         } catch (e) { gl = null; fallar(e); }
       },
       onRemove() {
+        if (mapa && mapa._bogotwinTapado) mapa._bogotwinTapado.modelos.delete(op.id);
         for (const id of [...hitos.keys()]) soltar(id);
         if (gl && pr) gl.deleteProgram(pr.p);
         pr = null;
@@ -549,6 +560,18 @@ void main() {
         est.ms = performance.now() - t0;
       }
     };
+
+    // Los hitos que se ven, para el mapa de alturas de cielo-tapado.js.
+    function paraAlturas() {
+      const r = [];
+      for (const x of hitos.values()) {
+        if (x.estado !== 'listo' || x.suelo === null) continue;
+        const mc = raiz.maplibregl.MercatorCoordinate.fromLngLat([x.h.lon, x.h.lat]);
+        r.push({ id: 'h' + x.h.id, x: mc.x, y: mc.y, s: mercPorMetro(x.h.lat),
+          partes: x.partes.map((q) => ({ vao: q.vao, n: q.n, tipo: q.tipoIdx === 5125 ? 5125 : q.tipoIdx === 5121 ? 5121 : 5123 })) });
+      }
+      return r;
+    }
 
     function dibujar(args) {
       const M = args.defaultProjectionData.mainMatrix;
@@ -570,6 +593,8 @@ void main() {
       gl.uniform1f(u.u_noche, p ? p.noche : 0);
       if (u.u_solh) gl.uniform2fv(u.u_solh, luz && luz.haciaSol ? luz.haciaSol(sol.azimut) : [0, 1]);
       gl.uniform1i(u.u_tex, 0);
+      const tapado = mapa._bogotwinTapado;
+      if (tapado) { tapado.modelos.set(op.id, paraAlturas); tapado.usar(u, cam); }
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
