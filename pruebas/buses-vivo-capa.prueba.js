@@ -58,6 +58,7 @@ function nodo() {
     get firstChild() { return this.hijos[0] || null; },
     replaceChildren(...k) { this.hijos = k; },
     append(...k) { this.hijos.push(...k); },
+    querySelector: () => null,
     contains(x) { return this === x || this.hijos.some((h) => h && typeof h === 'object' && h.contains && h.contains(x)); },
   };
 }

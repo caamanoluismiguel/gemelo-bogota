@@ -709,6 +709,10 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
     if (ley.hora !== minuto) {
       ley.hora = minuto;
       ley.meta.replaceChildren(B.meta({ tipo: 'medido', hora: isoDe(est === 'ok' ? T : datos.hora), viejoMin: 3, licencia: LICENCIA, fuente: TEXTOS.fuente }));
+    } else if (est === 'ok') {
+      // comun.js rehace el texto de la edad por su cuenta: que lo haga con la hora de este momento.
+      const s = ley.meta.querySelector('.edad');
+      if (s) s.dataset.hora = isoDe(T);
     }
   }
 
