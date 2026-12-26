@@ -90,7 +90,7 @@ void main() { color = vec4(clamp(v_alto, 0.0, 255.0) / 255.0); }`;
   const TODO_V = `#version 300 es
 out vec2 v_uv;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
-  const CIELO_F = `#version 300 es
+  const cieloF = (pasos) => `#version 300 es
 precision highp float;
 in vec2 v_uv;
 uniform sampler2D u_alto;
@@ -111,8 +111,8 @@ void main() {
   float sombra = 0.0;
   if (u_sol.z > 0.0) {
     float largo = min(${LARGO_MAX}.0, 200.0 / u_sol.z);
-    for (int i = 0; i < 56; i++) {
-      float f = float(i) / 55.0, m = 1.2 + largo * f * sqrt(f);
+    for (int i = 0; i < ${pasos}; i++) {
+      float f = float(i) / ${pasos - 1}.0, m = 1.2 + largo * f * sqrt(f);
       sombra = max(sombra, alto(v_uv + u_sol.xy * m / u_lado) - m * u_sol.z);
     }
   }
@@ -199,12 +199,12 @@ void main() {
       return { t, f };
     }
     function iniciar() {
+      const movil = raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
       prAlto = programa(gl, ALTO_V, ALTO_F, { a_pos: 0, a_height: 1 });
       prHito = programa(gl, HITO_V, HITO_F, { a_pos: 0 });
-      prCielo = programa(gl, TODO_V, CIELO_F, {});
+      prCielo = programa(gl, TODO_V, cieloF(movil ? 56 : 104), {});
       prPiso = programa(gl, PISO_V, PISO_F, { a_pos3d: 0 });
       vao = gl.createVertexArray(); vaoVacio = gl.createVertexArray(); vaoPiso = gl.createVertexArray();
-      const movil = raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
       mapas = CASCADAS.map((c) => {
         const px = movil ? PX_MOVIL : c.px;
         return { lado: c.lado, px, alto: textura(px, gl.LINEAR), cielo: textura(px, gl.LINEAR_MIPMAP_LINEAR), org: [0, 0], S: 1, clave: '' };
