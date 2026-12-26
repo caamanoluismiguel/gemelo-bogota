@@ -80,7 +80,7 @@
     return new Float32Array(v);
   }
   // inactivoMs: sin tocar la página en 30 min, deja de pedir hasta que vuelvan a tocarla.
-  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000 };
+  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000, suaveMs: 2 * 60000 };
 
   // ── Geometría (la misma cuenta que worker/src/formas.ts y pipelines/tm-buses) ──
   const LAT0 = 4.65, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110574;
@@ -184,9 +184,26 @@
   // «a las 8:28 a. m.» seguido de punto no repite el punto.
   const conHora = (t, h) => t.replace(/\{h\}(\.?)/, (_, p) => h + (p && !/\.$/.test(h) ? p : ''));
   const DUAL = 1, HUECO = 2;
+  // Dónde y cómo va el bus en el metro m de su recorrido. El rumbo no es el del tramo (giraba de
+  // golpe en cada vértice): sale de dos puntos de la ruta, como los ejes de un bus de verdad. El
+  // articulado va anclado en el fuelle, y sus dos cuerpos miran cada uno a su punto: se dobla solo
+  // en la curva. Devuelve { lon, lat, seg, u, del: [x, y], tras: [x, y] }; las direcciones van en el
+  // plano de Mercator (x al este, y al sur).
+  const FUELLE = -0.85;   // m del modelo: donde se unen los dos cuerpos
+  function poseEn(f, m, articulado) {
+    const c = articulado ? puntoEn(f, m + FUELLE) : puntoEn(f, m);
+    const a = puntoEn(f, m + (articulado ? 6.5 : 3.5)), b = puntoEn(f, m - (articulado ? 7.5 : 3.5));
+    const dir = (p, q) => {
+      const x = (q[0] - p[0]) * KX, y = -(q[1] - p[1]) * KY, l = Math.hypot(x, y);
+      return l > 0.5 ? [x / l, y / l] : null;
+    };
+    const largo = dir(b, a) || [1, 0];
+    const del = articulado ? dir(c, a) || largo : largo, tras = articulado ? dir(b, c) || largo : largo;
+    return { lon: c[0], lat: c[1], seg: c[2], u: c[3], del, tras };
+  }
   // La versión de los recorridos llega del Worker: solo 8 hex antes de armar una URL con ella.
   const versionValida = (v) => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
-  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MODELO, mallaBus, MOSTRAR_TRONCAL, KX, KY };
+  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, poseEn, FUELLE, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MODELO, mallaBus, MOSTRAR_TRONCAL, KX, KY };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   // ── Capa ──
@@ -213,9 +230,12 @@
   let mapa = null, gl = null, pr = null, vao = null, vbo = null, encendida = false, popup = null;
   let formas = null, version = '', datos = null, skew = 0, retraso = null, fuente = 'ok';
   let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
-  // Por bus visible, para los modelos 3D: x, y, z de Mercator (doble precisión), unidades de
-  // Mercator por metro, rumbo (coseno y seno sobre el plano de Mercator) y tipo (1 troncal, 2 dual).
-  let inst = new Float64Array(0);
+  // Por bus visible, para los modelos 3D: unidades de Mercator por metro, tipo (1 troncal, 2 dual) y
+  // dos estados, el de ahora y el de ADELANTO_MS después: x, y, z de Mercator (doble precisión), rumbo
+  // del cuerpo de adelante y del de atrás. Cada cuadro mezcla los dos y el bus avanza sin saltos; los
+  // dos salen de las mismas dos posiciones medidas, nunca más allá de la última.
+  const POR_BUS = 16, ADELANTO_MS = 600;
+  let inst = new Float64Array(0), horaInst = 0, cercanos = 0, ultimaCuenta = 0, pasoReloj = 0;
   let reloj = null, sondeo = null, pidiendo = null, ultimoPedido = 0, falla = false, ley = null;
   let ultimaInteraccion = 0;
   const elev = new Map();   // forma → Float32Array de alturas del relieve por vértice (NaN = sin dato)
@@ -287,35 +307,40 @@
     const T = horaDibujo();
     const conRelieve = !!(mapa.getTerrain && mapa.getTerrain());
     const n = datos.n;
-    if (pos.length < n * 4) { pos = new Float32Array(n * 4); lonlat = new Float64Array(n * 2); inst = new Float64Array(n * 7); }
+    if (pos.length < n * 4) { pos = new Float32Array(n * 4); lonlat = new Float64Array(n * 2); inst = new Float64Array(n * POR_BUS); }
     let k = 0;
     cuantosTipo = [0, 0];
+    horaInst = ultimaCuenta = Date.now();
+    cercanos = 0;
+    const centro = !quietos && mapa.getZoom() >= MODELO.ZOOM_3D ? mapa.getCenter() : null;
     for (let i = 0; i < n; i++) {
       lonlat[2 * i] = NaN;
       if (est === 'apagada' || !mostrar(i)) continue;
       const ru = formas.rutas[datos.ruta[i]];
       if (!ru) continue;
-      const f = formas.formas[ru.forma];
-      const m = metroA(datos.m0[i], datos.m1[i], datos.t0[i], datos.t1[i], T, quietos);
-      const [lon, lat, seg, u] = puntoEn(f, m);
-      let z = 0;
-      if (conRelieve) {
-        const a = alturaEn(ru.forma, f, seg), b = alturaEn(ru.forma, f, Math.min(seg + 1, f.lon.length - 1));
-        if (Number.isNaN(a) || Number.isNaN(b)) continue;   // sin suelo todavía: no se dibuja flotando
-        z = a + (b - a) * u;
+      const f = formas.formas[ru.forma], dual = !!(datos.banderas[i] & DUAL), o = POR_BUS * k;
+      // Dos estados: el de ahora (e = 0) y el de un momento después (e = 1).
+      let lon = 0, lat = 0, z0 = 0, listo = true;
+      for (let e = 0; e < 2; e++) {
+        const m = metroA(datos.m0[i], datos.m1[i], datos.t0[i], datos.t1[i], T + e * ADELANTO_MS / 1000, quietos);
+        const q = poseEn(f, m, !dual);
+        let z = 0;
+        if (conRelieve) {
+          const a = alturaEn(ru.forma, f, q.seg), b = alturaEn(ru.forma, f, Math.min(q.seg + 1, f.lon.length - 1));
+          if (Number.isNaN(a) || Number.isNaN(b)) { if (!e) { listo = false; break; } z = z0; }   // sin suelo todavía: no se dibuja flotando
+          else z = a + (b - a) * q.u;
+        }
+        const kz = 1 / (CIRC * Math.cos(q.lat * Math.PI / 180)), w = o + 2 + 7 * e;
+        if (!e) { lon = q.lon; lat = q.lat; z0 = z; inst[o] = kz; inst[o + 1] = dual ? 2 : 1; }
+        inst[w] = mercX(q.lon); inst[w + 1] = mercY(q.lat); inst[w + 2] = z * kz;
+        inst[w + 3] = q.del[0]; inst[w + 4] = q.del[1]; inst[w + 5] = q.tras[0]; inst[w + 6] = q.tras[1];
       }
-      const mx = mercX(lon), my = mercY(lat), kz = 1 / (CIRC * Math.cos(lat * Math.PI / 180));
-      pos[4 * k] = mx;
-      pos[4 * k + 1] = my;
-      pos[4 * k + 2] = (z + 2) * kz;
-      pos[4 * k + 3] = datos.banderas[i] & DUAL ? 2 : 1;
-      // Rumbo: el del tramo de la ruta donde va (la forma ya va en el sentido del viaje).
-      const s1 = Math.min(seg + 1, f.lon.length - 1), s0 = s1 > seg ? seg : Math.max(0, seg - 1);
-      let dx = mercX(f.lon[s1]) - mercX(f.lon[s0]), dy = mercY(f.lat[s1]) - mercY(f.lat[s0]);
-      const dl = Math.hypot(dx, dy) || 1;
-      dx /= dl; dy /= dl;
-      if (!(Math.abs(dx) + Math.abs(dy) > 0)) { dx = 1; dy = 0; }
-      inst.set([mx, my, z * kz, kz, dx, dy, pos[4 * k + 3]], 7 * k);
+      if (!listo) continue;
+      pos[4 * k] = inst[o + 2];
+      pos[4 * k + 1] = inst[o + 3];
+      pos[4 * k + 2] = (z0 + 2) * inst[o];
+      pos[4 * k + 3] = dual ? 2 : 1;
+      if (centro && Math.abs(lon - centro.lng) < 0.012 && Math.abs(lat - centro.lat) < 0.012) cercanos++;
       lonlat[2 * i] = lon; lonlat[2 * i + 1] = lat;
       cuantosTipo[datos.banderas[i] & DUAL ? 1 : 0]++;
       k++;
@@ -327,6 +352,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
     mapa.triggerRepaint();
+    if (reloj && pasoReloj !== paso()) programarReloj();
   }
 
   // ── WebGL ──
@@ -360,8 +386,10 @@ attribute vec3 a_n;
 attribute float a_mat;
 attribute vec4 a_i;
 attribute vec2 a_d;
+attribute vec2 a_r;
 uniform mat4 u_matriz;
 uniform float u_exag;
+uniform float u_fuelleX;
 uniform float u_noche;
 uniform float u_infla;
 uniform float u_contorno;
@@ -373,9 +401,10 @@ uniform vec3 u_chasis;
 uniform vec3 u_fuelle;
 varying vec3 v_color;
 void main() {
-  vec2 f = a_d;
-  vec2 l = vec2(-a_d.y, a_d.x);
-  vec3 v = a_v;
+  // Lo que va detrás del fuelle sigue el rumbo del cuerpo de atrás.
+  vec2 f = a_v.x < u_fuelleX ? a_r : a_d;
+  vec2 l = vec2(-f.y, f.x);
+  vec3 v = a_v - vec3(u_fuelleX > -50.0 ? u_fuelleX : 0.0, 0.0, 0.0);
   if (u_contorno > 0.5) v += vec3(sign(a_v.x), sign(a_v.y), a_v.z > 0.1 ? 1.0 : 0.0) * u_infla;
   vec3 o = vec3(f * v.x + l * v.y, v.z) * (a_i.w * u_exag);
   gl_Position = u_matriz * vec4(a_i.xyz + o, 1.0);
@@ -383,13 +412,15 @@ void main() {
   vec3 c = a_mat < 0.5 ? u_cuerpo : a_mat < 1.5 ? u_vidrio : a_mat < 2.5 ? u_techo : a_mat < 3.5 ? u_chasis : u_fuelle;
   float luz = 0.62 + 0.38 * max(dot(n, normalize(vec3(-0.35, -0.55, 0.76))), 0.0);
   bool encendida = u_noche > 0.5 && a_mat > 0.5 && a_mat < 1.5;
+  if (a_mat > 4.5) { v_color = vec3(0.0); return; }   // la mancha de sombra
   v_color = u_contorno > 0.5 ? u_colorContorno : (encendida ? c : c * luz);
 }`;
   const FRAGMENTO_3D = `
 precision mediump float;
 varying vec3 v_color;
-void main() { gl_FragColor = vec4(v_color, 1.0); }`;
-  const UNIF_3D = ['u_matriz', 'u_exag', 'u_noche', 'u_infla', 'u_contorno', 'u_colorContorno', 'u_cuerpo', 'u_vidrio', 'u_techo', 'u_chasis', 'u_fuelle'];
+uniform float u_alfa;
+void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
+  const UNIF_3D = ['u_matriz', 'u_exag', 'u_noche', 'u_infla', 'u_contorno', 'u_colorContorno', 'u_cuerpo', 'u_vidrio', 'u_techo', 'u_chasis', 'u_fuelle', 'u_fuelleX', 'u_alfa'];
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   function compilar(tipo, src) {
     const s = gl.createShader(tipo);
@@ -409,8 +440,18 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     return { p, u };
   }
   // Una malla por tipo (troncal, dual): su VBO, el de sus instancias y el VAO que los une.
+  // La sombra del bus en el piso: una mancha plana un poco más ancha que él, debajo de cada cuerpo.
+  // Es un dibujo (supuesto): sin ella el bus parece flotar sobre la foto.
+  function mallaSombra(articulado) {
+    const v = [], a = MODELO.ANCHO / 2 + 0.45;
+    const piso = (x0, x1) => { for (const [x, y] of [[x0, -a], [x1, -a], [x1, a], [x0, -a], [x1, a], [x0, a]]) v.push(x, y, 0.25, 0, 0, 1, 5); };
+    if (articulado) { piso(FUELLE, 9.4); piso(-9.4, FUELLE - 1e-3); } else piso(-6.4, 6.4);
+    return new Float32Array(v);
+  }
   function crearMalla(articulado) {
-    const datosMalla = mallaBus(articulado);
+    const cuerpo = mallaBus(articulado), mancha = mallaSombra(articulado);
+    const datosMalla = new Float32Array(cuerpo.length + mancha.length);
+    datosMalla.set(cuerpo); datosMalla.set(mancha, cuerpo.length);
     const vboM = gl.createBuffer(), vboI = gl.createBuffer(), va = gl.createVertexArray();
     gl.bindVertexArray(va);
     gl.bindBuffer(gl.ARRAY_BUFFER, vboM);
@@ -422,17 +463,18 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     gl.bindBuffer(gl.ARRAY_BUFFER, vboI);
     gl.enableVertexAttribArray(3);
     gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0);
-    gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16);
-    gl.vertexAttribDivisor(3, 1);
-    gl.vertexAttribDivisor(4, 1);
+    gl.enableVertexAttribArray(5);
+    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 32, 16);
+    gl.vertexAttribPointer(5, 2, gl.FLOAT, false, 32, 24);
+    for (const a of [3, 4, 5]) gl.vertexAttribDivisor(a, 1);
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
-    return { vboM, vboI, va, vertices: datosMalla.length / 7, n: 0, buf: new Float32Array(0) };
+    return { vboM, vboI, va, articulado, vertices: cuerpo.length / 7, mancha: mancha.length / 7, n: 0, buf: new Float32Array(0) };
   }
   function crearRecursos() {
     pr = programa(VERTICE, FRAGMENTO, ['a_pos'], ['u_matriz', 'u_tam', 'u_troncal', 'u_dual', 'u_borde']);
-    pr3 = programa(VERTICE_3D, FRAGMENTO_3D, ['a_v', 'a_n', 'a_mat', 'a_i', 'a_d'], UNIF_3D);
+    pr3 = programa(VERTICE_3D, FRAGMENTO_3D, ['a_v', 'a_n', 'a_mat', 'a_i', 'a_d', 'a_r'], UNIF_3D);
     mallas = [crearMalla(true), crearMalla(false)];
     vbo = gl.createBuffer();
     vao = gl.createVertexArray();
@@ -512,11 +554,13 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     const mPorPx = CIRC * Math.cos(ctr.lat * Math.PI / 180) / (512 * Math.pow(2, z));
     const exag = Math.max(1, MODELO.LARGO_MIN_PX * mPorPx / 18);
     for (const ms of mallas) ms.n = 0;
-    for (const ms of mallas) if (ms.buf.length < visibles * 6) ms.buf = new Float32Array(visibles * 6);
+    for (const ms of mallas) if (ms.buf.length < visibles * 8) ms.buf = new Float32Array(visibles * 8);
+    const t = Math.min(1, Math.max(0, (Date.now() - horaInst) / ADELANTO_MS));
     for (let k = 0; k < visibles; k++) {
-      const o = 7 * k, ms = mallas[inst[o + 6] > 1.5 ? 1 : 0], b = ms.buf, j = 6 * ms.n++;
-      b[j] = inst[o] - rx; b[j + 1] = inst[o + 1] - ry; b[j + 2] = inst[o + 2]; b[j + 3] = inst[o + 3];
-      b[j + 4] = inst[o + 4]; b[j + 5] = inst[o + 5];
+      const o = POR_BUS * k, ms = mallas[inst[o + 1] > 1.5 ? 1 : 0], b = ms.buf, j = 8 * ms.n++;
+      const v = (i) => inst[o + 2 + i] + (inst[o + 9 + i] - inst[o + 2 + i]) * t;
+      b[j] = v(0) - rx; b[j + 1] = v(1) - ry; b[j + 2] = v(2); b[j + 3] = inst[o];
+      for (const i of [3, 5]) { const x = v(i), y = v(i + 1), l = Math.hypot(x, y) || 1; b[j + 1 + i] = x / l; b[j + 2 + i] = y / l; }
     }
     // Matriz con el centro adentro, en doble precisión: M · traslación(rx, ry, 0).
     const M = args.defaultProjectionData.mainMatrix;
@@ -528,7 +572,7 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     gl.uniformMatrix4fv(pr3.u.u_matriz, false, m32);
     gl.uniform1f(pr3.u.u_exag, exag);
     // Borde en metros del modelo para que mida BORDE_PX en pantalla, con un mínimo de 0,3 m.
-    gl.uniform1f(pr3.u.u_infla, Math.max(0.3, MODELO.BORDE_PX * mPorPx / exag));
+    const infla = Math.max(0.3, MODELO.BORDE_PX * mPorPx / exag);
     gl.uniform3fv(pr3.u.u_colorContorno, rgb(c.contorno));
     gl.uniform1f(pr3.u.u_noche, noche() ? 1 : 0);
     gl.uniform3fv(pr3.u.u_vidrio, rgb(c.vidrio));
@@ -544,8 +588,24 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
     mallas.forEach((ms) => {
       if (!ms.n) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, ms.vboI);
-      gl.bufferData(gl.ARRAY_BUFFER, ms.buf.subarray(0, ms.n * 6), gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, ms.buf.subarray(0, ms.n * 8), gl.DYNAMIC_DRAW);
     });
+    const nocheYa = noche();
+    gl.uniform1f(pr3.u.u_infla, 0);
+    gl.uniform1f(pr3.u.u_contorno, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1f(pr3.u.u_alfa, nocheYa ? 0.25 : 0.4);
+    mallas.forEach((ms) => {
+      if (!ms.n) return;
+      gl.uniform1f(pr3.u.u_fuelleX, ms.articulado ? FUELLE : -100);
+      gl.bindVertexArray(ms.va);
+      gl.drawArraysInstanced(gl.TRIANGLES, ms.vertices, ms.mancha, ms.n);
+    });
+    gl.disable(gl.BLEND);
+    gl.uniform1f(pr3.u.u_alfa, 1);
+    gl.uniform1f(pr3.u.u_infla, infla);
     // Primero todos los bordes (sin escribir profundidad: ningún borde tapa un bus), luego los buses.
     for (const pasada of [1, 0]) {
       gl.uniform1f(pr3.u.u_contorno, pasada);
@@ -553,6 +613,7 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
       mallas.forEach((ms, t) => {
         if (!ms.n) return;
         gl.uniform3fv(pr3.u.u_cuerpo, rgb(t ? c.dual : c.troncal));
+        gl.uniform1f(pr3.u.u_fuelleX, ms.articulado ? FUELLE : -100);
         gl.bindVertexArray(ms.va);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, ms.vertices, ms.n);
       });
@@ -669,13 +730,25 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
   }
   const antesDe = (m) => (m.getLayer('rotulos') ? 'rotulos' : undefined);
 
+  // Cada cuánto corre el reloj. De cerca, con buses a la vista y alguien mirando (tocó algo en los
+  // últimos 2 min), el mapa se vuelve a pintar unas 15 veces por segundo (10 en pantallas angostas)
+  // para que avancen suave; las posiciones se siguen calculando dos veces por segundo. Si no, 2 veces
+  // por segundo de cerca y 1 de lejos: de lejos un bus no avanza ni medio píxel.
+  function paso() {
+    const z = mapa ? mapa.getZoom() : 0;
+    if (z >= MODELO.ZOOM_3D && cercanos && Date.now() - ultimaInteraccion < REGLAS.suaveMs) return mapa.getContainer().clientWidth < 600 ? 100 : 66;
+    return z >= 13 ? 500 : 1000;
+  }
   function programarReloj() {
     clearInterval(reloj);
     reloj = null;
     if (!encendida || reducido.matches || document.hidden || inactiva()) return;
-    // 2 veces por segundo de cerca, 1 de lejos: de lejos un bus no avanza ni medio píxel.
-    reloj = setInterval(() => { actualizar(); if (Math.floor(Date.now() / 5000) !== programarReloj.t) { programarReloj.t = Math.floor(Date.now() / 5000); pintarLeyenda(); } },
-      mapa && mapa.getZoom() >= 13 ? 500 : 1000);
+    pasoReloj = paso();
+    reloj = setInterval(() => {
+      if (pasoReloj < 500 && Date.now() - ultimaCuenta < 490) { mapa.triggerRepaint(); return; }
+      actualizar();
+      if (Math.floor(Date.now() / 5000) !== programarReloj.t) { programarReloj.t = Math.floor(Date.now() / 5000); pintarLeyenda(); }
+    }, pasoReloj);
   }
   function alCambiarVista() {
     if (!encendida) return;
@@ -686,7 +759,7 @@ void main() { gl_FragColor = vec4(v_color, 1.0); }`;
   }
   const alZoom = () => programarReloj();
   // Al terminar de moverse ya cargó más relieve: los buses que esperaban su suelo aparecen.
-  const alMovimiento = () => actualizar();
+  const alMovimiento = () => { actualizar(); if (reloj && pasoReloj !== paso()) programarReloj(); };
   const alTerreno = () => { elev.clear(); actualizar(); };
   // Cualquier toque, tecla, rueda o movimiento del mapa cuenta como alguien mirando. Si venía de
   // 30 min sin nadie, vuelve a pedir enseguida.

@@ -201,13 +201,26 @@ const ctx = { origen: 'https://caamanoluismiguel.github.io', base: 'https://caam
 revisar('el service worker no guarda /tm/buses (ni de otro origen ni del mismo)', sw.clasificar('GET', 'https://gemelo-bogota-asistente.ejemplo.workers.dev/tm/buses', ctx) === null && sw.clasificar('GET', 'https://caamanoluismiguel.github.io/gemelo-bogota/tm/buses', ctx) === null);
 const js = leer('site/buses-vivo.js');
 revisar('pide cada 60 s, solo con la pestaña a la vista y alguien tocando en los últimos 30 min', /pedirCadaMs: 60000/.test(js) && /inactivoMs: 30 \* 60000/.test(js) && /if \(document\.hidden\) return;\s*if \(inactiva\(\)\)/.test(js));
-revisar('repinta 1 o 2 veces por segundo, no a 60 cuadros', /\? 500 : 1000\)/.test(js) && !/requestAnimationFrame/.test(js));
+revisar('repinta 1 o 2 veces por segundo; de cerca, con buses a la vista y alguien mirando, hasta 15, nunca a 60', /return z >= 13 \? 500 : 1000;/.test(js)
+  && /cercanos && Date\.now\(\) - ultimaInteraccion < REGLAS\.suaveMs\) return .*\? 100 : 66;/.test(js) && P.REGLAS.suaveMs <= 120000 && !/requestAnimationFrame/.test(js));
+{
+  // Pose por dos puntos de la ruta: una esquina en ángulo recto, 100 m al este y 100 m al sur.
+  const gx = 100 / P.KX, gy = 100 / P.KY;
+  const f = { lon: [-74, -74 + gx, -74 + gx], lat: [4.65, 4.65, 4.65 - gy], acum: [0, 100, 200] };
+  const g = (d) => Math.atan2(d[1], d[0]) * 180 / Math.PI;
+  const recta = P.poseEn(f, 50, true), esquina = P.poseEn(f, 100, true);
+  revisar('en la recta los dos cuerpos del articulado van derechos', Math.abs(g(recta.del)) < 1e-6 && Math.abs(g(recta.tras)) < 1e-6);
+  revisar('en la esquina el articulado se dobla: adelante ya mira al sur y atrás todavía al este', g(esquina.del) > 70 && g(esquina.tras) < 10, `${g(esquina.del).toFixed(0)}° y ${g(esquina.tras).toFixed(0)}°`);
+  const giros = Array.from({ length: 81 }, (_, i) => g(P.poseEn(f, 90 + i * 0.25, false).del));
+  revisar('el rumbo gira de a poco, sin salto en el vértice', Math.max(...giros.slice(1).map((v, i) => Math.abs(v - giros[i]))) < 8 && giros[0] < 1 && giros[80] > 89, `paso mayor ${Math.max(...giros.slice(1).map((v, i) => Math.abs(v - giros[i]))).toFixed(1)}° cada 25 cm`);
+  revisar('en la punta de la ruta también hay rumbo', [0, 200].every((m) => { const q = P.poseEn(f, m, true); return [q.del, q.tras].every((d) => Math.abs(Math.hypot(...d) - 1) < 1e-9); }));
+}
 revisar('respeta «reducir movimiento»', /prefers-reduced-motion: reduce/.test(js) && /reducido\.matches/.test(js));
 revisar('capa WebGL propia (custom) con atribución en el mapa', /type: 'custom'/.test(js) && /attribution: TEXTOS\.credito/.test(js));
 revisar('ficha y sello con marca «medido», licencia y fuente', (js.match(/B\.meta\(\{ tipo: 'medido'/g) || []).length >= 2);
 const gzJs = zlib.gzipSync(fs.readFileSync(path.join(raiz, 'site/buses-vivo.js')), { level: 9 }).length;
 const dicho = Number((html.match(/hace unos 2 min <span class="nota-inline">\((\d+) KB/) || [])[1]);
-revisar('script liviano: menos de 14 KB comprimido (con los modelos 3D)', gzJs < 14000, `${gzJs} B`);
+revisar('script liviano: menos de 15 KB comprimido (con los modelos 3D)', gzJs < 15000, `${gzJs} B`);
 revisar('el peso de la casilla se parece a script + recorridos', Math.abs(dicho * 1000 - (gzJs + gzBin)) / (gzJs + gzBin) < 0.15, `${dicho} KB / ${((gzJs + gzBin) / 1000).toFixed(1)} KB`);
 revisar('no se baja antes de prender la capa', !/buses-vivo\.js/.test(html));
 
