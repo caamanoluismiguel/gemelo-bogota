@@ -23,7 +23,7 @@
   // desatura casi del todo en el sombreador: el color viene de la luz, no de la pintura.
   const SOL_BAJO = [1.05, 1.0, 0.93];       // cara al sol con el sol bajo: gris claro tibio
   const SOL_ALTO = [1.0, 1.0, 0.99];        // al mediodía casi neutro
-  const SOMBRA = [0.39, 0.4, 0.42];         // cara a la sombra: ~40 % de la del sol, apenas fría
+  const SOMBRA = [0.42, 0.435, 0.46];       // cara a la sombra: ~43 % de la del sol, apenas fría
   const CUBIERTO_SOL = [0.95, 0.95, 0.95];  // nublado: luz pareja
   const CUBIERTO_SOMBRA = [0.66, 0.66, 0.68];
   const CIELO = [0.5, 0.51, 0.54];          // sin sol directo (crepúsculo): solo la luz del cielo
@@ -211,6 +211,47 @@
     };
   }
 
+  // ── Luz de cada cara y curva de cámara ──────────────────────────────────
+  // La usan los edificios y los hitos (hitos.js), para que un modelo y una caja vecina reciban la
+  // misma luz. n: normal horizontal con la convención de MapLibre (la cara que mira al sol tiene
+  // el mismo sentido de L). Dos ideas:
+  // - Luz por orientación: el cielo no alumbra igual por todos lados. La cara a la sombra que
+  //   está de costado al sol recibe un poco más y más tibio; la de atrás, menos y más azul. Y la
+  //   cara al sol de frente recibe más que la que el sol toca de lado. Así las cuatro caras de
+  //   un edificio salen distintas y no en dos tonos.
+  // - Curva de cámara: al final se abren las sombras (exponente menor que 1) y lo claro llega al
+  //   blanco de a poco en vez de cortarse. De noche no actúa.
+  // Es aspecto (supuesto); la posición del sol sí es la real.
+  const LUZ_GLSL = `
+vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) {
+  float d = dot(n, normalize(L.xy + vec2(1e-6)));
+  float lado = 0.5 + 0.5 * d;
+  vec3 cielo = frio * mix(mix(vec3(0.84, 0.92, 1.08), vec3(1.16, 1.08, 0.98), lado), vec3(1.0), noche);
+  vec3 sol = calido * mix(0.8 + 0.26 * max(d, 0.0), 1.0, noche);
+  return mix(cielo, sol, smoothstep(-0.05, 0.2, d));
+}
+vec3 curvaCamara(vec3 c, float noche) {
+  c = pow(max(c, vec3(0.0)), vec3(mix(0.8, 1.0, noche))) * mix(1.03, 1.0, noche);
+  vec3 alto = 0.78 + 0.22 * (1.0 - exp(-(c - 0.78) / 0.22));
+  return mix(c, alto, step(vec3(0.78), c));
+}
+// Bruma según hacia dónde se mira: más tibia del lado del sol y más azul al otro lado.
+vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
+  float k = 0.5 + 0.5 * dot(normalize(mirada + vec2(1e-4)), sol);
+  return bruma * mix(mix(vec3(0.93, 0.97, 1.03), vec3(1.05, 1.01, 0.95), k), vec3(1.0), noche);
+}
+`;
+  // La misma curva en JS, para las pruebas.
+  function curvaCamara(c, noche) {
+    const n = noche || 0;
+    return c.map((v) => {
+      const x = Math.pow(Math.max(v, 0), 0.8 + 0.2 * n) * (1.03 - 0.03 * n);
+      return x < 0.78 ? x : 0.78 + 0.22 * (1 - Math.exp(-(x - 0.78) / 0.22));
+    });
+  }
+  // Hacia el sol en planta: x al este, y al sur (como las teselas).
+  const haciaSol = (azimut) => { const a = (azimut == null ? 180 : azimut) * RAD; return [Math.sin(a), -Math.cos(a)]; };
+
   const VERTICE = `#version 300 es
 precision highp float;
 in vec2 a_pos;
@@ -239,6 +280,7 @@ out vec2 v_uvL;
 out vec3 v_n;
 out float v_h;
 out float v_lejos;
+out vec2 v_mirada;          // de la cámara al punto, en planta y en metros
 out float v_techo;
 out float v_u;              // metros a lo largo del muro (para las ventanas)
 flat out float v_alto;      // alto del edificio en metros
@@ -274,7 +316,8 @@ void main() {
   v_n = normal / 16384.0;
   v_h = h;
   v_techo = (normal.x == 1.0 && normal.y == 0.0 && normal.z == 16384.0) ? 1.0 : 0.0;
-  v_lejos = length(a_pos - u_camara) / u_unidades_m;
+  v_mirada = (a_pos - u_camara) / u_unidades_m;
+  v_lejos = length(v_mirada);
   // MapLibre guarda en a_normal_ed.w la distancia recorrida por el borde del polígono, en
   // unidades de tesela: sirve de coordenada horizontal continua al doblar la esquina.
   v_u = a_normal_ed.w / u_unidades_m;
@@ -300,6 +343,7 @@ in vec3 v_base;
 in vec3 v_n;
 in float v_h;
 in float v_lejos;
+in vec2 v_mirada;
 in float v_techo;
 in float v_u;
 in vec2 v_uvC;
@@ -320,7 +364,9 @@ uniform sampler2D u_fotoL;    // y hasta donde llega la foto
 uniform float u_foto;         // opacidad de la foto del piso; 0 = sin foto (techo de siempre)
 uniform vec4 u_orto_ajuste;   // el ajuste de la capa del piso: saturación, contraste, brillo mín y máx
 uniform vec2 u_foto_alto;     // la foto va entera hasta x m de alto y se va del todo en y m
-out vec4 color;
+uniform vec2 u_solh;          // hacia el sol, en planta
+uniform float u_noche;
+out vec4 color;` + LUZ_GLSL + `
 float azar(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 // 1 dentro de [a, b] con borde suavizado de un píxel (aa en metros).
 float caja(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
@@ -330,21 +376,13 @@ void main() {
   // Las derivadas de la foto se toman aquí, fuera de los «if», y se usan con textureGrad.
   vec2 gCx = dFdx(v_uvC), gCy = dFdy(v_uvC), gLx = dFdx(v_uvL), gLy = dFdy(v_uvL);
   vec3 L = normalize(u_luz);
-  float cara, inc;
-  if (v_techo > 0.5) {
-    cara = smoothstep(0.03, 0.3, L.z);
-    inc = L.z;
-  } else {
-    // La fachada que mira hacia el sol, aunque el sol esté alto, va a la luz.
-    vec2 n = normalize(v_n.xy + vec2(1e-6));
-    cara = smoothstep(-0.05, 0.2, dot(n, normalize(L.xy + vec2(1e-6))));
-    inc = max(dot(vec3(n, 0.0), L), 0.0);
-  }
+  // La fachada que mira hacia el sol, aunque el sol esté alto, va a la luz.
+  vec3 luz = v_techo > 0.5 ? mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z))
+    : luzCara(normalize(v_n.xy + vec2(1e-6)), L, u_frio, u_calido, u_noche);
   // El color de fachada (ladrillo, pañete o concreto) se queda; la luz lo calienta o lo enfría.
   // La cubierta va un poco más oscura y menos saturada que los muros.
   float gris = dot(v_base, vec3(0.299, 0.587, 0.114));
   vec3 base = v_techo > 0.5 ? mix(vec3(gris), v_base, 0.55) * 0.86 : mix(vec3(gris), v_base, 0.92);
-  vec3 luz = mix(u_frio, u_calido * (0.88 + 0.14 * inc), cara);
   vec3 c = base * luz;
   if (v_techo < 0.5 && v_h > 0.0) {
     // Pisos cada 3 m (el mismo supuesto del alto) y ventanas. Torres: 12 pisos o más.
@@ -430,6 +468,8 @@ void main() {
     pie *= 1.0 - u_contacto * franja * (1.0 - smoothstep(0.0, 1.5, hs));
     c *= pie;
   }
+  // La foto del techo ya es una foto: la curva va solo sobre lo que pintamos nosotros.
+  c = curvaCamara(c, u_noche);
   // Foto aérea en el techo (ronda 10): la misma foto del piso, en el mismo punto de la planta y
   // con el mismo ajuste de color. Sin foto (2D, error, tesela que no llegó) queda el tono.
   // Para ahorrar: el techo alto (sin foto) no lee nada, y el mosaico de lejos solo se lee
@@ -446,7 +486,7 @@ void main() {
     c = mix(c, foto, peso);
   }
   // Bruma que crece con la distancia: la cuadra de enfrente limpia, los cerros a 8 km velados.
-  c = mix(c, u_bruma.rgb, u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
+  c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
   color = vec4(min(c, vec3(1.0)), 1.0);
 }`;
 
@@ -579,7 +619,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           prog = programa(gl, VERTICE, FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
@@ -779,6 +819,8 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       gl.uniform4fv(loc.u_bruma, p.bruma);
       gl.uniform2f(loc.u_lejos_m, op.lejos[0] * p.lejos[0], p.escalaM || op.lejos[1] * p.lejos[1]);
       gl.uniform1f(loc.u_encendidas, p.encendidas);
+      gl.uniform2fv(loc.u_solh, haciaSol(sol.azimut));
+      gl.uniform1f(loc.u_noche, p.noche);
       gl.uniform1f(loc.u_con_terreno, ter ? 1 : 0);
       gl.uniform1i(loc.u_terrain, 3);
       gl.uniform4fv(loc.u_paleta, paletaGL);
@@ -964,7 +1006,8 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
 
   const luzEdificios = { crear, paleta, tinte, deNoche, brumaHora, brumaHex, brumaAireHex, encendidas,
     pesoFoto, FOTO_ALTO, factorSaturacion, factorContraste, CASCADAS, origenCascada,
-    indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb };
+    indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb,
+    LUZ_GLSL, curvaCamara, haciaSol };
   if (typeof module === 'object' && module.exports) module.exports = luzEdificios;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};

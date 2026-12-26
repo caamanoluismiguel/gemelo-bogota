@@ -234,24 +234,34 @@ out vec3 v_base;
 out vec3 v_n;
 out float v_h;
 out float v_lejos;
+out vec2 v_mirada;
 out vec2 v_uv;
 void main() {
   // glTF: x este, y arriba, z sur. La luz de MapLibre viene en x este, y sur, z arriba.
   v_n = vec3(a_nor.x, a_nor.z, a_nor.y);
   v_h = a_pos.y;
-  v_lejos = length(a_pos.xz - u_camara.xz);
+  v_mirada = a_pos.xz - u_camara.xz;
+  v_lejos = length(v_mirada);
   v_base = a_col.rgb;
   v_uv = a_uv;
   gl_Position = u_matriz * vec4(a_pos, 1.0);
 }`;
 
   // La misma luz de edificios-luz.js, sin las ventanas dibujadas (el modelo trae su forma).
-  const FRAGMENTO = `#version 300 es
+  // La luz por orientación, la curva de cámara y la bruma vienen de edificios-luz.js (LUZ_GLSL). Si
+  // ese archivo no está, la cuenta simple: sol y sombra, sin curva.
+  const LUZ_SIMPLE = `
+vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) { return mix(frio, calido, smoothstep(-0.05, 0.2, dot(n, normalize(L.xy + vec2(1e-6))))); }
+vec3 curvaCamara(vec3 c, float noche) { return c; }
+vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) { return bruma; }
+`;
+  const fragmento = (luzGlsl) => `#version 300 es
 precision highp float;
 in vec3 v_base;
 in vec3 v_n;
 in float v_h;
 in float v_lejos;
+in vec2 v_mirada;
 in vec2 v_uv;
 uniform sampler2D u_tex;
 uniform float u_con_tex;
@@ -265,23 +275,22 @@ uniform vec4 u_bruma;
 uniform vec2 u_lejos_m;
 uniform vec3 u_noche_mat;
 uniform float u_noche;
+uniform vec2 u_solh;
 out vec4 color;
+${luzGlsl}
 void main() {
   vec3 L = normalize(u_luz);
   vec3 nn = normalize(v_n);
   bool techo = nn.z > 0.5;
-  float cara, inc;
-  if (techo) {
-    cara = smoothstep(0.03, 0.3, L.z);
-    inc = L.z;
-  } else {
+  vec3 luz;
+  if (techo) luz = mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z));
+  else if (nn.z < -0.5) luz = u_frio;    // caras que miran abajo (aleros): a la sombra
+  else {
     // Las normales de las cajas de MapLibre (las que usa edificios-luz.js) miran hacia adentro y
     // la luz va con ellas; las del modelo miran hacia afuera: se dan vuelta para que la misma
     // luz deje la misma cara al sol.
     vec2 n = -normalize(nn.xy + vec2(1e-6));
-    cara = smoothstep(-0.05, 0.2, dot(n, normalize(L.xy + vec2(1e-6))));
-    inc = max(dot(vec3(n, 0.0), L), 0.0);
-    if (nn.z < -0.5) cara = 0.0;    // caras que miran abajo (aleros): a la sombra
+    luz = luzCara(n, L, u_frio, u_calido, u_noche);
   }
   vec3 b = v_base;
   if (u_con_tex > 0.5) b = texture(u_tex, v_uv).rgb;
@@ -289,7 +298,7 @@ void main() {
   vec3 base = u_con_tex > 0.5 ? b : (techo ? mix(vec3(gris), b, 0.55) * 0.86 : mix(vec3(gris), b, 0.92));
   // De noche el material va hacia el gris de noche de mapa.js, como el de las cajas.
   base = mix(base, u_noche_mat, 0.85 * u_noche);
-  vec3 c = base * mix(u_frio, u_calido * (0.88 + 0.14 * inc), cara);
+  vec3 c = base * luz;
   if (techo) c *= u_techo;
   else {
     float hs = max(v_h, 0.0);
@@ -298,7 +307,8 @@ void main() {
     pie *= 1.0 - u_contacto * franja * (1.0 - smoothstep(0.0, 1.5, hs));
     c *= pie;
   }
-  c = mix(c, u_bruma.rgb, u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
+  c = curvaCamara(c, u_noche);
+  c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
   color = vec4(min(c, vec3(1.0)), 1.0);
 }`;
 
@@ -518,7 +528,7 @@ void main() {
         gl = contexto;
         try {
           if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
-          pr = programa(gl, VERTICE, FRAGMENTO, ['a_pos', 'a_nor', 'a_col', 'a_uv']);
+          pr = programa(gl, VERTICE, fragmento((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || LUZ_SIMPLE), ['a_pos', 'a_nor', 'a_col', 'a_uv']);
           mapa.on('idle', alQuedarQuieto);
           mapa.on('moveend', alQuedarQuieto);
           alQuedarQuieto();
@@ -558,6 +568,7 @@ void main() {
       gl.uniform2f(u.u_lejos_m, op.lejos[0] * (p ? p.lejos[0] : 1), (p && p.escalaM) || op.lejos[1] * (p ? p.lejos[1] : 1));
       gl.uniform3fv(u.u_noche_mat, NOCHE_MATERIAL);
       gl.uniform1f(u.u_noche, p ? p.noche : 0);
+      if (u.u_solh) gl.uniform2fv(u.u_solh, luz && luz.haciaSol ? luz.haciaSol(sol.azimut) : [0, 1]);
       gl.uniform1i(u.u_tex, 0);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);

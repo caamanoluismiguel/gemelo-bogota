@@ -337,7 +337,7 @@
   // ladrillo y tome la luz de la hora (el tinte y la bruma la tocan como al resto). De noche
   // baja con NOCHE.orto.
   const ORTO_PINTURA = { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.5, 1],
-    'raster-brightness-max': 0.9, 'raster-contrast': -0.08, 'raster-saturation': -0.22, 'raster-fade-duration': 250 };
+    'raster-brightness-min': 0.05, 'raster-brightness-max': 1, 'raster-contrast': 0.06, 'raster-saturation': 0.06, 'raster-fade-duration': 250 };
   // Ronda 7b: los Cerros Orientales con la Ortoimagen Cerros 2025 (25 cm, 14 feb 2025, CC BY 4.0).
   // Desde la vista de calle los cerros quedan a 2,5 a 4 km y se dibujan con teselas z13 a z15,
   // así que el archivo va de z13 a z16 (más cerca se estira z16). El visor solo le pide la z16:
@@ -365,7 +365,7 @@
   // saturados que la foto del suelo, como los vela el aire (la niebla de MapLibre sobre el
   // terreno es débil a 2.600 m de altura y no alcanza sola).
   const ORTO_CERROS_PINTURA = Object.assign({}, ORTO_PINTURA, { 'raster-opacity': 1, 'raster-brightness-min': 0.1,
-    'raster-contrast': -0.22, 'raster-saturation': -0.35 });
+    'raster-contrast': -0.14, 'raster-saturation': -0.12 });
   const ORTO_CAPAS = ['orto-satelite', 'orto-lejos', 'orto-cerros', 'orto', 'orto-cerca'];
   function ponerOrto(on) {
     if (on && !mapa.getSource('orto')) {
