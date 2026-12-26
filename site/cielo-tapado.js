@@ -41,6 +41,28 @@
     return [paso * Math.round((ax - lado / 2) / paso), paso * Math.round((ay - lado / 2) / paso)];
   }
 
+  // Dónde se ve mojado: cerca de un pluviómetro del SAB que midió lluvia hace poco. sab: el bloque
+  // lluvia_sab de cielo.js; ahora: ms. Fuerza de 0 a 1 por estación. La lluvia es medida; hasta dónde
+  // llega (ALCANCE, en m) es inferido y cuánto tarda en secar, supuesto. Con dato viejo, todo seco.
+  //   ultima_lluvia: hora de la última lectura en que el acumulado subió (la pone cielo.py). Si el
+  //   archivo no la trae, vale lo que diga el último minuto.
+  const ALCANCE = [1200, 2800], SECO_MIN = [40, 90], DATO_VIEJO_MIN = 50, MOJA_MAX = 12;
+  function mojadas(sab, ahora) {
+    const min = (iso) => (ahora - Date.parse(iso)) / 60000;
+    const r = [];
+    for (const e of (sab && Array.isArray(sab.estaciones) ? sab.estaciones : [])) {
+      if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon) || e.sin_dato_hoy) continue;
+      const edad = min(e.hora_dato);
+      if (!(edad >= -5 && edad <= DATO_VIEJO_MIN)) continue;
+      const desde = e.ultimo_minuto_mm > 0 ? edad : e.ultima_lluvia ? min(e.ultima_lluvia) : NaN;
+      if (!(desde <= SECO_MIN[1])) continue;
+      const mm = Math.max(Number(e.lluvia_tramo_mm) || 0, e.ultimo_minuto_mm > 0 ? 1 : 0);
+      const f = Math.min(1, 0.45 + 0.35 * mm) * Math.min(1, (SECO_MIN[1] - desde) / (SECO_MIN[1] - SECO_MIN[0]));
+      if (f > 0.02) r.push({ lon: e.lon, lat: e.lat, f });
+    }
+    return r;
+  }
+
   // Lo que incluyen los sombreadores que lo leen. m: punto de la planta en metros desde la cámara.
   const GLSL = `
 uniform sampler2D u_tapC;
@@ -57,6 +79,14 @@ vec4 leerTapado(vec2 m, vec2 gx, vec2 gy) {
   if (wc < 0.999 && wl > 0.0) v = mix(v, textureGrad(u_tapL, l, gx * u_tapUL.x, gy * u_tapUL.x), wl);
   if (wc > 0.0) v = mix(v, textureGrad(u_tapC, c, gx * u_tapUC.x, gy * u_tapUC.x), wc);
   return v;
+}
+// Qué tan mojado está un punto, por los pluviómetros con lluvia reciente (x, y en m desde la cámara).
+uniform vec3 u_moja[${MOJA_MAX}];
+uniform float u_nmoja;
+float mojado(vec2 m) {
+  float w = 0.0;
+  for (int i = 0; i < ${MOJA_MAX}; i++) { if (float(i) >= u_nmoja) break; w = max(w, u_moja[i].z * (1.0 - smoothstep(${ALCANCE[0]}.0, ${ALCANCE[1]}.0, distance(m, u_moja[i].xy)))); }
+  return w;
 }
 // Cielo que ve un punto a z metros del suelo, junto a un muro o en la calle.
 float cieloEn(vec4 t, float z) { return z < 8.0 ? mix(t.r, t.g, max(z, 0.0) / 8.0) : z < 24.0 ? mix(t.g, t.b, (z - 8.0) / 16.0) : mix(t.b, 1.0, clamp((z - 24.0) / 50.0, 0.0, 1.0)); }
@@ -227,6 +257,15 @@ void main() {
     suma = agua * (cielo * refleja + vec3(1.0, 0.94, 0.82) * sol) * mix(0.6, 1.0, k);
     k *= ko;
   }
+  // Mojado: el piso se oscurece y, visto de lado, toma algo del cielo. Sin charcos: parecerían una
+  // inundación.
+  float moja = u_nmoja > 0.5 ? mojado(v_m) * (1.0 - agua) * min(1.0, u_fuerza * 1.2) : 0.0;
+  if (moja > 0.01) {
+    vec3 V = normalize(vec3(v_m, v_z));
+    float brilla = 0.05 + 0.4 * pow(1.0 - clamp(-V.z, 0.0, 1.0), 3.0);
+    suma += moja * brilla * mix(u_bruma, u_alto_cielo, smoothstep(0.02, 0.75, -V.z)) * mix(0.5, 1.0, k);
+    k *= mix(1.0, 0.62, moja);
+  }
   color = vec4(suma, k);
 }`;
 
@@ -255,7 +294,7 @@ void main() {
     const ids = new WeakMap();
     let sig = 0, ultimo = -1e9, prAlto = null, prHito = null, prAgua = null, prCielo = null, prPiso = null, vao = null, vaoVacio = null, vaoPiso = null, mapas = [], solAhora = [0, 0, 0];
     const idDe = (o) => { if (!ids.has(o)) ids.set(o, ++sig); return ids.get(o); };
-    const m32 = new Float32Array(16);
+    const m32 = new Float32Array(16), mojaGL = new Float32Array(MOJA_MAX * 3);
 
     function textura(px, filtro, conProf) {
       const t = gl.createTexture();
@@ -436,6 +475,16 @@ void main() {
     function usar(loc, cam) {
       const si = est.listo && !est.error;
       gl.uniform1f(loc.u_tap, si ? 1 : 0);
+      const lm = loc.u_moja || loc['u_moja[0]'];
+      if (lm) {
+        const s = 1 / (CIRC * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * cam.y)))));
+        const cerca = api.lluvia.map((q) => [(q.x - cam.x) / s, (q.y - cam.y) / s, q.f]).filter((q) => Math.hypot(q[0], q[1]) < 12000)
+          .sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])).slice(0, MOJA_MAX);
+        mojaGL.fill(0);
+        cerca.forEach((q, i) => mojaGL.set(q, i * 3));
+        gl.uniform3fv(lm, mojaGL);
+        gl.uniform1f(loc.u_nmoja, cerca.length);
+      }
       gl.uniform1i(loc.u_tapC, 6);
       gl.uniform1i(loc.u_tapL, 7);
       if (loc.u_tapA) gl.uniform1i(loc.u_tapA, 8);
@@ -521,6 +570,7 @@ void main() {
 
     const api = {
       estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85,
+      lluvia: [],                              // pluviómetros con lluvia reciente: { x, y (Mercator), f }
       cielo: { bruma: [0.78, 0.84, 0.9], alto: [0.45, 0.65, 0.85], brillo: 1 },   // lo pone edificios-luz.js en cada cuadro
       AGUA,
       // Otras piezas que cuentan en el mapa de alturas (los hitos): función que las lista.
@@ -532,7 +582,7 @@ void main() {
     return api;
   }
 
-  const puro = { GLSL, GLSL_VECINO, crear, cieloVisto, origen, CASCADAS, RADIOS, NIVELES };
+  const puro = { GLSL, GLSL_VECINO, crear, cieloVisto, origen, mojadas, ALCANCE, CASCADAS, RADIOS, NIVELES };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
   raiz.Bogotwin = raiz.Bogotwin || {};
   raiz.Bogotwin.cieloTapado = puro;
