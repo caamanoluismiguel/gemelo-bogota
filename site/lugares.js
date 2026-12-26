@@ -120,6 +120,23 @@
     prueba(A, C, D); prueba(B, C, D); prueba(C, A, B); prueba(D, A, B);
     return mejor;
   }
+  // Rumbo (grados desde el norte) del tramo más cercano a un punto, a menos de `maxM`; de sus dos
+  // sentidos, el más parecido a `actual`, para que la cámara gire lo menos posible. null si no hay.
+  function rumboEn(listaTrazos, c, actual, maxM) {
+    let mejor = maxM, dx = 0, dy = 0;
+    const m = maxM / KX;
+    for (const l of listaTrazos) for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i];
+      if (Math.max(a[0], b[0]) + m < c[0] || Math.min(a[0], b[0]) - m > c[0] || Math.max(a[1], b[1]) + m < c[1] || Math.min(a[1], b[1]) - m > c[1]) continue;
+      const vx = (b[0] - a[0]) * KX, vy = (b[1] - a[1]) * KY, px = (c[0] - a[0]) * KX, py = (c[1] - a[1]) * KY, L = vx * vx + vy * vy;
+      if (!L) continue;
+      const t = Math.max(0, Math.min(1, (px * vx + py * vy) / L)), d = Math.hypot(px - t * vx, py - t * vy);
+      if (d < mejor) { mejor = d; dx = vx; dy = vy; }
+    }
+    if (!dx && !dy) return null;
+    const r = Math.atan2(dx, dy) * 180 / Math.PI, giro = (g) => Math.abs(((g - actual) % 360 + 540) % 360 - 180);
+    return giro(r) <= giro(r + 180) ? r : (r + 360) % 360 - 180;
+  }
   const CERCA_M = 60;   // el trazo va simplificado y las avenidas tienen dos calzadas
   // Donde se cruzan dos vías: los puntos a menos de 60 m, juntando los que son la misma esquina.
   function cruces(u, v) {
@@ -244,7 +261,7 @@
       if (e) {
         e.puntos.slice(0, 3).forEach((p, i) => salida.push({ nombre: p.nombre || e.u.nombre + ' con ' + e.w.nombre, clase: 'esquina', entre: p.entre,
           detalle: (p.entre ? 'Esquina aproximada, ' + p.entre : i ? 'Otro cruce de las mismas vías' : 'Esquina') + (d && d.placa != null && !i ? ', cerca de la placa ' + d.placa : ''), marca: 'inferido',
-          centro: [p.x, p.y], fuente: OSM.fuente }));
+          centro: [p.x, p.y], mirar: (e.u || e.w).trazos, fuente: OSM.fuente }));
         if (!e.puntos.length) for (const v of [e.u, e.w]) if (v) salida.push(Object.assign(deVia(v), { detalle: 'Vía; no hallé ese cruce' }));
         if (salida.length) return salida;
       } else if (d) {
@@ -291,12 +308,21 @@
       const r = todo.filter((o) => o.clase !== 'localidad' && o.clase !== 'upl' && o.clase !== 'sector' && o.clase !== 'barrio' && (o.n === t || o.otros.includes(t)));
       return r.sort((a, b) => ORDEN[a.clase] - ORDEN[b.clase])[0] || null;
     }
-    return { buscar, exacto, vias: C.vias, cuantos: todo.length + C.vias.size };
+    // Hacia dónde corre la calle del resultado: la primera que dijeron en una esquina, o la más cercana.
+    const rumbo = (o, actual) => {
+      const c = o.centro || (o.bbox && [(o.bbox[0] + o.bbox[2]) / 2, (o.bbox[1] + o.bbox[3]) / 2]);
+      if (!c) return null;
+      if (o.mirar) { const r = rumboEn(o.mirar, c, actual, 400); if (r !== null) return r; }
+      let mejor = null;
+      for (const m of [40, 120]) { mejor = rumboEn(C.lista.flatMap((v) => v.trazos), c, actual, m); if (mejor !== null) break; }
+      return mejor;
+    };
+    return { buscar, exacto, rumbo, vias: C.vias, cuantos: todo.length + C.vias.size };
   }
 
   // Lo que se baja, una sola vez, cuando alguien empieza a buscar. Si falta un archivo, se busca
   // en los demás; si faltan todos, falla y se puede volver a intentar.
-  let pidiendo = null;
+  let pidiendo = null, indice = null;
   function cargar() {
     if (pidiendo) return pidiendo;
     const B = raiz.Bogotwin;
@@ -312,7 +338,7 @@
     ]).then((r) => {
       const v = r.map((x) => (x.status === 'fulfilled' ? x.value : null));
       if (!v[0] && !v[1]) { pidiendo = null; throw new Error('sin índice'); }
-      return crear({ limites: v[0], calles: v[1], estaciones: (v[2] || []).concat(v[3] || []), hitos: v[4], propio: B.nombrePropio });
+      return indice = crear({ limites: v[0], calles: v[1], estaciones: (v[2] || []).concat(v[3] || []), hitos: v[4], propio: B.nombrePropio });
     });
     return pidiendo;
   }
@@ -339,7 +365,10 @@
       mapa.fitBounds([[o.bbox[0], o.bbox[1]], [o.bbox[2], o.bbox[3]]], { padding: pad, maxZoom: 16.8, pitch: Math.min(mapa.getPitch(), movil ? 35 : 50), freezeElevation: true });
     } else {
       const c = o.centro || [o.bbox[0], o.bbox[1]];
-      mapa.flyTo({ center: c, zoom: 17, pitch: Math.min(mapa.getPitch(), 58), offset: movil ? [0, -tapa / 3] : [tapa / 2, 0], freezeElevation: true });
+      // En 3D se llega mirando a lo largo de la calle: así la calle queda despejada y no la tapan
+      // los edificios de adelante. En 2D el mapa no gira.
+      const rumbo = indice && api.es3d && api.es3d() ? indice.rumbo(o, mapa.getBearing()) : null;
+      mapa.flyTo({ center: c, zoom: rumbo === null ? 17 : 17.6, pitch: rumbo === null ? Math.min(mapa.getPitch(), 58) : 62, bearing: rumbo === null ? mapa.getBearing() : rumbo, offset: movil ? [0, -tapa / 3] : [tapa / 2, 0], freezeElevation: true });
       const aro = B.el('div', { clase: 'resp-marca', 'aria-hidden': 'true' });
       marca = new raiz.maplibregl.Marker({ element: aro, pitchAlignment: 'map', rotationAlignment: 'map' }).setLngLat(c).addTo(mapa);
     }
@@ -352,7 +381,7 @@
     tMarca = setTimeout(() => quitar(mapa), 20000);
   }
 
-  const api = { limpio, leerVia, leerDireccion, claveVia, cruces, crear, cargar, ir, CONOCIDOS };
+  const api = { limpio, leerVia, leerDireccion, claveVia, cruces, rumboEn, crear, cargar, ir, CONOCIDOS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};
