@@ -226,12 +226,15 @@
 vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) {
   float d = dot(n, normalize(L.xy + vec2(1e-6)));
   float lado = 0.5 + 0.5 * d;
-  vec3 cielo = frio * mix(mix(vec3(0.84, 0.92, 1.08), vec3(1.16, 1.08, 0.98), lado), vec3(1.0), noche);
-  vec3 sol = calido * mix(0.8 + 0.26 * max(d, 0.0), 1.0, noche);
+  vec3 cielo = frio * mix(mix(vec3(0.9, 0.93, 1.0), vec3(1.2, 1.09, 0.95), lado), vec3(1.0), noche);
+  vec3 sol = calido * mix(vec3(1.03, 1.0, 0.94) * (0.8 + 0.28 * max(d, 0.0)), vec3(1.0), noche);
   return mix(cielo, sol, smoothstep(-0.05, 0.2, d));
 }
 vec3 curvaCamara(vec3 c, float noche) {
   c = pow(max(c, vec3(0.0)), vec3(mix(0.8, 1.0, noche))) * mix(1.03, 1.0, noche);
+  // El exponente lava un poco el color: se le devuelve.
+  float g = dot(c, vec3(0.299, 0.587, 0.114));
+  c = max(mix(vec3(g), c, mix(1.18, 1.0, noche)), vec3(0.0));
   vec3 alto = 0.78 + 0.22 * (1.0 - exp(-(c - 0.78) / 0.22));
   return mix(c, alto, step(vec3(0.78), c));
 }
@@ -244,8 +247,10 @@ vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
   // La misma curva en JS, para las pruebas.
   function curvaCamara(c, noche) {
     const n = noche || 0;
-    return c.map((v) => {
-      const x = Math.pow(Math.max(v, 0), 0.8 + 0.2 * n) * (1.03 - 0.03 * n);
+    const y = c.map((v) => Math.pow(Math.max(v, 0), 0.8 + 0.2 * n) * (1.03 - 0.03 * n));
+    const g = 0.299 * y[0] + 0.587 * y[1] + 0.114 * y[2];
+    return y.map((v) => {
+      const x = Math.max(0, g + (v - g) * (1.18 - 0.18 * n));
       return x < 0.78 ? x : 0.78 + 0.22 * (1 - Math.exp(-(x - 0.78) / 0.22));
     });
   }
