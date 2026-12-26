@@ -37,6 +37,7 @@
   const BRUMA_OCASO = [0.88, 0.73, 0.61];
   const BRUMA_NOCHE = [0.12, 0.15, 0.21];
   const BRUMA_MAX = 0.8;                    // ni los cerros más lejanos se borran del todo
+  const CIELO_ALTO = [0.36, 0.55, 0.8], CIELO_BAJO = [0.5, 0.52, 0.62], CIELO_CUBIERTO = [0.62, 0.65, 0.69], CIELO_NOCHE = [0.05, 0.07, 0.12];
   // Bruma del aire (PM2,5 del pronóstico): un gris pardo que lava la distancia. sol-barra.js
   // pasa la parte de la extinción que pone el aire sucio (0 a 1, vivo-datos.js pesoBruma).
   // De noche se va al mismo oscuro de la bruma de noche. El color es un supuesto de dibujo.
@@ -134,6 +135,8 @@
       // dos son supuestos de aspecto, no una medida; la franja se apaga de lejos.
       ao: 0.58 + 0.14 * n,
       contacto: 0.2 - 0.1 * n,
+      // El cielo alto que reflejan los vidrios (supuesto de aspecto).
+      cieloAlto: mezcla(mezcla(CIELO_CUBIERTO, mezcla(CIELO_BAJO, CIELO_ALTO, suave(2, 20, altura)), k), CIELO_NOCHE, n),
       bruma: brumaHora(altura, azimut, intensidad, a).concat(conAire ? BRUMA_AIRE_MAX : BRUMA_MAX),
       // Multiplica el inicio de la bruma (no se mueve: la ciudad cercana sigue limpia) y, si hay
       // aire, da la escala en metros; si no, la escala fija de la capa.
@@ -195,6 +198,13 @@
     const i = indice + 1, p = Math.floor(Math.max(0, alto) / 3 + 0.5);
     return Math.floor(fr(i * 0.754877 + p * 0.56984 + i * p * 0.0131) * 997);
   };
+  // El lugar del edificio, en unidades de tesela de z16, cambia la semilla (ver el sombreador).
+  const semillaLugar = (s, x, y) => Math.floor(fr(s * 0.3183099 + fr(Math.floor(x / 27) * 0.7548777) + fr(Math.floor(y / 27) * 0.5698403)) * 997);
+  // Parte de un píxel de ancho w dentro del tramo [a, b] de un dibujo que se repite cada P.
+  function cubre(t, a, b, P, w) {
+    const suma = (x) => { const n = Math.floor(x / P); return n * (b - a) + Math.min(b - a, Math.max(0, x - n * P - a)); };
+    return b <= a ? 0 : Math.min(1, Math.max(0, (suma(t + w / 2) - suma(t - w / 2)) / w));
+  }
   // Tipos. Bajos (menos de 12 pisos): 0 ventanas sueltas, 1 ventanas corridas (cinta),
   // 2 balcones (franja hundida y losa), 3 sobria (pocas ventanas, chicas). Torres: 4 muro
   // cortina con antepecho, 5 retícula de concreto, 6 aletas verticales.
@@ -273,7 +283,9 @@ uniform mat4 u_terrain_matrix;
 uniform vec4 u_terrain_unpack;
 uniform float u_terrain_exaggeration;
 uniform vec2 u_camara;      // suelo bajo la cámara, en unidades de esta tesela
+uniform float u_camara_alto; // altura de la cámara, en los mismos metros del relieve
 uniform float u_unidades_m; // unidades de tesela por metro
+uniform vec3 u_lugar;       // esquina de la tesela y escala, en unidades de z16 (para la semilla)
 uniform vec4 u_paleta[24];  // colores de fachada de día (comun.js PALETA_FACHADA) y su grupo
 uniform int u_npaleta;
 uniform vec3 u_noche_mat;   // NOCHE_MATERIAL de mapa.js
@@ -286,6 +298,7 @@ out vec3 v_n;
 out float v_h;
 out float v_lejos;
 out vec2 v_mirada;          // de la cámara al punto, en planta y en metros
+out vec3 v_vista;           // lo mismo con la altura: x al este, y al sur, z arriba
 out float v_techo;
 out float v_u;              // metros a lo largo del muro (para las ventanas)
 flat out float v_alto;      // alto del edificio en metros
@@ -322,6 +335,7 @@ void main() {
   v_h = h;
   v_techo = (normal.x == 1.0 && normal.y == 0.0 && normal.z == 16384.0) ? 1.0 : 0.0;
   v_mirada = (a_pos - u_camara) / u_unidades_m;
+  v_vista = vec3(v_mirada, suelo + h - u_camara_alto);
   v_lejos = length(v_mirada);
   // MapLibre guarda en a_normal_ed.w la distancia recorrida por el borde del polígono, en
   // unidades de tesela: sirve de coordenada horizontal continua al doblar la esquina.
@@ -340,6 +354,14 @@ void main() {
   }
   float ip = idx + 1.0, pisos = floor(v_alto / 3.0 + 0.5);
   v_semilla = floor(fract(ip * 0.754877 + pisos * 0.56984 + ip * pisos * 0.0131) * 997.0);
+  // Y el lugar: sin él, todas las casas de 2 pisos se repartían en 16 fachadas y dos vecinos salían
+  // clonados. Se usa el centro del edificio, en pasos de 2 m. Cerca del borde de la tesela no: ahí
+  // un edificio puede venir partido en dos pedazos con centros distintos. Ver semillaLugar() en JS.
+  vec2 borde = min(a_centroid, 8192.0 - a_centroid) / u_unidades_m;
+  if (terreno && min(borde.x, borde.y) > 25.0) {
+    vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 27.0);
+    v_semilla = floor(fract(v_semilla * 0.3183099 + fract(q.x * 0.7548777) + fract(q.y * 0.5698403)) * 997.0);
+  }
 }`;
 
   const FRAGMENTO = `#version 300 es
@@ -349,6 +371,7 @@ in vec3 v_n;
 in float v_h;
 in float v_lejos;
 in vec2 v_mirada;
+in vec3 v_vista;
 in float v_techo;
 in float v_u;
 in vec2 v_uvC;
@@ -371,15 +394,22 @@ uniform vec4 u_orto_ajuste;   // el ajuste de la capa del piso: saturación, con
 uniform vec2 u_foto_alto;     // la foto va entera hasta x m de alto y se va del todo en y m
 uniform vec2 u_solh;          // hacia el sol, en planta
 uniform float u_noche;
+uniform vec3 u_cielo;         // el cielo alto, para el reflejo de los vidrios
 out vec4 color;` + LUZ_GLSL + `
 float azar(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 // 1 dentro de [a, b] con borde suavizado de un píxel (aa en metros).
 float caja(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
+// Parte de un píxel de ancho w que cae dentro del tramo [a, b] de un dibujo que se repite cada P.
+// suma(t) es lo cubierto entre 0 y t; la diferencia entre los dos bordes del píxel es exacta, y con
+// un píxel muy ancho da (b - a) / P, el promedio. Espejo: cubre() en JS.
+float suma(float t, float a, float b, float P) { float n = floor(t / P); return n * (b - a) + clamp(t - n * P - a, 0.0, b - a); }
+float cubre(float t, float a, float b, float P, float w) { return b <= a ? 0.0 : clamp((suma(t + 0.5 * w, a, b, P) - suma(t - 0.5 * w, a, b, P)) / w, 0.0, 1.0); }
 // 1 dentro del mosaico, bajando a 0 en el 4 % del borde (sin corte duro donde termina).
 float dentro(vec2 uv) { vec2 b = smoothstep(vec2(0.0), vec2(0.04), uv) * (1.0 - smoothstep(vec2(0.96), vec2(1.0), uv)); return b.x * b.y; }
 void main() {
   // Las derivadas de la foto se toman aquí, fuera de los «if», y se usan con textureGrad.
   vec2 gCx = dFdx(v_uvC), gCy = dFdy(v_uvC), gLx = dFdx(v_uvL), gLy = dFdy(v_uvL);
+  vec2 gVx = dFdx(v_vista.xy), gVy = dFdy(v_vista.xy), gU = vec2(dFdx(v_u), dFdy(v_u));
   vec3 L = normalize(u_luz);
   // La fachada que mira hacia el sol, aunque el sol esté alto, va a la luz.
   vec3 luz = v_techo > 0.5 ? mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z))
@@ -391,8 +421,11 @@ void main() {
   vec3 c = base * luz;
   if (v_techo < 0.5 && v_h > 0.0) {
     // Pisos cada 3 m (el mismo supuesto del alto) y ventanas. Torres: 12 pisos o más.
-    float px = max(fwidth(v_u), fwidth(v_h));          // metros que cubre un píxel
-    float detalle = 1.0 - smoothstep(0.18, 0.5, px);   // de lejos o de canto, muro liso
+    // Cada línea de la fachada (ventana, losa, antepecho) se calcula como la parte del píxel que
+    // cubre (cubre(), más arriba), con el ancho y el alto del píxel por separado. De cerca da
+    // bordes nítidos; de lejos llega sola al promedio, sin titilar y sin borrar la fachada. En
+    // una calle vista de lado se juntan las ventanas pero los pisos se siguen viendo.
+    vec2 w = vec2(max(fwidth(v_u), 0.02), max(fwidth(v_h), 0.02));   // metros que cubre un píxel
     float torre = step(35.5, v_alto);
     float piso = floor(v_h / 3.0), y = v_h - piso * 3.0;
     // Tipo y medidas de la fachada de este edificio (ronda 10; espejo: fachada() en JS).
@@ -402,65 +435,84 @@ void main() {
     int tipo = torre > 0.5 ? (hA < 0.4 ? 4 : hA < 0.75 ? 5 : 6) : (hA < 0.42 ? 0 : hA < 0.62 ? 1 : hA < 0.84 ? 2 : 3);
     // Local a la calle: solo el primer piso de edificios bajos (no sabemos qué muro da a la calle).
     bool tienda = torre < 0.5 && v_alto < 21.5 && hE < 0.5 && v_h < 3.0;
-    float paso, ancho, y0, y1, falta = 0.0, marcoK = 1.0;
-    if (tienda) { paso = 4.2 + 0.8 * hB; ancho = paso - 0.3; y0 = 0.15; y1 = 2.4; marcoK = 0.0; }
-    else if (tipo == 0) { paso = 3.0 + 0.8 * hB; ancho = (0.38 + 0.2 * hC) * paso; y0 = 1.0; y1 = 2.17; falta = 0.14; }
-    else if (tipo == 1) { paso = 2.0 + 1.0 * hB; ancho = paso - 0.14; y0 = 1.0; y1 = 2.15; marcoK = 0.0; }
-    else if (tipo == 2) { paso = 2.6 + 1.0 * hB; ancho = (0.55 + 0.15 * hC) * paso; y0 = 0.2; y1 = 2.45; falta = 0.06; }
-    else if (tipo == 3) { paso = 3.8 + 0.8 * hB; ancho = (0.28 + 0.12 * hC) * paso; y0 = 1.1; y1 = 2.0; falta = 0.3; }
-    else if (tipo == 4) { paso = 1.2 + 0.3 * floor(hB * 4.0); ancho = paso - 0.08; y0 = 0.25 + 0.7 * hC; y1 = 2.95; marcoK = 0.0; }
-    else if (tipo == 5) { paso = 1.5 + 0.3 * hB; ancho = 0.88 * paso; y0 = 0.35; y1 = 2.75; }
-    else { paso = 1.4 + 0.3 * hB; ancho = paso - 0.1; y0 = 0.3; y1 = 2.8; marcoK = 0.0; }
-    // Parte de vidrio de la fachada (para verla de lejos sin dibujar la cuadrícula).
-    float f = (ancho / paso) * ((y1 - y0) / 3.0) * (1.0 - falta);
-    float col = floor(v_u / paso), x = v_u - col * paso;
+    // hondo: cuánto queda el vidrio detrás del muro.
+    float paso, ancho, y0, y1, falta = 0.0, hondo = 0.06, repisa = 0.0;
+    if (tienda) { paso = 4.2 + 0.8 * hB; ancho = paso - 0.3; y0 = 0.15; y1 = 2.4; hondo = 0.25; }
+    else if (tipo == 0) { paso = 3.0 + 0.8 * hB; ancho = (0.38 + 0.2 * hC) * paso; y0 = 1.0; y1 = 2.17; falta = 0.14; hondo = 0.2; repisa = 1.0; }
+    else if (tipo == 1) { paso = 2.0 + 1.0 * hB; ancho = paso - 0.14; y0 = 1.0; y1 = 2.15; hondo = 0.12; }
+    else if (tipo == 2) { paso = 2.6 + 1.0 * hB; ancho = (0.55 + 0.15 * hC) * paso; y0 = 0.2; y1 = 2.45; falta = 0.06; hondo = 0.3; }
+    else if (tipo == 3) { paso = 3.8 + 0.8 * hB; ancho = (0.28 + 0.12 * hC) * paso; y0 = 1.1; y1 = 2.0; falta = 0.3; hondo = 0.2; repisa = 1.0; }
+    else if (tipo == 4) { paso = 1.2 + 0.3 * floor(hB * 4.0); ancho = paso - 0.08; y0 = 0.25 + 0.7 * hC; y1 = 2.95; }
+    else if (tipo == 5) { paso = 1.5 + 0.3 * hB; ancho = 0.88 * paso; y0 = 0.35; y1 = 2.75; hondo = 0.25; }
+    else { paso = 1.4 + 0.3 * hB; ancho = paso - 0.1; y0 = 0.3; y1 = 2.8; }
+    // Lo que varía ventana por ventana solo vale mientras una ventana ocupa más de un píxel o
+    // dos; de ahí en adelante, el promedio.
+    float celda = 1.0 - smoothstep(0.35, 0.9, max(w.x / paso, w.y / 3.0));
+    float col = floor(v_u / paso);
     float r1 = azar(vec3(col, piso, v_semilla)), r2 = azar(vec3(col + 0.5, piso, v_semilla + 3.0));
     // Las ventanas sueltas de ladrillo salen desiguales, como en la r9.
-    if (tipo == 0 && !tienda) { ancho *= 0.85 + 0.3 * r1; y0 = 0.9 + 0.2 * r2; y1 = 2.05 + 0.25 * r1; }
-    float hay = step(falta, r2) * step(piso * 3.0 + y1 + 0.1, v_alto);
-    float x0 = 0.5 * (paso - ancho), aa = max(px, 0.02);
-    float vent = hay * caja(x, x0, x0 + ancho, aa) * caja(y, y0, y1, aa);
-    float marco = marcoK * hay * caja(x, x0 - 0.08, x0 + ancho + 0.08, aa) * caja(y, y0 - 0.08, y1 + 0.08, aa) - marcoK * vent;
-    // Vidrio: más oscuro que el muro, con algo del cielo; en las torres refleja más y tiene
-    // un tinte propio por edificio (neutro, azul, verde o bronce, unos ±6 %).
+    if (tipo == 0 && !tienda) { ancho *= 1.0 + (0.3 * r1 - 0.15) * celda; y0 += (0.2 * r2 - 0.1) * celda; y1 += (0.25 * r1 - 0.12) * celda; }
+    float hay = mix(1.0 - falta, step(falta, r2), celda) * step(piso * 3.0 + y1 + 0.1, v_alto);
+    float x0 = 0.5 * (paso - ancho), x1 = x0 + ancho;
+
+    // La mirada contra este muro: hacia afuera (nO), a lo largo (T, en el sentido en que crece v_u)
+    // y cuánto se corre lo que está hondo detrás del muro.
+    vec3 V = normalize(v_vista);
+    vec2 nO = normalize(v_n.xy + vec2(1e-6));
+    if (dot(nO, V.xy) > 0.0) nO = -nO;
+    vec2 T = vec2(-nO.y, nO.x);
+    if (dot(gVx, T) * gU.x + dot(gVy, T) * gU.y < 0.0) T = -T;
+    float frente = clamp(-dot(nO, V.xy), 0.0, 1.0);
+    vec2 corre = clamp(hondo * vec2(dot(V.xy, T), V.z) / max(frente, 0.12), vec2(-0.45 * ancho, -0.45), vec2(0.45 * ancho, 0.45));
+    float hueco = hay * cubre(v_u, x0, x1, paso, w.x) * cubre(v_h, y0, y1, 3.0, w.y);
+    float vent = hay * cubre(v_u, max(x0, x0 - corre.x), min(x1, x1 - corre.x), paso, w.x) * cubre(v_h, max(y0, y0 - corre.y), min(y1, y1 - corre.y), 3.0, w.y);
+
+    // Vidrio: detrás, un cuarto oscuro; encima, el reflejo. El reflejo de un muro vertical sube o
+    // baja lo mismo que la mirada: con eso se estima a qué altura daría 28 m más allá, el ancho
+    // de una calle. Si da por debajo de los vecinos se ve ciudad; por encima, el aire y el cielo.
+    // Mientras más de lado se mira, más refleja (Fresnel). Es aspecto (supuesto), no un espejo.
     float luzMedia = dot(luz, vec3(0.333));
-    vec3 vidrio = mix(base * 0.4, u_bruma.rgb * 0.62, mix(0.22, 0.55, torre)) * mix(luz, vec3(luzMedia), 0.5);
+    float subida = V.z / max(length(V.xy), 0.05);
+    float llega = v_h + 28.0 * subida + 5.0 * (r1 - 0.5) * celda;
+    vec3 aire = mix(u_bruma.rgb, u_cielo, 0.4 + 0.5 * smoothstep(0.0, 0.5, subida));
+    vec3 ciudad = vec3(0.34, 0.3, 0.27) * luzMedia;
+    vec3 reflejo = mix(ciudad, aire * 0.86, smoothstep(3.0, 26.0, llega));
+    float fres = 0.05 + 0.95 * pow(1.0 - frente, 5.0);
+    vec3 vidrio = mix(mix(base * 0.3, vec3(0.09, 0.1, 0.115), 0.5) * luzMedia, reflejo, mix(mix(0.22, 0.45, torre), 0.85, fres));
+    // Tinte propio del vidrio de cada torre (neutro, azul, verde o bronce, unos ±6 %).
     if (torre > 0.5) vidrio *= hD < 0.25 ? vec3(1.0) : hD < 0.5 ? vec3(0.95, 0.99, 1.06) : hD < 0.75 ? vec3(0.96, 1.04, 0.99) : vec3(1.06, 1.0, 0.93);
-    if (tienda) vidrio *= 0.8;
-    // El muro de este piso: franja hundida de los balcones, antepechos del muro cortina,
-    // aletas, franja de aviso del local.
-    vec3 muro = c;
-    float muroLejos = 1.0;
+    // La sombra del dintel cae sobre la parte de arriba del vidrio.
+    vidrio *= 1.0 - 0.3 * celda * caja(y, y1 - 0.12 - hondo, y1 + 0.1, w.y);
+
+    // El muro: un tono propio por edificio y lo que trae cada tipo de fachada.
+    vec3 muro = c * (0.95 + 0.1 * hB);
     if (tienda) {
-      muro *= 1.0 - 0.28 * caja(y, 2.45, 3.0, aa);
-      muroLejos = 0.95;
+      muro *= 1.0 - 0.28 * caja(y, 2.45, 3.0, w.y);                    // franja de aviso
     } else if (tipo == 2) {
-      // Balcones: todo el piso va hundido (más oscuro) menos el canto de la losa y la baranda.
-      float losa = 1.0 - smoothstep(0.14 - aa, 0.14 + aa, y);
-      muro *= mix(0.8, 1.08, losa);
-      muroLejos = 0.83;
+      // Balcones: el piso va hundido (más oscuro) menos el canto de la losa y la baranda.
+      muro *= mix(0.8, 1.1, cubre(v_h, 0.0, 0.16, 3.0, w.y));
     } else if (tipo == 4) {
-      // Muro cortina: el antepecho entre pisos es vidrio opaco, entre el muro y el vidrio.
-      muro = mix(c, vidrio * 1.15, 0.55);
-      f += 0.55 * (y0 + 3.0 - y1) / 3.0 * (1.0 - f);
+      muro = mix(muro, vidrio * 1.12, 0.5);                            // antepecho de vidrio opaco
     } else if (tipo == 6) {
       // Aletas: un pilar de 45 cm cada tres montantes, un poco más claro.
-      float aleta = (1.0 - step(0.5, mod(col, 3.0))) * caja(x, 0.0, 0.45, aa);
-      vent *= 1.0 - aleta;
-      muro *= 1.0 + 0.07 * aleta;
-      f *= 1.0 - 0.45 / (3.0 * paso);
+      float aleta = cubre(v_u, 0.0, 0.45, 3.0 * paso, w.x);
+      vent *= 1.0 - aleta; hueco *= 1.0 - aleta;
+      muro *= 1.0 + 0.1 * aleta;
     }
+    // La unión entre pisos, una raya apenas más oscura.
+    muro *= 1.0 - 0.13 * cubre(v_h + 0.07, 0.0, 0.14, 3.0, w.y);
+    // Alféizar de las ventanas sueltas: una repisa clara bajo el vano.
+    muro *= 1.0 + 0.16 * repisa * hay * cubre(v_u, x0 - 0.08, x1 + 0.08, paso, w.x) * cubre(v_h, y0 - 0.12, y0, 3.0, w.y);
+    // Remate: el borde de arriba más claro y su sombra debajo.
+    float deArriba = v_alto - v_h;
+    muro *= 1.0 + 0.1 * caja(deArriba, -1.0, 0.32, w.y) - 0.14 * caja(deArriba, 0.32, 0.6, w.y);
     // Luces de noche: un umbral fijo por ventana; la parte encendida varía por edificio y piso.
     float cuota = u_encendidas * (0.7 + 0.6 * fract(v_semilla * 0.618)) * (0.8 + 0.4 * azar(vec3(piso, v_semilla, 7.0)));
     float prendida = step(azar(vec3(col, piso, v_semilla + 17.0)), cuota);
     vec3 calida = vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * r1);
-    vec3 cerca = muro * (1.0 + 0.1 * marco);
-    cerca = mix(cerca, mix(vidrio, calida, prendida), vent);
-    if (tipo == 2 && !tienda) cerca *= 1.0 + 0.1 * caja(y, 0.98, 1.06, aa);   // baranda
-    cerca *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.1 + aa, min(y, 3.0 - y))) * (1.0 - smoothstep(0.35, 0.75, px));
-    // De lejos: el promedio de la fachada (muro, vidrio y luces), sin dibujar la cuadrícula.
-    vec3 lejos = mix(c * muroLejos, vidrio, f) + f * u_encendidas * vec3(1.0, 0.8, 0.56) * 0.7;
-    c = mix(lejos, cerca, detalle);
+    c = mix(muro, muro * 0.66, max(hueco - vent, 0.0));               // el canto del vano, a la sombra
+    c = c * (1.0 - vent) + mix(vidrio, calida, mix(cuota, prendida, celda)) * vent;
+    if (tipo == 2 && !tienda) c *= 1.0 + 0.12 * cubre(v_h, 0.96, 1.06, 3.0, w.y);   // baranda
   }
   if (v_techo > 0.5) c *= u_techo;
   else {
@@ -624,7 +676,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           prog = programa(gl, VERTICE, FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
@@ -826,6 +878,8 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       gl.uniform1f(loc.u_encendidas, p.encendidas);
       gl.uniform2fv(loc.u_solh, haciaSol(sol.azimut));
       gl.uniform1f(loc.u_noche, p.noche);
+      gl.uniform3fv(loc.u_cielo, p.cieloAlto);
+      gl.uniform1f(loc.u_camara_alto, mapa.transform.getCameraAltitude ? mapa.transform.getCameraAltitude() : 300);
       gl.uniform1f(loc.u_con_terreno, ter ? 1 : 0);
       gl.uniform1i(loc.u_terrain, 3);
       gl.uniform4fv(loc.u_paleta, paletaGL);
@@ -869,6 +923,8 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
         const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + 0.5) / n2))) / RAD;
         gl.uniform1f(loc.u_unidades_m, EXT * n2 / (CIRC * Math.cos(lat * RAD)));
         gl.uniform2f(loc.u_camara, (cam.x * n2 - c.x) * EXT, (cam.y * n2 - c.y) * EXT);
+        const e16 = 2 ** (16 - c.z);
+        gl.uniform3f(loc.u_lugar, ((c.x * e16) % 64) * EXT, ((c.y * e16) % 64) * EXT, e16);
         // De unidades de esta tesela al mosaico de la foto: (x / EXT + c.x) / 2^z, menos el origen, entre el lado.
         for (let i = 0; i < 2; i++) {
           const m = F.mos[i];
@@ -1012,7 +1068,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
   const luzEdificios = { crear, paleta, tinte, deNoche, brumaHora, brumaHex, brumaAireHex, encendidas,
     pesoFoto, FOTO_ALTO, factorSaturacion, factorContraste, CASCADAS, origenCascada,
     indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb,
-    LUZ_GLSL, curvaCamara, haciaSol };
+    LUZ_GLSL, curvaCamara, haciaSol, semillaLugar, cubre };
   if (typeof module === 'object' && module.exports) module.exports = luzEdificios;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};
