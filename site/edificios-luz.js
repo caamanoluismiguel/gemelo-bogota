@@ -427,6 +427,29 @@ float caja(float x, float a, float b, float aa) { return smoothstep(a - aa, a + 
 // un píxel muy ancho da (b - a) / P, el promedio. Espejo: cubre() en JS.
 float suma(float t, float a, float b, float P) { float n = floor(t / P); return n * (b - a) + clamp(t - n * P - a, 0.0, b - a); }
 float cubre(float t, float a, float b, float P, float w) { return b <= a ? 0.0 : clamp((suma(t + 0.5 * w, a, b, P) - suma(t - 0.5 * w, a, b, P)) / w, 0.0, 1.0); }
+// Manchas suaves de tamaño 1 sobre el muro.
+float mancha(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(azar(vec3(i, 1.0)), azar(vec3(i + vec2(1.0, 0.0), 1.0)), f.x), mix(azar(vec3(i + vec2(0.0, 1.0), 1.0)), azar(vec3(i + 1.0, 1.0)), f.x), f.y);
+}
+// Material del muro (supuesto): 1 es sin cambio. Ladrillo: hiladas de 8,5 cm con piezas de 25 cm
+// trabadas y cada pieza con su tono. Pañete y concreto: grano y manchas grandes. Cada detalle se
+// va solo cuando un píxel lo cubre (cubre() da el promedio), así que de lejos no titila ni oscurece.
+float material(float u, float h, float s, vec2 w, float ladrillo) {
+  float px = max(w.x, w.y);
+  float r = 1.0 + 0.1 * (mancha(vec2(u, h * 0.7) / 3.1 + s) - 0.5) * (1.0 - smoothstep(0.8, 3.0, px));
+  if (px > 0.35) return r;
+  float cerca = 1.0 - smoothstep(0.12, 0.35, px);
+  if (ladrillo > 0.5) {
+    float fila = floor(h / 0.085), corre = 0.125 * mod(fila, 2.0) + 0.06 * azar(vec3(s, 3.0, 5.0));
+    float pieza = azar(vec3(floor((u + corre) / 0.25), fila, s));
+    float uno = 1.0 - smoothstep(0.03, 0.1, px);
+    float junta = 1.0 - (1.0 - cubre(h, 0.0, 0.012, 0.085, w.y)) * (1.0 - cubre(u + corre, 0.0, 0.012, 0.25, w.x));
+    r *= 1.0 + 0.24 * (pieza - 0.5) * uno + 0.14 * (mancha(vec2(u, h) / 0.45 + s) - 0.5) * cerca;
+    r *= 1.0 + 0.2 * (junta - 0.18) * (1.0 - smoothstep(0.02, 0.07, px));
+  } else r *= 1.0 + 0.09 * (mancha(vec2(u, h) / 0.3 + s) - 0.5) * cerca + 0.07 * (mancha(vec2(u * 2.3, h * 0.35) + s) - 0.5) * cerca;
+  return r;
+}
 // 1 dentro del mosaico, bajando a 0 en el 4 % del borde (sin corte duro donde termina).
 float dentro(vec2 uv) { vec2 b = smoothstep(vec2(0.0), vec2(0.04), uv) * (1.0 - smoothstep(vec2(0.96), vec2(1.0), uv)); return b.x * b.y; }
 void main() {
@@ -532,6 +555,7 @@ void main() {
 
     // El muro: un tono propio por edificio y lo que trae cada tipo de fachada.
     vec3 muro = c * (0.95 + 0.1 * hB);
+    muro *= material(v_u, v_h, fract(v_semilla * 0.137) * 40.0, w, step(0.3, (max(v_base.r, max(v_base.g, v_base.b)) - min(v_base.r, min(v_base.g, v_base.b))) / max(v_base.r, 0.01)) * (1.0 - u_noche));
     // La culata va sin acabado: pañete gris en unos, ladrillo tolete más apagado en otros.
     muro = mix(muro, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))) * vec3(1.03, 1.0, 0.95), c, hC < 0.45 ? 0.25 : 0.75) * (hC < 0.45 ? 1.12 : 0.9), culata);
     if (tienda) {
