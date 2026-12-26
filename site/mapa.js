@@ -1006,6 +1006,8 @@
 
   // Ventana con los datos de lo que se toca.
   const consultables = ['lluvia', 'metro-estaciones', 'troncal', 'paraderos', 'construcciones', 'pisos-sector', 'partes-osm-3d', 'construcciones-3d', 'construcciones-lejos-3d', 'sectores-3d'];
+  const SOLIDAS = ['partes-osm-3d', 'construcciones-3d', 'construcciones-lejos-3d', 'sectores-3d'];
+  mapa.on('idle', () => B.toque3d.preparar(mapa, SOLIDAS));   // para la manito al pasar el cursor
   function ventana(lngLat, filas, metaArgs, extra) {
     const caja = B.el('div');
     for (const [k, v] of filas) caja.append(B.el('div', null, B.el('b', { texto: k + ': ' }), B.valorFicha(v)));
@@ -1050,9 +1052,11 @@
     // Un hito 3D no sale en queryRenderedFeatures (es una capa propia): se mira su silueta.
     const hito = B.hitosCapa && B.hitosCapa() && B.hitosCapa().tocar(e);
     if (hito) { ventanaHito(e, hito); return; }
-    const capas = consultables.filter(id => mapa.getLayer(id) && mapa.getLayoutProperty(id, 'visibility') !== 'none');
+    // Primero los puntos y zonas (con 6 px de margen) y luego el edificio que se ve bajo el dedo
+    // (toque-3d.js: MapLibre no cuenta el relieve y respondía por una casa de atrás).
+    const planas = consultables.filter(id => !SOLIDAS.includes(id) && mapa.getLayer(id) && mapa.getLayoutProperty(id, 'visibility') !== 'none');
     const caja = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
-    const f = mapa.queryRenderedFeatures(caja, { layers: capas })[0];
+    const f = (planas.length ? mapa.queryRenderedFeatures(caja, { layers: planas })[0] : null) || B.toque3d.buscar(mapa, e.point, SOLIDAS, 6);
     // Sin nada más bajo el dedo, la franja de PM2,5 si la capa está prendida.
     if (!f) { if (B.aireAnual) B.aireAnual.tocarFranja(e); return; }
     const p = f.properties;
