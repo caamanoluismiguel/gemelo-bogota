@@ -208,15 +208,57 @@
   // Tipos. Bajos (menos de 12 pisos): 0 ventanas sueltas, 1 ventanas corridas (cinta),
   // 2 balcones (franja hundida y losa), 3 sobria (pocas ventanas, chicas). Torres: 4 muro
   // cortina con antepecho, 5 retícula de concreto, 6 aletas verticales.
-  const TIPOS_FACHADA = ['sueltas', 'cinta', 'balcones', 'sobria', 'cortina', 'reticula', 'aletas'];
-  function fachada(s, torre, alto) {
-    const hA = fr(s * 0.6180339 + 0.13);
+  // Con la clase de Catastro (uso, época y local del lote: inferidos) el tipo ya no sale al azar
+  // entre todos, sino entre los que son comunes en ese uso y esa época, y se suman tres: 7 antigua
+  // (vanos altos y angostos), 8 ciega (bodegas y centros comerciales) y 9 aulas (vanos anchos
+  // iguales). El dibujo sigue siendo supuesto.
+  const TIPOS_FACHADA = ['sueltas', 'cinta', 'balcones', 'sobria', 'cortina', 'reticula', 'aletas', 'antigua', 'ciega', 'aulas'];
+  // Cada fila: hasta qué parte llega cada tipo, [parte, tipo, parte, tipo, tipo]. Por uso (1 casa,
+  // 2 apartamentos, 3 oficinas, 4 comercio con local, 5 bodega, 6 institución, 7 hotel) y época.
+  const BAJOS = {
+    1: [[1, 7, 1, 7, 7], [0.45, 0, 0.8, 1, 3], [0.62, 0, 0.8, 2, 3], [0.5, 0, 0.75, 2, 3]],
+    2: [[0.7, 7, 1, 0, 0], [0.4, 1, 0.7, 0, 2], [0.35, 0, 0.9, 2, 1], [0.8, 2, 1, 1, 1]],
+    3: [[0.8, 7, 1, 0, 0], [0.3, 0, 0.75, 1, 5], [0.45, 1, 0.75, 5, 4], [0.65, 4, 0.85, 5, 1]],
+    4: [[0.7, 7, 1, 0, 0], [0.5, 1, 1, 0, 0], [0.5, 1, 1, 0, 0], [0.6, 1, 1, 0, 0]],
+    5: [[1, 8, 1, 8, 8], [1, 8, 1, 8, 8], [1, 8, 1, 8, 8], [1, 8, 1, 8, 8]],
+    6: [[0.8, 7, 1, 9, 9], [0.8, 9, 1, 1, 1], [0.8, 9, 1, 1, 1], [0.7, 9, 1, 1, 1]],
+    7: [[0.8, 7, 1, 0, 0], [0.6, 5, 1, 0, 0], [0.6, 5, 1, 0, 0], [0.6, 5, 1, 2, 2]]
+  };
+  const TORRES = {
+    2: [[0.5, 0, 1, 5, 5], [0.45, 2, 0.8, 1, 5], [0.7, 2, 0.85, 1, 5], [0.75, 2, 1, 5, 5]],
+    3: [[1, 5, 1, 5, 5], [0.7, 5, 1, 6, 6], [0.4, 4, 0.75, 6, 5], [0.75, 4, 1, 6, 6]],
+    7: [[1, 5, 1, 5, 5], [0.7, 5, 1, 6, 6], [0.5, 5, 0.8, 6, 4], [0.5, 4, 1, 5, 5]]
+  };
+  function tipoFachada(hA, torre, clase) {
+    const u = clase % 8, e = Math.floor(clase / 8) % 4;
+    if (u === 4 && clase < 32 && !torre) return 8;       // centro o bodega comercial, sin local a la calle
+    const f = u ? (torre ? TORRES[u === 1 ? 2 : u] : BAJOS[u]) : null;
+    if (!f) return torre ? (hA < 0.4 ? 4 : hA < 0.75 ? 5 : 6) : (hA < 0.42 ? 0 : hA < 0.62 ? 1 : hA < 0.84 ? 2 : 3);
+    const v = f[e];
+    return hA < v[0] ? v[1] : hA < v[2] ? v[3] : v[4];
+  }
+  // La misma tabla para el sombreador: 0 a 27 los bajos, 28 a 39 las torres (usos 2, 3 y 7).
+  const TABLA = [1, 2, 3, 4, 5, 6, 7].flatMap((u) => BAJOS[u]).concat([2, 3, 7].flatMap((u) => TORRES[u]));
+  const TIPO_GLSL = `
+const vec4 PARTES[${TABLA.length}] = vec4[](${TABLA.map((v) => `vec4(${v.slice(0, 4).map((x) => x.toFixed(2)).join(', ')})`).join(', ')});
+const float RESTO[${TABLA.length}] = float[](${TABLA.map((v) => v[4].toFixed(1)).join(', ')});
+int tipoFachada(float hA, bool torre, float clase) {
+  int u = int(mod(clase, 8.0)), e = int(mod(floor(clase / 8.0), 4.0));
+  if (u == 4 && clase < 32.0 && !torre) return 8;
+  int fila = torre ? (u == 1 || u == 2 ? 28 : u == 3 ? 32 : u == 7 ? 36 : -1) : u > 0 ? (u - 1) * 4 : -1;
+  if (fila < 0) return torre ? (hA < 0.4 ? 4 : hA < 0.75 ? 5 : 6) : (hA < 0.42 ? 0 : hA < 0.62 ? 1 : hA < 0.84 ? 2 : 3);
+  vec4 v = PARTES[fila + e];
+  return int(hA < v.x ? v.y : hA < v.z ? v.w : RESTO[fila + e]);
+}
+`;
+  function fachada(s, torre, alto, clase) {
+    const hA = fr(s * 0.6180339 + 0.13), k = clase || 0;
     const hD = fr(s * 0.236068 + 0.53), hE = fr(s * 0.5698403 + 0.91);
-    const tipo = torre ? (hA < 0.4 ? 4 : hA < 0.75 ? 5 : 6) : (hA < 0.42 ? 0 : hA < 0.62 ? 1 : hA < 0.84 ? 2 : 3);
     return {
-      tipo,
+      tipo: tipoFachada(hA, torre, k),
       // Local a la calle: el primer piso con vitrina ancha y oscura y una franja de aviso encima.
-      tienda: !torre && alto < 21.5 && hE < 0.5,
+      // Con clase, donde Catastro registra comercio o restaurante en el lote; sin ella, al azar.
+      tienda: !torre && alto < 21.5 && (k % 8 ? k >= 32 : hE < 0.5),
       tinte: Math.floor(hD * 3.999)
     };
   }
@@ -283,13 +325,12 @@ float numeroColor(vec3 c) { return 0.0; }
 `;
 
   const VERTICE = `#version 300 es
-precision highp float;
-in vec2 a_pos;
+precision highp float;${TIPO_GLSL}in vec2 a_pos;
 in vec4 a_normal_ed;
 in vec2 a_centroid;
 in float a_height;
 in vec2 a_color;
-in float a_base;            // piso donde arranca la pieza (partes de OSM); 0 en Catastro
+in float a_base;            // m donde arranca la pieza (partes de OSM). En Catastro, negativo: -clase / 100 (mapa.js)
 uniform mat4 u_matriz;
 uniform float u_con_terreno;
 uniform sampler2D u_terrain;
@@ -320,6 +361,8 @@ out float v_techo;
 out float v_u;              // metros a lo largo del muro (para las ventanas)
 flat out float v_alto;      // alto del edificio en metros
 flat out float v_semilla;   // número fijo por edificio para variar ventanas y luces
+flat out float v_clase;     // uso, época y local (comun.js claseFachada); 0 si no se sabe
+flat out int v_tipo;        // tipo de fachada (tipoFachada)
 const float ESCALON = 1.5;  // medio piso (PISO_M = 3 en mapa.js)
 // Lo mismo que el preludio de MapLibre: color empacado y alto del terreno en el centroide.
 vec2 desempacar(float v) { int i = int(v); int a = i / 256; return vec2(float(a), float(i - a * 256)); }
@@ -358,6 +401,7 @@ void main() {
   // unidades de tesela: sirve de coordenada horizontal continua al doblar la esquina.
   v_u = a_normal_ed.w / u_unidades_m;
   v_alto = max(0.0, a_height);
+  v_clase = a_base < 0.0 ? floor(-a_base * 100.0 + 0.5) : 0.0;
   v_uvC = a_pos * u_uvC.x + u_uvC.yz;
   v_uvL = a_pos * u_uvL.x + u_uvL.yz;
   // Semilla fija por edificio: el color de día que le corresponde (de noche viene mezclado hacia
@@ -379,13 +423,20 @@ void main() {
     vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 27.0);
     v_semilla = floor(fract(v_semilla * 0.3183099 + fract(q.x * 0.7548777) + fract(q.y * 0.5698403)) * 997.0);
   }
+  v_tipo = tipoFachada(fract(v_semilla * 0.6180339 + 0.13), v_alto > 35.5, v_clase);
   // Antes de z16 el color que llega es el del techo (la foto 2025), y los muros grises de lejos
   // cambiaban de golpe a ladrillo al acercarse. El techo se queda con su color y el muro toma uno de
   // los 16 tonos de fachada, como de cerca (ilustrativo, igual que allá).
-  if (u_muros > 0.5 && terreno && v_techo < 0.5 && v_alto < 35.5 && u_npaleta >= 16) {
+  if (u_muros > 0.5 && terreno && v_techo < 0.5 && u_npaleta >= 21) {
     vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 81.0);
     int i = int(floor(fract(q.x * 0.7548777 + q.y * 0.5698403) * 15.99));
-    v_base = mix(v_base, mix(u_paleta[i].rgb, u_noche_mat, 0.85 * u_noche), 0.8);
+    // Con clase, el mismo reparto de colorFachada() en comun.js: bodegas de concreto, lo de antes de
+    // 1950 de pañete y parte de las torres de apartamentos de ladrillo.
+    int uso = int(mod(v_clase, 8.0)), epoca = int(mod(floor(v_clase / 8.0), 4.0));
+    bool pinta = v_alto < 35.5 || (uso == 2 && i < 9);
+    if (v_alto < 35.5 && uso == 5 && i >= 5) i = 16 + i % 5;
+    else if (v_alto < 35.5 && uso > 0 && uso != 5 && epoca == 0 && i < 12) i = 13 + i % 3;
+    if (pinta) v_base = mix(v_base, mix(u_paleta[i].rgb, u_noche_mat, 0.85 * u_noche), 0.8);
   }
 }`;
 
@@ -403,6 +454,8 @@ in vec2 v_uvC;
 in vec2 v_uvL;
 flat in float v_alto;
 flat in float v_semilla;
+flat in float v_clase;
+flat in int v_tipo;
 uniform float u_encendidas;
 uniform vec3 u_luz;      // dirección de la luz de MapLibre (la pone sol-barra.js con el sol)
 uniform vec3 u_calido;
@@ -488,11 +541,12 @@ void main() {
     float piso = floor(v_h / 3.0), y = v_h - piso * 3.0;
     // Tipo y medidas de la fachada de este edificio (ronda 10; espejo: fachada() en JS).
     float s = v_semilla;
-    float hA = fract(s * 0.6180339 + 0.13), hB = fract(s * 0.4142136 + 0.71), hC = fract(s * 0.7320508 + 0.37);
+    float hB = fract(s * 0.4142136 + 0.71), hC = fract(s * 0.7320508 + 0.37);
     float hD = fract(s * 0.236068 + 0.53), hE = fract(s * 0.5698403 + 0.91);
-    int tipo = torre > 0.5 ? (hA < 0.4 ? 4 : hA < 0.75 ? 5 : 6) : (hA < 0.42 ? 0 : hA < 0.62 ? 1 : hA < 0.84 ? 2 : 3);
+    int tipo = v_tipo;
     // Local a la calle: solo el primer piso de edificios bajos (no sabemos qué muro da a la calle).
-    bool tienda = torre < 0.5 && v_alto < 21.5 && hE < 0.5 && v_h < 3.0;
+    bool tienda = torre < 0.5 && v_alto < 21.5 && (mod(v_clase, 8.0) > 0.5 ? v_clase > 31.5 : hE < 0.5) && v_h < 3.0;
+    bool porton = tipo == 8 && v_h < 3.0;                              // entrada de bodega: también hacia la calle
     // hondo: cuánto queda el vidrio detrás del muro.
     // La mirada contra este muro: hacia afuera (nO) y a lo largo (T, en el sentido en que crece v_u).
     vec3 V = normalize(v_vista);
@@ -510,20 +564,25 @@ void main() {
       vec2 pm = v_mirada + T * ((floor(v_u / 1.5) + 0.5) * 1.5 - v_u);
       vec3 pega = vecinoEn(pm + nO * 1.35);
       culata = pega.z * step(2.0, pega.x) * step(pega.x, v_h + 1.5) * step(1.5, abs(pega.y - numeroColor(v_base)));
-      if (tienda) {
+      if (tienda || porton) {
         vec3 a1 = vecinoEn(v_mirada + nO * 4.5), a2 = vecinoEn(v_mirada + nO * 9.0);
         abierto = a1.z > 0.0 ? step(a1.x, 1.0) * step(a2.x, 1.0) : 1.0;
-        tienda = abierto > 0.5 && culata < 0.5;
+        tienda = tienda && abierto > 0.5 && culata < 0.5;
+        porton = porton && !tienda && abierto > 0.5 && culata < 0.5;
       }
     }
     float paso, ancho, y0, y1, falta = 0.0, hondo = 0.06, repisa = 0.0;
     if (tienda) { paso = 4.2 + 0.8 * hB; ancho = paso - 0.3; y0 = 0.15; y1 = 2.4; hondo = 0.25; }
+    else if (porton) { paso = 6.5 + 2.0 * hB; ancho = 3.6 + hC; y0 = -0.05; y1 = 2.75; falta = 0.35; hondo = 0.12; }
     else if (tipo == 0) { paso = 3.0 + 0.8 * hB; ancho = (0.38 + 0.2 * hC) * paso; y0 = 1.0; y1 = 2.17; falta = 0.14; hondo = 0.2; repisa = 1.0; }
     else if (tipo == 1) { paso = 2.0 + 1.0 * hB; ancho = paso - 0.14; y0 = 1.0; y1 = 2.15; hondo = 0.12; }
     else if (tipo == 2) { paso = 2.6 + 1.0 * hB; ancho = (0.55 + 0.15 * hC) * paso; y0 = 0.2; y1 = 2.45; falta = 0.06; hondo = 0.3; }
     else if (tipo == 3) { paso = 3.8 + 0.8 * hB; ancho = (0.28 + 0.12 * hC) * paso; y0 = 1.1; y1 = 2.0; falta = 0.3; hondo = 0.2; repisa = 1.0; }
     else if (tipo == 4) { paso = 1.2 + 0.3 * floor(hB * 4.0); ancho = paso - 0.08; y0 = 0.25 + 0.7 * hC; y1 = 2.95; }
     else if (tipo == 5) { paso = 1.5 + 0.3 * hB; ancho = 0.88 * paso; y0 = 0.35; y1 = 2.75; hondo = 0.25; }
+    else if (tipo == 7) { paso = 2.5 + 0.9 * hB; ancho = 0.95 + 0.2 * hC; y0 = 0.5; y1 = 2.5; falta = 0.1; hondo = 0.28; repisa = 1.0; }
+    else if (tipo == 8) { paso = 4.6 + 0.8 * hB; ancho = paso - 0.7; y0 = 2.05; y1 = 2.6; falta = 0.25; hondo = 0.1; }
+    else if (tipo == 9) { paso = 3.2 + 0.5 * hB; ancho = paso - 0.5; y0 = 0.95; y1 = 2.55; hondo = 0.22; }
     else { paso = 1.4 + 0.3 * hB; ancho = paso - 0.1; y0 = 0.3; y1 = 2.8; }
     // Lo que varía ventana por ventana solo vale mientras una ventana ocupa más de un píxel o
     // dos; de ahí en adelante, el promedio.
@@ -533,6 +592,8 @@ void main() {
     // Las ventanas sueltas de ladrillo salen desiguales, como en la r9.
     if (tipo == 0 && !tienda) { ancho *= 1.0 + (0.3 * r1 - 0.15) * celda; y0 += (0.2 * r2 - 0.1) * celda; y1 += (0.25 * r1 - 0.12) * celda; }
     float hay = mix(1.0 - falta, step(falta, r2), celda) * step(piso * 3.0 + y1 + 0.1, v_alto) * (1.0 - culata);
+    // Bodegas: una sola franja de ventanas, arriba.
+    if (tipo == 8 && !porton && !tienda) hay *= step(v_alto - 3.5, piso * 3.0);
     float x0 = 0.5 * (paso - ancho), x1 = x0 + ancho;
 
     // Cuánto se corre lo que está hondo detrás del muro.
@@ -555,6 +616,8 @@ void main() {
     vec3 vidrio = mix(mix(base * 0.3, vec3(0.09, 0.1, 0.115), 0.5) * luzMedia, reflejo, mix(mix(0.22, 0.45, torre), 0.85, fres));
     // Tinte propio del vidrio de cada torre (neutro, azul, verde o bronce, unos ±6 %).
     if (torre > 0.5) vidrio *= hD < 0.25 ? vec3(1.0) : hD < 0.5 ? vec3(0.95, 0.99, 1.06) : hD < 0.75 ? vec3(0.96, 1.04, 0.99) : vec3(1.06, 1.0, 0.93);
+    // El portón de una bodega no es vidrio: lámina con canales, gris o de color apagado.
+    if (porton) vidrio = mix(vec3(0.42, 0.44, 0.46), hD < 0.4 ? vec3(0.24, 0.33, 0.42) : vec3(0.45, 0.3, 0.24), 0.6 * step(0.35, hD) + 0.3) * luz * (0.92 + 0.12 * cubre(v_h, 0.0, 0.12, 0.24, w.y));
     // La sombra del dintel cae sobre la parte de arriba del vidrio.
     vidrio *= 1.0 - 0.3 * celda * caja(y, y1 - 0.12 - hondo, y1 + 0.1, w.y);
 
@@ -575,6 +638,16 @@ void main() {
       float aleta = cubre(v_u, 0.0, 0.45, 3.0 * paso, w.x);
       vent *= 1.0 - aleta; hueco *= 1.0 - aleta;
       muro *= 1.0 + 0.1 * aleta;
+    } else if (tipo == 7 && culata < 0.5) {
+      // Casa antigua: marco claro en cada vano, zócalo oscuro y cornisa.
+      float marco = hay * cubre(v_u, x0 - 0.16, x1 + 0.16, paso, w.x) * cubre(v_h, y0 - 0.02, y1 + 0.18, 3.0, w.y);
+      muro *= 1.0 + 0.12 * marco;
+      muro *= 1.0 - 0.3 * (1.0 - smoothstep(0.6 - w.y, 0.6 + w.y, v_h));
+      muro *= 1.0 + 0.14 * caja(v_alto - v_h, 0.05, 0.5, w.y);
+    } else if (tipo == 8 && hE < 0.6) {
+      muro *= 0.95 + 0.1 * cubre(v_u, 0.0, 0.13, 0.26, w.x);           // lámina acanalada
+    } else if (tipo == 9) {
+      muro *= 1.0 + 0.07 * (1.0 - cubre(v_u, 0.25, paso - 0.25, paso, w.x)); // columnas entre vanos
     }
     // La unión entre pisos, una raya apenas más oscura.
     muro *= 1.0 - 0.13 * cubre(v_h + 0.07, 0.0, 0.14, 3.0, w.y);
@@ -586,6 +659,7 @@ void main() {
     // Luces de noche: un umbral fijo por ventana; la parte encendida varía por edificio y piso.
     float cuota = u_encendidas * (0.7 + 0.6 * fract(v_semilla * 0.618)) * (0.8 + 0.4 * azar(vec3(piso, v_semilla, 7.0)));
     float prendida = step(azar(vec3(col, piso, v_semilla + 17.0)), cuota);
+    if (porton) { cuota = 0.0; prendida = 0.0; }
     // De lejos, cuando una ventana mide menos de un píxel, el promedio las apagaba: brillan más.
     vec3 calida = vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * r1) * (1.0 + 0.9 * (1.0 - celda) * u_noche);
     c = mix(muro, muro * 0.66, max(hueco - vent, 0.0));               // el canto del vano, a la sombra

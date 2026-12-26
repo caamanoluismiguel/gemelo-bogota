@@ -136,7 +136,8 @@ for (const c of B.PALETA_FACHADA) {
 revisar('los grupos de color dejan casi todos los colores aparte', new Set(GRUPO).size >= PAL.length - 5, `${new Set(GRUPO).size} grupos de ${PAL.length}`);
 revisar('al pasar del día a la noche ningún edificio cambia de fachada ni de ventanas', saltan === 0, `${saltan} de ${total}`);
 revisar('la semilla del sombreador es la de semilla() en JS', /v_semilla = floor\(fract\(ip \* 0\.754877 \+ pisos \* 0\.56984 \+ ip \* pisos \* 0\.0131\) \* 997\.0\)/.test(fuente)
-  && /hA < 0\.4 \? 4 : hA < 0\.75 \? 5 : 6\) : \(hA < 0\.42 \? 0 : hA < 0\.62 \? 1 : hA < 0\.84 \? 2 : 3\)/.test(fuente));
+  && /hA < 0\.4 \? 4 : hA < 0\.75 \? 5 : 6\) : \(hA < 0\.42 \? 0 : hA < 0\.62 \? 1 : hA < 0\.84 \? 2 : 3\)/.test(fuente)
+  && /v_tipo = tipoFachada\(fract\(v_semilla \* 0\.6180339 \+ 0\.13\), v_alto > 35\.5, v_clase\)/.test(fuente));
 {
   // Reparto en los edificios que salen de verdad: cada tono de cada número de pisos.
   const cuenta = new Array(7).fill(0), tiendas = [0, 0], tintes = [0, 0, 0, 0];
