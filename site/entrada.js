@@ -11,11 +11,11 @@
 
   // Vistas elegidas a mano: [centro], zoom, inclinación y giro; en el teléfono, un poco más lejos.
   const LUGARES = [
-    { id: 'plaza', nombre: 'Plaza de Bolívar', centro: [-74.0762, 4.5980], zoom: 17.2, pitch: 62, bearing: 60 },
-    { id: 'centro', nombre: 'Centro Internacional', centro: [-74.0700, 4.6130], zoom: 16.4, pitch: 70, bearing: 125 },
-    { id: 'barco', nombre: 'Virgilio Barco', centro: [-74.0885, 4.6570], zoom: 17, pitch: 60, bearing: 100 },
+    { id: 'plaza', nombre: 'Plaza de Bolívar', centro: [-74.0760, 4.5982], zoom: 17.9, pitch: 66, bearing: 130 },
+    { id: 'centro', nombre: 'Centro Internacional', centro: [-74.0702, 4.6120], zoom: 16.6, pitch: 73, bearing: 25 },
+    { id: 'barco', nombre: 'Virgilio Barco', centro: [-74.0885, 4.6570], zoom: 17.3, pitch: 64, bearing: 100 },
     { id: 'chapinero', nombre: 'Calle 72', centro: [-74.0585, 4.6535], zoom: 17.3, pitch: 79, bearing: 15 },
-    { id: 'ladera', nombre: 'Ciudad Bolívar', centro: [-74.1560, 4.5560], zoom: 16.2, pitch: 70, bearing: 200 }
+    { id: 'ladera', nombre: 'Ciudad Bolívar', centro: [-74.1600, 4.5475], zoom: 16.3, pitch: 74, bearing: 20 }
   ];
 
   function volar(l) {
