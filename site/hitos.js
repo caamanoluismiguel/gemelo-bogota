@@ -348,7 +348,7 @@ void main() {
 
   // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
   function crear(opciones) {
-    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14,
+    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 7000,
       lejos: [250, 5000], credito: 'Hitos 3D: Bogotwin, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
     const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
@@ -511,6 +511,8 @@ void main() {
       est.ocultos = B.cajasOcultas ? B.cajasOcultas.origenes().filter((o) => o.startsWith('hitos:')) : [];
     }
 
+    // Una torre se reconoce desde lejos: su modelo (20 KB) llega a 7 km; los demás, a 2 km.
+    const radioDe = (h) => (h.alto >= op.torre ? op.radioTorre : op.radio);
     function alQuedarQuieto() {
       if (!mapa || caida || !catalogo) return;
       // Cerca de la cámara o del centro de la pantalla: con la vista muy inclinada la cámara
@@ -518,11 +520,11 @@ void main() {
       const c = sueloBajoCamara(), m = mapa.getCenter();
       const dist = (h) => Math.min(distanciaM(c.lng, c.lat, h.lon, h.lat), distanciaM(m.lng, m.lat, h.lon, h.lat));
       const zoomOk = mapa.getZoom() >= op.zoomMin;
-      const cerca = zoomOk ? catalogo.hitos.filter((h) => dist(h) <= op.radio) : [];
+      const cerca = zoomOk ? catalogo.hitos.filter((h) => dist(h) <= radioDe(h)) : [];
       for (const h of cerca) if (!hitos.has(h.id)) bajar(h);
       for (const [id, x] of [...hitos]) {
         const d = dist(x.h);
-        if (!zoomOk || d > op.soltar) { soltar(id); continue; }
+        if (!zoomOk || d > radioDe(x.h) + op.soltar - op.radio) { soltar(id); continue; }
         // El relieve pudo llegar o cambiar (3D prendido o apagado): se vuelve a medir el suelo.
         if (x.estado === 'listo' && (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain)) ponerSuelo(x);
       }
