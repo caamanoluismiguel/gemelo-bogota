@@ -10,7 +10,8 @@
 // Baja las teselas z16 de arboles-bogota.pmtiles solo cerca de la cámara, arma por tesela un
 // búfer con un registro por árbol y dibuja todos los árboles de la tesela de una sola vez con la
 // misma malla: un tronco de seis caras y una copa redonda de pocas caras. Lejos se encogen
-// hasta el suelo (sin transparencias que ordenar). Con el sol de la barra prendido, cada copa
+// hasta el suelo (sin transparencias que ordenar) y los releva una copa simple, un punto por árbol,
+// que llega hasta 3 km. Con el sol de la barra prendido, cada copa
 // deja en el suelo una mancha de sombra corrida según el sol.
 //
 // Si no hay WebGL2, si el archivo no está o si algo falla al dibujar, la capa se quita sola y
@@ -443,12 +444,13 @@ void main() {
   function latitudTesela(y) { const n = Math.PI - 2 * Math.PI * (y + 0.5) / 2 ** Z; return Math.atan(Math.sinh(n)) / RAD; }
 
   // opciones: { url (del pmtiles), id ('arboles'), radio (m alrededor de la cámara, 1000),
-  //   desvanecer ([560, 960] m), maxTeselas (48), sombras (true), alFallar(motivo) }
+  //   desvanecer ([560, 960] m), radioLejos (copas lejanas: 3000 m, 1700 en celular, 0 con ahorro
+  //   de datos), maxTeselas (150), sombras (true), alFallar(motivo) }
   // Ronda 8: el desvanecer pasó de [380, 720] a [560, 960] para que la calle no quede pelada a
   // media distancia; el radio sube con él para que las teselas lleguen antes de verse.
   function crear(opciones) {
     const op = Object.assign({ id: 'arboles', radio: 1000, desvanecer: [560, 960], maxTeselas: 150, sombras: true,
-      radioLejos: raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches ? 1700 : 3000,
+      radioLejos: raiz.navigator && raiz.navigator.connection && raiz.navigator.connection.saveData ? 0 : raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches ? 1700 : 3000,
       alfaSombra: 0.26, credito: 'Árboles: JBB, censo SIGAU, Datos Abiertos Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pa = null, ps = null, pl = null, caida = false, pm = null;
     let mArbol = null, mSombra = null;      // { vb, ib, n }
