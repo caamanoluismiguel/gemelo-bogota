@@ -48,3 +48,6 @@ $TC -o salida/catastro-lejos-bogota.pmtiles -l construcciones -Z12 -z13 --read-p
   -N "Huellas unidas por manzana y número de pisos, z12 y z13 (no es altura en metros)" \
   -A 'UAECD (Catastro Bogotá), Datos Abiertos Bogotá, CC BY 4.0. Color de techo: Ortoimagen 2025 SDP/IDECA, CC BY 4.0, modificada' \
   "$K/construcciones_lejos.fgb"
+# La clase de fachada (uso, época y local) no va aquí: la escribe pages.yml al publicar, desde
+# datos/clases-fachada.bin.gz. Va por id: si este archivo se rehace, hay que volver a calcularla
+# (scripts/clases-fachada.js calcular).

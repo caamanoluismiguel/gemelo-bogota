@@ -164,11 +164,26 @@
   // 13 ladrillos y terracotas y 3 pañetes claros: la ciudad baja sigue siendo de ladrillo.
   const TONO_LADRILLO = ['#b4683f', '#a65a3e', '#8a4634', '#b9804e', '#9c513b', '#7b4031', '#c28b58', '#ae6545',
     '#93503a', '#a8603f', '#8f4a35', '#b87048', '#9e5a40', '#e4d9c6', '#ece6db', '#d9c8ae'];
-  function colorFachada(pisos, tono) {
+  // Clase de fachada: uso, época y local de la construcción, en un número (mapa-base/scripts/
+  // clases-fachada.js). Uso y año vienen de la tabla de predios de Catastro, que los da por predio:
+  // aquí van por lote, así que son inferidos. El color y el dibujo que salen de ahí, supuestos.
+  const CLASE_USO = ['', 'casa', 'apartamentos', 'oficinas', 'comercio', 'bodega o industria', 'institución (colegio, iglesia, hospital u otra)', 'hotel'];
+  const CLASE_EPOCA = ['1950 o antes, o muros de adobe o tapia', 'entre 1951 y 1979', 'entre 1980 y 1999', 'de 2000 en adelante'];
+  function claseFachada(n) {
+    const c = Math.round(Number(n) || 0);
+    return c > 0 && c < 64 && c % 8 ? { uso: c % 8, epoca: Math.floor(c / 8) % 4, local: c >= 32 } : null;
+  }
+  // Lo de 1950 o antes va casi todo de pañete claro u ocre; las bodegas, de concreto o lámina; y más
+  // de la mitad de las torres de apartamentos, de ladrillo.
+  const PANETE = ['#e4d9c6', '#ece6db', '#d9c8ae', '#d9b777', '#cdbb9d'];
+  function colorFachada(pisos, tono, clase) {
     const p = Math.max(1, Math.round(Number(pisos) || 1));
     const t = tono == null || tono === '' ? NaN : Math.round(Number(tono));
     if (Number.isFinite(t)) {
-      const i = ((t % 16) + 16) % 16;
+      const i = ((t % 16) + 16) % 16, k = claseFachada(clase);
+      if (k && p < 12 && k.uso === 5 && i >= 5) return CONCRETO[i % CONCRETO.length];
+      if (k && p < 12 && k.uso !== 5 && k.epoca === 0 && i < 12) return PANETE[i % PANETE.length];
+      if (k && p >= 12 && k.uso === 2 && i < 9) return TONO_LADRILLO[i];
       return p < 12 ? TONO_LADRILLO[i] : CONCRETO[i % CONCRETO.length];
     }
     if (p < 12) return LADRILLO[p - 1];
@@ -178,13 +193,21 @@
   // Todos los colores de fachada de día, sin repetir (ronda 10). edificios-luz.js los usa para
   // reconocer el color de cada edificio aunque de noche venga mezclado hacia el oscuro: así el
   // tipo de fachada y sus ventanas no cambian al mover la hora.
-  const PALETA_FACHADA = [...new Set([...TONO_LADRILLO, ...CONCRETO, ...LADRILLO])];
+  const PALETA_FACHADA = [...new Set([...TONO_LADRILLO, ...CONCRETO, ...LADRILLO, ...PANETE])];
   // La misma regla como expresión de MapLibre para «construcciones». porPisos: la expresión de
   // siempre (por pisos), que queda para las teselas sin tono. cambiar(color): la mezcla de noche.
   function exprFachada(porPisos, cambiar) {
     const c = cambiar || ((x) => x);
     const tono = ['%', ['to-number', ['get', 'tono'], 0], 16];
+    const bajo = ['<', ['to-number', ['coalesce', ['get', 'pisos'], 1], 1], 11.5];
+    const clase = ['to-number', ['get', 'clase'], 0], uso = ['%', clase, 8], epoca = ['%', ['floor', ['/', clase, 8]], 4];
     return ['case', ['!', ['has', 'tono']], porPisos,
+      ['all', bajo, ['==', uso, 5], ['>=', tono, 5]],
+      ['to-color', ['at', ['%', tono, CONCRETO.length], ['literal', CONCRETO.map(c)]]],
+      ['all', bajo, ['>', uso, 0], ['!=', uso, 5], ['==', epoca, 0], ['<', tono, 12]],
+      ['to-color', ['at', ['%', tono, PANETE.length], ['literal', PANETE.map(c)]]],
+      ['all', ['!', bajo], ['==', uso, 2], ['<', tono, 9]],
+      ['to-color', ['at', tono, ['literal', TONO_LADRILLO.map(c)]]],
       ['>=', ['to-number', ['coalesce', ['get', 'pisos'], 1], 1], 11.5],
       ['to-color', ['at', ['%', tono, CONCRETO.length], ['literal', CONCRETO.map(c)]]],
       ['to-color', ['at', tono, ['literal', TONO_LADRILLO.map(c)]]]];
@@ -235,5 +258,5 @@
   const AVISO_SAB = 'Bogotwin es una iniciativa independiente y no comercial. No es un canal oficial del IDIGER ni lo reemplaza.';
 
   // Se suma a lo que ya haya (sol.js y sombra-geom.js cuelgan sus piezas aquí también).
-  window.Bogotwin = Object.assign(window.Bogotwin || {}, { el, enlace, marca, marcaDe, sello, meta, valor, edad, edadTexto, minutosDesde, num, numPar, valorFicha, horaLocal, fechaLocal, sinTildes, nombrePropio, frase, MARCAS, mezclarColor, mezclarValor, cieloArranque, colorFachada, exprFachada, PALETA_FACHADA, TECHO_COLOR, exprTecho, FUENTE_SAB, AVISO_SAB });
+  window.Bogotwin = Object.assign(window.Bogotwin || {}, { el, enlace, marca, marcaDe, sello, meta, valor, edad, edadTexto, minutosDesde, num, numPar, valorFicha, horaLocal, fechaLocal, sinTildes, nombrePropio, frase, MARCAS, mezclarColor, mezclarValor, cieloArranque, colorFachada, claseFachada, CLASE_USO, CLASE_EPOCA, exprFachada, PALETA_FACHADA, TECHO_COLOR, exprTecho, FUENTE_SAB, AVISO_SAB });
 })();

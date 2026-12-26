@@ -597,6 +597,9 @@
           'fill-extrusion-vertical-gradient': false } }, antes);
       mapa.addLayer({ id: 'construcciones-3d', type: 'fill-extrusion', source: 'catastro', 'source-layer': 'construcciones', minzoom: 14,
         paint: { 'fill-extrusion-color': colorPor3d('pisos'), 'fill-extrusion-height': alto('pisos'), 'fill-extrusion-opacity': 0.95,
+          // La clase de fachada (uso, época y local) viaja en la base, en negativo: MapLibre toma lo
+          // negativo como 0, y edificios-luz.js la lee de ahí.
+          'fill-extrusion-base': ['*', ['to-number', ['get', 'clase'], 0], -0.01],
           'fill-extrusion-vertical-gradient': false } }, antes);
       ponerCiudadLejos(antes);
       // Las cajas que esconden otras fuentes (cajas-ocultas.js) ya tienen dónde aplicarse.
@@ -1121,6 +1124,13 @@
       // Lejos (teselas 14 y 15) la huella es la unión de las construcciones de la manzana con
       // los mismos pisos y no trae sótanos: se dice, en vez de un «sin dato» que confunde.
       const lejos = p.sotanos === undefined;
+      // Uso y época: Catastro los da por predio; aquí van por lote, así que son inferidos.
+      const k = lejos ? null : B.claseFachada(p.clase);
+      if (k) {
+        const uso = B.el('div', { clase: 'fila-sombra' }, B.el('b', { texto: 'Uso del lote: ' }), B.CLASE_USO[k.uso] + (k.local && k.uso !== 4 ? ', con comercio' : '') + '. ',
+          B.el('b', { texto: 'Construcción: ' }), B.CLASE_EPOCA[k.epoca] + ' ', B.marca('inferido'));
+        extra = extra ? B.el('div', null, uso, extra) : uso;
+      }
       ventana(ll, [['Pisos', p.pisos], lejos ? ['Huella', 'unida por manzana (vista lejana); acércate para ver cada construcción'] : ['Sótanos', p.sotanos], ['Altura en metros', 'no la publica Catastro'] ].concat(f.layer.id.endsWith('-3d') ? [['Alto dibujado', `${3 * Math.max(1, Number(p.pisos) || 1)} m (3 m por piso, supuesto)`]] : []),
         { tipo: 'de_fuente', fuente: 'UAECD, Catastro Bogotá', licencia: { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' } }, extra);
     } else if (id === 'pisos-sector') {
