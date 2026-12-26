@@ -327,7 +327,7 @@ void main() {
   // monumento, y las torres tienen ventanas prendidas, una de cada tantas y siempre las mismas.
   if (u_noche > 0.0 && !techo && !abajo) {
     c += b * vec3(1.0, 0.76, 0.48) * u_noche * (0.5 * exp(-max(v_h, 0.0) / 7.0) + 0.07);
-    if (u_ventanas > 0.5 && v_h > 4.0) {
+    if (u_ventanas > 0.5 && v_h > 4.0 && b.b > b.r + 0.03) {      // solo el vidrio, no las aletas
       vec2 t = normalize(vec2(-nn.y, nn.x) + vec2(1e-6));
       vec2 q = vec2(dot(v_pos.xz, t) / 1.6, v_h / 3.7), w = max(fwidth(q), vec2(1e-3));
       float cerca = 1.0 - smoothstep(0.35, 0.9, max(w.x, w.y));
