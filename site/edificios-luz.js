@@ -233,13 +233,15 @@
   //   blanco de a poco en vez de cortarse. De noche no actúa.
   // Es aspecto (supuesto); la posición del sol sí es la real.
   const LUZ_GLSL = `
-vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) {
+// cielo: parte del cielo que ve el punto; sombra: 1 si un vecino le tapa el sol (cielo-tapado.js).
+vec3 luzCaraTapada(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche, float cielo01, float sombra) {
   float d = dot(n, normalize(L.xy + vec2(1e-6)));
   float lado = 0.5 + 0.5 * d;
   vec3 cielo = frio * mix(mix(vec3(0.9, 0.93, 1.0), vec3(1.2, 1.09, 0.95), lado), vec3(1.0), noche);
   vec3 sol = calido * mix(vec3(1.03, 1.0, 0.94) * (0.8 + 0.28 * max(d, 0.0)), vec3(1.0), noche);
-  return mix(cielo, sol, smoothstep(-0.05, 0.2, d));
+  return mix(cielo * mix(0.42, 1.0, cielo01), sol * mix(0.84, 1.0, cielo01), smoothstep(-0.05, 0.2, d) * (1.0 - sombra * (1.0 - noche)));
 }
+vec3 luzCara(vec2 n, vec3 L, vec3 frio, vec3 calido, float noche) { return luzCaraTapada(n, L, frio, calido, noche, 1.0, 0.0); }
 vec3 curvaCamara(vec3 c, float noche) {
   c = pow(max(c, vec3(0.0)), vec3(mix(0.8, 1.0, noche))) * mix(1.03, 1.0, noche);
   // El exponente lava un poco el color: se le devuelve.
@@ -266,6 +268,15 @@ vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
   }
   // Hacia el sol en planta: x al este, y al sur (como las teselas).
   const haciaSol = (azimut) => { const a = (azimut == null ? 180 : azimut) * RAD; return [Math.sin(a), -Math.cos(a)]; };
+
+  // Lectura de lo que tapan los vecinos (cielo-tapado.js). Sin ese archivo, nada tapa nada.
+  const TAPADO = (raiz.Bogotwin && raiz.Bogotwin.cieloTapado) || (typeof module === 'object' && module.exports ? require('./cielo-tapado.js') : null);
+  const TAPADO_GLSL = TAPADO ? TAPADO.GLSL : `
+const float u_tap = 0.0;
+vec4 leerTapado(vec2 m, vec2 gx, vec2 gy) { return vec4(1.0, 1.0, 1.0, 0.0); }
+float cieloEn(vec4 t, float z) { return 1.0; }
+float sombraEn(vec4 t, float z) { return 0.0; }
+`;
 
   const VERTICE = `#version 300 es
 precision highp float;
@@ -395,7 +406,7 @@ uniform vec2 u_foto_alto;     // la foto va entera hasta x m de alto y se va del
 uniform vec2 u_solh;          // hacia el sol, en planta
 uniform float u_noche;
 uniform vec3 u_cielo;         // el cielo alto, para el reflejo de los vidrios
-out vec4 color;` + LUZ_GLSL + `
+out vec4 color;` + LUZ_GLSL + TAPADO_GLSL + `
 float azar(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 // 1 dentro de [a, b] con borde suavizado de un píxel (aa en metros).
 float caja(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
@@ -412,8 +423,15 @@ void main() {
   vec2 gVx = dFdx(v_vista.xy), gVy = dFdy(v_vista.xy), gU = vec2(dFdx(v_u), dFdy(v_u));
   vec3 L = normalize(u_luz);
   // La fachada que mira hacia el sol, aunque el sol esté alto, va a la luz.
-  vec3 luz = v_techo > 0.5 ? mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z))
-    : luzCara(normalize(v_n.xy + vec2(1e-6)), L, u_frio, u_calido, u_noche);
+  // Lo que tapan los vecinos se mira metro y medio afuera del muro, en la calle, y no adentro.
+  vec2 nMuro = normalize(v_n.xy + vec2(1e-6));
+  vec2 afuera = v_techo > 0.5 ? vec2(0.0) : (dot(nMuro, v_vista.xy) > 0.0 ? -nMuro : nMuro) * 1.6;
+  vec4 tap = leerTapado(v_mirada + afuera, gVx, gVy);
+  // Un muro solo puede ver medio cielo: esa mitad cuenta como todo.
+  float cieloV = v_techo > 0.5 ? (v_alto < 8.0 ? tap.g : v_alto < 24.0 ? tap.b : 1.0) : clamp(cieloEn(tap, v_h) * 1.9, 0.0, 1.0);
+  float tapaSol = sombraEn(tap, v_techo > 0.5 ? v_alto + 0.8 : max(v_h, 0.0));
+  vec3 luz = v_techo > 0.5 ? mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z) * (1.0 - tapaSol * (1.0 - u_noche))) * mix(0.7, 1.0, cieloV)
+    : luzCaraTapada(nMuro, L, u_frio, u_calido, u_noche, cieloV, tapaSol);
   // El color de fachada (ladrillo, pañete o concreto) se queda; la luz lo calienta o lo enfría.
   // La cubierta va un poco más oscura y menos saturada que los muros.
   float gris = dot(v_base, vec3(0.299, 0.587, 0.114));
@@ -520,7 +538,8 @@ void main() {
     // contacto es una franja corta y suave pegada al piso. La franja se va cuando un píxel
     // cubre más de medio metro (como las ventanas): de lejos mediría un píxel y sería una raya.
     float hs = max(v_h, 0.0);
-    float pie = mix(u_ao, 1.0, sqrt(clamp(hs / 9.0, 0.0, 1.0)));
+    // Con el cielo tapado de verdad, el oscurecido fijo del pie sobra en buena parte.
+    float pie = mix(mix(u_ao, 1.0, 0.6 * u_tap), 1.0, sqrt(clamp(hs / 9.0, 0.0, 1.0)));
     float franja = 1.0 - smoothstep(0.25, 0.6, fwidth(v_h));
     pie *= 1.0 - u_contacto * franja * (1.0 - smoothstep(0.0, 1.5, hs));
     c *= pie;
@@ -540,6 +559,7 @@ void main() {
     foto = (foto - 0.5) * u_orto_ajuste.y + 0.5;
     foto = mix(vec3(u_orto_ajuste.z), vec3(u_orto_ajuste.w), foto);
     float peso = 0.92 * u_foto * clamp(fs.a, 0.0, 1.0) * fotoAlto;
+    foto *= mix(vec3(1.0), vec3(0.56, 0.59, 0.66), tapaSol * (1.0 - u_noche)) * mix(0.72, 1.0, cieloV);
     c = mix(c, foto, peso);
   }
   // Bruma que crece con la distancia: la cuadra de enfrente limpia, los cerros a 8 km velados.
@@ -599,7 +619,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
   //   va con false para no teñir la escena dos veces) }
   function crear(opciones) {
     const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true }, opciones);
-    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false;
+    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null;
     const est = { activa: false, sinWebGL2: false, error: null, teselas: 0, segmentos: 0, ms: 0, foto: 'sin foto', fotoTeselas: 0, fotoMs: 0, fotoVeces: 0 };
     const m32 = new Float32Array(16);
     const paletaGL = new Float32Array(24 * 4);
@@ -676,13 +696,20 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           prog = programa(gl, VERTICE, FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
           const rgb = pal.slice(0, nPaleta).map(hexRgb), grupos = gruposPaleta(rgb);
           for (let i = 0; i < nPaleta; i++) paletaGL.set(rgb[i].concat(grupos[i]), i * 4);
           try { prepararFoto(); } catch (e) { apagarFoto(e); }
+          // Una sola cuenta de lo que tapan los vecinos para las dos luces (Catastro y OSM).
+          if (TAPADO && TAPADO.crear) {
+            if (!mapa._bogotwinTapado) mapa._bogotwinTapado = TAPADO.crear(mapa, gl);
+            tapado = mapa._bogotwinTapado;
+            tapado.camara = caminoCamara;
+            tapado.sumar(op.id, op.capaML, op.fuente);
+          }
           est.activa = true;
           mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', 0);
         } catch (e) {
@@ -695,14 +722,16 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
         if (gl && vao) gl.deleteVertexArray(vao);
         prog = null; vao = null;
         if (gl) soltarFoto();
+        if (tapado) { tapado.quitar(op.id); tapado = null; }
         if (mapa && mapa.getLayer(op.capaML)) mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
         est.activa = false;
         mapa = null; gl = null;
       },
       // Antes del cuadro, fuera de la pantalla: arma los mosaicos de la foto de los techos.
       prerender() {
-        if (caida || !prog || !mapa || !F.prog) return;
-        try { componerFoto(); } catch (e) { apagarFoto(e); }
+        if (caida || !prog || !mapa) return;
+        if (F.prog) try { componerFoto(); } catch (e) { apagarFoto(e); }
+        if (tapado && op.tinte) tapado.componer(caminoCamara(), solActual());
       },
       render() {
         if (caida || !prog || !mapa) return;
@@ -890,6 +919,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       gl.uniform1f(loc.u_foto, conFoto ? F.opacidad : 0);
       gl.uniform4fv(loc.u_orto_ajuste, F.ajuste);
       gl.uniform2f(loc.u_foto_alto, FOTO_ALTO[0], FOTO_ALTO[1]);
+      if (tapado) tapado.usar(loc, cam);
       gl.uniform1i(loc.u_fotoC, 4);
       gl.uniform1i(loc.u_fotoL, 5);
       if (F.mos.length === 2) {
@@ -986,7 +1016,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
     // Un cuadro de pantalla completa que multiplica toda la escena (cielo, relieve, calles y
     // edificios; los rótulos quedan encima, sin teñir). Un solo dibujo, sin descarga. Solo con
     // la barra del sol prendida: sin hora elegida no hay tinte.
-    const IDT = op.id + '-tinte';
+    const IDT = op.id + '-tinte', IDP = 'cielo-tapado-piso';
     let tg = null, tprog = null, tvao = null, tbuf = null, tloc = null;
     const capaTinte = {
       id: IDT,
@@ -1054,11 +1084,13 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
         const capas = m.getStyle().layers.map((l) => l.id);
         const sig = capas[capas.indexOf(op.capaML) + 1];
         m.addLayer(capa, sig);
+        if (op.tinte && tapado && !m.getLayer(IDP)) m.addLayer(tapado.capaPiso, op.capaML);
         if (op.tinte && !m.getLayer(IDT)) m.addLayer(capaTinte, m.getLayer('rotulos') ? 'rotulos' : undefined);
         return est.activa;
       },
       apagar(m) {
         if (m.getLayer(IDT)) m.removeLayer(IDT);
+        if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
         if (m.getLayer(op.id)) m.removeLayer(op.id);
         if (m.getLayer(op.capaML)) m.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
       }

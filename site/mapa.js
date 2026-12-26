@@ -765,11 +765,14 @@
   // la vista de calle y solo con WebGL2; si no carga o falla, queda la luz de MapLibre.
   if (conWebGL2) {
     let luz = null, bajando = null;
-    const bajarLuz = () => bajando || (bajando = new Promise((ok, mal) => {
+    const traerJs = (f) => new Promise((ok, mal) => {
       const s = document.createElement('script');
-      s.src = 'edificios-luz.js'; s.onload = ok; s.onerror = () => { bajando = null; mal(new Error('edificios-luz.js')); };
+      s.src = f; s.onload = ok; s.onerror = () => mal(new Error(f));
       document.head.append(s);
-    }));
+    });
+    // Primero lo que tapan los vecinos (cielo-tapado.js): si no llega, la luz funciona sin él.
+    const bajarLuz = () => bajando || (bajando = traerJs('cielo-tapado.js').catch(() => {})
+      .then(() => traerJs('edificios-luz.js')).catch((e) => { bajando = null; throw e; }));
     // Una segunda luz para los edificios de OSM (sin tinte: el de la primera ya cubre la escena).
     let luzPartes = null;
     alVistaCalle = (si) => {
