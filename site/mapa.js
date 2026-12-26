@@ -1118,44 +1118,42 @@
     mapa.on('mouseleave', id, () => { mapa.getCanvas().style.cursor = ''; });
   }
 
-  // Buscador: el índice (unos 60 KB comprimido) se baja solo cuando alguien empieza a buscar.
+  // Buscador de sitios, calles y esquinas (lugares.js). El código y los índices (unos 320 KB
+  // comprimidos) bajan solo cuando alguien empieza a buscar.
   const entrada = document.getElementById('buscar');
   const lista = document.getElementById('resultados');
-  const NIVEL = { localidad: 'Localidad', upl: 'UPL', sector: 'Sector catastral', barrio: 'Barrio legalizado' };
-  const ORDEN = { localidad: 0, upl: 1, sector: 2, barrio: 3 };
-  let indice = null, pidiendo = null;
-  function cargarIndice() {
-    if (!pidiendo) {
-      pidiendo = fetch('datos/buscador.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(j => { indice = j.filas.map(f => ({ f, clave: B.sinTildes(f[0]) })); })
-        .catch(() => { pidiendo = null; throw new Error('sin índice'); });
-    }
-    return pidiendo;
-  }
-  entrada.addEventListener('focus', () => { cargarIndice().catch(() => {}); }, { once: true });
+  let bajandoLugares = null;
+  B.cargarLugares = () => bajandoLugares || (bajandoLugares = (B.lugares ? Promise.resolve() : bajarScript('lugares.js'))
+    .then(() => B.lugares.cargar()).catch((e) => { bajandoLugares = null; throw e; }));
+  entrada.addEventListener('focus', () => { B.cargarLugares().catch(() => {}); }, { once: true });
   let ultimo = '';
-  entrada.addEventListener('input', async () => {
-    const q = B.sinTildes(entrada.value.trim());
-    ultimo = q;
+  const elegir = (o) => {
+    B.lugares.ir(o);
     lista.replaceChildren();
-    if (q.length < 2) return;
-    try { await cargarIndice(); } catch { lista.append(B.el('li', { clase: 'vacio', texto: 'No se pudo cargar el buscador. Intenta de nuevo.' })); return; }
+    entrada.value = o.nombre;
+    if (movil.matches) { entrada.blur(); plegar(true); }
+  };
+  entrada.addEventListener('input', async () => {
+    const q = entrada.value.trim();
+    ultimo = q;
+    if (q.length < 2) { lista.replaceChildren(); return; }
+    let indice;
+    try { indice = await B.cargarLugares(); } catch { lista.replaceChildren(B.el('li', { clase: 'vacio', texto: 'No se pudo cargar el buscador. Intenta de nuevo.' })); return; }
     if (q !== ultimo) return;
-    const hallados = indice.filter(x => x.clave.includes(q))
-      .sort((a, b) => (a.clave.startsWith(q) ? 0 : 1) - (b.clave.startsWith(q) ? 0 : 1) || ORDEN[a.f[1]] - ORDEN[b.f[1]] || a.clave.localeCompare(b.clave))
-      .slice(0, 8);
-    if (!hallados.length) { lista.append(B.el('li', { clase: 'vacio', texto: 'No encontré ese nombre en los límites oficiales.' })); return; }
-    for (const { f } of hallados) {
-      const [nombre, nivel, loc, x0, y0, x1, y1] = f;
-      const b = B.el('button', { type: 'button' }, B.nombrePropio(nombre), B.el('br'),
-        B.el('span', { clase: 'nivel', texto: NIVEL[nivel] + (loc && nivel !== 'localidad' ? ' en ' + B.nombrePropio(loc) : '') }));
-      b.addEventListener('click', () => {
-        mapa.fitBounds([[x0, y0], [x1, y1]], { padding: movil.matches ? 40 : { top: 40, bottom: 40, left: 400, right: 40 }, maxZoom: 16.5, freezeElevation: true });
-        lista.replaceChildren();
-        entrada.value = B.nombrePropio(nombre);
-        if (movil.matches) plegar(true);
-      });
-      lista.append(B.el('li', null, b));
-    }
+    const hallados = indice.buscar(q);
+    if (!hallados.length) { lista.replaceChildren(B.el('li', { clase: 'vacio', texto: 'No encontré ese sitio. Prueba con el barrio o con la esquina, por ejemplo «calle 82 con 11».' })); return; }
+    lista.replaceChildren(...hallados.map((o) => {
+      const sub = B.el('span', { clase: 'nivel', texto: o.detalle + ' · ' + o.fuente });
+      if (o.marca) sub.append(' ', B.marca(o.marca));
+      const b = B.el('button', { type: 'button' }, o.nombre, B.el('br'), sub);
+      b.addEventListener('click', () => elegir(o));
+      return B.el('li', null, b);
+    }));
+  });
+  // Enter lleva al primer resultado.
+  entrada.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const b = lista.querySelector('button');
+    if (b) { e.preventDefault(); b.click(); }
   });
 })();

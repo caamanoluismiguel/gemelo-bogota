@@ -2,9 +2,9 @@
 # Uso desde mapa-base/:  make todo   |  make bajar  |  make limites  |  make osm  |  make catastro  |  make techos
 # Herramientas: brew install tippecanoe pmtiles osmium-tool duckdb
 .NOTPARALLEL:
-.PHONY: todo bajar limites osm osm3d techos catastro arboles orto orto-bajar buscador medir manifiesto servir
+.PHONY: todo bajar limites osm osm3d techos catastro arboles orto orto-bajar buscador calles medir manifiesto servir
 
-todo: bajar limites osm catastro osm3d arboles buscador medir manifiesto
+todo: bajar limites osm catastro osm3d arboles buscador calles medir manifiesto
 
 bajar:
 	sh scripts/bajar.sh
@@ -50,3 +50,8 @@ servir:
 
 buscador: limites
 	sh scripts/buscador.sh
+
+# Calles, esquinas y sitios con nombre para el buscador (ODbL, en su propio archivo). Lee las
+# teselas ya armadas por osm y osm3d; no baja nada.
+calles:
+	node scripts/calles.js

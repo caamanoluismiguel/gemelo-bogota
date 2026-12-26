@@ -8,7 +8,7 @@ const { revisar, cierre } = require('./util');
 const sitio = path.join(__dirname, '..', 'site');
 const fu = fs.readFileSync(path.join(sitio, 'fuentes.html'), 'utf8');
 const fichas = [...fu.matchAll(/<article class="ficha"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
-revisar('hay una ficha por archivo servido (9)', fichas.length === 9, String(fichas.length));
+revisar('hay una ficha por archivo servido (10)', fichas.length === 10, String(fichas.length));
 
 // La licencia del archivo, donde el archivo la declara.
 function licenciaDe(archivo) {
