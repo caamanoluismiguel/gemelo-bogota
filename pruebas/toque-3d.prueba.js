@@ -49,6 +49,6 @@ revisar('en 2D (sin relieve) queda la cuenta de MapLibre', L.a.queryIntersectsFe
 revisar('sin las piezas internas no falla', T.preparar({}, ['a']) === false && T.preparar({ style: { _layers: { a: {} } } }, ['a']) === false);
 
 const M = leer('site/mapa.js'), H = leer('site/index.html');
-revisar('mapa.js busca el edificio con toque-3d.js', M.includes('B.toque3d.buscar(mapa, e.point, SOLIDAS, 6)'));
+revisar('mapa.js busca el edificio con toque-3d.js', M.includes('B.toque3d.buscar(mapa, e.point, solidas, 6)') && /SOLIDAS\.filter\(\(id\) => id !== 'construcciones-lejos-3d'\)/.test(M));
 revisar('index.html lo carga antes de mapa.js', H.indexOf('src="toque-3d.js"') > 0 && H.indexOf('src="toque-3d.js"') < H.indexOf('src="mapa.js"'));
 cierre('Tocar un edificio');

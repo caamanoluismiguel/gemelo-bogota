@@ -775,20 +775,29 @@
       .then(() => traerJs('edificios-luz.js')).catch((e) => { bajando = null; throw e; }));
     // Una segunda luz para los edificios de OSM (sin tinte: el de la primera ya cubre la escena).
     let luzPartes = null;
+    // Y una tercera para la ciudad lejana: la misma luz y la misma bruma, y releva a la cercana donde
+    // esa no llega (más allá de las teselas de z14, o mientras bajan).
+    let luzLejos = null;
     alVistaCalle = (si) => {
-      if (!si) { if (luz) luz.apagar(mapa); if (luzPartes) luzPartes.apagar(mapa); return; }
+      if (!si) { if (luz) luz.apagar(mapa); if (luzPartes) luzPartes.apagar(mapa); if (luzLejos) luzLejos.apagar(mapa); return; }
       bajarLuz().then(() => {
         if (!vistaCalle || !mapa.getLayer('construcciones-3d')) return;
         if (!luz) luz = B.luzEdificios.crear({ alFallar: (m) => console.warn('Luz propia de los edificios apagada:', m) });
         if (!luz.estado.error) luz.prender(mapa);
+        if (mapa.getLayer('construcciones-lejos-3d')) {
+          if (!luzLejos) luzLejos = B.luzEdificios.crear({ capaML: 'construcciones-lejos-3d', fuente: 'catastro-lejos', id: 'luz-ciudad-lejos', tinte: false, fotos: [], relevo: 'catastro',
+            alFallar: (m) => console.warn('Luz de la ciudad lejana apagada:', m) });
+          if (!luzLejos.estado.error) luzLejos.prender(mapa);
+        }
         if (B.partesOsm && mapa.getLayer(B.partesOsm.CAPA)) {
-          if (!luzPartes) luzPartes = B.luzEdificios.crear({ capaML: B.partesOsm.CAPA, fuente: B.partesOsm.FUENTE, id: 'luz-partes-osm', tinte: false,
+          if (!luzPartes) luzPartes = B.luzEdificios.crear({ capaML: B.partesOsm.CAPA, fuente: B.partesOsm.FUENTE, id: 'luz-partes-osm', tinte: false, muros: false,
             alFallar: (m) => console.warn('Luz de los edificios de OSM apagada:', m) });
           if (!luzPartes.estado.error) luzPartes.prender(mapa);
         }
       }).catch(() => {});
     };
     B.luzEdificios3d = () => luz;
+    B.luzLejos3d = () => luzLejos;
     if (vistaCalle) alVistaCalle(true);
   }
 
@@ -1059,7 +1068,9 @@
     // (toque-3d.js: MapLibre no cuenta el relieve y respondía por una casa de atrás).
     const planas = consultables.filter(id => !SOLIDAS.includes(id) && mapa.getLayer(id) && mapa.getLayoutProperty(id, 'visibility') !== 'none');
     const caja = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
-    const f = (planas.length ? mapa.queryRenderedFeatures(caja, { layers: planas })[0] : null) || B.toque3d.buscar(mapa, e.point, SOLIDAS, 6);
+    // De cerca la ciudad lejana solo asoma al fondo: el toque responde con la cercana.
+    const solidas = mapa.getZoom() >= 14 ? SOLIDAS.filter((id) => id !== 'construcciones-lejos-3d') : SOLIDAS;
+    const f = (planas.length ? mapa.queryRenderedFeatures(caja, { layers: planas })[0] : null) || B.toque3d.buscar(mapa, e.point, solidas, 6);
     // Sin nada más bajo el dedo, la franja de PM2,5 si la capa está prendida.
     if (!f) { if (B.aireAnual) B.aireAnual.tocarFranja(e); return; }
     const p = f.properties;

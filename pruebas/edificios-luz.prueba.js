@@ -201,4 +201,12 @@ revisar('con aire el color de la bruma se va al gris pardo', (() => { const c = 
 revisar('peso fuera de rango se recorta', JSON.stringify(L.paleta(40, 1, 200, 5, 3550)) === JSON.stringify(L.paleta(40, 1, 200, 1, 3550)) && JSON.stringify(L.paleta(40, 1, 200, -1)) === JSON.stringify(sinAire));
 revisar('brumaHex y brumaAireHex dan colores', /^#[0-9a-f]{6}$/.test(L.brumaHex(40, 200, 1, 0.5)) && /^#[0-9a-f]{6}$/.test(L.brumaAireHex(-20)));
 
+{
+  const c = (z, x, y) => ({ z, x, y });
+  const g = (v, f) => [...L.celdasCubiertas(v, f)].join();
+  revisar('relevo: una tesela de z14 cubre su celda aunque falten hijas', g([c(14, 5, 7)], [c(15, 10, 14)]) === '5/7');
+  revisar('relevo: las hijas cubren solo cuando no falta ninguna', g([c(15, 10, 14)], [c(15, 11, 14)]) === '' && g([c(15, 10, 14), c(16, 22, 28)], []) === '5/7');
+  revisar('relevo: las teselas de z13 no traen edificios y no cubren', g([c(13, 2, 3)], []) === '');
+  revisar('relevo: solo la luz de lejos descarta píxeles', !/discard/.test(L.FRAGMENTO || fuente.slice(fuente.indexOf('const FRAGMENTO = '), fuente.indexOf('const TINTE_V'))));
+}
 cierre('Luz de los edificios');

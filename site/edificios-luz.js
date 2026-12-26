@@ -302,6 +302,8 @@ uniform vec3 u_lugar;       // esquina de la tesela y escala, en unidades de z16
 uniform vec4 u_paleta[24];  // colores de fachada de día (comun.js PALETA_FACHADA) y su grupo
 uniform int u_npaleta;
 uniform vec3 u_noche_mat;   // NOCHE_MATERIAL de mapa.js
+uniform float u_muros;      // 1: esta tesela trae el color del techo y los muros van con la paleta de fachada
+uniform float u_noche;
 uniform vec3 u_uvC;         // de unidades de tesela a la foto cercana: escala, corrimiento x, y
 uniform vec3 u_uvL;         // lo mismo para la foto lejana
 out vec3 v_base;
@@ -374,6 +376,14 @@ void main() {
   if (terreno && min(borde.x, borde.y) > 25.0) {
     vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 27.0);
     v_semilla = floor(fract(v_semilla * 0.3183099 + fract(q.x * 0.7548777) + fract(q.y * 0.5698403)) * 997.0);
+  }
+  // Antes de z16 el color que llega es el del techo (la foto 2025), y los muros grises de lejos
+  // cambiaban de golpe a ladrillo al acercarse. El techo se queda con su color y el muro toma uno de
+  // los 16 tonos de fachada, como de cerca (ilustrativo, igual que allá).
+  if (u_muros > 0.5 && terreno && v_techo < 0.5 && v_alto < 35.5 && u_npaleta >= 16) {
+    vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 81.0);
+    int i = int(floor(fract(q.x * 0.7548777 + q.y * 0.5698403) * 15.99));
+    v_base = mix(v_base, mix(u_paleta[i].rgb, u_noche_mat, 0.85 * u_noche), 0.8);
   }
 }`;
 
@@ -632,13 +642,40 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
     return p;
   }
 
+  // Relevo entre la ciudad lejana y la cercana. La lejana (un archivo liviano, z12 y z13) se ve donde
+  // la cercana todavía no llegó o ya no alcanza, y se deshace en puntos durante RELEVO_MS cuando
+  // llega. Se decide por celdas de z14: hasta 16 por tesela lejana, cada una con su peso en
+  // u_relevo. Así una cuadra que tarda se ve simple, nunca vacía. Solo la luz de lejos lleva este
+  // «discard»; la de cerca no, porque frenaría la prueba de profundidad.
+  const RELEVO_MS = 450;
+  const FRAGMENTO_RELEVO = FRAGMENTO.replace('void main() {', `in vec2 v_celda;
+uniform float u_celdas;
+uniform mat4 u_relevo;
+void main() {
+  ivec2 celda = ivec2(clamp(floor(v_celda * u_celdas), 0.0, u_celdas - 1.0));
+  float peso = u_relevo[celda.x][celda.y];
+  if (peso < 0.999 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) >= peso) discard;`);
+  const VERTICE_RELEVO = VERTICE.replace('void main() {', 'out vec2 v_celda;\nvoid main() {\n  v_celda = a_pos / 8192.0;');
+  // Qué celdas de z14 ya cubre la capa cercana. visibles: teselas que se dibujan; faltan: teselas
+  // pedidas que no han llegado (ambas { z, x, y }). Una celda se cubre si la dibuja una tesela de
+  // z14, o si la dibujan sus hijas y no falta ninguna.
+  function celdasCubiertas(visibles, faltan) {
+    const clave = (c) => { const k = 2 ** (c.z - 14); return Math.floor(c.x / k) + '/' + Math.floor(c.y / k); };
+    const pend = new Set(faltan.filter((c) => c.z >= 14).map(clave)), r = new Set();
+    for (const c of visibles) if (c.z >= 14 && (c.z === 14 || !pend.has(clave(c)))) r.add(clave(c));
+    return r;
+  }
+
   // opciones: { capaML ('construcciones-3d'), fuente ('catastro'), id ('luz-edificios'),
   //   lejos ([250, 5000] m: dónde empieza la bruma y su escala), alFallar(motivo),
   //   fotos (['orto', 'orto-cerca']: capas raster de la foto del piso, de fuente con el mismo id),
   //   tinte (true: pone también el tinte de la hora; una segunda luz, la de las partes de OSM,
-  //   va con false para no teñir la escena dos veces) }
+  //   va con false para no teñir la escena dos veces),
+  //   relevo (fuente de la ciudad cercana: esta luz pinta la lejana solo donde la otra no llega),
+  //   muros (true: antes de z16, los muros bajos con la paleta de fachada y no con el color del techo) }
   function crear(opciones) {
-    const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true }, opciones);
+    const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true, relevo: null, muros: true }, opciones);
+    const celdas = new Map();       // celda de z14 → { v: peso de la ciudad lejana, t }
     let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null;
     const est = { activa: false, sinWebGL2: false, error: null, teselas: 0, segmentos: 0, ms: 0, foto: 'sin foto', fotoTeselas: 0, fotoMs: 0, fotoVeces: 0 };
     const m32 = new Float32Array(16);
@@ -684,13 +721,59 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       }
     }
 
+    // Vuelve a pintar MapLibre: con su opacidad y, la ciudad lejana, solo hasta z14.
+    function soltarCapa(m) {
+      if (!m.getLayer(op.capaML)) return;
+      m.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
+      if (op.relevo) m.setLayerZoomRange(op.capaML, 12, 14);
+    }
+
+    // Pesos de las celdas de z14 en este cuadro. Lo que aparece de nuevo sale completo; lo que la
+    // ciudad cercana cubre se va en RELEVO_MS (de una vez si se pidió reducir movimiento).
+    let quieto = null, cubiertas = null, antes = 0;
+    function prepararRelevo(tms) {
+      const ahora = performance.now(), dt = Math.min(100, ahora - antes);
+      antes = ahora;
+      if (!quieto) quieto = raiz.matchMedia ? raiz.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+      const tm = tms[op.relevo];
+      cubiertas = new Set();
+      if (tm && mapa.getZoom() >= 14) {
+        const vis = tm.getVisibleCoordinates().map((c) => c.canonical), faltan = [];
+        for (const id of tm.getIds()) { const t = tm.getTileByID(id); if (t && !t.hasData()) faltan.push(t.tileID.canonical); }
+        cubiertas = celdasCubiertas(vis, faltan);
+      }
+      for (const k of celdas.keys()) if (!cubiertas.has(k)) celdas.delete(k);
+      let cambia = false;
+      for (const k of cubiertas) {
+        const v = celdas.has(k) ? celdas.get(k) : (vistas.has(k) && !quieto.matches ? 1 : 0);
+        const w = Math.max(0, v - dt / RELEVO_MS);
+        celdas.set(k, w);
+        if (w > 0) cambia = true;
+      }
+      vistas.clear();
+      if (cambia) mapa.triggerRepaint();
+    }
+    const vistas = new Set();       // celdas que la ciudad lejana pintó en el cuadro anterior
+    const m4 = new Float32Array(16);
+    function pesosDe(c) {
+      const n = 2 ** (14 - c.z);
+      let alguno = false;
+      m4.fill(0);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const k = (c.x * n + i) + '/' + (c.y * n + j), v = celdas.has(k) ? celdas.get(k) : 1;
+        m4[i * 4 + j] = v;
+        if (v > 0) { alguno = true; vistas.add(k); }
+      }
+      return alguno ? n : 0;
+    }
+
     function fallar(motivo) {
       if (caida) return;
       caida = true;
       est.error = String(motivo && motivo.message || motivo);
       est.activa = false;
       // Vuelve la capa de MapLibre; la nuestra se quita fuera del cuadro que se está dibujando.
-      if (mapa && mapa.getLayer(op.capaML)) mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
+      if (mapa) soltarCapa(mapa);
       const m = mapa;
       setTimeout(() => { if (m && m.getLayer(op.id)) m.removeLayer(op.id); }, 0);
       if (op.alFallar) op.alFallar(est.error);
@@ -700,7 +783,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       id: op.id,
       type: 'custom',
       renderingMode: '3d',
-      minzoom: 14,
+      minzoom: op.relevo ? 12 : 14,
       onAdd(m, contexto) {
         mapa = m;
         gl = contexto;
@@ -713,25 +796,26 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           if (!tm || typeof tm.getVisibleCoordinates !== 'function' || !mapa.transform || typeof mapa.transform.getProjectionData !== 'function' || !s.light) {
             throw new Error('esta versión de MapLibre no expone lo que hace falta');
           }
-          prog = programa(gl, VERTICE, FRAGMENTO, LUGAR);
+          prog = programa(gl, op.relevo ? VERTICE_RELEVO : VERTICE, op.relevo ? FRAGMENTO_RELEVO : FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
           const rgb = pal.slice(0, nPaleta).map(hexRgb), grupos = gruposPaleta(rgb);
           for (let i = 0; i < nPaleta; i++) paletaGL.set(rgb[i].concat(grupos[i]), i * 4);
-          try { prepararFoto(); } catch (e) { apagarFoto(e); }
+          if (op.fotos.length) try { prepararFoto(); } catch (e) { apagarFoto(e); }
           // Una sola cuenta de lo que tapan los vecinos para las dos luces (Catastro y OSM).
           if (TAPADO && TAPADO.crear) {
             if (!mapa._bogotwinTapado) mapa._bogotwinTapado = TAPADO.crear(mapa, gl);
             tapado = mapa._bogotwinTapado;
             tapado.camara = caminoCamara;
-            tapado.sumar(op.id, op.capaML, op.fuente);
+            if (!op.relevo) tapado.sumar(op.id, op.capaML, op.fuente);
           }
           est.activa = true;
           mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', 0);
+          if (op.relevo) mapa.setLayerZoomRange(op.capaML, 12, 24);
         } catch (e) {
           gl = gl instanceof (raiz.WebGL2RenderingContext || Object) ? gl : null;
           fallar(e);
@@ -743,7 +827,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
         prog = null; vao = null;
         if (gl) soltarFoto();
         if (tapado) { tapado.quitar(op.id); tapado = null; }
-        if (mapa && mapa.getLayer(op.capaML)) mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
+        if (mapa) soltarCapa(mapa);
         est.activa = false;
         mapa = null; gl = null;
       },
@@ -955,6 +1039,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
       gl.bindVertexArray(vao);
 
       let nt = 0, ns = 0;
+      if (op.relevo) prepararRelevo(s.tileManagers || s.sourceCaches);
       for (const coord of tm.getVisibleCoordinates()) {
         const tile = tm.getTile(coord);
         const bucket = tile && tile.getBucket(capaML);
@@ -966,6 +1051,12 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           if (n === 'a_height') alto = vb; else if (n === 'a_color') color = vb; else if (n === 'a_base') base = vb;
         }
         if (!alto || !color) throw new Error('el alto o el color no vienen por edificio');
+        if (op.relevo) {
+          const n = pesosDe(coord.canonical);
+          if (!n) continue;
+          gl.uniform1f(loc.u_celdas, n);
+          gl.uniformMatrix4fv(loc.u_relevo, false, m4);
+        }
         const pd = mapa.transform.getProjectionData({ overscaledTileID: coord, applyGlobeMatrix: true, applyTerrainMatrix: true });
         m32.set(pd.mainMatrix);
         gl.uniformMatrix4fv(loc.u_matriz, false, m32);
@@ -994,6 +1085,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
           gl.uniform1f(loc.u_terrain_exaggeration, td.u_terrain_exaggeration);
         }
         gl.uniform1f(loc.u_con_terreno, conCentroide ? 1 : 0);
+        gl.uniform1f(loc.u_muros, op.muros && c.z < 16 ? 1 : 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bucket.indexBuffer.buffer);
         for (const seg of bucket.segments.get()) {
           gl.bindBuffer(gl.ARRAY_BUFFER, bucket.layoutVertexBuffer.buffer);
@@ -1112,7 +1204,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
         if (m.getLayer(IDT)) m.removeLayer(IDT);
         if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
         if (m.getLayer(op.id)) m.removeLayer(op.id);
-        if (m.getLayer(op.capaML)) m.setPaintProperty(op.capaML, 'fill-extrusion-opacity', OPACIDAD);
+        soltarCapa(m);
       }
     };
   }
@@ -1120,7 +1212,7 @@ void main() { color = texture(u_tex, v_uv) * u_alfa; }`;   // MapLibre la guarda
   const luzEdificios = { crear, paleta, tinte, deNoche, brumaHora, brumaHex, brumaAireHex, encendidas,
     pesoFoto, FOTO_ALTO, factorSaturacion, factorContraste, CASCADAS, origenCascada,
     indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb,
-    LUZ_GLSL, curvaCamara, haciaSol, semillaLugar, cubre };
+    LUZ_GLSL, celdasCubiertas, curvaCamara, haciaSol, semillaLugar, cubre };
   if (typeof module === 'object' && module.exports) module.exports = luzEdificios;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};
