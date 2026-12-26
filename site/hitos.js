@@ -348,7 +348,7 @@ void main() {
 
   // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
   function crear(opciones) {
-    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 7000,
+    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 3500,
       lejos: [250, 5000], credito: 'Hitos 3D: Bogotwin, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
     const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
@@ -511,7 +511,7 @@ void main() {
       est.ocultos = B.cajasOcultas ? B.cajasOcultas.origenes().filter((o) => o.startsWith('hitos:')) : [];
     }
 
-    // Una torre se reconoce desde lejos: su modelo (20 KB) llega a 7 km; los demás, a 2 km.
+    // Una torre se reconoce desde lejos: su modelo (20 KB) llega a 3,5 km (más lejos sus aletas miden menos de un píxel y titilan); los demás, a 2 km.
     const radioDe = (h) => (h.alto >= op.torre ? op.radioTorre : op.radio);
     function alQuedarQuieto() {
       if (!mapa || caida || !catalogo) return;
