@@ -84,4 +84,8 @@ revisar('créditos de la foto de lejos y del satélite', /Foto del suelo en el 3
   /ESA WorldCover project 2021 \/ Contains modified Copernicus Sentinel data \(2021\) processed by ESA WorldCover consortium\..*Modificada:.*licenses\/by\/4\.0/.test(fuentes));
 revisar('las tres filas dicen que la foto está modificada y que la servimos nosotros', fuentes.split(MOD).length - 1 === 3);
 revisar('privacidad: ya no se habla de pedirle la foto a Catastro', !/servidor de Catastro|Catastro[^.<]*dirección IP/.test(fuentes));
+{
+  const m = require('fs').readFileSync(require('path').join(__dirname, '..', 'site', 'mapa.js'), 'utf8');
+  revisar('alumbrado: solo de noche en 3D, sobre las calles de OSM y marcado como supuesto', /const si = t > 0 && caja3d\.checked;/.test(m) && /id: ALUMBRADO, type: 'line', source: 'osm'/.test(m) && /la luz de las calles son un dibujo/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'site', 'index.html'), 'utf8')));
+}
 cierre('Foto aérea propia: suelo, cerros y campo del sur');

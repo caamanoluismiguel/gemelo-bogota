@@ -557,7 +557,8 @@ void main() {
     // Luces de noche: un umbral fijo por ventana; la parte encendida varía por edificio y piso.
     float cuota = u_encendidas * (0.7 + 0.6 * fract(v_semilla * 0.618)) * (0.8 + 0.4 * azar(vec3(piso, v_semilla, 7.0)));
     float prendida = step(azar(vec3(col, piso, v_semilla + 17.0)), cuota);
-    vec3 calida = vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * r1);
+    // De lejos, cuando una ventana mide menos de un píxel, el promedio las apagaba: brillan más.
+    vec3 calida = vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * r1) * (1.0 + 0.9 * (1.0 - celda) * u_noche);
     c = mix(muro, muro * 0.66, max(hueco - vent, 0.0));               // el canto del vano, a la sombra
     c = c * (1.0 - vent) + mix(vidrio, calida, mix(cuota, prendida, celda)) * vent;
     if (tipo == 2 && !tienda && culata < 0.5) c *= 1.0 + 0.12 * cubre(v_h, 0.96, 1.06, 3.0, w.y);   // baranda

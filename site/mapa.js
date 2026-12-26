@@ -452,7 +452,31 @@
         mapa.setPaintProperty(id, k, t === 0 ? dia : t === 1 ? NOCHE[id][k] : B.mezclarValor(dia, NOCHE[id][k], t));
       }
     }
+    ponerAlumbrado(t);
     aplicarLente();
+  }
+
+  // Alumbrado: de noche en 3D, las calles llevan un resplandor tibio sobre la foto, más fuerte en
+  // las vías grandes, y la trama de la ciudad se lee hasta el horizonte. Es un dibujo sobre las
+  // calles de OpenStreetMap (supuesto): no hay un dato abierto de cada lámpara. De día no existe.
+  const ALUMBRADO = 'alumbrado';
+  const anchoLuz = (k) => ['interpolate', ['exponential', 1.6], ['zoom'],
+    12, ['match', ['get', 'clase'], 'troncal', 3 * k, 'primaria', 2.6 * k, 'secundaria', 2 * k, 1.2 * k],
+    16, ['match', ['get', 'clase'], 'troncal', 22 * k, 'primaria', 18 * k, 'secundaria', 14 * k, 'terciaria', 12 * k, 9 * k],
+    19, ['match', ['get', 'clase'], 'troncal', 110 * k, 'primaria', 90 * k, 'secundaria', 70 * k, 'terciaria', 60 * k, 46 * k]];
+  function ponerAlumbrado(t) {
+    const si = t > 0 && caja3d.checked;
+    if (!si) { if (mapa.getLayer(ALUMBRADO)) mapa.setLayoutProperty(ALUMBRADO, 'visibility', 'none'); return; }
+    if (!mapa.getLayer(ALUMBRADO)) {
+      mapa.addLayer({ id: ALUMBRADO, type: 'line', source: 'osm', 'source-layer': 'vias', minzoom: 12, metadata: { grupo: 'orto' },
+        filter: ['in', ['get', 'clase'], ['literal', ['troncal', 'primaria', 'secundaria', 'terciaria', 'local']]],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': ['match', ['get', 'clase'], ['troncal', 'primaria'], '#ffc987', '#ffb164'],
+          'line-width': anchoLuz(1), 'line-blur': anchoLuz(0.55), 'line-opacity': 0, 'line-opacity-transition': { duration: 0 } } },
+      mapa.getLayer('sectores') ? 'sectores' : undefined);
+    }
+    mapa.setLayoutProperty(ALUMBRADO, 'visibility', 'visible');
+    mapa.setPaintProperty(ALUMBRADO, 'line-opacity', ['match', ['get', 'clase'], ['troncal', 'primaria'], 0.42 * t, 'secundaria', 0.34 * t, 0.24 * t]);
   }
 
   // Lente del 3D: «como-se-ve» (neutro) o «pisos» (coropleta naranja).
