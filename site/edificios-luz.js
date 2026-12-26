@@ -836,7 +836,11 @@ void main() {
       prerender() {
         if (caida || !prog || !mapa) return;
         if (F.prog) try { componerFoto(); } catch (e) { apagarFoto(e); }
-        if (tapado && op.tinte) tapado.componer(caminoCamara(), solActual());
+        if (tapado && op.tinte) {
+          const sol = solActual(), p = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM);
+          tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto; tapado.cielo.brillo = sol.intensidad < 0.75 ? 0 : 1;
+          tapado.componer(caminoCamara(), sol);
+        }
       },
       render() {
         if (caida || !prog || !mapa) return;
@@ -1197,13 +1201,19 @@ void main() {
         const capas = m.getStyle().layers.map((l) => l.id);
         const sig = capas[capas.indexOf(op.capaML) + 1];
         m.addLayer(capa, sig);
-        if (op.tinte && tapado && !m.getLayer(IDP)) m.addLayer(tapado.capaPiso, op.capaML);
+        if (op.tinte && tapado && !m.getLayer(IDP)) {
+          m.addLayer(tapado.capaPiso, op.capaML);
+          // Lagos, embalses y ríos anchos, para el reflejo. No pinta nada: solo deja su forma en la GPU.
+          if (m.getSource('osm') && !m.getLayer(tapado.AGUA)) m.addLayer({ id: tapado.AGUA, type: 'fill', source: 'osm', 'source-layer': 'agua', minzoom: 14,
+            filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['get', 'clase'], 'cuerpo']], paint: { 'fill-opacity': 0 } }, IDP);
+        }
         if (op.tinte && !m.getLayer(IDT)) m.addLayer(capaTinte, m.getLayer('rotulos') ? 'rotulos' : undefined);
         return est.activa;
       },
       apagar(m) {
         if (m.getLayer(IDT)) m.removeLayer(IDT);
         if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
+        if (op.tinte && m.getLayer('agua-espejo')) m.removeLayer('agua-espejo');
         if (m.getLayer(op.id)) m.removeLayer(op.id);
         soltarCapa(m);
       }

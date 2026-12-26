@@ -19,6 +19,7 @@
   const CASCADAS = [{ lado: 1100, px: 1024 }, { lado: 3600, px: 1024 }];
   const PX_MOVIL = 512;
   const RADIOS = [1.5, 4, 10, 22, 48];        // m donde se mira en cada dirección
+  const AGUA = 'agua-espejo';                 // capa de OSM con los cuerpos de agua (sin humedales)
   const NIVELES = [0, 8, 24];                 // m sobre el suelo
   const LARGO_MAX = 260;                      // m de sombra que se siguen
   const ALTURA_MIN_SOL = 3;                   // grados; más abajo la sombra lo cubre todo
@@ -110,6 +111,17 @@ precision mediump float;
 in float v_alto;
 out vec4 color;
 void main() { color = vec4(v_alto, 0.0, 0.0, 1.0); }`;
+  // Lagos, embalses y ríos anchos de OpenStreetMap: marcan el azul del mapa de alturas donde no hay
+  // un edificio. El piso los usa para reflejar el cielo.
+  const AGUA_V = `#version 300 es
+precision highp float;
+in vec2 a_pos;
+uniform vec3 u_uv;
+void main() { gl_Position = vec4((a_pos * u_uv.x + u_uv.yz) * 2.0 - 1.0, 1.0, 1.0); }`;
+  const AGUA_F = `#version 300 es
+precision mediump float;
+out vec4 color;
+void main() { color = vec4(0.0, 0.0, 1.0, 1.0); }`;
   const TODO_V = `#version 300 es
 out vec2 v_uv;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -154,7 +166,9 @@ uniform float u_terrain_exaggeration;
 uniform float u_falda;
 uniform vec2 u_camara;
 uniform float u_unidades_m;
+uniform float u_camara_alto;
 out vec2 v_m;
+out float v_z;
 float ele(vec2 p) { vec4 c = (texture(u_terrain, p) * 255.0) * u_terrain_unpack; return c.r + c.g + c.b - u_terrain_unpack.a; }
 float elevacion(vec2 pos) {
   vec2 coord = (u_terrain_matrix * vec4(pos, 0.0, 1.0)).xy * u_terrain_dim + 1.0;
@@ -163,20 +177,57 @@ float elevacion(vec2 pos) {
   return mix(mix(ele(c), ele(c + vec2(d, 0.0)), f.x), mix(ele(c + vec2(0.0, d)), ele(c + vec2(d, d)), f.x), f.y) * u_terrain_exaggeration;
 }
 void main() {
-  gl_Position = u_matriz * vec4(a_pos3d.xy, elevacion(a_pos3d.xy) - (a_pos3d.z == 1.0 ? u_falda : 0.0), 1.0);
+  float z = elevacion(a_pos3d.xy);
+  gl_Position = u_matriz * vec4(a_pos3d.xy, z - (a_pos3d.z == 1.0 ? u_falda : 0.0), 1.0);
+  v_z = z - u_camara_alto;
   v_m = (a_pos3d.xy - u_camara) / u_unidades_m;
 }`;
+  // Sale con mezcla (uno, alfa): lo que ya está pintado se multiplica por alfa y se le suma el color.
   const PISO_F = `#version 300 es
 precision highp float;
 in vec2 v_m;
+in float v_z;
 uniform float u_fuerza;
+uniform sampler2D u_tapA;
+uniform sampler2D u_tapB;
+uniform vec2 u_ola;        // corrimiento del mapa fino en metros, para que las ondas no naden con la cámara
+uniform float u_ladoC;
+uniform vec3 u_bruma;      // color del horizonte y del cielo alto a esa hora
+uniform vec3 u_alto_cielo;
+uniform vec4 u_sol;        // hacia el sol (x al este, y al sur, z arriba) y cuánto brilla
 out vec4 color;
 ${GLSL}
+float azar2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float onda(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azar2(i), azar2(i + vec2(1.0, 0.0)), f.x), mix(azar2(i + vec2(0.0, 1.0)), azar2(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
-  float c = leerTapado(v_m, dFdx(v_m), dFdy(v_m)).r;
+  vec2 gx = dFdx(v_m), gy = dFdy(v_m);
+  float c = leerTapado(v_m, gx, gy).r;
   // Al pie de un muro solo se ve medio cielo: esa mitad es la sombra de contacto.
   float k = mix(1.0, smoothstep(-0.1, 1.0, c), u_fuerza);
-  color = vec4(mix(vec3(k * k * 0.25 + k * 0.75), vec3(1.0), step(0.999, k)), 1.0);
+  k = mix(k * k * 0.25 + k * 0.75, 1.0, step(0.999, k));
+  vec3 suma = vec3(0.0);
+  vec2 uc = v_m * u_tapUC.x + u_tapUC.yz, ul = v_m * u_tapUL.x + u_tapUL.yz;
+  float agua = mix(textureGrad(u_tapB, ul, gx * u_tapUL.x, gy * u_tapUL.x).b * tapDentro(ul), textureGrad(u_tapA, uc, gx * u_tapUC.x, gy * u_tapUC.x).b, tapDentro(uc)) * min(1.0, u_fuerza * 1.2);
+  if (agua > 0.01) {
+    // El agua: la foto queda como fondo y encima va el cielo, más mientras más de lado se mira.
+    // Ondas quietas de unos metros rompen el reflejo; se van cuando un píxel las cubre.
+    vec2 p = uc * u_ladoC + u_ola;
+    float px = max(length(gx), length(gy)), cerca = 1.0 - smoothstep(0.4, 2.5, px);
+    vec2 e = vec2(0.35, 0.0);
+    float o0 = onda(p / 1.7) + 1.6 * onda(p / 5.3);
+    vec2 n2 = vec2(onda((p + e) / 1.7) + 1.6 * onda((p + e) / 5.3) - o0, onda((p + e.yx) / 1.7) + 1.6 * onda((p + e.yx) / 5.3) - o0);
+    vec3 n = normalize(vec3(-n2 * 0.16 * cerca, 1.0));
+    vec3 V = normalize(vec3(v_m, v_z));
+    float cosV = clamp(-dot(n, V), 0.0, 1.0);
+    vec3 R = reflect(V, n);
+    float refleja = mix(0.12, 0.9, pow(1.0 - cosV, 3.0));
+    vec3 cielo = mix(u_bruma, u_alto_cielo, smoothstep(0.02, 0.75, R.z));
+    float sol = u_sol.w * (pow(max(dot(R, u_sol.xyz), 0.0), 220.0) * 0.9 + pow(max(dot(R, u_sol.xyz), 0.0), 24.0) * 0.12);
+    float ko = mix(1.0, (1.0 - refleja) * 0.82, agua);
+    suma = agua * (cielo * refleja + vec3(1.0, 0.94, 0.82) * sol) * mix(0.6, 1.0, k);
+    k *= ko;
+  }
+  color = vec4(suma, k);
 }`;
 
   function compilar(gl, tipo, src) {
@@ -202,7 +253,7 @@ void main() {
     const est = { listo: false, error: null, ms: 0, veces: 0, dibujos: 0 };
     const fuentes = new Map();
     const ids = new WeakMap();
-    let sig = 0, ultimo = -1e9, prAlto = null, prHito = null, prCielo = null, prPiso = null, vao = null, vaoVacio = null, vaoPiso = null, mapas = [], solAhora = [0, 0, 0];
+    let sig = 0, ultimo = -1e9, prAlto = null, prHito = null, prAgua = null, prCielo = null, prPiso = null, vao = null, vaoVacio = null, vaoPiso = null, mapas = [], solAhora = [0, 0, 0];
     const idDe = (o) => { if (!ids.has(o)) ids.set(o, ++sig); return ids.get(o); };
     const m32 = new Float32Array(16);
 
@@ -233,6 +284,7 @@ void main() {
       const movil = raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
       prAlto = programa(gl, ALTO_V, ALTO_F, { a_pos: 0, a_height: 1, a_color: 2 });
       prHito = programa(gl, HITO_V, HITO_F, { a_pos: 0 });
+      prAgua = programa(gl, AGUA_V, AGUA_F, { a_pos: 0 });
       prCielo = programa(gl, TODO_V, cieloF(movil ? 56 : 104), {});
       prPiso = programa(gl, PISO_V, PISO_F, { a_pos3d: 0 });
       vao = gl.createVertexArray(); vaoVacio = gl.createVertexArray(); vaoPiso = gl.createVertexArray();
@@ -245,7 +297,7 @@ void main() {
     function fallar(e) { est.error = String(e && e.message || e); est.listo = false; }
     function soltar() {
       if (!prAlto) return;
-      for (const p of [prAlto, prHito, prCielo, prPiso]) if (p) gl.deleteProgram(p.p);
+      for (const p of [prAlto, prHito, prAgua, prCielo, prPiso]) if (p) gl.deleteProgram(p.p);
       for (const v of [vao, vaoVacio, vaoPiso]) if (v) gl.deleteVertexArray(v);
       for (const m of mapas) for (const x of [m.alto, m.cielo]) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); if (x.prof) gl.deleteRenderbuffer(x.prof); }
       prAlto = null; mapas = []; est.listo = false;
@@ -269,6 +321,16 @@ void main() {
       }
       return r;
     }
+    // Las teselas de agua que MapLibre ya tiene (capa «agua-espejo», que no pinta nada).
+    function aguas() {
+      const r = [], s = mapa.style, capa = s.getLayer ? s.getLayer(AGUA) : null, tm = capa && (s.tileManagers || s.sourceCaches || {}).osm;
+      if (!tm) return r;
+      for (const coord of tm.getVisibleCoordinates()) {
+        const tile = tm.getTile(coord), b = tile && tile.getBucket(capa);
+        if (b && b.layoutVertexBuffer && b.indexBuffer && b.segments) r.push({ c: coord.canonical, wrap: coord.wrap || 0, b, id: idDe(b) });
+      }
+      return r;
+    }
     function atributo(vb, nombre, i, desde) {
       const a = vb.attributes.find((x) => x.name === nombre);
       gl.enableVertexAttribArray(i);
@@ -287,15 +349,16 @@ void main() {
         solAhora = alt >= ALTURA_MIN_SOL ? [Math.sin(az), -Math.cos(az), Math.tan(alt * RAD)] : [0, 0, 0];
         const hs = [];
         for (const f of api.modelos.values()) hs.push(...f());
-        const firma = ps.map((p) => p.id).concat(hs.map((h) => h.id)).join(',') + '|' + solAhora.map((v) => v.toFixed(3)).join(',');
+        const as = aguas();
+        const firma = ps.map((p) => p.id).concat(hs.map((h) => h.id), as.map((a) => 'a' + a.id)).join(',') + '|' + solAhora.map((v) => v.toFixed(3)).join(',');
         const pend = mapas.map((m) => { const S = m.lado * merc, org = origen(cam.x, cam.y, mapa.getBearing(), S); return { m, S, org, clave: org.join(',') + '|' + firma }; }).filter((p) => p.clave !== p.m.clave);
         if (!pend.length) return;
         const ahora = performance.now();
         if (est.listo && ahora - ultimo < 200) { mapa.triggerRepaint(); return; }
         ultimo = ahora;
         // Uno por cuadro: el fino primero; el otro, en el cuadro siguiente.
-        rehacer(pend[0], ps, hs);
-        if (pend.length > 1) { if (est.listo) { ultimo = -1e9; mapa.triggerRepaint(); } else for (const p of pend.slice(1)) rehacer(p, ps, hs); }
+        rehacer(pend[0], ps, hs, as);
+        if (pend.length > 1) { if (est.listo) { ultimo = -1e9; mapa.triggerRepaint(); } else for (const p of pend.slice(1)) rehacer(p, ps, hs, as); }
         est.listo = true;
         est.veces++;
         est.ms = performance.now() - ahora;
@@ -306,7 +369,7 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
-    function rehacer({ m, S, org, clave }, ps, hs) {
+    function rehacer({ m, S, org, clave }, ps, hs, as) {
       gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
       gl.colorMask(true, true, true, true);
       gl.viewport(0, 0, m.px, m.px);
@@ -339,6 +402,20 @@ void main() {
         gl.uniform3f(prHito.u.u_uv, h.s / S, x0, y0);
         for (const q of h.partes) { gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n, q.tipo, 0); }
       }
+      gl.useProgram(prAgua.p);
+      gl.bindVertexArray(vao);
+      gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+      for (const a of as) {
+        const n = 2 ** a.c.z, x0 = (a.c.x / n + a.wrap - org[0]) / S, y0 = (a.c.y / n - org[1]) / S, k = 1 / (n * S);
+        if (x0 > 1 || y0 > 1 || x0 + k < 0 || y0 + k < 0) continue;
+        gl.uniform3f(prAgua.u.u_uv, k / EXT, x0, y0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, a.b.indexBuffer.buffer);
+        for (const g of a.b.segments.get()) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, a.b.layoutVertexBuffer.buffer);
+          atributo(a.b.layoutVertexBuffer, 'a_pos', 0, g.vertexOffset);
+          gl.drawElements(gl.TRIANGLES, g.primitiveLength * 3, gl.UNSIGNED_SHORT, g.primitiveOffset * 6);
+        }
+      }
       // 2. El cielo y la sombra, en una sola pasada.
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, m.cielo.f);
@@ -370,6 +447,7 @@ void main() {
         gl.uniform3f(i ? loc.u_tapUL : loc.u_tapUC, merc / m.S, (cam.x - m.org[0]) / m.S, (cam.y - m.org[1]) / m.S);
       });
       if (loc.u_tapA) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, mapas[0].alto.t); }
+      if (loc.u_tapB) { gl.uniform1i(loc.u_tapB, 9); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, mapas[1].alto.t); }
       gl.activeTexture(gl.TEXTURE0);
     }
 
@@ -391,7 +469,15 @@ void main() {
           gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
           gl.disable(gl.STENCIL_TEST);
           gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
-          gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+          gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.SRC_ALPHA, gl.ZERO, gl.ONE);
+          const h = api.cielo, u = prPiso.u, ns = Math.hypot(1, solAhora[2]) || 1;
+          gl.uniform3fv(u.u_bruma, h.bruma.slice(0, 3));
+          gl.uniform3fv(u.u_alto_cielo, h.alto);
+          gl.uniform4f(u.u_sol, solAhora[0] / ns, solAhora[1] / ns, solAhora[2] / ns, solAhora[2] > 0 ? api.cielo.brillo : 0);
+          gl.uniform1f(u.u_camara_alto, mapa.transform.getCameraAltitude ? mapa.transform.getCameraAltitude() : 300);
+          const mLado = mapas[0].lado;
+          gl.uniform1f(u.u_ladoC, mLado);
+          gl.uniform2f(u.u_ola, (mapas[0].org[0] / mapas[0].S * mLado) % 1024, (mapas[0].org[1] / mapas[0].S * mLado) % 1024);
           gl.bindVertexArray(vaoPiso);
           const lejos = mapas[1], falda = ter.getMeshFrameDelta ? ter.getMeshFrameDelta(z) : 0;
           est.dibujos = 0;
@@ -435,6 +521,8 @@ void main() {
 
     const api = {
       estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85,
+      cielo: { bruma: [0.78, 0.84, 0.9], alto: [0.45, 0.65, 0.85], brillo: 1 },   // lo pone edificios-luz.js en cada cuadro
+      AGUA,
       // Otras piezas que cuentan en el mapa de alturas (los hitos): función que las lista.
       modelos: new Map(),
       camara: () => ({ x: 0, y: 0 }),          // la pone edificios-luz.js
