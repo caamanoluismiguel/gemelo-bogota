@@ -343,7 +343,8 @@
       pos[4 * k + 1] = inst[o + 3];
       pos[4 * k + 2] = (z0 + 2) * inst[o];
       pos[4 * k + 3] = dual ? 2 : 1;
-      if (centro && Math.abs(lon - centro.lng) < 0.012 && Math.abs(lat - centro.lat) < 0.012) cercanos++;
+      // Solo cuentan los que avanzan: con todos quietos no hace falta repintar.
+      if (centro && T < datos.t1[i] && datos.m1[i] > datos.m0[i] && Math.abs(lon - centro.lng) < 0.012 && Math.abs(lat - centro.lat) < 0.012) cercanos++;
       lonlat[2 * i] = lon; lonlat[2 * i + 1] = lat;
       cuantosTipo[datos.banderas[i] & DUAL ? 1 : 0]++;
       k++;
@@ -529,7 +530,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
       if (!gl || !pr || !vao || !visibles || gl.isContextLost()) return;
       const z = mapa.getZoom();
       if (z >= MODELO.ZOOM_3D && pr3 && mallas && mapa.getCenter) { dibujar3D(z, args); return; }
-      const px = (z < 11 ? 6 : z < 13 ? 8 : z < 15 ? 11 : 14) * (raiz.devicePixelRatio || 1);
+      const px = (z < 11 ? 6 : z < 13 ? 8 : z < 15 ? 11 : 14) * (mapa.getPixelRatio ? mapa.getPixelRatio() : raiz.devicePixelRatio || 1);
       const c = noche() ? COLORES.noche : COLORES.dia;
       gl.useProgram(pr.p);
       m32.set(args.defaultProjectionData.mainMatrix);

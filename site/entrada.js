@@ -78,6 +78,7 @@
   const foto = $('foto-barra');
   function ponerFoto(si) {
     document.body.classList.toggle('modo-foto', si);
+    if (B.calidad) B.calidad.ponerEntera(si);   // la foto sale con toda la nitidez
     foto.hidden = !si;
     window.dispatchEvent(new CustomEvent('bogotwin:panel', { detail: { plegado: true, hoja: B.panelUi ? B.panelUi.estado.hoja : 'asomada' } }));
     if (si) $('foto-guardar').focus(); else $('entrada-foto').focus();
