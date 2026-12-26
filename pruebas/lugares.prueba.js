@@ -64,6 +64,16 @@ revisar('exacto() no toma una pregunta por un sitio', X.exacto('¿Va a llover ho
 const solo = L.crear({ limites: json('site/datos/buscador.json').filas, propio: (s) => s });
 revisar('sin calles.json siguen los barrios', solo.buscar('chapinero').length > 0 && solo.buscar('calle 82 con 11').length === 0);
 
+// Al llegar a una esquina la cámara mira a lo largo de la primera calle.
+{
+  const este = [[[-74.06, 4.65], [-74.05, 4.65]]], dif = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+  revisar('rumbo de una calle de occidente a oriente, en el sentido más parecido al de ahora', dif(L.rumboEn(este, [-74.055, 4.6501], 60, 60), 90) < 0.01 && dif(L.rumboEn(este, [-74.055, 4.6501], 200, 60), 270) < 0.01);
+  revisar('sin calle cerca no hay rumbo', L.rumboEn(este, [-74.055, 4.66], 0, 60) === null);
+  const por72 = X.rumbo(primero('calle 72 con 7'), 0), por7 = X.rumbo(primero('carrera 7 con 72'), 0);
+  revisar('«calle 72 con 7» mira por la 72 y «carrera 7 con 72» por la séptima', Math.min(dif(por72, por7), dif(por72 + 180, por7)) > 60, `${por72.toFixed(0)}° y ${por7.toFixed(0)}°`);
+  revisar('un sitio sin calle dicha usa la más cercana', X.rumbo(primero('Museo del Oro'), 0) !== null);
+}
+
 // 4. «Pregúntale a Bogotá» y el visor.
 revisar('«Torre Colpatria» se busca como sitio y «el edificio más alto» no', P.pareceSitio('Torre Colpatria', P.detectarIntencion('Torre Colpatria').intencion) && !P.pareceSitio('¿Cuál es el edificio más alto?', 'edificio_alto') && !P.pareceSitio('¿Va a llover hoy?', 'lluvia'));
 const r = P.responderSitio(primero('calle 72 con 7'));
