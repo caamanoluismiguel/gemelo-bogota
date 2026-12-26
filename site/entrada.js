@@ -15,12 +15,12 @@
     { id: 'centro', nombre: 'Centro Internacional', centro: [-74.0702, 4.6120], zoom: 16.6, pitch: 73, bearing: 25 },
     { id: 'barco', nombre: 'Virgilio Barco', centro: [-74.0885, 4.6570], zoom: 17.3, pitch: 64, bearing: 100 },
     { id: 'chapinero', nombre: 'Calle 72', centro: [-74.0585, 4.6535], zoom: 17.3, pitch: 79, bearing: 15 },
-    { id: 'ladera', nombre: 'Ciudad Bolívar', centro: [-74.1600, 4.5475], zoom: 16.3, pitch: 74, bearing: 20 }
+    { id: 'ladera', nombre: 'Ciudad Bolívar', centro: [-74.1600, 4.5475], zoom: 16.3, pitch: 74, bearing: 20, menos: 0 }
   ];
 
   function volar(l) {
     const movil = api.movil.matches;
-    mapa.flyTo({ center: l.centro, zoom: l.zoom - (movil ? 0.5 : 0), pitch: l.pitch, bearing: l.bearing, freezeElevation: true });
+    mapa.flyTo({ center: l.centro, zoom: l.zoom - (movil ? l.menos ?? 0.5 : 0), pitch: l.pitch, bearing: l.bearing, freezeElevation: true });
   }
   function ir(l) {
     if (api.es3d()) { volar(l); return; }
@@ -110,9 +110,9 @@
     const g = c.getContext('2d');
     const fuente = (peso) => `${peso} ${letra}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
     c.width = W;
-    g.font = fuente(400);
     const h = hora();
-    const lineas = [[fuente(700), [CREDITO[0] + (h ? '. ' + h : '')]], [fuente(400), renglones(g, CREDITO[1], W - 2 * m)]];
+    const partir = (peso, texto) => { g.font = fuente(peso); return [fuente(peso), renglones(g, texto, W - 2 * m)]; };
+    const lineas = [partir(700, CREDITO[0] + (h ? '. ' + h : '')), partir(400, CREDITO[1])];
     const n = lineas.reduce((s, l) => s + l[1].length, 0), paso = Math.round(letra * 1.45);
     const pie = n * paso + 2 * m - (paso - letra);
     c.height = H + pie;               // cambiar el alto borra el lienzo: se pinta después
