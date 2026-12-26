@@ -212,7 +212,32 @@ def metar(consulta: datetime) -> dict:
     return b
 
 
-def sab_lluvia(consulta: datetime) -> dict:
+def lluvia_reciente(e: dict, previa: dict | None, hoy_local) -> dict:
+    """Cuánto subió el acumulado de una estación desde la lectura anterior y cuándo fue la última subida.
+
+    El SAB solo dice cuánto llovió en el último minuto y la cosecha pasa cada 20: sin comparar con
+    la lectura anterior no se sabe si llovió en el medio. Solo datos del SAB (CC BY-NC).
+    """
+    hoy = e.get("acumulado_hoy_mm")
+    if hoy is None or not e.get("hora_dato"):
+        return {}
+    r = {}
+    if previa and previa.get("hora_dato"):
+        antes = previa.get("acumulado_hoy_mm")
+        mismo_dia = de_iso(previa["hora_dato"]).astimezone(TZ_BOGOTA).date() == hoy_local
+        # El acumulado vuelve a 0 a medianoche: con lectura de ayer, lo de hoy es todo lo que subió.
+        subio = hoy - antes if (mismo_dia and antes is not None) else (hoy if not mismo_dia else None)
+        if subio is not None and subio >= 0.2:
+            r = {"ultima_lluvia": e["hora_dato"], "lluvia_tramo_mm": round(subio, 1)}
+        elif previa.get("ultima_lluvia"):
+            r = {"ultima_lluvia": previa["ultima_lluvia"], "lluvia_tramo_mm": previa.get("lluvia_tramo_mm")}
+    # Más de 3 horas ya no le sirve a nadie y ocupa bytes.
+    if r and (de_iso(e["hora_dato"]) - de_iso(r["ultima_lluvia"])).total_seconds() > 3 * 3600:
+        return {}
+    return r
+
+
+def sab_lluvia(consulta: datetime, anterior: dict | None = None) -> dict:
     url = "https://app.sab.gov.co//sab/ServletTipoSensores?idtiposensor=5"
     b = bloque("IDIGER, Sistema de Alerta de Bogotá (SAB), pluviómetros", url, "idiger_nc", "medido", consulta)
     b["ficha"] = LIC["idiger_nc"]["url"]
@@ -243,6 +268,9 @@ def sab_lluvia(consulta: datetime) -> dict:
             "acumulado_hoy_mm": None if sin_hoy else s.get("ACUMULADODIA"),
             "ultimo_minuto_mm": None if sin_hoy else s.get("VALORLECTURA"),
         })
+    previas = {e.get("id"): e for e in ((((anterior or {}).get("fuentes") or {}).get("lluvia_sab") or {}).get("estaciones") or [])}
+    for e in estaciones:
+        e.update(lluvia_reciente(e, previas.get(e["id"]), hoy_local))
     b["estaciones"] = estaciones
     # Resumen por localidad: solo datos del SAB (familia NC), sin mezclar con nada más.
     por_loc: dict[str, list] = {}
@@ -563,7 +591,7 @@ def main() -> int:
     t0 = ahora_utc()
     fuentes = {
         "metar": con_respaldo("metar", lambda: metar(ahora_utc()), t0, anterior),
-        "lluvia_sab": con_respaldo("lluvia_sab", lambda: sab_lluvia(ahora_utc()), t0, anterior),
+        "lluvia_sab": con_respaldo("lluvia_sab", lambda: sab_lluvia(ahora_utc(), anterior), t0, anterior),
         "radar_tablazo": con_respaldo("radar_tablazo", lambda: radar_tablazo(ahora_utc()), t0, anterior),
         "goes19": con_respaldo("goes19", lambda: goes19(ahora_utc(), a.salida), t0, anterior),
         "uv": con_respaldo("uv", lambda: uv_cams(ahora_utc()), t0, anterior),
