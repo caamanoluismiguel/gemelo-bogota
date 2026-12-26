@@ -790,7 +790,7 @@
           if (!luzLejos.estado.error) luzLejos.prender(mapa);
         }
         if (B.partesOsm && mapa.getLayer(B.partesOsm.CAPA)) {
-          if (!luzPartes) luzPartes = B.luzEdificios.crear({ capaML: B.partesOsm.CAPA, fuente: B.partesOsm.FUENTE, id: 'luz-partes-osm', tinte: false,
+          if (!luzPartes) luzPartes = B.luzEdificios.crear({ capaML: B.partesOsm.CAPA, fuente: B.partesOsm.FUENTE, id: 'luz-partes-osm', tinte: false, muros: false,
             alFallar: (m) => console.warn('Luz de los edificios de OSM apagada:', m) });
           if (!luzPartes.estado.error) luzPartes.prender(mapa);
         }

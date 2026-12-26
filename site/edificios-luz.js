@@ -302,6 +302,8 @@ uniform vec3 u_lugar;       // esquina de la tesela y escala, en unidades de z16
 uniform vec4 u_paleta[24];  // colores de fachada de día (comun.js PALETA_FACHADA) y su grupo
 uniform int u_npaleta;
 uniform vec3 u_noche_mat;   // NOCHE_MATERIAL de mapa.js
+uniform float u_muros;      // 1: esta tesela trae el color del techo y los muros van con la paleta de fachada
+uniform float u_noche;
 uniform vec3 u_uvC;         // de unidades de tesela a la foto cercana: escala, corrimiento x, y
 uniform vec3 u_uvL;         // lo mismo para la foto lejana
 out vec3 v_base;
@@ -374,6 +376,14 @@ void main() {
   if (terreno && min(borde.x, borde.y) > 25.0) {
     vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 27.0);
     v_semilla = floor(fract(v_semilla * 0.3183099 + fract(q.x * 0.7548777) + fract(q.y * 0.5698403)) * 997.0);
+  }
+  // Antes de z16 el color que llega es el del techo (la foto 2025), y los muros grises de lejos
+  // cambiaban de golpe a ladrillo al acercarse. El techo se queda con su color y el muro toma uno de
+  // los 16 tonos de fachada, como de cerca (ilustrativo, igual que allá).
+  if (u_muros > 0.5 && terreno && v_techo < 0.5 && v_alto < 35.5 && u_npaleta >= 16) {
+    vec2 q = floor((a_centroid * u_lugar.z + u_lugar.xy) / 81.0);
+    int i = int(floor(fract(q.x * 0.7548777 + q.y * 0.5698403) * 15.99));
+    v_base = mix(v_base, mix(u_paleta[i].rgb, u_noche_mat, 0.85 * u_noche), 0.8);
   }
 }`;
 
@@ -661,9 +671,10 @@ void main() {
   //   fotos (['orto', 'orto-cerca']: capas raster de la foto del piso, de fuente con el mismo id),
   //   tinte (true: pone también el tinte de la hora; una segunda luz, la de las partes de OSM,
   //   va con false para no teñir la escena dos veces),
-  //   relevo (fuente de la ciudad cercana: esta luz pinta la lejana solo donde la otra no llega) }
+  //   relevo (fuente de la ciudad cercana: esta luz pinta la lejana solo donde la otra no llega),
+  //   muros (true: antes de z16, los muros bajos con la paleta de fachada y no con el color del techo) }
   function crear(opciones) {
-    const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true, relevo: null }, opciones);
+    const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true, relevo: null, muros: true }, opciones);
     const celdas = new Map();       // celda de z14 → { v: peso de la ciudad lejana, t }
     let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null;
     const est = { activa: false, sinWebGL2: false, error: null, teselas: 0, segmentos: 0, ms: 0, foto: 'sin foto', fotoTeselas: 0, fotoMs: 0, fotoVeces: 0 };
@@ -788,7 +799,7 @@ void main() {
           prog = programa(gl, op.relevo ? VERTICE_RELEVO : VERTICE, op.relevo ? FRAGMENTO_RELEVO : FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
@@ -1074,6 +1085,7 @@ void main() {
           gl.uniform1f(loc.u_terrain_exaggeration, td.u_terrain_exaggeration);
         }
         gl.uniform1f(loc.u_con_terreno, conCentroide ? 1 : 0);
+        gl.uniform1f(loc.u_muros, op.muros && c.z < 16 ? 1 : 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bucket.indexBuffer.buffer);
         for (const seg of bucket.segments.get()) {
           gl.bindBuffer(gl.ARRAY_BUFFER, bucket.layoutVertexBuffer.buffer);
