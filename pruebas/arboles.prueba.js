@@ -99,4 +99,7 @@ const op = /radio: (\d+), desvanecer: \[(\d+), (\d+)\], maxTeselas: (\d+)/.exec(
 revisar('desvanecer de 560 a 960 m y radio que lo cubre', !!op && +op[2] === 560 && +op[3] === 960 && +op[1] >= +op[3], op ? op.slice(1).join(' ') : 'sin opciones');
 const nTes = op ? A.teselasCerca(-74.0585, 4.6535, +op[1]).length : 0;
 revisar('las teselas del radio caben en maxTeselas', !!op && nTes <= +op[4], `${nTes} de ${op && op[4]}`);
+revisar('copas lejanas: un punto por árbol del censo, sin inventar ninguno', /drawArrays\(gl\.POINTS, 0, t\.n\)/.test(fuenteA));
+revisar('copas lejanas: con ahorro de datos no se bajan', /saveData \? 0/.test(fuenteA));
+revisar('copas lejanas: si no compilan, quedan los árboles de cerca', /pl = null; console\.warn/.test(fuenteA));
 cierre('Árboles');
