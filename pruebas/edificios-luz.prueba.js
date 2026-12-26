@@ -157,6 +157,18 @@ revisar('la semilla del sombreador es la de semilla() en JS', /v_semilla = floor
   revisar('los cuatro tintes de vidrio salen en las torres', tintes.every((n) => n > 0), tintes.join(', '));
   revisar('dos semillas seguidas no dan siempre el mismo tipo', new Set(Array.from({ length: 20 }, (_, s) => L.fachada(s, false, 9).tipo)).size === 4);
 }
+// Luz por orientación y curva de cámara (LUZ_GLSL; curvaCamara es su espejo en JS).
+{
+  const gris = (v) => L.curvaCamara([v, v, v], 0)[0], pasos = Array.from({ length: 41 }, (_, i) => gris(i / 20));
+  revisar('la curva de cámara sube siempre y nunca pasa del blanco', pasos.every((v, i) => (i === 0 || v > pasos[i - 1]) && v <= 1));
+  revisar('la curva abre las sombras y casi no toca lo claro', gris(0.2) > 0.27 && gris(0.2) < 0.32 && gris(1) > 0.9 && gris(1) < 0.96, `${gris(0.2).toFixed(2)} y ${gris(1).toFixed(2)}`);
+  revisar('de noche la curva no hace nada en lo oscuro', [0.05, 0.2, 0.5].every((v) => Math.abs(L.curvaCamara([v, v, v], 1)[0] - v) < 1e-9));
+  revisar('la curva no cambia un gris a color', L.curvaCamara([0.3, 0.3, 0.3], 0).every((v, i, l) => Math.abs(v - l[0]) < 1e-9));
+  const este = L.haciaSol(90), sur = L.haciaSol(180);
+  revisar('haciaSol: este a la derecha y sur hacia abajo, como las teselas', Math.abs(este[0] - 1) < 1e-9 && Math.abs(este[1]) < 1e-9 && Math.abs(sur[1] - 1) < 1e-9);
+  const hitos = fs.readFileSync(path.join(__dirname, '..', 'site', 'hitos.js'), 'utf8');
+  revisar('edificios e hitos usan la misma luz y la misma curva', /out vec4 color;` \+ LUZ_GLSL \+ `/.test(fuente) && /B\.luzEdificios\.LUZ_GLSL\) \|\| LUZ_SIMPLE/.test(hitos));
+}
 // Bruma del aire: sol-barra.js pasa el peso del aire sucio (0 a 1, pesoBruma) y la escala
 // 1 / extinción en metros (Koschmieder, vivo-datos.js).
 const sinAire = L.paleta(40, 1, 200), conAire = L.paleta(40, 1, 200, 0.85, 3550), medioAire = L.paleta(40, 1, 200, 0.4, 12000);
