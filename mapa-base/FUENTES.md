@@ -40,6 +40,7 @@ Notas de proyección:
 | `salida/catastro-pisos-bogota.pmtiles` | CC BY 4.0 | `pisos_sector` (promedio por sector), `construcciones` (con `techo` en z14 y z15) | 10 a 15 y 16 |
 | `salida/catastro-lejos-bogota.pmtiles` | CC BY 4.0 | `construcciones` unidas por manzana y pisos, con `techo` | 12 y 13 |
 | `salida/osm-3d-bogota.pmtiles` | ODbL 1.0 | `partes` (piezas con `base` y `alto` en metros, techo en escalones) y, en los metadatos, `ocultas` | 14 a 16 |
+| `../site/datos/calles.json` (`make calles`) | ODbL 1.0 | vías con nombre (trazo simplificado a 12 m), parques, plazas y edificios con nombre; para el buscador | no aplica |
 | `salida/arboles-bogota.pmtiles` | CC BY 4.0 | `arboles` (puntos con `h` y `f`) | solo 16 (el visor lo usa desde el zoom 15) |
 
 ### Alturas y pisos (lo que es dato y lo que no)

@@ -75,6 +75,12 @@
     await logica();
     const P = B.preguntar;
     const { intencion } = P.detectarIntencion(texto);
+    // Si el texto es el nombre de un sitio, una calle o una esquina, se va directo («Torre
+    // Colpatria» también activaría la regla del edificio más alto).
+    if (B.cargarLugares && P.pareceSitio(texto, intencion)) {
+      const o = await intento(B.cargarLugares().then((i) => i.exacto(texto)));
+      if (o) return P.responderSitio(o);
+    }
     const ahora = Date.now();
     const lugarDe = async () => P.buscarLugar(texto, await indice());
     switch (intencion) {
@@ -274,7 +280,7 @@
     prenderSolo(r.capas || []);
     // En el teléfono el teclado tapa el mapa: se cierra para que se vea a dónde vamos.
     if (movil.matches) caja.blur();
-    volar(r.vuelo);
+    if (r.sitio) { quitarMarca(); B.lugares.ir(r.sitio); } else volar(r.vuelo);
   }
 
   // Los chips de arranque se muestran sin esperar la lógica: son las mismas preguntas.
