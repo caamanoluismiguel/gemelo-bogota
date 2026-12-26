@@ -38,8 +38,9 @@ function mapaTeselas(ancla) {
   const salida = {};
   for (const [nombre, info] of Object.entries(ancla.archivos || {})) {
     if (!/^[0-9a-f]{64}$/.test(String(info.sha256))) throw new Error(nombre + ': sin sha256 válido');
-    // Con «clases» (clase de fachada escrita al publicar), la huella junta la de la tesela y la suya.
-    const junta = info.clases ? crypto.createHash('sha256').update(info.sha256 + info.clases.sha256).digest('hex') : info.sha256;
+    // Con «clases» o «pisos» (lo que se escribe al publicar), la huella junta la de la tesela y las suyas.
+    const extras = [info.clases, info.pisos].filter(Boolean).map((e) => e.sha256);
+    const junta = extras.length ? crypto.createHash('sha256').update(info.sha256 + extras.join('')).digest('hex') : info.sha256;
     salida[nombre] = junta.slice(0, 12);
   }
   if (!Object.keys(salida).length) throw new Error('el ancla no trae archivos');

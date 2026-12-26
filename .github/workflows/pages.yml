@@ -14,6 +14,7 @@ on:
       - "mapa-base/sellar-sw.js"
       - "mapa-base/datos/**"
       - "mapa-base/scripts/clases-fachada.js"
+      - "mapa-base/scripts/pisos-corregidos.js"
       - ".github/workflows/pages.yml"
       - "pipelines/ar-mesa/publicadas.json"
   # El commit diario de noches-frias lo hace GITHUB_TOKEN y no dispara push: noches-frias
@@ -70,6 +71,14 @@ jobs:
                   con = destino.with_suffix(".con-clases")
                   subprocess.run(["node", "--max-old-space-size=4096", "mapa-base/scripts/clases-fachada.js", "aplicar",
                                   clases["archivo"], str(destino), str(con)], check=True)
+                  con.replace(destino)
+              # Pisos corregidos: donde la tabla Predios de Catastro desmiente a su capa Construcciones.
+              pisos = esperado.get("pisos")
+              if pisos:
+                  if hashlib.sha256(pathlib.Path(pisos["archivo"]).read_bytes()).hexdigest() != pisos["sha256"]:
+                      sys.exit(f"{pisos['archivo']}: la huella no coincide; no se publica.")
+                  con = destino.with_suffix(".con-pisos")
+                  subprocess.run(["node", "mapa-base/scripts/pisos-corregidos.js", pisos["archivo"], str(destino), str(con)], check=True)
                   con.replace(destino)
           # Noches frías: copia lo registrado y arma índice y último día.
           origen = pathlib.Path("data/noches-frias")

@@ -21,12 +21,22 @@
         "archivo": "mapa-base/datos/clases-fachada.bin.gz",
         "sha256": "1f6f4cde3c8518679e41b1cab524633fdd7aff10b2cd3f032a8c4a9ef0483407",
         "licencia": "CC BY 4.0"
+      },
+      "pisos": {
+        "archivo": "mapa-base/datos/pisos-corregidos.json",
+        "sha256": "1c8612748f06dd1e4e7a9defde165079f76e06c8f1f5da2e620a4c496a73df12",
+        "licencia": "CC BY 4.0"
       }
     },
     "catastro-lejos-bogota.pmtiles": {
       "bytes": 813417,
       "sha256": "1463dc055a6d0237841254524cc33613a03e477eb405844cd30184bf8664fc51",
-      "licencia": "CC BY 4.0"
+      "licencia": "CC BY 4.0",
+      "pisos": {
+        "archivo": "mapa-base/datos/pisos-corregidos.json",
+        "sha256": "1c8612748f06dd1e4e7a9defde165079f76e06c8f1f5da2e620a4c496a73df12",
+        "licencia": "CC BY 4.0"
+      }
     },
     "terreno-bogota.pmtiles": {
       "bytes": 655985,

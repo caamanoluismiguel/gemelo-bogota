@@ -357,7 +357,8 @@ function aplicar(clases, entrada, salida) {
   console.log(JSON.stringify({ puestas, pesos, bytes: fs.statSync(salida).size }));
 }
 
-module.exports = { clase, epocaDe, NUMERO, EPOCAS, GRUPOS, anillos, dentro, campos, zxy, leerClases, aplicar };
+module.exports = { clase, epocaDe, NUMERO, EPOCAS, GRUPOS, anillos, dentro, campos, zxy, leerClases, aplicar,
+  varint, escribirVarint, bloque, abrirPm, cerrarPm, abrirCapa, abrirTesela };
 if (require.main === module) {
   const [que, ...r] = process.argv.slice(2);
   const f = { calcular, aplicar }[que];

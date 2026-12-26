@@ -1,0 +1,10 @@
+{
+  "_nota": "Construcciones donde manda la tabla Predios de Catastro y no su capa Construcciones. id: el de las teselas z16 de catastro-pisos-bogota.pmtiles. de: pisos en Construcciones. a: pisos en Predios. Lo escribe en las teselas mapa-base/scripts/pisos-corregidos.js al publicar.",
+  "fuente": "UAECD, Catastro Bogotá, Datos Abiertos Bogotá: tablas Construcciones y Predios",
+  "licencia": "CC BY 4.0",
+  "leido": "2026-12-26",
+  "construcciones": [
+    { "id": 614524, "de": 6, "a": 28, "lon": -74.069015, "lat": 4.619094, "que": "Carrera 13 con calle 32, torre norte", "porque": "Los dos edificios del lote llegan al piso 28 por el código del predio y por el número del apartamento" },
+    { "id": 610369, "de": 6, "a": 28, "lon": -74.068849, "lat": 4.618844, "que": "Carrera 13 con calle 32, torre sur", "porque": "Los dos edificios del lote llegan al piso 28 por el código del predio y por el número del apartamento" }
+  ]
+}
