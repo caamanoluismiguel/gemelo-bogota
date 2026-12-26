@@ -105,7 +105,7 @@ function colpatria() {
     ],
     supuestos: ['Cuerpo hasta 186 m, remate octogonal hasta 192 m y helipuerto hasta 196 m: el reparto es un supuesto; el total es el dato publicado.',
       'Aletas verticales claras cada 2,6 m sobre fachada de vidrio gris azulado: forma conocida de la fachada, medidas supuestas.',
-      'Sin ventanas, pisos ni luces de la fachada.']
+      'El modelo no trae ventanas, pisos ni luces; de noche el visor le dibuja ventanas prendidas (supuesto).']
   };
 }
 

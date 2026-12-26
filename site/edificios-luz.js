@@ -276,6 +276,8 @@ const float u_tap = 0.0;
 vec4 leerTapado(vec2 m, vec2 gx, vec2 gy) { return vec4(1.0, 1.0, 1.0, 0.0); }
 float cieloEn(vec4 t, float z) { return 1.0; }
 float sombraEn(vec4 t, float z) { return 0.0; }
+const float u_nmoja = 0.0;
+float mojado(vec2 m) { return 0.0; }
 vec3 vecinoEn(vec2 m) { return vec3(0.0); }
 float numeroColor(vec3 c) { return 0.0; }
 `;
@@ -471,6 +473,9 @@ void main() {
   // La cubierta va un poco más oscura y menos saturada que los muros.
   float gris = dot(v_base, vec3(0.299, 0.587, 0.114));
   vec3 base = v_techo > 0.5 ? mix(vec3(gris), v_base, 0.55) * 0.86 : mix(vec3(gris), v_base, 0.92);
+  // Mojado (cielo-tapado.js): el ladrillo, el pañete y las cubiertas se oscurecen; el vidrio no.
+  float moja = u_nmoja > 0.5 ? mojado(v_mirada) : 0.0;
+  base *= mix(1.0, 0.7, moja);
   vec3 c = base * luz;
   if (v_techo < 0.5 && v_h > 0.0) {
     // Pisos cada 3 m (el mismo supuesto del alto) y ventanas. Torres: 12 pisos o más.
@@ -615,8 +620,10 @@ void main() {
     foto = mix(vec3(u_orto_ajuste.z), vec3(u_orto_ajuste.w), foto);
     float peso = 0.92 * u_foto * clamp(fs.a, 0.0, 1.0) * fotoAlto;
     foto *= mix(vec3(1.0), vec3(0.56, 0.59, 0.66), tapaSol * (1.0 - u_noche)) * mix(0.72, 1.0, cieloV);
+    foto *= mix(1.0, 0.68, moja);
     c = mix(c, foto, peso);
   }
+  if (v_techo > 0.5 && moja > 0.01) c += moja * (0.04 + 0.34 * pow(1.0 - clamp(-normalize(v_vista).z, 0.0, 1.0), 3.0)) * mix(u_bruma.rgb, u_cielo, 0.4) * mix(1.0, 0.35, u_noche);
   // Bruma que crece con la distancia: la cuadra de enfrente limpia, los cerros a 8 km velados.
   c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
   color = vec4(min(c, vec3(1.0)), 1.0);
@@ -716,6 +723,16 @@ void main() {
       const A = raiz.Bogotwin && raiz.Bogotwin.solArranque;
       if (A) return { activo: true, altura: A.altura, azimut: A.azimut, intensidad: 1, aire: 0, escalaAireM: 0 };
       return { activo: false, altura: 45, azimut: 180, intensidad: 1, aire: 0, escalaAireM: 0 };
+    }
+
+    // Lluvia medida hace poco, solo en «Ahora»: una hora que la persona elige se dibuja seca.
+    let lluviaT = -1e9, lluviaDe = null;
+    function ponerLluvia() {
+      const B = raiz.Bogotwin || {}, S = B.solBarra && B.solBarra.estado, t = performance.now();
+      const sab = !S || !S.activo || S.ahora ? B.ultimoCielo && B.ultimoCielo.fuentes && B.ultimoCielo.fuentes.lluvia_sab : null;
+      if (sab === lluviaDe && t - lluviaT < 60000) return;
+      lluviaT = t; lluviaDe = sab;
+      tapado.lluvia = TAPADO.mojadas(sab, Date.now()).map((e) => { const c = raiz.maplibregl.MercatorCoordinate.fromLngLat(e); return { x: c.x, y: c.y, f: e.f }; });
     }
 
     // La luz de MapLibre, como la usa su sombreador de extrusiones (ancla «viewport» gira con el mapa).
@@ -824,7 +841,7 @@ void main() {
           prog = programa(gl, op.relevo ? VERTICE_RELEVO : VERTICE, op.relevo ? FRAGMENTO_RELEVO : FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros', 'u_moja', 'u_nmoja']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
@@ -863,6 +880,7 @@ void main() {
         if (tapado && op.tinte) {
           const sol = solActual(), p = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM);
           tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto; tapado.cielo.brillo = sol.intensidad < 0.75 ? 0 : 1;
+          ponerLluvia();
           tapado.componer(caminoCamara(), sol);
         }
       },

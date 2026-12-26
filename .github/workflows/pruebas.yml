@@ -1,0 +1,18 @@
+# Corre las pruebas en cada cambio del visor, el Worker o los guiones. No publica nada.
+name: pruebas
+on:
+  push:
+    paths: ['site/**', 'pruebas/**', 'pipelines/**', 'worker/src/**', 'mapa-base/**', '.github/workflows/pruebas.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  visor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Sin instalar nada: las pruebas usan solo Node. Las que piden archivos que no van a git se saltan.
+      - run: node pruebas/correr.js

@@ -230,6 +230,7 @@ in vec4 a_col;
 in vec2 a_uv;
 uniform mat4 u_matriz;
 uniform vec3 u_camara;     // suelo bajo la cámara, en metros del modelo
+out vec3 v_pos;
 out vec3 v_base;
 out vec3 v_n;
 out float v_h;
@@ -240,6 +241,7 @@ void main() {
   // glTF: x este, y arriba, z sur. La luz de MapLibre viene en x este, y sur, z arriba.
   v_n = vec3(a_nor.x, a_nor.z, a_nor.y);
   v_h = a_pos.y;
+  v_pos = a_pos;
   v_mirada = a_pos.xz - u_camara.xz;
   v_lejos = length(v_mirada);
   v_base = a_col.rgb;
@@ -263,6 +265,7 @@ float sombraEn(vec4 t, float z) { return 0.0; }
 `;
   const fragmento = (luzGlsl) => `#version 300 es
 precision highp float;
+in vec3 v_pos;
 in vec3 v_base;
 in vec3 v_n;
 in float v_h;
@@ -282,7 +285,10 @@ uniform vec2 u_lejos_m;
 uniform vec3 u_noche_mat;
 uniform float u_noche;
 uniform vec2 u_solh;
+uniform float u_ventanas;    // 1 en las torres: ventanas prendidas de noche
+uniform float u_encendidas;
 out vec4 color;
+float azarH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${luzGlsl}
 void main() {
   vec3 L = normalize(u_luz);
@@ -316,6 +322,22 @@ void main() {
     float franja = 1.0 - smoothstep(0.25, 0.6, fwidth(v_h));
     pie *= 1.0 - u_contacto * franja * (1.0 - smoothstep(0.0, 1.5, hs));
     c *= pie;
+  }
+  // De noche (supuesto): los hitos reciben una luz tibia desde el pie, como el alumbrado de un
+  // monumento, y las torres tienen ventanas prendidas, una de cada tantas y siempre las mismas.
+  if (u_noche > 0.0 && !techo && !abajo) {
+    c += mix(vec3(gris), b, 0.45) * vec3(1.0, 0.8, 0.56) * u_noche * (0.3 * exp(-max(v_h, 0.0) / 9.0) + 0.09);
+    if (u_ventanas > 0.5 && v_h > 4.0 && b.b > b.r + 0.03) {      // solo el vidrio, no las aletas
+      vec2 t = normalize(vec2(-nn.y, nn.x) + vec2(1e-6));
+      vec2 q = vec2(dot(v_pos.xz, t) / 1.6, v_h / 3.7), w = max(fwidth(q), vec2(1e-3));
+      float cerca = 1.0 - smoothstep(0.35, 0.9, max(w.x, w.y));
+      vec2 f = abs(fract(q) - 0.5), a = 0.5 * clamp(w, 0.02, 1.0);
+      float hueco = (1.0 - smoothstep(0.4 - a.x, 0.4 + a.x, f.x)) * (1.0 - smoothstep(0.3 - a.y, 0.3 + a.y, f.y));
+      float cuota = min(0.7, 1.7 * u_encendidas) * (0.75 + 0.5 * azarH(vec2(floor(q.y), 7.0)));
+      float r = azarH(floor(q) + floor(nn.xy * 3.0 + 0.5) * 17.0);
+      float luzV = mix(cuota * 0.9, step(r, cuota) * hueco, cerca);
+      c = mix(c, vec3(1.0, 0.8, 0.56) * (0.75 + 0.25 * fract(r * 7.3)), clamp(luzV, 0.0, 1.0) * u_noche);
+    }
   }
   c = curvaCamara(c, u_noche);
   c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
@@ -595,6 +617,7 @@ void main() {
       gl.uniform1f(u.u_noche, p ? p.noche : 0);
       if (u.u_solh) gl.uniform2fv(u.u_solh, luz && luz.haciaSol ? luz.haciaSol(sol.azimut) : [0, 1]);
       gl.uniform1i(u.u_tex, 0);
+      gl.uniform1f(u.u_encendidas, p ? p.encendidas : 0);
       const tapado = mapa._bogotwinTapado;
       if (tapado) { tapado.modelos.set(op.id, paraAlturas); tapado.usar(u, cam); }
       gl.enable(gl.DEPTH_TEST);
@@ -613,6 +636,7 @@ void main() {
         x.F = matrizModelo(M, mc.x, mc.y, x.suelo, s, x.F);
         m32.set(x.F);
         gl.uniformMatrix4fv(u.u_matriz, false, m32);
+        gl.uniform1f(u.u_ventanas, h.alto >= op.torre ? 1 : 0);
         gl.uniform3f(u.u_camara, (cam.x - mc.x) / s, 0, (cam.y - mc.y) / s);
         for (const q of x.partes) {
           gl.uniform1f(u.u_con_tex, q.tex ? 1 : 0);
