@@ -19,4 +19,7 @@ const mapa = fs.readFileSync(path.join(__dirname, '..', 'site', 'mapa.js'), 'utf
 revisar('se baja con la luz y, si falta, la luz sigue', /traerJs\('cielo-tapado\.js'\)\.catch/.test(mapa));
 const hitos = fs.readFileSync(path.join(__dirname, '..', 'site', 'hitos.js'), 'utf8');
 revisar('los hitos entran al mapa de alturas', /modelos\.set\(op\.id, paraAlturas\)/.test(hitos));
+const luz = fs.readFileSync(path.join(__dirname, '..', 'site', 'edificios-luz.js'), 'utf8');
+revisar('el número de color es la misma cuenta en los dos sombreadores', (src.match(/vec3\(0\.1031, 0\.2371, 0\.3717\)/g) || []).length === 2);
+revisar('las culatas no llevan ventanas y dicen que es inferido', /\* \(1\.0 - culata\)/.test(luz) && /culata/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8')));
 cierre('Cielo tapado');

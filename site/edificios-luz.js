@@ -523,7 +523,7 @@ void main() {
     // El muro: un tono propio por edificio y lo que trae cada tipo de fachada.
     vec3 muro = c * (0.95 + 0.1 * hB);
     // La culata va sin acabado: pañete gris en unos, ladrillo tolete más apagado en otros.
-    muro = mix(muro, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, hC < 0.45 ? 0.25 : 0.75) * (hC < 0.45 ? 1.12 : 0.9), culata);
+    muro = mix(muro, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))) * vec3(1.03, 1.0, 0.95), c, hC < 0.45 ? 0.25 : 0.75) * (hC < 0.45 ? 1.12 : 0.9), culata);
     if (tienda) {
       muro *= 1.0 - 0.28 * caja(y, 2.45, 3.0, w.y);                    // franja de aviso
     } else if (tipo == 2 && culata < 0.5) {
