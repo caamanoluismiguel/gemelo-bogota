@@ -13,9 +13,15 @@
  * bus pasan más de 95 s, nunca se extrapola, un salto hacia atrás de más de 30 m o a más de
  * 80 km/h no se anima. El bus queda quieto en su última posición medida.
  *
- * Privacidad: vehicle.id vive solo en la memoria del objeto para emparejar y se descarta con
- * la foto siguiente. La placa ni se lee. Nada de esto va a almacenamiento ni a la respuesta:
- * la respuesta nombra cada bus por el índice de su ruta.
+ * Cloudflare saca el objeto de la memoria a los 10 s sin eventos, así que entre una foto y la
+ * siguiente siempre se pierde lo que tenía. Por eso la última foto se guarda en su
+ * almacenamiento (una fila, se reemplaza cada vez) y se lee al despertar. Dejarlo despierto con un
+ * temporizador también serviría, pero gasta unos 11.000 GB-s al día de los 13.000 gratis.
+ *
+ * Privacidad: vehicle.id no se guarda nunca. Para emparejar se cambia por un número revuelto con
+ * una sal al azar (claveBus); ese número y la sal se reemplazan con cada foto y se borran cuando
+ * nadie pide buses en 10 min. La placa ni se lee. Nada de esto va a la respuesta: la respuesta
+ * nombra cada bus por el índice de su ruta.
  */
 import { DurableObject } from "cloudflare:workers";
 import { cabecerasCors, origenPermitido } from "./cors";
@@ -259,6 +265,24 @@ async function sha256hex(b: Uint8Array): Promise<string> {
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Clave para emparejar un bus con su foto anterior sin guardar su id: 53 bits revueltos con la sal
+ * del objeto (dos mezclas de 32 bits, estilo MurmurHash). No es un resumen criptográfico; lo que
+ * protege es que la sal es al azar y se borra con la foto.
+ */
+export function claveBus(id: string, sal: number): string {
+  let a = (0xdeadbeef ^ sal) >>> 0;
+  let b = (0x41c6ce57 ^ Math.imul(sal, 0x9e3779b1)) >>> 0;
+  for (let i = 0; i < id.length; i++) {
+    const c = id.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+
 /** Espera tras una falla que no es 429: dobla desde 1 min hasta 15 min. */
 export function esperaTrasFalla(anterior: number): number {
   return Math.min(ESPERA_FALLA_MAX_MS, Math.max(ESPERA_FALLA_MIN_MS, anterior * 2));
@@ -319,6 +343,27 @@ export interface Paquete {
   fuente: "ok" | "falla";
 }
 
+/** Lo que el objeto necesita recordar entre una foto y la siguiente (fila «foto»). */
+interface Guardado {
+  sal: number;
+  estados: Map<string, Estado>;
+  ultimo: { cuerpo: Uint8Array; gz: Uint8Array; hora: number; en: number } | null;
+  version: string;
+  ultimoIntento: number;
+  esperaHasta: number;
+  espera: number;
+  falla: boolean;
+}
+/** Los recorridos ya comprobados (fila «formas»), para no bajarlos en cada despertar. */
+interface FormasGuardadas {
+  version: string;
+  bin: Uint8Array;
+  otras: string[];
+  en: number;
+}
+/** Una fila de este almacenamiento admite hasta 2 MB; los recorridos pesan unos 16 KB. */
+const MAX_BYTES_FILA = 1_500_000;
+
 export class BusesVivo extends DurableObject<Env> {
   private formas: Formas | null = null;
   private version = "";
@@ -334,13 +379,76 @@ export class BusesVivo extends DurableObject<Env> {
   private falla = false;
   private alarmaPuesta = false;
   private enCurso: Promise<void> | null = null;
+  private sal = 0;
+  private cargado = false;
+  private pedidoGuardado = 0;
+
+  /** Al despertar: vuelve a la foto, los recorridos y las esperas que dejó guardados. */
+  private cargar(): void {
+    if (this.cargado) return;
+    this.cargado = true;
+    const kv = this.ctx.storage.kv;
+    this.ultimoPedido = this.pedidoGuardado = kv.get<number>("pedido") ?? 0;
+    const f = kv.get<FormasGuardadas>("formas");
+    if (f) {
+      try {
+        this.formas = leerFormas(f.bin);
+        this.version = f.version;
+        this.otras = new Set(f.otras);
+        this.formasEn = f.en;
+      } catch {
+        kv.delete("formas");
+      }
+    }
+    const g = kv.get<Guardado>("foto");
+    this.sal = g?.sal ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
+    if (!g) return;
+    this.ultimoIntento = g.ultimoIntento;
+    this.esperaHasta = g.esperaHasta;
+    this.espera = g.espera;
+    this.falla = g.falla;
+    this.ultimo = g.ultimo;
+    // Los metros de los pares solo valen con los mismos recorridos.
+    if (this.formas && g.version === this.version) this.estados = g.estados;
+  }
+
+  private guardar(): void {
+    const g: Guardado = {
+      sal: this.sal,
+      estados: this.estados,
+      ultimo: this.ultimo,
+      version: this.version,
+      ultimoIntento: this.ultimoIntento,
+      esperaHasta: this.esperaHasta,
+      espera: this.espera,
+      falla: this.falla,
+    };
+    this.ctx.storage.kv.put("foto", g);
+  }
+
+  /** Nadie mira: se borra lo que servía para emparejar (la última respuesta ya no sirve). */
+  private olvidar(): void {
+    this.ctx.storage.kv.delete("foto");
+    this.ctx.storage.kv.delete("pedido");
+    this.estados = new Map();
+    this.ultimo = null;
+    this.cargado = false;
+  }
 
   async buses(): Promise<Paquete | null> {
     if (!leerConfig(this.env).busesActivo) return null;
     const ahora = Date.now();
+    this.cargar();
     this.ultimoPedido = ahora;
+    // La alarma necesita saber si alguien pidió hace poco, aunque el objeto haya dormido. Una
+    // escritura por minuto basta.
+    if (ahora - this.pedidoGuardado >= CADA_MS || ahora < this.pedidoGuardado) {
+      this.pedidoGuardado = ahora;
+      this.ctx.storage.kv.put("pedido", ahora);
+    }
     if (!this.alarmaPuesta) {
-      await this.ctx.storage.setAlarm(ahora + CADA_MS);
+      // Recién despierto no sabe si ya había una: ponerla otra vez la correría.
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(ahora + CADA_MS);
       this.alarmaPuesta = true;
     }
     // Con datos, como mucho un intento por minuto; sin ninguno, uno cada 15 s. Los pedidos de
@@ -355,20 +463,27 @@ export class BusesVivo extends DurableObject<Env> {
     this.alarmaPuesta = false;
     // Apagado desde las variables, o nadie pidió buses en 10 min: no se vuelve a programar.
     if (!leerConfig(this.env).busesActivo) return;
-    if (Date.now() - this.ultimoPedido > SIN_PEDIDOS_MS) return;
+    this.cargar();
+    if (Date.now() - this.ultimoPedido > SIN_PEDIDOS_MS) {
+      this.olvidar();
+      return;
+    }
     await this.refrescar();
     await this.ctx.storage.setAlarm(Date.now() + CADA_MS);
     this.alarmaPuesta = true;
   }
 
   private refrescar(): Promise<void> {
-    if (!this.enCurso) this.enCurso = this.refrescarYa().finally(() => (this.enCurso = null));
+    if (!this.enCurso) this.enCurso = this.refrescarYa().finally(() => {
+      this.enCurso = null;
+      this.guardar();
+    });
     return this.enCurso;
   }
 
   /**
    * Cuenta un refresco del día (hora de Bogotá) y dice si todavía cabe en el tope.
-   * Es lo único que este objeto guarda en almacenamiento: una fila con el día y la cuenta.
+   * Va en su propia fila: no se borra cuando el objeto olvida la foto.
    */
   private contarRefresco(ahora: number): boolean {
     const tope = leerConfig(this.env).topeRefrescosDia;
@@ -410,6 +525,7 @@ export class BusesVivo extends DurableObject<Env> {
         throw new Error("estado " + r.status);
       }
       const feed = decodificarPosiciones(await leerConTope(r, MAX_BYTES_FUENTE));
+      for (const v of feed.vehiculos) if (v.id) v.id = claveBus(v.id, this.sal);
       // Un encabezado en milisegundos, en el futuro o roto congelaría el objeto: es una falla.
       if (!horaCreible(feed.hora, ahora)) throw new Error("hora del encabezado");
       this.espera = 0;
@@ -479,6 +595,8 @@ export class BusesVivo extends DurableObject<Env> {
         if (idx.version === this.version && this.formas) {
           this.otras = otras;
           this.formasEn = ahora;
+          const fila = this.ctx.storage.kv.get<FormasGuardadas>("formas");
+          if (fila) this.ctx.storage.kv.put("formas", { ...fila, otras: [...otras], en: ahora });
           return;
         }
         const rb = await fetch(`${base}tm-shapes-${idx.version}.bin`, { headers: { "user-agent": AGENTE }, signal: AbortSignal.timeout(10_000) });
@@ -496,6 +614,10 @@ export class BusesVivo extends DurableObject<Env> {
         this.formasEn = ahora;
         // Con formas nuevas los metros de antes ya no valen: se empieza sin pares.
         this.estados.clear();
+        if (bin.byteLength <= MAX_BYTES_FILA) {
+          const fila: FormasGuardadas = { version: idx.version, bin, otras: [...otras], en: ahora };
+          this.ctx.storage.kv.put("formas", fila);
+        }
         return;
       } catch {
         /* sigue con la otra base */
