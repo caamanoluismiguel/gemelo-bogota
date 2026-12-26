@@ -327,6 +327,86 @@ void main() {
   color = vec4(0.0, 0.0, 0.0, a);
 }`;
 
+  // Copas lejanas: desde donde el árbol 3D se encoge hasta unos kilómetros, un punto por árbol
+  // que mira a la cámara, con el ancho y el alto de su copa, sombreado como una bola y con la
+  // misma bruma de los edificios. Son los mismos árboles del censo, sin agregar ninguno.
+  const LEJOS_V = `#version 300 es
+in vec3 i_pos;
+in vec4 i_dim;
+in vec3 i_otro;
+uniform mat4 u_matriz;
+uniform float u_unidades_m;
+uniform vec2 u_camara;
+uniform vec2 u_desvanecer;
+uniform vec2 u_fin;          // m donde las copas se van encogiendo del todo
+uniform float u_px;          // píxeles por metro con w = 1
+uniform float u_con_terreno;
+out vec3 v_color;
+out float v_forma;
+out float v_px;
+out float v_giro;
+out vec2 v_mirada;
+out vec2 v_razon;
+void main() {
+  vec2 d = (i_pos.xy - u_camara) / u_unidades_m;
+  float lejos = length(d);
+  float crece = smoothstep(u_desvanecer.x, mix(u_desvanecer.x, u_desvanecer.y, 0.8), lejos) * (1.0 - smoothstep(u_fin.x, u_fin.y, lejos));
+  // La copa llega casi al suelo: a esa distancia el tronco es menos de un píxel.
+  float alto = i_dim.w + 0.5 * i_dim.z, ancho = 2.0 * i_otro.x;
+  float lado = max(alto, ancho);
+  vec4 c = u_matriz * vec4(i_pos.xy, i_pos.z + 0.5 * i_dim.z + 0.5 * alto * crece, 1.0);
+  float t = i_otro.y, forma = i_otro.z;
+  vec3 col = mix(vec3(0.29, 0.37, 0.22), vec3(0.43, 0.49, 0.30), t);
+  if (forma > 0.5 && forma < 1.5) col = mix(vec3(0.38, 0.46, 0.27), vec3(0.48, 0.54, 0.32), t);
+  else if (forma > 1.5 && forma < 2.5) col = mix(vec3(0.19, 0.27, 0.19), vec3(0.27, 0.35, 0.24), t);
+  else if (forma > 2.5) col = mix(vec3(0.33, 0.40, 0.33), vec3(0.44, 0.49, 0.41), t);
+  v_color = col;
+  v_forma = forma;
+  v_giro = 6.2832 * fract(t * 31.7);
+  v_mirada = d;
+  v_razon = vec2(lado / ancho, lado / alto);
+  v_px = min(lado * crece * u_px / max(c.w, 1e-6), 64.0);
+  gl_PointSize = v_px;
+  bool fuera = v_px < 0.9 || c.w <= 0.0 || (u_con_terreno > 0.5 && i_pos.z == 0.0);
+  gl_Position = fuera ? vec4(0.0, 0.0, 2.0, 1.0) : c;
+}`;
+  const lejosF = (luzGlsl) => `#version 300 es
+precision highp float;
+uniform vec3 u_sol;
+uniform vec3 u_luz;
+uniform vec3 u_der;          // ejes de la pantalla en este, norte y arriba
+uniform vec3 u_arr;
+uniform vec3 u_ojo;
+uniform vec4 u_bruma;
+uniform vec2 u_lejos_m;
+uniform vec2 u_solh;
+in vec3 v_color;
+in float v_forma;
+in float v_px;
+in float v_giro;
+in vec2 v_mirada;
+in vec2 v_razon;
+out vec4 color;
+${luzGlsl}
+void main() {
+  vec2 q = (gl_PointCoord * 2.0 - 1.0) * v_razon;
+  q.y = -q.y;
+  if (abs(q.y) > 1.0) discard;
+  if (v_forma > 1.5 && v_forma < 2.5) q.x /= max(0.5 - 0.5 * q.y, 0.04);     // conífera: en punta
+  float a = atan(q.y, q.x);
+  float r = length(q) * (1.0 + 0.1 * sin(3.0 * a + v_giro) + 0.07 * sin(5.0 * a - 2.0 * v_giro));
+  if (r > 1.0) discard;
+  vec3 e = vec3(q * 0.9, sqrt(max(1.0 - 0.81 * r * r, 0.0)));
+  vec3 n = normalize(u_der * e.x + u_arr * e.y + u_ojo * e.z);
+  float dif = max(dot(n, u_sol), 0.0) * u_luz.x;
+  vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.66, 0.96, 0.5 * q.y + 0.5);
+  c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
+  c = mix(c, c * vec3(0.32, 0.36, 0.48), u_luz.z);
+  c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_luz.z), u_bruma.a * (1.0 - exp(-max(length(v_mirada) - u_lejos_m.x, 0.0) / u_lejos_m.y)));
+  color = vec4(c, 1.0);
+}`;
+  const BRUMA_SIMPLE = 'vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) { return bruma; }';
+
   function compilar(gl, tipo, src) {
     const s = gl.createShader(tipo);
     gl.shaderSource(s, src);
@@ -367,9 +447,10 @@ void main() {
   // Ronda 8: el desvanecer pasó de [380, 720] a [560, 960] para que la calle no quede pelada a
   // media distancia; el radio sube con él para que las teselas lleguen antes de verse.
   function crear(opciones) {
-    const op = Object.assign({ id: 'arboles', radio: 1000, desvanecer: [560, 960], maxTeselas: 48, sombras: true,
+    const op = Object.assign({ id: 'arboles', radio: 1000, desvanecer: [560, 960], maxTeselas: 150, sombras: true,
+      radioLejos: raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches ? 1700 : 3000,
       alfaSombra: 0.26, credito: 'Árboles: JBB, censo SIGAU, Datos Abiertos Bogotá (CC BY 4.0)' }, opciones);
-    let mapa = null, gl = null, pa = null, ps = null, caida = false, pm = null;
+    let mapa = null, gl = null, pa = null, ps = null, pl = null, caida = false, pm = null;
     let mArbol = null, mSombra = null;      // { vb, ib, n }
     const teselas = new Map();               // k → { x, y, ext, n, datos, vb, vaoA, vaoS, zMerc, unidadesM, pendiente, intentos }
     const pedidas = new Set();
@@ -390,7 +471,7 @@ void main() {
     function solActual() {
       const sb = B.solBarra;
       const S = sb && sb.estado;
-      if (S && S.activo && S.sol) return { activo: true, altura: S.sol.altura, azimut: S.sol.azimut, intensidad: S.ahora && S.cielo ? S.cielo.intensidad : 1 };
+      if (S && S.activo && S.sol) return { activo: true, altura: S.sol.altura, azimut: S.sol.azimut, intensidad: S.ahora && S.cielo ? S.cielo.intensidad : 1, aire: S.brumaAire || 0, escalaAireM: S.escalaAireM || 0 };
       // De noche, antes de que llegue la barra, el sol del arranque (mapa.js, B.solArranque).
       if (B.solArranque) return { activo: true, altura: B.solArranque.altura, azimut: B.solArranque.azimut, intensidad: 1 };
       return { activo: false, altura: 45, azimut: 180, intensidad: 1 };
@@ -407,6 +488,15 @@ void main() {
       if (!mapa || mapa.getZoom() < 15) return [];
       const c = sueloBajoCamara();
       return teselasCerca(c.lng, c.lat, op.radio);
+    }
+    // Las de las copas lejanas: solo hacia donde se mira. Se piden cuando las de cerca ya están.
+    function lejanas() {
+      if (!mapa || mapa.getZoom() < 15 || mapa.getPitch() < 35 || !(op.radioLejos > op.radio)) return [];
+      const c = sueloBajoCamara(), cx = lonATeselaX(c.lng, Z), cy = latATeselaY(c.lat, Z), b = mapa.getBearing() * RAD;
+      return teselasCerca(c.lng, c.lat, op.radioLejos).filter((k) => {
+        const [x, y] = k.split('/').map(Number), dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
+        return d < 1.5 || (dx * Math.sin(b) - dy * Math.cos(b)) / d > 0.6;
+      });
     }
 
     function encolar(k) { if (!cola.includes(k)) cola.push(k); if (!trabajando) { trabajando = true; setTimeout(trabajar, 0); } }
@@ -490,6 +580,8 @@ void main() {
         enlazar(t.vaoA, mArbol, 4, t.vb);
         t.vaoS = gl.createVertexArray();
         enlazar(t.vaoS, mSombra, 2, t.vb);
+        t.vaoL = gl.createVertexArray();
+        enlazarPuntos(t.vaoL, t.vb);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, t.vb);
       gl.bufferData(gl.ARRAY_BUFFER, t.datos, gl.STATIC_DRAW);
@@ -510,6 +602,17 @@ void main() {
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 
+    function enlazarPuntos(vao, vb) {
+      const paso = ZANCADA * 4;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, paso, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, paso, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, paso, 28);
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+
     function malla2gl(m) {
       const vb = gl.createBuffer(), ib = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, vb);
@@ -524,7 +627,7 @@ void main() {
     function soltar(k) {
       const t = teselas.get(k);
       if (!t) return;
-      if (gl) { if (t.vaoA) gl.deleteVertexArray(t.vaoA); if (t.vaoS) gl.deleteVertexArray(t.vaoS); if (t.vb) gl.deleteBuffer(t.vb); }
+      if (gl) { if (t.vaoA) gl.deleteVertexArray(t.vaoA); if (t.vaoS) gl.deleteVertexArray(t.vaoS); if (t.vaoL) gl.deleteVertexArray(t.vaoL); if (t.vb) gl.deleteBuffer(t.vb); }
       teselas.delete(k);
     }
 
@@ -536,8 +639,10 @@ void main() {
 
     function alQuedarQuieto() {
       if (!mapa || caida) return;
-      const nec = necesarias();
+      let nec = necesarias();
       const conTerreno = !!mapa.terrain;
+      // Primero lo cercano; las copas lejanas, cuando eso ya llegó.
+      if (nec.length && nec.every((k) => teselas.has(k))) nec = nec.concat(lejanas().filter((k) => !nec.includes(k)));
       for (const k of nec) {
         const t = teselas.get(k);
         if (!t) encolar(k);
@@ -561,6 +666,8 @@ void main() {
           if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
           pa = programa(gl, ARBOL_V, ARBOL_F, ['a_v', 'i_pos', 'i_dim', 'i_otro']);
           ps = programa(gl, SOMBRA_V, SOMBRA_F, ['a_v', 'i_pos', 'i_dim', 'i_otro']);
+          // Las copas lejanas son un agregado: si no compilan, quedan los árboles de cerca.
+          try { pl = programa(gl, LEJOS_V, lejosF((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || BRUMA_SIMPLE), ['i_pos', 'i_dim', 'i_otro']); } catch (e) { pl = null; console.warn('Copas lejanas apagadas:', e.message); }
           mArbol = malla2gl(malla());
           mSombra = malla2gl(mallaSombra());
           for (const t of teselas.values()) { t.vb = null; subir(t); }
@@ -578,9 +685,10 @@ void main() {
         if (gl) {
           if (pa) gl.deleteProgram(pa.p);
           if (ps) gl.deleteProgram(ps.p);
+          if (pl) gl.deleteProgram(pl.p);
           for (const mm of [mArbol, mSombra]) if (mm) { gl.deleteBuffer(mm.vb); gl.deleteBuffer(mm.ib); }
         }
-        pa = ps = mArbol = mSombra = null;
+        pa = ps = pl = mArbol = mSombra = null;
         if (mapa) { mapa.off('idle', alQuedarQuieto); mapa.off('moveend', alQuedarQuieto); }
         mapa = null; gl = null;
       },
@@ -604,7 +712,15 @@ void main() {
       const directa = 0.62 * arriba * (k < 0.75 ? 0.35 : 1) * (1 - noche);
       const cielo = (0.55 + (k < 0.75 ? 0.15 : 0)) * (1 - 0.6 * noche);
       const visibles = [];
-      for (const t of teselas.values()) if (t.n && t.vaoA) visibles.push(t);
+      const lejos = [];
+      const ladoM = 1 / (n2 * (1 / (CIRC * Math.cos(latitudTesela(Math.floor(c.y * n2)) * RAD))));   // m por tesela
+      for (const t of teselas.values()) {
+        if (!t.n || !t.vaoA) continue;
+        const dx = Math.abs(c.x * n2 - t.x - 0.5), dy = Math.abs(c.y * n2 - t.y - 0.5);
+        const cerca = Math.hypot(Math.max(0, dx - 0.5), Math.max(0, dy - 0.5)) * ladoM;
+        if (cerca < op.desvanecer[1]) visibles.push(t);
+        if (Math.hypot(dx + 0.5, dy + 0.5) * ladoM > op.desvanecer[0] && cerca < op.radioLejos) lejos.push(t);
+      }
       est.dibujados = 0;
 
       gl.enable(gl.DEPTH_TEST);
@@ -637,18 +753,47 @@ void main() {
       gl.depthFunc(gl.LEQUAL);
       gl.disable(gl.BLEND);
       for (const t of visibles) { dibujarTesela(pa, t, t.vaoA, mArbol.n, M, c, n2); est.dibujados += t.n; }
+      // 3. Copas lejanas, un punto por árbol.
+      est.lejanos = 0;
+      if (pl && lejos.length && mapa.getPitch() >= 35) {
+        const luz = B.luzEdificios, p = luz ? luz.paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire || 0, sol.escalaAireM || 0) : null;
+        const b = mapa.getBearing() * RAD, q = mapa.getPitch() * RAD, tr = mapa.transform;
+        gl.useProgram(pl.p);
+        const u = pl.u;
+        gl.uniform3f(u.u_sol, L[0], L[1], L[2]);
+        gl.uniform3f(u.u_luz, directa, cielo, noche);
+        gl.uniform2f(u.u_desvanecer, op.desvanecer[0], op.desvanecer[1]);
+        gl.uniform2f(u.u_fin, 0.82 * op.radioLejos, op.radioLejos);
+        gl.uniform1f(u.u_px, tr.pixelsPerMeter * tr.cameraToCenterDistance * gl.drawingBufferHeight / tr.height);
+        gl.uniform1f(u.u_con_terreno, mapa.terrain ? 1 : 0);
+        gl.uniform3f(u.u_der, Math.cos(b), -Math.sin(b), 0);
+        gl.uniform3f(u.u_arr, Math.sin(b) * Math.cos(q), Math.cos(b) * Math.cos(q), Math.sin(q));
+        gl.uniform3f(u.u_ojo, -Math.sin(b) * Math.sin(q), -Math.cos(b) * Math.sin(q), Math.cos(q));
+        gl.uniform4fv(u.u_bruma, p ? p.bruma : [0.78, 0.84, 0.9, 0.8]);
+        gl.uniform2f(u.u_lejos_m, 250 * (p ? p.lejos[0] : 1), (p && p.escalaM) || 5000 * (p ? p.lejos[1] : 1));
+        if (u.u_solh) gl.uniform2fv(u.u_solh, luz && luz.haciaSol ? luz.haciaSol(sol.azimut) : [0, 1]);
+        for (const t of lejos) {
+          unirTesela(pl, t, M, c, n2);
+          gl.bindVertexArray(t.vaoL);
+          gl.drawArrays(gl.POINTS, 0, t.n);
+          est.lejanos += t.n;
+        }
+      }
       gl.bindVertexArray(null);
       gl.enable(gl.BLEND);
     }
 
     function dibujarTesela(pr, t, vao, nIdx, M, c, n2) {
+      unirTesela(pr, t, M, c, n2);
+      gl.bindVertexArray(vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0, t.n);
+    }
+    function unirTesela(pr, t, M, c, n2) {
       matrizTesela(M, t.x, t.y, t.ext, t.zMerc, m64);
       m32.set(m64);
       gl.uniformMatrix4fv(pr.u.u_matriz, false, m32);
       gl.uniform1f(pr.u.u_unidades_m, t.unidadesM);
       gl.uniform2f(pr.u.u_camara, (c.x * n2 - t.x) * t.ext, (c.y * n2 - t.y) * t.ext);
-      gl.bindVertexArray(vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0, t.n);
     }
 
     // El crédito va con una fuente vacía: MapLibre lo muestra mientras la capa está prendida.
