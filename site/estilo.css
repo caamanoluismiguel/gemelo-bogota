@@ -584,3 +584,32 @@ body.en-escenario #mapa::after { content: ""; position: absolute; inset: 0; z-in
 .buses-sw-dual { background: #b5573f; transform: rotate(45deg) scale(.85); }
 .buses-aviso { font-weight: 600; color: var(--tinta); }
 .buses-credito { font-size: 11.5px; }
+
+/* Entrada (entrada.js): cinco lugares de un toque, compartir y modo foto. Una sola fila sobre el
+   mapa; en el teléfono los lugares se corren de lado. Colores planos, sin transiciones. */
+.entrada { position: absolute; z-index: 2; top: 12px; left: 384px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.entrada[hidden], .entrada-aviso[hidden], .foto-barra[hidden] { display: none; }
+.entrada-lugares { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+.entrada-lugares::-webkit-scrollbar { display: none; }
+.entrada-acciones { display: flex; gap: 6px; margin-left: auto; pointer-events: auto; }
+.entrada .chip { flex: none; min-height: 36px; padding: 4px 12px; white-space: nowrap; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.entrada .chip:hover { background: #eef2f6; }
+.entrada-acciones .chip { border-color: var(--acento); }
+.entrada-aviso { flex-basis: 100%; margin: 0; text-align: right; pointer-events: auto; }
+.entrada-aviso, .entrada-aviso input { font-size: 13px; }
+.entrada-aviso:not(:empty) { width: fit-content; flex-basis: auto; margin-left: auto; padding: 6px 12px; border: 1px solid var(--borde); border-radius: 8px; background: var(--papel); }
+.entrada-aviso input { width: min(260px, 50vw); min-height: 32px; }
+body.en-escenario .entrada, body:has(.edn-aviso:not([hidden])) .entrada, body:has(.esc-sello:not([hidden])) .entrada { display: none; }
+@media (max-width: 1080px) and (min-width: 601px) { .entrada-lugares { flex: 1 1 100%; } }
+@media (max-width: 600px) {
+  .entrada { top: 8px; left: 8px; right: 52px; }
+  .entrada-lugares { flex: 1 1 100%; }
+  .entrada-acciones { margin-left: 0; }
+  .entrada .chip { min-height: 44px; }
+  .entrada-aviso:not(:empty) { margin-left: 0; text-align: left; }
+  body:has(#panel:not([data-hoja="asomada"])) .entrada, body.con-respuesta .entrada, body.historia-abierta .entrada { display: none; }
+}
+.foto-barra { position: absolute; z-index: 4; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 8px; }
+.foto-barra .boton-edn { margin: 0; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+body.modo-foto #panel, body.modo-foto #sol-barra, body.modo-foto .leyenda-mapa, body.modo-foto .entrada,
+body.modo-foto .maplibregl-ctrl-top-right, body.modo-foto .maplibregl-popup, body.modo-foto .maplibregl-ctrl-scale { display: none; }

@@ -41,6 +41,7 @@
 <script defer src="mapa.js"></script>
 <script defer src="cielo.js"></script>
 <script defer src="preguntar.js"></script>
+<script defer src="entrada.js"></script>
 </head>
 <body>
 <div id="mapa" role="region" aria-label="Mapa de Bogotá"></div>
@@ -200,6 +201,19 @@
     </footer>
   </div>
 </aside>
+
+<nav class="entrada" id="entrada" aria-label="Lugares y compartir" hidden>
+  <div class="entrada-lugares" id="entrada-lugares"></div>
+  <div class="entrada-acciones">
+    <button type="button" class="chip" id="entrada-compartir">Compartir</button>
+    <button type="button" class="chip" id="entrada-foto">Modo foto</button>
+  </div>
+  <p class="entrada-aviso" id="entrada-aviso" role="status" hidden></p>
+</nav>
+<div class="foto-barra" id="foto-barra" role="group" aria-label="Modo foto" hidden>
+  <button type="button" class="boton-edn" id="foto-guardar">Guardar foto</button>
+  <button type="button" class="boton-edn secundario" id="foto-salir">Salir</button>
+</div>
 
 <div class="leyenda-mapa" id="leyenda-mapa" role="region" aria-label="Leyenda del mapa" hidden>
   <p class="capa-aviso" id="capa-aviso" aria-live="polite" hidden></p>
