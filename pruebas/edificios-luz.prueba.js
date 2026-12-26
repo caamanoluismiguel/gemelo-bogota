@@ -157,6 +157,26 @@ revisar('la semilla del sombreador es la de semilla() en JS', /v_semilla = floor
   revisar('los cuatro tintes de vidrio salen en las torres', tintes.every((n) => n > 0), tintes.join(', '));
   revisar('dos semillas seguidas no dan siempre el mismo tipo', new Set(Array.from({ length: 20 }, (_, s) => L.fachada(s, false, 9).tipo)).size === 4);
 }
+// Fachada por cobertura de píxel: cubre() es el espejo de la función del sombreador.
+{
+  const c = L.cubre;
+  revisar('de cerca, cobertura entera dentro del tramo y nada fuera', c(1.5, 1, 2, 3, 0.02) > 0.999 && c(0.5, 1, 2, 3, 0.02) < 0.001 && c(4.5, 1, 2, 3, 0.02) > 0.999);
+  revisar('en el borde, media cobertura', Math.abs(c(1, 1, 2, 3, 0.1) - 0.5) < 1e-9);
+  revisar('de lejos llega al promedio, sin titilar', Array.from({ length: 40 }, (_, i) => c(i * 0.37, 1, 2, 3, 90)).every((v) => Math.abs(v - 1 / 3) < 0.012));
+  revisar('un tramo vacío no cubre nada (el vidrio que tapa el canto del vano)', c(1.5, 2, 1, 3, 0.1) === 0);
+  revisar('el sombreador mide el píxel a lo ancho y a lo alto por separado', /vec2 w = vec2\(max\(fwidth\(v_u\), 0\.02\), max\(fwidth\(v_h\), 0\.02\)\)/.test(fuente));
+}
+// La semilla por lugar: dos casas iguales a 10 m ya no salen clonadas, y la misma casa sale igual en z15 y z16.
+{
+  const u = 13.4;   // unidades de tesela z16 por metro en Bogotá
+  const s0 = 480, sal = Array.from({ length: 400 }, (_, i) => L.semillaLugar(s0, 1000 + (i % 20) * 10 * u, 2000 + Math.floor(i / 20) * 10 * u));
+  revisar('casas iguales en lugares distintos dan muchas semillas', new Set(sal).size > 250, `${new Set(sal).size} de 400`);
+  const tipos = new Array(4).fill(0); for (const x of sal) tipos[L.fachada(x, false, 6).tipo]++;
+  revisar('y los cuatro tipos de fachada salen', tipos.every((n) => n > 20 && n < 240), tipos.join(', '));
+  revisar('la semilla queda entre 0 y 996', sal.every((x) => Number.isInteger(x) && x >= 0 && x < 997));
+  revisar('el sombreador usa la misma cuenta y se cuida del borde de la tesela', /fract\(v_semilla \* 0\.3183099 \+ fract\(q\.x \* 0\.7548777\) \+ fract\(q\.y \* 0\.5698403\)\)/.test(fuente) && /min\(borde\.x, borde\.y\) > 25\.0/.test(fuente));
+  revisar('el cielo que refleja el vidrio: azul de día, oscuro de noche', L.paleta(50, 1).cieloAlto[2] > 0.7 && L.paleta(-12, 1).cieloAlto[2] < 0.2);
+}
 // Luz por orientación y curva de cámara (LUZ_GLSL; curvaCamara es su espejo en JS).
 {
   const gris = (v) => L.curvaCamara([v, v, v], 0)[0], pasos = Array.from({ length: 41 }, (_, i) => gris(i / 20));
