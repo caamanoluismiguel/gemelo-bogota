@@ -326,17 +326,17 @@ void main() {
   // De noche (supuesto): los hitos reciben una luz tibia desde el pie, como el alumbrado de un
   // monumento, y las torres tienen ventanas prendidas, una de cada tantas y siempre las mismas.
   if (u_noche > 0.0 && !techo && !abajo) {
-    c += b * vec3(1.0, 0.76, 0.48) * u_noche * (0.5 * exp(-max(v_h, 0.0) / 7.0) + 0.07);
+    c += mix(vec3(gris), b, 0.45) * vec3(1.0, 0.8, 0.56) * u_noche * (0.3 * exp(-max(v_h, 0.0) / 9.0) + 0.09);
     if (u_ventanas > 0.5 && v_h > 4.0 && b.b > b.r + 0.03) {      // solo el vidrio, no las aletas
       vec2 t = normalize(vec2(-nn.y, nn.x) + vec2(1e-6));
       vec2 q = vec2(dot(v_pos.xz, t) / 1.6, v_h / 3.7), w = max(fwidth(q), vec2(1e-3));
       float cerca = 1.0 - smoothstep(0.35, 0.9, max(w.x, w.y));
       vec2 f = abs(fract(q) - 0.5), a = 0.5 * clamp(w, 0.02, 1.0);
       float hueco = (1.0 - smoothstep(0.4 - a.x, 0.4 + a.x, f.x)) * (1.0 - smoothstep(0.3 - a.y, 0.3 + a.y, f.y));
-      float cuota = u_encendidas * (0.75 + 0.5 * azarH(vec2(floor(q.y), 7.0)));
+      float cuota = min(0.7, 1.7 * u_encendidas) * (0.75 + 0.5 * azarH(vec2(floor(q.y), 7.0)));
       float r = azarH(floor(q) + floor(nn.xy * 3.0 + 0.5) * 17.0);
-      float luzV = mix(cuota * 0.5 * 1.7, step(r, cuota) * hueco, cerca);
-      c = mix(c, vec3(1.0, 0.8, 0.56) * (0.6 + 0.25 * fract(r * 7.3)), clamp(luzV, 0.0, 1.0) * u_noche);
+      float luzV = mix(cuota * 0.9, step(r, cuota) * hueco, cerca);
+      c = mix(c, vec3(1.0, 0.8, 0.56) * (0.75 + 0.25 * fract(r * 7.3)), clamp(luzV, 0.0, 1.0) * u_noche);
     }
   }
   c = curvaCamara(c, u_noche);
