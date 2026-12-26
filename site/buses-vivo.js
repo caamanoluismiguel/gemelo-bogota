@@ -192,13 +192,10 @@
     return m + (d.dm[i] ? d.dm[i] * Math.min(1, Math.max(0, 1 - (T - d.tm) / 15)) : 0);
   }
 
-  // Cuándo volver a preguntar: cada minuto, justo después de la foto del Worker. Al prender prueba
-  // antes (45 s) hasta dar con una foto repetida; si llega repetida, insiste pronto.
-  function proximoPedido(repetidas, enFase) {
-    if (repetidas === 1) return 10000;
-    if (repetidas === 2) return 20000;
-    return repetidas || enFase ? REGLAS.pedirCadaMs : 45000;
-  }
+  // Cuándo volver a preguntar (ms). El Worker trae una foto por minuto. Si la que llegó ya venía
+  // vieja, se pregunta antes para caer justo después de la foto; si llega repetida, se insiste
+  // pronto; si la fuente sigue parada, otra vez cada minuto.
+  const proximoPedido = (repetidas, edad) => [edad > 70 ? 45000 : 0, 8000, 8000, 12000, 20000][repetidas] || REGLAS.pedirCadaMs;
 
   // Estado de la fuente según la edad del encabezado: 'ok', 'quieta' (> 3 min) o 'apagada' (> 10 min).
   function estadoFuente(edadS) {
@@ -255,7 +252,7 @@
 
   let pr3 = null, mallas = null;
   let mapa = null, gl = null, pr = null, vao = null, vbo = null, encendida = false, popup = null;
-  let formas = null, version = '', datos = null, skew = 0, repetidas = 0, enFase = false, fuente = 'ok';
+  let formas = null, version = '', datos = null, skew = 0, repetidas = 0, fuente = 'ok';
   let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
   // Por bus visible, para los modelos 3D: unidades de Mercator por metro, tipo (1 troncal, 2 dual) y
   // dos estados, el de ahora y el de ADELANTO_MS después: x, y, z de Mercator (doble precisión), rumbo
@@ -300,17 +297,15 @@
         if (Number.isFinite(ahoraS) && ahoraS > 1e9) skew = ahoraS - Date.now() / 1000;
         fuente = r.headers.get('x-tm-fuente') === 'falla' ? 'falla' : 'ok';
         if (!formas || d.version !== version) { formas = await traerFormas(d.version); version = d.version; elev.clear(); }
-        const repetida = !!datos && d.hora === datos.hora;
-        if (repetida) enFase = true;
-        repetidas = repetida ? repetidas + 1 : 0;
+        repetidas = datos && d.hora === datos.hora ? repetidas + 1 : 0;
         datos = enlazar(datos, d, ahoraServidor() - REGLAS.retrasoS);
         falla = false;
       } catch (e) {
-        falla = true; repetidas = 0; enFase = true;
+        falla = true; repetidas = 9;
       } finally {
         pidiendo = null;
       }
-      if (encendida) { programarSondeo(proximoPedido(repetidas, enFase)); actualizar(); pintarLeyenda(); }
+      if (encendida) { programarSondeo(proximoPedido(repetidas, edadFuente())); actualizar(); pintarLeyenda(); }
     })();
     return pidiendo;
   }
@@ -839,7 +834,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
     };
     if (m.isStyleLoaded()) poner(); else m.once('idle', poner);
     ultimaInteraccion = Date.now();
-    enFase = false; repetidas = 0;
+    repetidas = 0;
     programarSondeo(REGLAS.pedirCadaMs);
     pedir();
     document.addEventListener('visibilitychange', alVisibilidad);

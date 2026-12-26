@@ -190,7 +190,7 @@ const fotografia = () => ({ doc: nEscuchasDoc(), mapa: nManejadores(), relojes: 
   mapa.zoom = 12;
 
   // ── 5. Sin nadie tocando en 30 min ──
-  const sondeo = [...intervalos.values()].find((x) => x.ms >= 10000);
+  const sondeo = [...intervalos.values()].find((x) => x.ms >= 8000);
   ahora += 10 * 60000;
   sondeo.f();
   await esperar();

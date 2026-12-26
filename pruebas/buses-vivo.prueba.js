@@ -120,7 +120,7 @@ revisar('el dibujo va siempre igual de atrasado, y sigue siendo «unos 2 min»',
   }
   revisar('con la cadencia real el bus avanza casi siempre y sin saltos', quieto / total < 0.15 && salto < 6 * 2.3);
   revisar('pregunta cada minuto; si la foto llega repetida, insiste pronto y luego se calma',
-    P.proximoPedido(0, true) === 60000 && P.proximoPedido(0, false) === 45000 && P.proximoPedido(1, true) === 10000 && P.proximoPedido(2, true) === 20000 && P.proximoPedido(3, true) === 60000);
+    P.proximoPedido(0, 45) === 60000 && P.proximoPedido(0, 80) === 45000 && P.proximoPedido(1, 90) === 8000 && P.proximoPedido(4, 150) === 20000 && P.proximoPedido(5, 200) === 60000 && P.proximoPedido(9, 1e9) === 60000);
   if (quieto / total >= 0.15 || salto >= 6 * 2.3) console.log({ quieto: quieto / total, salto });
 }
 revisar('fuente parada más de 3 min: quietos', P.estadoFuente(181) === 'quieta' && P.estadoFuente(170) === 'ok');
