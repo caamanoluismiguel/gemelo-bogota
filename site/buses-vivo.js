@@ -4,9 +4,8 @@
 // El Worker (worker/src/buses.ts) pide la posición de cada bus a TransMilenio una vez por minuto,
 // la pega al recorrido de su ruta y entrega, por bus, dónde estaba antes y dónde está ahora
 // sobre ese recorrido, con la hora propia de cada medida. Aquí cada bus se desliza por su ruta
-// entre esas dos posiciones medidas, con el reloj del dibujo atrasado un intervalo: lo que ves
-// pasó hace unos 2 min. Al llegar a la última posición medida se queda quieto hasta la respuesta
-// siguiente. Nunca se adelanta (no se extrapola) ni dice en qué estación está un bus.
+// entre sus posiciones medidas, con el reloj del dibujo atrasado: lo que ves pasó hace unos 2 min.
+// Al llegar a la última posición medida se queda quieto hasta la respuesta siguiente. Nunca se adelanta (no se extrapola) ni dice en qué estación está un bus.
 //
 // Los recorridos (datos/transporte/tm-shapes-<versión>.bin, pipelines/tm-buses) son los mismos
 // que usa el Worker: un metro solo vale sobre esa línea. Se bajan solo al prender la capa.
@@ -80,7 +79,7 @@
     return new Float32Array(v);
   }
   // inactivoMs: sin tocar la página en 30 min, deja de pedir hasta que vuelvan a tocarla.
-  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000, suaveMs: 2 * 60000 };
+  const REGLAS = { huecoMaxS: 95, quietaS: 180, apagadaS: 600, pedirCadaMs: 60000, inactivoMs: 30 * 60000, suaveMs: 2 * 60000, retrasoS: 145 };
 
   // ── Geometría (la misma cuenta que worker/src/formas.ts y pipelines/tm-buses) ──
   const LAT0 = 4.65, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110574;
@@ -163,14 +162,42 @@
     return m0 + (m1 - m0) * (T - t0) / (t1 - t0);
   }
 
-  // Reloj del dibujo: el retraso se fija para que, al llegar una respuesta, el dibujo vaya por la
-  // hora del encabezado anterior (casi todos los buses quedan entre sus dos medidas). Si el reloj
-  // ya va cerca (±30 s), sigue corriendo sin saltar.
-  function nuevoRetraso(ahoraServidor, hora, horaPrevia, retrasoActual) {
-    const meta = horaPrevia && horaPrevia < hora && hora - horaPrevia <= 300 ? horaPrevia : hora - 60;
-    const ideal = ahoraServidor - meta;
-    if (retrasoActual == null) return ideal;
-    return Math.abs((ahoraServidor - retrasoActual) - meta) > 30 ? ideal : retrasoActual;
+  // Reloj del dibujo: siempre REGLAS.retrasoS detrás del presente, así nunca salta. Medido con la
+  // fuente real (26 dic 2026): con 103 s cada bus llegaba a su última marca y paraba (avanzaba el
+  // 41 % del tiempo); con 145 s avanza el 95 %. Desde 150 ya no serían «unos 2 min».
+
+  // Une cada bus con la respuesta anterior: si su primera medida es la última de entonces (misma
+  // ruta, hora y metro), recuerda también la de antes. Tres medidas reales, sin saber qué bus es.
+  // Si había parado en su última marca, alcanza en 15 s el sitio que le toca (dm) en vez de saltar.
+  function enlazar(antes, d, T) {
+    d.mp = d.m0.slice(); d.tp = d.t0.slice(); d.dm = new Float64Array(d.n); d.tm = T;
+    if (!antes || antes.version !== d.version) return d;
+    const clave = (x, i, t, m) => x.ruta[i] + '|' + t[i] + '|' + m[i], fin = new Map();
+    for (let j = 0; j < antes.n; j++) fin.set(clave(antes, j, antes.t1, antes.m1), j);
+    for (let i = 0; i < d.n; i++) {
+      if (!(d.t1[i] > d.t0[i])) continue;
+      let j = fin.get(clave(d, i, d.t1, d.m1));
+      if (j !== undefined) { d.mp[i] = antes.mp[j]; d.tp[i] = antes.tp[j]; }
+      else if ((j = fin.get(clave(d, i, d.t0, d.m0))) !== undefined) { d.mp[i] = antes.m0[j]; d.tp[i] = antes.t0[j]; }
+      else continue;
+      const falta = metroDe(antes, j, T, false) - metroDe(d, i, T, false);
+      if (Math.abs(falta) < 500) d.dm[i] = falta;
+    }
+    return d;
+  }
+  // Metro del bus i a la hora T, con sus dos o tres medidas.
+  function metroDe(d, i, T, quietos) {
+    if (quietos) return d.m1[i];
+    const m = T < d.t0[i] && d.tp[i] < d.t0[i] ? metroA(d.mp[i], d.m0[i], d.tp[i], d.t0[i], T) : metroA(d.m0[i], d.m1[i], d.t0[i], d.t1[i], T);
+    return m + (d.dm[i] ? d.dm[i] * Math.min(1, Math.max(0, 1 - (T - d.tm) / 15)) : 0);
+  }
+
+  // Cuándo volver a preguntar: cada minuto, justo después de la foto del Worker. Al prender prueba
+  // antes (45 s) hasta dar con una foto repetida; si llega repetida, insiste pronto.
+  function proximoPedido(repetidas, enFase) {
+    if (repetidas === 1) return 10000;
+    if (repetidas === 2) return 20000;
+    return repetidas || enFase ? REGLAS.pedirCadaMs : 45000;
   }
 
   // Estado de la fuente según la edad del encabezado: 'ok', 'quieta' (> 3 min) o 'apagada' (> 10 min).
@@ -203,7 +230,7 @@
   }
   // La versión de los recorridos llega del Worker: solo 8 hex antes de armar una URL con ella.
   const versionValida = (v) => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
-  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, poseEn, FUELLE, metroA, nuevoRetraso, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MODELO, mallaBus, MOSTRAR_TRONCAL, KX, KY };
+  const puro = { versionValida, leerFormas, leerRespuesta, puntoEn, poseEn, FUELLE, metroA, metroDe, enlazar, proximoPedido, estadoFuente, conHora, TEXTOS, COLORES, REGLAS, MODELO, mallaBus, MOSTRAR_TRONCAL, KX, KY };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   // ── Capa ──
@@ -228,7 +255,7 @@
 
   let pr3 = null, mallas = null;
   let mapa = null, gl = null, pr = null, vao = null, vbo = null, encendida = false, popup = null;
-  let formas = null, version = '', datos = null, skew = 0, retraso = null, fuente = 'ok';
+  let formas = null, version = '', datos = null, skew = 0, repetidas = 0, enFase = false, fuente = 'ok';
   let pos = new Float32Array(0), lonlat = new Float64Array(0), visibles = 0, cuantosTipo = [0, 0];
   // Por bus visible, para los modelos 3D: unidades de Mercator por metro, tipo (1 troncal, 2 dual) y
   // dos estados, el de ahora y el de ADELANTO_MS después: x, y, z de Mercator (doble precisión), rumbo
@@ -241,7 +268,7 @@
   const elev = new Map();   // forma → Float32Array de alturas del relieve cada 20 m (NaN = sin dato)
 
   const ahoraServidor = () => Date.now() / 1000 + skew;
-  const horaDibujo = () => (retraso == null ? 0 : ahoraServidor() - retraso);
+  const horaDibujo = () => (datos ? ahoraServidor() - REGLAS.retrasoS : 0);
   const edadFuente = () => (datos ? ahoraServidor() - datos.hora : Infinity);
   const noche = () => { const api = B.mapaApi; const n = api && api.noche ? api.noche() : 0; return n > 0.5; };
   const inactiva = () => Date.now() - ultimaInteraccion >= REGLAS.inactivoMs;
@@ -273,15 +300,17 @@
         if (Number.isFinite(ahoraS) && ahoraS > 1e9) skew = ahoraS - Date.now() / 1000;
         fuente = r.headers.get('x-tm-fuente') === 'falla' ? 'falla' : 'ok';
         if (!formas || d.version !== version) { formas = await traerFormas(d.version); version = d.version; elev.clear(); }
-        datos = d;
-        retraso = nuevoRetraso(ahoraServidor(), d.hora, d.horaPrevia, retraso);
+        const repetida = !!datos && d.hora === datos.hora;
+        if (repetida) enFase = true;
+        repetidas = repetida ? repetidas + 1 : 0;
+        datos = enlazar(datos, d, ahoraServidor() - REGLAS.retrasoS);
         falla = false;
       } catch (e) {
-        falla = true;
+        falla = true; repetidas = 0; enFase = true;
       } finally {
         pidiendo = null;
       }
-      if (encendida) { actualizar(); pintarLeyenda(); }
+      if (encendida) { programarSondeo(proximoPedido(repetidas, enFase)); actualizar(); pintarLeyenda(); }
     })();
     return pidiendo;
   }
@@ -324,7 +353,7 @@
       // Dos estados: el de ahora (e = 0) y el de un momento después (e = 1).
       let lon = 0, lat = 0, z0 = 0, listo = true;
       for (let e = 0; e < 2; e++) {
-        const m = metroA(datos.m0[i], datos.m1[i], datos.t0[i], datos.t1[i], T + e * ADELANTO_MS / 1000, quietos);
+        const m = metroDe(datos, i, T + e * ADELANTO_MS / 1000, quietos);
         const q = poseEn(f, m, !dual);
         let z = 0;
         if (conRelieve) {
@@ -344,7 +373,7 @@
       pos[4 * k + 2] = (z0 + 2) * inst[o];
       pos[4 * k + 3] = dual ? 2 : 1;
       // Solo cuentan los que avanzan: con todos quietos no hace falta repintar.
-      if (centro && T < datos.t1[i] && datos.m1[i] > datos.m0[i] && Math.abs(lon - centro.lng) < 0.012 && Math.abs(lat - centro.lat) < 0.012) cercanos++;
+      if (centro && T < datos.t1[i] && datos.m1[i] > (T < datos.t0[i] ? datos.mp[i] : datos.m0[i]) && Math.abs(lon - centro.lng) < 0.012 && Math.abs(lat - centro.lat) < 0.012) cercanos++;
       lonlat[2 * i] = lon; lonlat[2 * i + 1] = lat;
       cuantosTipo[datos.banderas[i] & DUAL ? 1 : 0]++;
       k++;
@@ -787,10 +816,12 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
   const INTERACCIONES = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
   // Oculta o sin nadie tocando en 30 min: no se pide nada y el reloj del dibujo para.
   const sondear = () => {
+    programarSondeo(REGLAS.pedirCadaMs);
     if (document.hidden) return;
     if (inactiva()) { pararReloj(); return; }
     pedir();
   };
+  function programarSondeo(ms) { clearTimeout(sondeo); sondeo = setTimeout(sondear, ms); }
 
   function prender(m) {
     mapa = m; encendida = true;
@@ -804,9 +835,9 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
     };
     if (m.isStyleLoaded()) poner(); else m.once('idle', poner);
     ultimaInteraccion = Date.now();
+    enFase = false; repetidas = 0;
+    programarSondeo(REGLAS.pedirCadaMs);
     pedir();
-    clearInterval(sondeo);
-    sondeo = setInterval(sondear, REGLAS.pedirCadaMs);
     document.addEventListener('visibilitychange', alVisibilidad);
     for (const t of INTERACCIONES) document.addEventListener(t, alInteractuar, { capture: true, passive: true });
     m.on('movestart', alInteractuar);
@@ -818,7 +849,7 @@ void main() { gl_FragColor = vec4(v_color * u_alfa, u_alfa); }`;
   }
   function apagar(m) {
     encendida = false;
-    pararReloj(); clearInterval(sondeo); sondeo = null;
+    pararReloj(); clearTimeout(sondeo); sondeo = null;
     document.removeEventListener('visibilitychange', alVisibilidad);
     for (const t of INTERACCIONES) document.removeEventListener(t, alInteractuar, { capture: true });
     if (reducido.removeEventListener) reducido.removeEventListener('change', alCambiarVista);

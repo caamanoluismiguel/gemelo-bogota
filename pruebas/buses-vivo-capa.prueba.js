@@ -126,6 +126,8 @@ const ventana = {
   Bogotwin: B, document: documento, fetch: falsoFetch, Response, URL, TextDecoder, Date: FalsaFecha,
   setInterval: (f, ms) => { intervalos.set(++nInt, { f, ms }); return nInt; },
   clearInterval: (id) => { intervalos.delete(id); },
+  setTimeout: (f, ms) => { intervalos.set(++nInt, { f, ms }); return nInt; },
+  clearTimeout: (id) => { intervalos.delete(id); },
   matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
   location: { href: 'https://sitio.prueba/' },
   maplibregl: { Popup: class {} },
@@ -187,7 +189,7 @@ const fotografia = () => ({ doc: nEscuchasDoc(), mapa: nManejadores(), relojes: 
   mapa.zoom = 12;
 
   // ── 5. Sin nadie tocando en 30 min ──
-  const sondeo = [...intervalos.values()].find((x) => x.ms === 60000);
+  const sondeo = [...intervalos.values()].find((x) => x.ms >= 10000);
   ahora += 10 * 60000;
   sondeo.f();
   await esperar();

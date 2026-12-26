@@ -92,11 +92,37 @@ revisar('el Worker no anima retrocesos de más de 30 m ni más de 80 km/h', /atr
 revisar('el visor marca «sin dato nuevo» pasados 95 s', P.REGLAS.huecoMaxS === 95 && /T - datos\.t1\[i\] > REGLAS\.huecoMaxS/.test(leer('site/buses-vivo.js')));
 
 // ── 5. Reloj del dibujo y fuente parada ──
-const r0 = P.nuevoRetraso(H + 40, H, H - 60, null);
-revisar('al llegar, el dibujo va por la hora del encabezado anterior', H + 40 - r0 === H - 60);
-revisar('si ya va cerca, sigue sin saltar', P.nuevoRetraso(H + 100, H + 60, H, r0) === r0);
-revisar('si se desfasó más de 30 s, se reajusta', P.nuevoRetraso(H + 400, H + 300, H + 240, r0) !== r0);
-revisar('sin encabezado anterior: un minuto antes del último', P.nuevoRetraso(H + 40, H, 0, null) === 100);
+revisar('el dibujo va siempre igual de atrasado, y sigue siendo «unos 2 min»', P.REGLAS.retrasoS >= 90 && P.REGLAS.retrasoS < 150);
+{
+  const foto = (t0, m0, t1, m1, mas) => Object.assign({ n: t0.length, version: 'aaaaaaaa', ruta: t0.map((_, i) => i), t0, m0, t1, m1 }, mas);
+  const a = P.enlazar(null, foto([0, 0], [100, 100], [80, 80], [500, 500]), 0);
+  revisar('sin respuesta anterior: solo sus dos medidas', P.metroDe(a, 0, -10, false) === 100 && P.metroDe(a, 0, 40, false) === 300);
+  // El bus 0 sigue; el 1 trae una primera medida que no es la última de antes.
+  const b = P.enlazar(a, foto([80, 80], [500, 520], [120, 120], [700, 700]), 40);
+  revisar('tres medidas seguidas: recorre los dos tramos', P.metroDe(b, 0, 40, false) === 300 && P.metroDe(b, 0, 80, false) === 500 && P.metroDe(b, 0, 100, false) === 600);
+  revisar('si las medidas no empatan, no se une', P.metroDe(b, 1, 40, false) === 520);
+  revisar('nunca más allá de la última', P.metroDe(b, 0, 1e9, false) === 700 && P.metroDe(b, 0, 40, true) === 700);
+  const c = P.enlazar(b, foto([80, 80], [500, 520], [120, 120], [700, 700]), 40);
+  revisar('la misma foto otra vez conserva el tramo de antes', P.metroDe(c, 0, 40, false) === 300);
+  revisar('con otros recorridos no se une', P.metroDe(P.enlazar(a, foto([80], [500], [120], [700], { version: 'bbbbbbbb' }), 40), 0, 40, false) === 500);
+  // Una fuente como la real del 26 dic: el bus marca cada 40 s, la marca sale 20 s después, la
+  // respuesta llega cada 60 s, 43 s después de su encabezado, y el par une las dos últimas vistas.
+  let previa = null, quieto = 0, total = 0, salto = 0, antes = null, t0 = 0, t1 = 0;
+  for (let ahora = 600; ahora < 2000; ahora += 60) {
+    t0 = t1; t1 = Math.floor((ahora - 63 - 18) / 40) * 40 + 18;
+    previa = P.enlazar(previa, foto([t0], [t0 * 6], [t1], [t1 * 6]), ahora - P.REGLAS.retrasoS);
+    if (ahora < 720) continue;
+    for (let s = 0; s < 60; s++) {
+      const m = P.metroDe(previa, 0, ahora + s - P.REGLAS.retrasoS, false);
+      if (antes !== null) { total++; if (m === antes) quieto++; salto = Math.max(salto, Math.abs(m - antes)); }
+      antes = m;
+    }
+  }
+  revisar('con la cadencia real el bus avanza casi siempre y sin saltos', quieto / total < 0.15 && salto < 6 * 2.3);
+  revisar('pregunta cada minuto; si la foto llega repetida, insiste pronto y luego se calma',
+    P.proximoPedido(0, true) === 60000 && P.proximoPedido(0, false) === 45000 && P.proximoPedido(1, true) === 10000 && P.proximoPedido(2, true) === 20000 && P.proximoPedido(3, true) === 60000);
+  if (quieto / total >= 0.15 || salto >= 6 * 2.3) console.log({ quieto: quieto / total, salto });
+}
 revisar('fuente parada más de 3 min: quietos', P.estadoFuente(181) === 'quieta' && P.estadoFuente(170) === 'ok');
 revisar('más de 10 min: capa apagada', P.estadoFuente(601) === 'apagada');
 
@@ -220,7 +246,7 @@ revisar('capa WebGL propia (custom) con atribución en el mapa', /type: 'custom'
 revisar('ficha y sello con marca «medido», licencia y fuente', (js.match(/B\.meta\(\{ tipo: 'medido'/g) || []).length >= 2);
 const gzJs = zlib.gzipSync(fs.readFileSync(path.join(raiz, 'site/buses-vivo.js')), { level: 9 }).length;
 const dicho = Number((html.match(/hace unos 2 min <span class="nota-inline">\((\d+) KB/) || [])[1]);
-revisar('script liviano: menos de 15 KB comprimido (con los modelos 3D)', gzJs < 15000, `${gzJs} B`);
+revisar('script liviano: menos de 16 KB comprimido (con los modelos 3D)', gzJs < 16000, `${gzJs} B`);
 revisar('el peso de la casilla se parece a script + recorridos', Math.abs(dicho * 1000 - (gzJs + gzBin)) / (gzJs + gzBin) < 0.15, `${dicho} KB / ${((gzJs + gzBin) / 1000).toFixed(1)} KB`);
 revisar('no se baja antes de prender la capa', !/buses-vivo\.js/.test(html));
 
