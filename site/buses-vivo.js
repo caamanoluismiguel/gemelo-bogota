@@ -238,7 +238,7 @@
   let inst = new Float64Array(0), horaInst = 0, cercanos = 0, ultimaCuenta = 0, pasoReloj = 0;
   let reloj = null, sondeo = null, pidiendo = null, ultimoPedido = 0, falla = false, ley = null;
   let ultimaInteraccion = 0;
-  const elev = new Map();   // forma → Float32Array de alturas del relieve por vértice (NaN = sin dato)
+  const elev = new Map();   // forma → Float32Array de alturas del relieve cada 20 m (NaN = sin dato)
 
   const ahoraServidor = () => Date.now() / 1000 + skew;
   const horaDibujo = () => (retraso == null ? 0 : ahoraServidor() - retraso);
@@ -286,15 +286,17 @@
     return pidiendo;
   }
 
-  // Relieve: con 3D, cada bus va a la altura del suelo bajo su ruta (vértice por vértice, una vez).
+  // Relieve: con 3D, cada bus va a la altura del suelo bajo su ruta. Se mide una vez cada 20 m de
+  // recorrido; con solo los vértices, en un tramo largo y recto el bus quedaba hundido en la foto.
   const CIRC = 40075016.686;
   const mercX = (lon) => (lon + 180) / 360;
   const mercY = (lat) => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+  const PASO_ALTURA = 20;
   function alturaEn(fi, f, i) {
     let a = elev.get(fi);
-    if (!a) { a = new Float32Array(f.lon.length).fill(NaN); elev.set(fi, a); }
+    if (!a) { a = new Float32Array(Math.ceil(f.largo / PASO_ALTURA) + 2).fill(NaN); elev.set(fi, a); }
     if (Number.isNaN(a[i])) {
-      const v = mapa.queryTerrainElevation([f.lon[i], f.lat[i]]);
+      const q = puntoEn(f, i * PASO_ALTURA), v = mapa.queryTerrainElevation([q[0], q[1]]);
       if (v != null && Number.isFinite(v) && v !== 0) a[i] = v;
     }
     return a[i];
@@ -326,9 +328,10 @@
         const q = poseEn(f, m, !dual);
         let z = 0;
         if (conRelieve) {
-          const a = alturaEn(ru.forma, f, q.seg), b = alturaEn(ru.forma, f, Math.min(q.seg + 1, f.lon.length - 1));
+          const w = Math.max(0, Math.min(m, f.largo)) / PASO_ALTURA, wi = Math.floor(w);
+          const a = alturaEn(ru.forma, f, wi), b = alturaEn(ru.forma, f, wi + 1);
           if (Number.isNaN(a) || Number.isNaN(b)) { if (!e) { listo = false; break; } z = z0; }   // sin suelo todavía: no se dibuja flotando
-          else z = a + (b - a) * q.u;
+          else z = a + (b - a) * (w - wi);
         }
         const kz = 1 / (CIRC * Math.cos(q.lat * Math.PI / 180)), w = o + 2 + 7 * e;
         if (!e) { lon = q.lon; lat = q.lat; z0 = z; inst[o] = kz; inst[o + 1] = dual ? 2 : 1; }
