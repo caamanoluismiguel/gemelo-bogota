@@ -1,12 +1,17 @@
 'use strict';
-// Pone en las construcciones de Catastro la clase de fachada: qué uso tiene, de qué época es y si
-// tiene local. Sale de dos archivos de la UAECD, los dos CC BY 4.0:
-//   node mapa-base/scripts/clases-fachada.js <carpeta de bogotwin-fachadas> <entrada.pmtiles> <salida.pmtiles>
+// Clase de fachada de cada construcción de Catastro: qué uso tiene, de qué época es y si tiene local.
+// Dos pasos, para que las teselas publicadas no haya que rehacerlas:
+//   node mapa-base/scripts/clases-fachada.js calcular <carpeta> <teselas.pmtiles> <clases.bin.gz>
+//   node mapa-base/scripts/clases-fachada.js aplicar <clases.bin.gz> <teselas.pmtiles> <salida.pmtiles>
 //
-// La carpeta es bogotwin-fachadas.zip descomprimido (herramientas/fachadas-catastro/). Trae un punto
-// adentro de cada construcción con el uso, el año y los pisos de su lote. Aquí cada punto se busca en
-// la huella de la tesela y la clase queda en la propiedad «clase» de la capa «construcciones»:
-//   clase = grupo + 8 * época + 32 * local          (site/clases-fachada.js la lee)
+// calcular se corre a mano. La carpeta es bogotwin-fachadas.zip descomprimido (herramientas/
+// fachadas-catastro/): un punto adentro de cada construcción con el uso, el año y los pisos de su lote.
+// Cada punto se busca en la huella de la tesela y queda un archivo con una clase por id de construcción:
+// mapa-base/datos/clases-fachada.bin.gz, aparte, CC BY 4.0 (UAECD). Los ids son de tippecanoe: si se
+// rehacen las teselas de Catastro hay que volver a calcular.
+//
+// aplicar lo corre pages.yml al publicar: escribe la propiedad «clase» en la capa «construcciones».
+//   clase = grupo + 8 * época + 32 * local          (comun.js claseFachada la lee)
 // En z16 cada construcción lleva la suya. En z14 y z15, donde las de una manzana con los mismos pisos
 // vienen unidas, va la que más se repite. Nada más cambia: ni geometrías, ni ids, ni las otras
 // propiedades, ni las otras capas.
@@ -257,21 +262,21 @@ function zxy(id) {
 
 const capaDe = (tesela) => campos(tesela).map((c) => ({ c, es: c.f === 3 && Buffer.from(campos(c.v).find((g) => g.f === 1).v).toString() === 'construcciones' }));
 
-function main([carpeta, entrada, salida]) {
-  const P = leerPuntos(carpeta), indice = indizar(P);
-  const crudo = fs.readFileSync(entrada), pm = abrirPm(crudo);
-  // Primera pasada: qué punto cae en cada huella. Una construcción partida entre dos teselas trae el
-  // mismo id en las dos, y su punto cae en una sola.
-  const porId = new Map(), votos = { 14: new Map(), 15: new Map() };
-  let total = 0, sinPunto = 0, cerca = 0;
-  const teselas = pm.e.map((x) => ({ x, zxy: zxy(x.id) }));
-  const abierta = (t) => capaDe(zlib.gunzipSync(pm.datos.subarray(t.x.desde, t.x.desde + t.x.largo)));
+const MAGIA = 'BGCF1\n';      // luego dos enteros de 32 bits (cuántas de cerca y de lejos) y un byte por id
+const abrirTesela = (pm, x) => capaDe(zlib.gunzipSync(pm.datos.subarray(x.desde, x.desde + x.largo)));
+
+function calcular(carpeta, entrada, salida) {
+  const P = leerPuntos(carpeta), indice = indizar(P), pm = abrirPm(fs.readFileSync(entrada));
+  // Qué punto cae en cada huella. Una construcción partida entre dos teselas trae el mismo id en las
+  // dos, y su punto cae en una sola: por eso el tope de «cerca» va en una segunda pasada.
+  const porId = new Map(), votos = { 14: new Map(), 15: new Map() }, idsLejos = new Set();
+  const teselas = pm.e.map((x) => ({ x, zxy: zxy(x.id) })).filter((t) => t.zxy[0] >= 14);
   for (const t of teselas) {
     const [z, tx, ty] = t.zxy;
-    if (z < 14) continue;
-    for (const { c, es } of abierta(t)) {
+    for (const { c, es } of abrirTesela(pm, t.x)) {
       if (!es) continue;
       const capa = abrirCapa(c.v), en = repartir(capa.objetos, capa.ext);
+      if (z < 16) for (const o of capa.objetos) idsLejos.add(o.id);
       for (const [px, py, q] of puntosDe(P, indice, z, tx, ty, capa.ext)) {
         for (const o of en(px, py)) {
           const [a, b, d, e] = o.caja;
@@ -283,55 +288,79 @@ function main([carpeta, entrada, salida]) {
       }
     }
   }
-  const gana = (v) => (v ? Number(Object.entries(v).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]) : 0);
   // Las que quedaron sin punto (la tesela simplifica la huella): el punto más cercano a menos de 4 m.
   const vistos = new Set();
-  const claseDe16 = (capa, t) => {
-    let pts = null;
-    return (o) => {
-      let h = porId.get(o.id);
-      const nuevo = !vistos.has(o.id);
-      if (nuevo) { vistos.add(o.id); total++; }
-      if (!h) {
-        pts = pts || puntosDe(P, indice, 16, t.zxy[1], t.zxy[2], capa.ext);
-        const cx = (o.caja[0] + o.caja[2]) / 2, cy = (o.caja[1] + o.caja[3]) / 2, tope = 4 / 610 * capa.ext;
-        let d0 = tope;
-        for (const [px, py, q] of pts) { const d = Math.hypot(px - cx, py - cy); if (d < d0 && P.pisos[q] === o.pisos) { d0 = d; h = { c: P.clase[q] }; } }
-        if (h) { porId.set(o.id, h); if (nuevo) cerca++; } else if (nuevo) sinPunto++;
-      }
-      return h ? h.c : 0;
-    };
-  };
-  const trozos = [], entradas = [], ya = new Map();
-  let pos = 0;
-  const pesos = {};
+  let cerca = 0, sinPunto = 0;
   for (const t of teselas) {
-    const clave = t.x.desde;
-    if (!ya.has(clave)) {
-      const z = t.zxy[0];
-      let b = pm.datos.subarray(t.x.desde, t.x.desde + t.x.largo);
+    if (t.zxy[0] !== 16) continue;
+    for (const { c, es } of abrirTesela(pm, t.x)) {
+      if (!es) continue;
+      const capa = abrirCapa(c.v);
+      let pts = null;
+      for (const o of capa.objetos) {
+        const nuevo = !vistos.has(o.id);
+        vistos.add(o.id);
+        if (porId.has(o.id)) continue;
+        pts = pts || puntosDe(P, indice, 16, t.zxy[1], t.zxy[2], capa.ext);
+        const cx = (o.caja[0] + o.caja[2]) / 2, cy = (o.caja[1] + o.caja[3]) / 2;
+        let d0 = 4 / 610 * capa.ext, h = null;
+        for (const [px, py, q] of pts) { const d = Math.hypot(px - cx, py - cy); if (d < d0 && P.pisos[q] === o.pisos) { d0 = d; h = { c: P.clase[q] }; } }
+        if (h) { porId.set(o.id, h); cerca++; if (!nuevo) sinPunto--; } else if (nuevo) sinPunto++;
+      }
+    }
+  }
+  const gana = (v) => (v ? Number(Object.entries(v).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]) : 0);
+  const tope = (it) => { let m = 0; for (const i of it) m = Math.max(m, i); return m + 1; };
+  const A = Buffer.alloc(tope(vistos)), L = Buffer.alloc(tope(idsLejos));
+  for (const [id, h] of porId) A[id] = h.c;
+  for (const id of idsLejos) L[id] = gana(votos[15].get(id) || votos[14].get(id));
+  const cab = Buffer.alloc(14);
+  cab.write(MAGIA, 'latin1'); cab.writeUInt32LE(A.length, 6); cab.writeUInt32LE(L.length, 10);
+  fs.writeFileSync(salida, zlib.gzipSync(Buffer.concat([cab, A, L]), { level: 9 }));
+  console.log(JSON.stringify({ construcciones: vistos.size, sinPunto, porCercania: cerca, conClase: A.filter(Boolean).length, lejos: idsLejos.size, lejosConClase: L.filter(Boolean).length, bytes: fs.statSync(salida).size }));
+}
+
+function leerClases(ruta) {
+  const b = zlib.gunzipSync(fs.readFileSync(ruta));
+  if (b.toString('latin1', 0, 6) !== MAGIA) throw new Error('clases: formato desconocido');
+  const n = b.readUInt32LE(6), m = b.readUInt32LE(10);
+  if (b.length !== 14 + n + m) throw new Error('clases: tamaño inesperado');
+  return { cerca: b.subarray(14, 14 + n), lejos: b.subarray(14 + n) };
+}
+
+function aplicar(clases, entrada, salida) {
+  const C = leerClases(clases), crudo = fs.readFileSync(entrada), pm = abrirPm(crudo);
+  const trozos = [], entradas = [], ya = new Map(), pesos = {};
+  let pos = 0, puestas = 0;
+  for (const x of pm.e) {
+    if (!ya.has(x.desde)) {
+      const z = zxy(x.id)[0], de = z === 16 ? C.cerca : C.lejos;
+      let b = pm.datos.subarray(x.desde, x.desde + x.largo);
       if (z >= 14) {
-        b = zlib.gzipSync(Buffer.concat(abierta(t).map(({ c, es }) => {
+        b = zlib.gzipSync(Buffer.concat(abrirTesela(pm, x).map(({ c, es }) => {
           if (!es) return c.crudo;
-          const capa = abrirCapa(c.v);
-          return bloque(3, ponerClases(capa, z === 16 ? claseDe16(capa, t) : (o) => gana(votos[z].get(o.id))));
+          return bloque(3, ponerClases(abrirCapa(c.v), (o) => { const v = de[o.id] || 0; if (v && z === 16) puestas++; return v; }));
         })), { level: 9 });
       }
-      const w = pesos[z] = pesos[z] || { antes: 0, despues: 0, max: 0 };
-      w.antes += t.x.largo; w.despues += b.length; w.max = Math.max(w.max, b.length);
-      ya.set(clave, { desde: pos, largo: b.length });
+      const w = pesos[z] = pesos[z] || { antes: 0, despues: 0, mayor: 0 };
+      w.antes += x.largo; w.despues += b.length; w.mayor = Math.max(w.mayor, b.length);
+      ya.set(x.desde, { desde: pos, largo: b.length });
       trozos.push(b); pos += b.length;
     }
-    entradas.push({ id: t.x.id, veces: t.x.veces, ...ya.get(clave) });
+    entradas.push({ id: x.id, veces: x.veces, ...ya.get(x.desde) });
   }
+  // Si las teselas se rehicieron y las clases no, los ids ya no son los mismos: mejor parar.
+  if (puestas < 0.98 * C.cerca.filter(Boolean).length) throw new Error('las clases no son de estas teselas: solo ' + puestas + ' coinciden');
   const meta = Object.assign({}, pm.meta, { description: 'Huella de cada construcción con número de pisos y sótanos (no es altura en metros) y clase de fachada: uso, época y local, inferidos por lote de la tabla de predios' });
   for (const l of meta.vector_layers || []) if (l.id === 'construcciones') l.fields = Object.assign({}, l.fields, { clase: 'Number' });
   fs.writeFileSync(salida, cerrarPm(crudo, entradas, trozos, meta));
-  console.log(JSON.stringify({ construcciones: total, conClase: total - sinPunto, porCercania: cerca, sinPunto, pesos, bytes: fs.statSync(salida).size }, null, 1));
+  console.log(JSON.stringify({ puestas, pesos, bytes: fs.statSync(salida).size }));
 }
 
-module.exports = { clase, epocaDe, NUMERO, EPOCAS, GRUPOS, anillos, dentro, campos, zxy };
+module.exports = { clase, epocaDe, NUMERO, EPOCAS, GRUPOS, anillos, dentro, campos, zxy, leerClases, aplicar };
 if (require.main === module) {
-  if (process.argv.length !== 5) { console.error('uso: node clases-fachada.js <carpeta de bogotwin-fachadas> <entrada.pmtiles> <salida.pmtiles>'); process.exit(2); }
-  main(process.argv.slice(2));
+  const [que, ...r] = process.argv.slice(2);
+  const f = { calcular, aplicar }[que];
+  if (!f || r.length !== 3) { console.error('uso: node clases-fachada.js calcular|aplicar <entrada> <teselas.pmtiles> <salida>'); process.exit(2); }
+  f(...r);
 }

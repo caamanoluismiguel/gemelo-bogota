@@ -12,6 +12,8 @@ on:
       - "data/noches-frias/**"
       - "mapa-base/teselas-publicadas.json"
       - "mapa-base/sellar-sw.js"
+      - "mapa-base/datos/**"
+      - "mapa-base/scripts/clases-fachada.js"
       - ".github/workflows/pages.yml"
       - "pipelines/ar-mesa/publicadas.json"
   # El commit diario de noches-frias lo hace GITHUB_TOKEN y no dispara push: noches-frias
@@ -59,6 +61,16 @@ jobs:
               if h.hexdigest() != esperado["sha256"] or destino.stat().st_size != esperado["bytes"]:
                   sys.exit(f"{nombre}: la huella no coincide con teselas-publicadas.json; no se publica.")
               print(f"{nombre}: ok")
+              # Clase de fachada (uso, época y local): un archivo aparte, en el repo, que se escribe en
+              # las teselas de Catastro al publicar. sellar-sw.js junta las dos huellas.
+              clases = esperado.get("clases")
+              if clases:
+                  if hashlib.sha256(pathlib.Path(clases["archivo"]).read_bytes()).hexdigest() != clases["sha256"]:
+                      sys.exit(f"{clases['archivo']}: la huella no coincide; no se publica.")
+                  con = destino.with_suffix(".con-clases")
+                  subprocess.run(["node", "--max-old-space-size=4096", "mapa-base/scripts/clases-fachada.js", "aplicar",
+                                  clases["archivo"], str(destino), str(con)], check=True)
+                  con.replace(destino)
           # Noches frías: copia lo registrado y arma índice y último día.
           origen = pathlib.Path("data/noches-frias")
           dias = sorted(p for p in origen.glob("????-??-??.json")) if origen.exists() else []

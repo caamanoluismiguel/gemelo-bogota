@@ -41,4 +41,18 @@ revisar('la ficha marca uso y época como inferidos', /Uso del lote: [\s\S]{0,26
 
 // Geometría del script.
 revisar('un punto en el patio no está dentro', C.dentro([[0, 0, 10, 0, 10, 10, 0, 10], [3, 3, 3, 7, 7, 7, 7, 3]], 1, 5) && !C.dentro([[0, 0, 10, 0, 10, 10, 0, 10], [3, 3, 3, 7, 7, 7, 7, 3]], 5, 5));
+// El archivo publicado: huella del ancla, tamaño y reparto.
+{
+  const raiz = path.join(__dirname, '..');
+  const info = JSON.parse(fs.readFileSync(path.join(raiz, 'mapa-base', 'teselas-publicadas.json'), 'utf8')).archivos['catastro-pisos-bogota.pmtiles'];
+  const ruta = path.join(raiz, info.clases.archivo), bytes = fs.readFileSync(ruta);
+  revisar('la huella de las clases es la del ancla', require('crypto').createHash('sha256').update(bytes).digest('hex') === info.clases.sha256);
+  const { cerca, lejos } = C.leerClases(ruta);
+  const con = cerca.filter(Boolean).length;
+  revisar('más de 2,4 millones de construcciones con clase', con > 2.4e6 && con < 2.45e6, String(con));
+  revisar('todas las clases son válidas', cerca.every((c) => c === 0 || B.claseFachada(c)) && lejos.every((c) => c === 0 || B.claseFachada(c)));
+  const S = require('../mapa-base/sellar-sw');
+  const h = S.mapaTeselas({ archivos: { a: { sha256: info.sha256 }, b: info } });
+  revisar('al cambiar las clases, el visitante baja la tesela nueva', h.a !== h.b && /^[0-9a-f]{12}$/.test(h.b));
+}
 cierre('Clases de fachada');
