@@ -86,6 +86,6 @@ revisar('las tres filas dicen que la foto está modificada y que la servimos nos
 revisar('privacidad: ya no se habla de pedirle la foto a Catastro', !/servidor de Catastro|Catastro[^.<]*dirección IP/.test(fuentes));
 {
   const m = require('fs').readFileSync(require('path').join(__dirname, '..', 'site', 'mapa.js'), 'utf8');
-  revisar('alumbrado: solo de noche en 3D, sobre las calles de OSM y marcado como supuesto', /const si = t > 0 && caja3d\.checked;/.test(m) && /id: ALUMBRADO, type: 'line', source: 'osm'/.test(m) && /la luz de las calles son un dibujo/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'site', 'index.html'), 'utf8')));
+  revisar('alumbrado: solo de noche en 3D, sobre las calles de OSM y marcado como supuesto', /const si = t > 0 && caja3d\.checked;/.test(m) && /id: ALUMBRADO, type: 'line', source: 'osm'/.test(m) && /la luz de las calles y de los hitos son un dibujo/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'site', 'index.html'), 'utf8')));
 }
 cierre('Foto aérea propia: suelo, cerros y campo del sur');
