@@ -137,7 +137,7 @@ revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
 for (const h of cat.hitos) {
   const f = H.ficha(h);
   const texto = f.filas.map((r) => r.join(' ')).join(' | ');
-  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|fotogrametría|hecho a mano por su autor/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
+  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|fotogrametría|hecho por su autor/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
   revisar(`${h.id}: modelado va como supuesto, fotogrametría como medido`, f.meta.tipo === (h.tipo === 'fotogrametria' ? 'medido' : 'supuesto'));
   const altos = f.filas.filter((r) => h.altos.some((a) => a.que === r[0]));
   revisar(`${h.id}: cada alto sale en la ventana con su marca`, altos.length === h.altos.length && altos.every((r) => r[2] === 'de_fuente' || r[2] === 'supuesto'));

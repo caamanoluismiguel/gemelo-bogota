@@ -203,7 +203,7 @@
   function ficha(h) {
     const medido = h.tipo === 'fotogrametria', deAutor = h.tipo === 'autor';
     const filas = [['Hito', h.nombre, null],
-      ['Modelo', medido ? 'fotogrametría' : deAutor ? 'hecho a mano por su autor, ilustrativo' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
+      ['Modelo', medido ? 'fotogrametría' : deAutor ? 'hecho por su autor, ilustrativo' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
     const altos = Array.isArray(h.altos) && h.altos.length ? h.altos
       : [{ que: 'Alto', valor: h.altoTexto || (h.alto ? h.alto + ' m' : null), tipo: 'supuesto' }];
     for (const a of altos) if (a && a.valor) filas.push([a.que || 'Alto', a.de ? a.valor + ' (' + a.de + ')' : a.valor, a.tipo || 'supuesto']);
@@ -313,7 +313,7 @@ uniform float u_noche;
 uniform vec2 u_solh;
 uniform float u_ventanas;    // 1 en las torres: ventanas prendidas de noche
 uniform float u_encendidas;
-uniform float u_autor;       // 1 en los modelos hechos a mano: traen su color, y su material en el alfa
+uniform float u_autor;       // 1 en los modelos de autor: traen su color, y su material en el alfa
 out vec4 color;
 float azarH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${luzGlsl}
