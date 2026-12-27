@@ -1,6 +1,6 @@
 # Plan: 50 hitos arquitectónicos de Bogotá
 
-Estado: propuesta del 27 de diciembre de 2026. No hay modelos nuevos ni nada publicado.
+Estado: hecho y publicado el 27 de diciembre de 2026 (ver «Estado» al final). Los otros 50 están modelados y sin publicar; `docs/segunda-lista-50-hitos.html` muestra cada modelo junto a su foto.
 
 ## Decisión en breve
 
@@ -252,3 +252,11 @@ FALTA:
 - Autor o fecha con fuente de Egipto, Bosa, Usaquén y Ciudad Autoconstruida.
 - Fachadas con menos respaldo en foto: sur y oriente del MAMBO, frente del Museo Nacional y casi todo El Dorado fuera de la esquina de vidrio.
 - Catastro trae las pistas de El Dorado como predios y el visor los pinta como placas planas.
+
+### Los otros 50 (100 en total)
+
+- Modelados, catalogados y revisados aparte contra fuentes. Sin publicar.
+- Cada hito abre en un encuadre propio, uno para computador y otro para teléfono, con su hora de luz: `pipelines/hitos/tomas.json` (lo que se edita) y `tomas-fijas.json` (lo resuelto con `toma.js`). Si cambia la base de un modelo, se repite su toma.
+- En ladera, `SUELO_EN` fija el piso con tres o más puntos dentro del contorno, y los muros bajan lo que haga falta. Así se corrigieron la Quinta de Bolívar y La Peña.
+- Límites: en San Carlos, La Concepción y la casa del Marqués de San Jorge la cámara va alta porque los vecinos tapan la fachada. La Quinta de Bolívar se ve en diagonal por los cipreses.
+- Pendiente antes de publicar: carga a demanda, para que los modelos lejanos no se descarguen. Toda tanda nueva de hitos pasa por esa revisión de rendimiento.
