@@ -313,6 +313,7 @@
   // Relieve: con 3D, cada bus va a la altura del suelo bajo su ruta. Se mide una vez cada 20 m de
   // recorrido; con solo los vértices, en un tramo largo y recto el bus quedaba hundido en la foto.
   const CIRC = 40075016.686;
+  const RADIO_ML = 6371008.8;   // la Tierra con que MapLibre mide alturas: con la otra, a 2.600 m los buses se hundían 2,9 m
   const mercX = (lon) => (lon + 180) / 360;
   const mercY = (lat) => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   const PASO_ALTURA = 20;
@@ -357,7 +358,7 @@
           if (Number.isNaN(a) || Number.isNaN(b)) { if (!e) { listo = false; break; } z = z0; }   // sin suelo todavía: no se dibuja flotando
           else z = a + (b - a) * (w - wi);
         }
-        const kz = 1 / (CIRC * Math.cos(q.lat * Math.PI / 180)), w = o + 2 + 7 * e;
+        const kz = 1 / (2 * Math.PI * RADIO_ML * Math.cos(q.lat * Math.PI / 180)), w = o + 2 + 7 * e;
         if (!e) { lon = q.lon; lat = q.lat; z0 = z; inst[o] = kz; inst[o + 1] = dual ? 2 : 1; }
         inst[w] = mercX(q.lon); inst[w + 1] = mercY(q.lat); inst[w + 2] = z * kz;
         inst[w + 3] = q.del[0]; inst[w + 4] = q.del[1]; inst[w + 5] = q.tras[0]; inst[w + 6] = q.tras[1];
