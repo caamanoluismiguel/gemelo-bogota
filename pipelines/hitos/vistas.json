@@ -1,0 +1,224 @@
+{
+ "colpatria": {
+  "giro": 38,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 38"
+ },
+ "santamaria": {
+  "giro": 90,
+  "inclinacion": 58,
+  "evidencia": "portada en EJE=177,5° (santamaria.py): de frente 92"
+ },
+ "virgilio-barco": {
+  "giro": 275,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 275"
+ },
+ "san-ignacio": {
+  "giro": 205,
+  "inclinacion": 45,
+  "evidencia": "«Fachada principal» y giro -33,27 (san_ignacio.py): de frente 213"
+ },
+ "torres-parque": {
+  "giro": 78,
+  "inclinacion": 70,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 78, con la plaza de toros delante"
+ },
+ "casa-narino": {
+  "giro": 209,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 209"
+ },
+ "observatorio": {
+  "giro": 221,
+  "inclinacion": 62,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 221; es octogonal"
+ },
+ "san-agustin": {
+  "giro": 165,
+  "inclinacion": 50,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 165; de frente 204, tapada por una torre"
+ },
+ "santuario-carmen": {
+  "giro": 85,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 85"
+ },
+ "archivo-general": {
+  "giro": 254,
+  "inclinacion": 50,
+  "evidencia": "ochave de entrada hacia el patio (archivo_general.py): de frente 254"
+ },
+ "biblioteca-nacional": {
+  "giro": 169,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 169"
+ },
+ "cc-garcia-marquez": {
+  "giro": 20,
+  "inclinacion": 48,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 20"
+ },
+ "cci": {
+  "giro": 61,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 61"
+ },
+ "centro-memoria": {
+  "giro": 103,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 103"
+ },
+ "egipto": {
+  "giro": 139,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 139"
+ },
+ "luis-angel-arango": {
+  "giro": 346,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 346"
+ },
+ "mambo": {
+  "giro": 165,
+  "inclinacion": 58,
+  "evidencia": "segunda cámara del modelo, 169 (fachada norte). La primera, 110, queda tapada por la Colpatria"
+ },
+ "san-diego": {
+  "giro": 20,
+  "inclinacion": 60,
+  "evidencia": "portada y arcos del sur, giro -8 (san_diego.py): de frente 8"
+ },
+ "teatro-colon": {
+  "giro": 50,
+  "inclinacion": 48,
+  "evidencia": "fachada de la calle 10 (teatro_colon.py): de frente 33"
+ },
+ "avianca": {
+  "giro": 62,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 62"
+ },
+ "bd-bacata": {
+  "giro": 68,
+  "evidencia": "segunda cámara del modelo, 65. La primera, 43, pone la torre Avianca delante"
+ },
+ "faenza": {
+  "giro": 15,
+  "inclinacion": 52,
+  "evidencia": "línea de fachada A-B (faenza.py): de frente 30; primera cámara, 344"
+ },
+ "palacio-san-francisco": {
+  "giro": 48,
+  "inclinacion": 58,
+  "evidencia": "fachada sur (palacio_san_francisco.py): de frente 32"
+ },
+ "san-francisco": {
+  "giro": 7,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 7"
+ },
+ "atrio": {
+  "giro": 48,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 48"
+ },
+ "museo-nacional": {
+  "giro": 132,
+  "inclinacion": 50,
+  "evidencia": "cuerpo de entrada a la carrera 7, giro -25,4 (museo_nacional.py): de frente 115"
+ },
+ "planetario": {
+  "giro": 158,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 158"
+ },
+ "tequendama": {
+  "giro": 12,
+  "evidencia": "fachada sur, giro -33,7 (tequendama.py): de frente 34. La primera cámara, 354, mete la Colpatria en el teléfono"
+ },
+ "cementerio-central": {
+  "giro": 233,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 233"
+ },
+ "estacion-sabana": {
+  "giro": 35,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 35"
+ },
+ "guadalupe": {
+  "giro": 124,
+  "inclinacion": 72,
+  "evidencia": "eje E=-124,07, «v hacia adentro» (guadalupe.py): de frente 124"
+ },
+ "lourdes": {
+  "giro": 102,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 102"
+ },
+ "monserrate": {
+  "giro": 325,
+  "inclinacion": 72,
+  "evidencia": "fachada sur de frente 1 (monserrate.py); se gira 36 grados para que la ciudad quede detrás"
+ },
+ "voto-nacional": {
+  "giro": 313,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 313"
+ },
+ "campin": {
+  "giro": 51,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 51"
+ },
+ "eldorado": {
+  "giro": 323,
+  "inclinacion": 60,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 323, frente público"
+ },
+ "leon-greiff": {
+  "giro": 75,
+  "inclinacion": 60,
+  "evidencia": "frente a la plaza (leon_greiff.py): de frente 62; la primera cámara, 24, deja una torre delante"
+ },
+ "santo-domingo": {
+  "giro": 338,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 338"
+ },
+ "tintal": {
+  "giro": 187,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 187"
+ },
+ "tunal": {
+  "giro": 143,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 143"
+ },
+ "bosa": {
+  "giro": 146,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 146"
+ },
+ "templete": {
+  "giro": 353,
+  "inclinacion": 65,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 353, explanada sur"
+ },
+ "usaquen": {
+  "giro": 75,
+  "inclinacion": 58,
+  "evidencia": "fachada a la plaza, giro -20,8 (usaquen.py): de frente 111, tapada por los árboles"
+ },
+ "veinte-julio": {
+  "giro": 222,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 222"
+ },
+ "agora": {
+  "giro": 236,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 236"
+ },
+ "banderas": {
+  "giro": 257,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 257"
+ },
+ "cefe-chapinero": {
+  "giro": 190,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 190"
+ },
+ "ciudad-autoconstruida": {
+  "giro": 245,
+  "inclinacion": 60,
+  "evidencia": "cámara 1 del modelo (CAMARAS[0], la que imita la mejor foto según LEEME.md): 245"
+ },
+ "museo-oro": {
+  "giro": 122,
+  "inclinacion": 50,
+  "evidencia": "cara de vidrio al parque (museo_oro.py), normal al occidente; probado de frente"
+ },
+ "santa-clara": {
+  "giro": 290,
+  "inclinacion": 60,
+  "evidencia": "fachada de la carrera 8 (santa_clara.py): de frente 301"
+ }
+}

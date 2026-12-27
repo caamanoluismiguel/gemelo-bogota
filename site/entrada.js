@@ -72,10 +72,19 @@
   // MapLibre 5.24 vuela con la altura del punto de salida y al llegar corrige moviendo el centro:
   // desde lejos la cámara caía en otro barrio. Por eso la altura se lleva aquí, paso a paso, del
   // suelo de salida al de llegada, y al final se clava la vista exacta.
-  function volar(l) {
-    const { suelo, vista } = encuadre(l);
+  function volar({ suelo, vista }, { alEmpezar, alLlegar, sinVuelo, duracion } = {}) {
     mapa.stop();                       // un vuelo anterior termina aquí y suelta lo suyo
-    luz(l);
+    if (alEmpezar) alEmpezar();
+    // Con movimiento reducido MapLibre salta sin pasar por el vuelo: se salta aquí, con su altura.
+    if (sinVuelo || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      api.soltarPitch(true);
+      mapa.transformCameraUpdate = () => ({ elevation: suelo });
+      mapa.jumpTo(vista);
+      mapa.transformCameraUpdate = null;
+      api.soltarPitch(false);
+      if (alLlegar) alLlegar(true);
+      return;
+    }
     const alt = mapa.getCenterElevation();
     const desde = alt > 1000 ? alt : suelo;   // recién prendido el 3D todavía no hay relieve
     let k = 0;
@@ -85,18 +94,20 @@
       mapa.transformCameraUpdate = null;
       if (k === 1) mapa.jumpTo(vista);
       api.soltarPitch(false);
-      luz(l);
+      if (alLlegar) alLlegar(k === 1);
     });
-    mapa.flyTo(Object.assign({ freezeElevation: true, easing: (t) => (k = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2) }, vista));
+    mapa.flyTo(Object.assign({ freezeElevation: true, easing: (t) => (k = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2) }, duracion ? { duration: duracion } : null, vista));
   }
-  function ir(l) {
-    if (api.es3d()) { volar(l); return; }
+  function en3d(hacer) {
+    if (api.es3d()) { hacer(); return; }
     // En 2D se prende el 3D: estas vistas son de pie en la ciudad. Al prender, mapa.js mueve la
     // cámara a su vista; la nuestra va después y gana.
-    addEventListener('bogotwin:3d', () => volar(l), { once: true });
+    addEventListener('bogotwin:3d', hacer, { once: true });
     const c = $('ver-3d');
     if (c) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
   }
+  const ir = (l) => en3d(() => volar(encuadre(l), { alEmpezar: () => luz(l), alLlegar: () => luz(l) }));
+  B.camara = { volar, en3d, lugar: (id) => ir(LUGARES.find((l) => l.id === id)) };
   const lugares = $('entrada-lugares');
   for (const l of LUGARES) {
     const b = el('button', { clase: 'chip', type: 'button', texto: l.nombre });
@@ -120,7 +131,7 @@
     for (const k of ['p', 'q', 'sw']) u.searchParams.delete(k);
     return u.href;
   }
-  async function compartir() {
+  async function compartir(avisar = decir) {
     const url = enlace(location.href);
     // En el teléfono, la hoja de compartir del sistema; en el computador, copiar.
     if (api.movil.matches && navigator.share) {
@@ -128,8 +139,9 @@
     }
     try {
       await navigator.clipboard.writeText(url);
-      decir('Copiamos el enlace de esta vista.');
+      avisar('Copiamos el enlace de esta vista.');
     } catch {
+      if (avisar !== decir) { avisar('No pudimos copiar. Copia la dirección del navegador.'); return; }
       // Sin permiso del portapapeles: el enlace queda a la vista para copiarlo a mano.
       const c = el('input', { type: 'text', readOnly: true, value: url, 'aria-label': 'Enlace de esta vista' });
       decir('');
@@ -138,7 +150,7 @@
       c.focus(); c.select();
     }
   }
-  $('entrada-compartir').addEventListener('click', compartir);
+  $('entrada-compartir').addEventListener('click', () => compartir());
 
   // ── Modo foto ──
   // Quita todo lo que tapa la ciudad menos el crédito de OpenStreetMap, que su licencia pide a la vista.
@@ -217,5 +229,5 @@
   $('foto-guardar').addEventListener('click', guardar);
 
   barra.hidden = false;
-  B.entrada = { LUGARES, encuadre, ir, enlace, ponerFoto, pintarFoto };
+  B.entrada = { LUGARES, encuadre, ir, enlace, compartir, ponerFoto, pintarFoto };
 })();

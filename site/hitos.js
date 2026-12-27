@@ -701,7 +701,12 @@ void main() {
         const d = dist(x.h);
         if (!zoomOk || d > radioDe(x.h) + op.soltar - op.radio) { soltar(id); continue; }
         // El relieve pudo llegar o cambiar (3D prendido o apagado): se vuelve a medir el suelo.
-        if (x.estado === 'listo' && (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain)) ponerSuelo(x);
+        // También cuando llega el relieve fino: al saltar de lejos, el primero es grueso y el modelo
+        // quedaba enterrado en los cerros.
+        if (x.estado === 'listo') {
+          if (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain) ponerSuelo(x);
+          else if (x.suelo !== null) { const s = suelo(x.h); if (s !== null && Math.abs(s - x.suelo) > 0.5) ponerSuelo(x); }
+        }
         if (!x.h.cerca || x.estado !== 'listo' || x.suelo === null) continue;
         if (completos.has(x.h.id)) { if (!x.cerca) bajarCerca(x); } else if (x.partesCerca) soltarCerca(x);
       }
@@ -875,7 +880,9 @@ void main() {
       contar();
     }
 
-    return { prender, apagar, tocar, sombras, estado: est, catalogo: () => catalogo };
+    // 'bajando', 'listo', 'falla', 'caida' (la capa entera) o null (aún no se pide).
+    const estadoDe = (id) => { const x = hitos.get(id); return caida ? 'caida' : x ? x.estado : null; };
+    return { prender, apagar, tocar, sombras, estado: est, estadoDe, catalogo: () => catalogo };
   }
 
   B.hitos3d = Object.assign({ crear }, puro);

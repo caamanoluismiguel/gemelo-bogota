@@ -1118,6 +1118,8 @@
     if (B.busesVivo && B.busesVivo.tocar(e)) return;
     // Un hito 3D no sale en queryRenderedFeatures (es una capa propia): se mira su silueta.
     const hito = B.hitosCapa && B.hitosCapa() && B.hitosCapa().tocar(e);
+    // Con la ficha de los 50 abierta, tocar otro de ellos cambia la ficha y la cámara se queda quieta.
+    if (hito && B.hitosLista && B.hitosLista.vista() === 'ficha' && B.hitosLista.tiene(hito.hito.id)) { B.hitosLista.ir(hito.hito.id, { quieto: true }); return; }
     if (hito) { ventanaHito(e, hito); return; }
     // Primero los puntos y zonas (con 6 px de margen) y luego el edificio que se ve bajo el dedo
     // (toque-3d.js: MapLibre no cuenta el relieve y respondía por una casa de atrás).
@@ -1236,4 +1238,19 @@
     const b = lista.querySelector('button');
     if (b) { e.preventDefault(); b.click(); }
   });
+
+  // Los 50 hitos en 3D: la lista (hitos-lista.js y sus datos, unos 10 KB comprimidos) baja al
+  // abrirla o con un enlace ?hito=<id>. Si el enlace trae su vista (#…), se respeta.
+  const puertas = [document.getElementById('entrada-hitos'), document.getElementById('ir-hitos')];
+  let bajandoHitos = null;
+  const cargarHitos = () => bajandoHitos || (bajandoHitos = (B.hitosLista ? Promise.resolve() : bajarScript('hitos-lista.js')).catch((e) => { bajandoHitos = null; throw e; }));
+  const sinHitos = () => puertas.forEach((b) => { b.textContent = '50 hitos: intentar de nuevo'; });
+  B.irAHito = (id, o) => cargarHitos().then(() => B.hitosLista.ir(id, o)).catch(sinHitos);
+  for (const b of puertas) {
+    if (!conWebGL2) { b.hidden = true; continue; }
+    b.hidden = false;
+    b.addEventListener('click', () => cargarHitos().then(() => { b.textContent = '50 hitos en 3D'; B.hitosLista.abrir(); }).catch(sinHitos));
+  }
+  const hito0 = q0.get('hito');
+  if (hito0 && conWebGL2) trasCarga(() => B.irAHito(hito0, { inicio: true, quieto: conVista, sinVuelo: true }));
 })();

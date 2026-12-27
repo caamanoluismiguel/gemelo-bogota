@@ -237,6 +237,10 @@ Lo que aún no baja conserva su caja de Catastro, así nunca queda un hueco. Los
 
 ## Estado al 27 de diciembre de 2026
 
+**Los 50 están publicados** (27 dic 2026, `da05bcd`). El menú «50 hitos en 3D» los lista por zonas y lleva a cada uno:
+`site/hitos-lista.js` y `site/hitos/visitas.json`, que se genera con `pipelines/hitos/visitas.py` a partir de
+`vistas.json` (giro de cámara y su evidencia) y `suelos.json`. Enlace directo: `?hito=<id>`.
+
 HECHO:
 - Los 50 hitos están en `site/hitos/catalogo.json`: 49 modelados y la Biblioteca Virgilio Barco con la fotogrametría que ya tenía.
 - Página de foto y modelo: `docs/50-hitos-foto-modelo/index.html`, solo en local (se rehace con `pipelines/hitos/piloto/pagina.py`). Es la base para complementos futuros del gemelo.

@@ -190,7 +190,12 @@
       sumar({ nombre, otros: otros.split('|'), clase: 'conocido', detalle: 'Sitio, ubicado por su dirección', marca: 'inferido', de,
         centro: [ps.reduce((s, p) => s + p.x, 0) / ps.length, ps.reduce((s, p) => s + p.y, 0) / ps.length], fuente: OSM.fuente });
     }
-    for (const h of datos.hitos || []) sumar({ nombre: h.nombre, clase: 'conocido', detalle: 'Edificio con modelo propio', centro: [h.lon, h.lat], fuente: 'Bogotwin' });
+    for (const h of datos.hitos || []) {
+      // Si el sitio ya estaba por su dirección, gana el edificio con modelo y hereda sus otros nombres.
+      const k = todo.findIndex((t) => t.clase === 'conocido' && t.n === limpio(h.nombre));
+      const otros = k < 0 ? [] : todo.splice(k, 1)[0].otros;
+      sumar({ nombre: h.nombre, clase: 'conocido', detalle: 'Edificio con modelo propio', otros, hito: h.arquitectura ? h.id : null, centro: [h.lon, h.lat], fuente: 'Bogotwin' });
+    }
     if (datos.calles) for (const [nombre, clase, x0, y0, x1, y1] of datos.calles.sitios) {
       if (todo.some((t) => t.clase === 'conocido' && t.n === limpio(nombre))) continue;
       sumar({ nombre, clase: 'sitio', detalle: clase, bbox: [x0, y0, x1, y1], fuente: OSM.fuente });
@@ -357,6 +362,8 @@
   function ir(o) {
     const B = raiz.Bogotwin, api = B.mapaApi;
     if (!api || !api.mapa) return;
+    // Uno de los 50 hitos: abre su ficha con su encuadre (hitos-lista.js).
+    if (o.hito && B.irAHito) { B.irAHito(o.hito); return; }
     const mapa = api.mapa, movil = api.movil.matches, H = mapa.getContainer().clientHeight;
     const tapa = movil ? (api.panel ? api.panel.offsetHeight : 200) : (api.panel ? api.panel.offsetWidth : 360) + 12;
     quitar(mapa);
