@@ -1910,5 +1910,1795 @@
    }
   ],
   "conflictos": "No se hallaron arquitectos del edificio."
+ },
+ "banco-bogota": {
+  "arquitectos": [
+   "Skidmore, Owings & Merrill",
+   "Martínez Cárdenas y Cía. Ltda."
+  ],
+  "inicio": null,
+  "fin": 1959,
+  "estilo": "Estilo internacional (movimiento moderno)",
+  "materiales": [
+   "pórticos de acero",
+   "vidrio con perfiles de aluminio",
+   "enchapes de mármol",
+   "recubrimiento en piedra",
+   "cortasoles de concreto"
+  ],
+  "uso_original": "Servicios (oficinas financieras)",
+  "uso_actual": "Uso dotacional administrativo",
+  "declaratoria": "Distrital: Decreto 606 de 2001",
+  "estado": "confirmado",
+  "conflictos": "inicio: no lo da la ficha",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003108021001.pdf",
+    "dice": "Diseñador: Skidmore Owings & Merrill y Martínez Cárdenas y Cía. Ltda.",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003108021001.pdf",
+    "dice": "Inmueble construido en 1959; 22 pisos y 2 sótanos",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003108021001.pdf",
+    "dice": "Decreto 606 de 2001",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://es.wikipedia.org/wiki/Anexo:Edificios_m%C3%A1s_altos_de_Bogot%C3%A1",
+    "dice": "Edificio Banco de Bogotá, Cra 10 # 14-33: 87 m, 25 pisos, 1959-1963 (secundaria; choca con la ficha en pisos y años)",
+    "abierta": true
+   }
+  ]
+ },
+ "ugi": {
+  "arquitectos": [
+   "Hernando Vargas Rubiano"
+  ],
+  "inicio": 1973,
+  "fin": 1974,
+  "estilo": null,
+  "materiales": [
+   "núcleo central deslizado de concreto",
+   "pisos colgados con cables",
+   "revestimiento en piedra clara"
+  ],
+  "uso_original": "Oficinas y comercio",
+  "uso_actual": "Oficinas y comercio",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": "arquitectos: Guillermo González Zuleta es el ingeniero estructural, no arquitecto",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.pulzo.com/nacion/bogota-historia-edificio-que-construyeron-reves-PP2311381A",
+    "dice": "Diseñado por el arquitecto Hernando Vargas Rubiano",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://www.pulzo.com/nacion/bogota-historia-edificio-que-construyeron-reves-PP2311381A",
+    "dice": "Comenzó a construirse en 1973",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.pulzo.com/nacion/bogota-historia-edificio-que-construyeron-reves-PP2311381A",
+    "dice": "Terminada en 1974 (la misma página dice en otra parte 1975)",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://es.wikipedia.org/wiki/Edificio_UGI",
+    "dice": "Altura máxima 75 m (solo Wikipedia)",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://es.wikipedia.org/wiki/Edificio_UGI",
+    "dice": "núcleo central deslizado; pisos colgados; lajas de arenisca",
+    "abierta": true
+   }
+  ]
+ },
+ "gaitan": {
+  "arquitectos": [
+   "Richard Aeck",
+   "Herrera Carroza y Nieto"
+  ],
+  "inicio": null,
+  "fin": 1940,
+  "estilo": "Art Decó (transición)",
+  "materiales": [
+   "estructura metálica y pórticos",
+   "muros de concreto, ladrillo y bloque",
+   "fachada en piedra",
+   "cubierta con cerchas",
+   "madera"
+  ],
+  "uso_original": "Teatro (Teatro Colombia)",
+  "uso_actual": "Teatro Municipal Jorge Eliécer Gaitán, administrado por Idartes",
+  "declaratoria": "Distrital: Decreto 606 de 2001",
+  "estado": "confirmado",
+  "conflictos": "inicio: 1938 es el comienzo del diseño, no de la obra; conflicto: la ficha de datos de Wikipedia da como arquitecto a Bernardo Vieco (escultor de los relieves) e inauguración 1938; se descarta",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102009020.pdf",
+    "dice": "Diseñado por Richard Aeck (F.T. Ley) en colaboración con Herrera Carroza y Nieto",
+    "abierta": true
+   },
+   {
+    "campo": "arquitectos",
+    "url": "https://visitbogota.co/en/what-to-do-in-bogota/culture/jorge-eliecer-gaitan-municipal-theater",
+    "dice": "overseen by architect Richard Aeck of Fred T. Ley",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://visitbogota.co/en/what-to-do-in-bogota/culture/jorge-eliecer-gaitan-municipal-theater",
+    "dice": "inaugurated in 1940 as the Colombia Theater",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://es.wikipedia.org/wiki/Teatro_Jorge_Eli%C3%A9cer_Gait%C3%A1n",
+    "dice": "Se inauguró el 20 de junio de 1940",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102009020.pdf",
+    "dice": "Decreto 606 de 2001",
+    "abierta": true
+   }
+  ]
+ },
+ "movistar": {
+  "arquitectos": null,
+  "inicio": 1971,
+  "fin": 1973,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Coliseo Cubierto El Campín",
+  "uso_actual": "Arena de conciertos y eventos; nombre provisional \"El Corazón de Bogotá Arena\" desde el 1 de noviembre de 2026",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "Contexto Urbano hizo la renovación de 2018, no el coliseo original; autor original sin fuente.",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.wsp.com/es-la/proyectos/ed-co-movistar-arena-wspcolombia",
+    "dice": "Arquitecto: oficina de diseño Contexto Urbano (renovación)",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://www.wsp.com/es-la/proyectos/ed-co-movistar-arena-wspcolombia",
+    "dice": "Altura 30 mts",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.wsp.com/es-la/proyectos/ed-co-movistar-arena-wspcolombia",
+    "dice": "antiguo Coliseo El Campín, construido en 1973",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://en.wikipedia.org/wiki/Movistar_Arena_(Bogot%C3%A1)",
+    "dice": "groundbreaking 26 May 1971",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://bogota.gov.co/internacional/2026-11/antiguo-movistar-arena-bogota-busca-un-nuevo-nombre-para-2027",
+    "dice": "nombre provisional El Corazón de Bogotá Arena (11 nov 2026)",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://www.larepublica.co/empresas/movistar-arena-cambia-oficialmente-de-nombre-a-el-corazon-de-bogota-arena-4517547",
+    "dice": "desde el pasado 1 de noviembre",
+    "abierta": true
+   }
+  ]
+ },
+ "medicina": {
+  "arquitectos": [
+   "Gaston Lelarge",
+   "Alberto Manrique Martín",
+   "Pablo de la Cruz",
+   "Herrera Carrizosa",
+   "Casanovas & Mannheim"
+  ],
+  "inicio": 1916,
+  "fin": 1936,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Escuela de Medicina (Universidad Nacional)",
+  "uso_actual": "Dirección de Reclutamiento del Ejército (según estudio oficial)",
+  "declaratoria": "Nacional: Decreto 2390 de 1984",
+  "estado": "confirmado",
+  "conflictos": "arquitectos: Farrington propuso cambios que fueron rechazados; uso_actual: la conversión a Centro de Talento Creativo (Cambio) no abrió (403)",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://www.sdp.gov.co/sites/default/files/valoracion_patrimonial_direccion_de_reclutamiento.pdf",
+    "dice": "se inició el 1° de abril de 1916",
+    "abierta": true
+   },
+   {
+    "campo": "arquitectos",
+    "url": "https://www.sdp.gov.co/sites/default/files/valoracion_patrimonial_direccion_de_reclutamiento.pdf",
+    "dice": "Lelarge (inicial); Manrique Martín 1920; Pablo de la Cruz 1921; 1932-1936 Herrera Carrizosa y Casanovas & Mannheim",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.sdp.gov.co/sites/default/files/valoracion_patrimonial_direccion_de_reclutamiento.pdf",
+    "dice": "entre 1932 y 1936 la construcción estuvo a cargo de Herrera Carrizosa",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://www.sdp.gov.co/sites/default/files/valoracion_patrimonial_direccion_de_reclutamiento.pdf",
+    "dice": "Dirección de Reclutamiento del Ejército",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 2390 de 1984 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "ecopetrol": {
+  "arquitectos": [
+   "Cuéllar Serrano Gómez"
+  ],
+  "inicio": 1957,
+  "fin": 1958,
+  "estilo": "Arquitectura moderna",
+  "materiales": [
+   "estructuras nervadas prefabricadas",
+   "antepechos macizos de color",
+   "primer piso sobre pilotes exentos"
+  ],
+  "uso_original": "Oficinas (sede de Ecopetrol), cafetería en el último piso",
+  "uso_actual": "Oficinas",
+  "declaratoria": "Nacional: Decreto 1802 de 1995; Resolución 0466 de 2020",
+  "estado": "confirmado",
+  "conflictos": "inicio: no 1956; la norma dice obra 1957-1958; declaratoria: Resolución 0193 de 2005 también existe (Sisjur) pero la lista nacional no la registra",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=16648",
+    "dice": "construido por la firma Cuéllar Serrano Gómez; diseñador Gabriel Serrano",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=16648",
+    "dice": "en los años 1957 y 1958; entregado a mediados de 1958",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1802 de 1995; Resolución 0466 de 2020 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "chiquinquira": {
+  "arquitectos": [
+   "Hugo Silvano Orjuela",
+   "Pablo Enrique Acebedo Serrano"
+  ],
+  "inicio": 1919,
+  "fin": 1959,
+  "estilo": "Neogótico (gótico tardío)",
+  "materiales": [
+   "concreto",
+   "ladrillo",
+   "revestimiento de arenisca o piedra caliza",
+   "bóvedas de crucería"
+  ],
+  "uso_original": "Templo parroquial dominico",
+  "uso_actual": "Basílica menor y parroquia (dominicos)",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "altura_m: la página no la da (el \"60 metros\" del cuadro es altitud mal rotulada); fin: un resumen de búsqueda de una página distrital decía 1950, no abierta",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "bajo la dirección del arquitecto y fraile dominico Hugo Silvano Orjuela con fray Pablo Enrique Acebedo Serrano; diseñaron el templo (guía universitaria de estudiantes)",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://es.wikipedia.org/wiki/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_Chiquinquir%C3%A1_(Bogot%C3%A1)",
+    "dice": "Construcción 1919-1959",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "1919-1959",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://es.wikipedia.org/wiki/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_Chiquinquir%C3%A1_(Bogot%C3%A1)",
+    "dice": "concreto y ladrillo revestidos de arenisca o caliza; bóvedas de crucería",
+    "abierta": true
+   }
+  ]
+ },
+ "porciuncula": {
+  "arquitectos": [
+   "Juan Bautista Arnaud"
+  ],
+  "inicio": 1919,
+  "fin": 1943,
+  "estilo": "Republicano, lenguaje neogótico",
+  "materiales": [
+   "concreto",
+   "tres naves",
+   "dos torres con chapitel"
+  ],
+  "uso_original": "Iglesia",
+  "uso_actual": "Iglesia parroquial",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "conflicto: El Tiempo dice que se construyó en 1930; fin: la fuente anterior (Wikipedia es) no existe (404)",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606_ant/0083061702.pdf",
+    "dice": "Autor: Juan Bautista Arnaud",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "construcción 1919-1943",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "las obras culminaron en 1943 (guía universitaria de estudiantes)",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606_ant/0083061702.pdf",
+    "dice": "concreto, tres naves, dos torres con chapitel",
+    "abierta": true
+   }
+  ]
+ },
+ "templo-sud": {
+  "arquitectos": [
+   "Cuéllar Serrano Gómez",
+   "Church Architectural and Engineering Services"
+  ],
+  "inicio": 1993,
+  "fin": 1999,
+  "estilo": "Moderno clásico, aguja única",
+  "materiales": [
+   "granito brasileño Asa Branca",
+   "estatua de Moroni"
+  ],
+  "uso_original": "Templo",
+  "uso_actual": "Templo",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": "materiales: vitrales no aparecen en las páginas abiertas",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.thechurchnews.com/2010/2/22/23228803/bogota-colombia-temple/",
+    "dice": "Architects: Cuellar, Cerrano y Gomez, S.A. and Church A&E Services",
+    "abierta": true
+   },
+   {
+    "campo": "arquitectos",
+    "url": "https://www.deseret.com/1999/5/1/20774858/bogota-colombia-temple-facts/",
+    "dice": "Architects, Church Architectural and Engineering Services, and Cuellar, Cerrano y Gomez",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://churchofjesuschristtemples.org/bogota-colombia-temple",
+    "dice": "Groundbreaking 26 June 1993",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://churchofjesuschristtemples.org/bogota-colombia-temple",
+    "dice": "Dedication 24-26 April 1999",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://churchofjesuschristtemples.org/bogota-colombia-temple",
+    "dice": "124 feet | 37.8 meters",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://churchofjesuschristtemples.org/bogota-colombia-temple",
+    "dice": "Brazilian granite, Asa Branca",
+    "abierta": true
+   }
+  ]
+ },
+ "tropicario": {
+  "arquitectos": [
+   "DARP - De Arquitectura y Paisaje",
+   "Jorge Emilio Buitrago",
+   "Jaime Eduardo Cabal"
+  ],
+  "inicio": 2017,
+  "fin": 2021,
+  "estilo": "Contemporáneo (invernadero de seis módulos irregulares de vidrio)",
+  "materiales": [
+   "vidrio de distintos espesores y filtros",
+   "pilares metálicos",
+   "muros de concreto armado",
+   "pilotes de concreto"
+  ],
+  "uso_original": "Invernadero de colecciones (tropicario)",
+  "uso_actual": "Invernadero de colecciones (tropicario)",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.mchap.co/es/mchap-2022-projects/tropicario.-bogota-botanical-garden",
+    "dice": "DARP; Jorge Emilio Buitrago, Jaime Eduardo Cabal",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://www.metalocus.es/es/noticias/instrumento-para-el-conocimiento-tropicario-del-jardin-botanico-de-bogota-por-darp",
+    "dice": "Construcción 2017",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.metalocus.es/es/noticias/instrumento-para-el-conocimiento-tropicario-del-jardin-botanico-de-bogota-por-darp",
+    "dice": "Terminado 01-03-2021",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://www.vozdeamerica.com/a/tropicario-jardin-botanico-bogota-pulmon-verde-conservacion-/7665708.html",
+    "dice": "domos entre 7 y 20 metros",
+    "abierta": true
+   }
+  ]
+ },
+ "martires": {
+  "arquitectos": [
+   "Thomas Reed",
+   "Mario Lambardi"
+  ],
+  "inicio": null,
+  "fin": 1880,
+  "estilo": null,
+  "materiales": [
+   "piedra"
+  ],
+  "uso_original": "Monumento conmemorativo",
+  "uso_actual": "Monumento conmemorativo",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "fuente secundaria",
+  "conflictos": "inicio: 1872 sale de restar 8 años; ninguna página abierta lo dice",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://es.wikipedia.org/wiki/Monumento_a_los_M%C3%A1rtires_(Bogot%C3%A1)",
+    "dice": "autor el arquitecto Thomas Reed, ejecutor Mario Lambardi",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://bogota.gov.co/mi-ciudad/martires/historia-del-poblamiento-de-los-martires",
+    "dice": "inaugurado el 4 de marzo de 1880; la construcción duró 8 años",
+    "abierta": true
+   },
+   {
+    "campo": "altura_m",
+    "url": "https://es.wikipedia.org/wiki/Monumento_a_los_M%C3%A1rtires_(Bogot%C3%A1)",
+    "dice": "obelisco de 17 m",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "mezquita": {
+  "arquitectos": null,
+  "inicio": 2010,
+  "fin": 2011,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Mezquita",
+  "uso_actual": "Mezquita",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: ninguna fuente los nombra; fin: un resumen de Las2orillas habla de apertura en 2012 (no abierta, 403)",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://en.wikipedia.org/wiki/Abou_Bakr_Al-Siddiq_Mosque",
+    "dice": "Groundbreaking 2010",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/Abou_Bakr_Al-Siddiq_Mosque",
+    "dice": "Completed 2011",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.aa.com.tr/en/americas/muslims-in-colombia-shape-a-uniquely-andean-ramadan/3837961",
+    "dice": "\"Fifteen years ago\" impulsó la construcción (compatible con 2010-2011)",
+    "abierta": true
+   }
+  ]
+ },
+ "seminario": {
+  "arquitectos": [
+   "José María Montoya Valenzuela"
+  ],
+  "inicio": 1943,
+  "fin": 1946,
+  "estilo": "Románico (neorrománico)",
+  "materiales": [
+   "ladrillo rojo a la vista"
+  ],
+  "uso_original": "Seminario mayor",
+  "uso_actual": "Seminario mayor",
+  "declaratoria": "Nacional: Resolución 0137 de 2005",
+  "estado": "fuente secundaria",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://en.wikipedia.org/wiki/Major_Seminary_of_Bogot%C3%A1",
+    "dice": "designed by architect José Maria Montoya Valenzuela",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://en.wikipedia.org/wiki/Major_Seminary_of_Bogot%C3%A1",
+    "dice": "In 1943 ... commenced the construction",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/Major_Seminary_of_Bogot%C3%A1",
+    "dice": "completed in 1946",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://en.wikipedia.org/wiki/Major_Seminary_of_Bogot%C3%A1",
+    "dice": "red brick Romanesque edifice",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Resolución 0137 de 2005 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "maloka": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1998,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Centro interactivo de ciencia y tecnología",
+  "uso_actual": "Centro interactivo de ciencia y tecnología",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: no se encontraron; fin: la fecha es la de nacimiento de la corporación",
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://bogota.gov.co/mi-ciudad/localidades/fontibon/la-maloka-bogotana",
+    "dice": "Maloka ... nace el 4 de diciembre de 1998",
+    "abierta": true
+   }
+  ]
+ },
+ "san-carlos": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1585,
+  "estilo": "Neoclásico",
+  "materiales": null,
+  "uso_original": "Casa del arcediano Francisco Porras Mejía",
+  "uso_actual": "Sede de la Cancillería (desde 1980)",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "fuente secundaria",
+  "conflictos": "inicio: la página da 1585 como año de construcción (c. 1580 terminado), no de inicio",
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/San_Carlos_Palace",
+    "dice": "built by Archdeacon Francisco Porras Mejia, in 1585",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://en.wikipedia.org/wiki/San_Carlos_Palace",
+    "dice": "Ministry of Foreign Affairs",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "casa-moneda": {
+  "arquitectos": [
+   "Tomás Sánchez Reciente"
+  ],
+  "inicio": 1753,
+  "fin": 1756,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de acuñación de moneda",
+  "uso_actual": "Museo Casa de Moneda",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "confirmado",
+  "conflictos": "fuente anterior (Banrep nodo 63498) no dice nada del autor; materiales: portada de piedra no leída",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://ihtc.orex.es/1749.pdf",
+    "dice": "Herrera-García (U. de Sevilla): Sánchez Reciente, director, planificó el edificio; muestra su capacidad como arquitecto; maestro mayor Esteban Lozano",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://ihtc.orex.es/1749.pdf",
+    "dice": "A partir de 1753 constan labores constructivas en la nueva fábrica",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://ihtc.orex.es/1749.pdf",
+    "dice": "habilitado desde noviembre de 1756",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://en.wikipedia.org/wiki/Museo_Casa_de_Moneda",
+    "dice": "numismatics museum",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "la-candelaria": {
+  "arquitectos": [
+   "Diego Sánchez de Montemayor"
+  ],
+  "inicio": 1686,
+  "fin": 1703,
+  "estilo": null,
+  "materiales": [
+   "ladrillo pañetado en muros de carga",
+   "madera",
+   "teja de barro"
+  ],
+  "uso_original": "Iglesia y convento de agustinos recoletos",
+  "uso_actual": "Iglesia y convento",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "fuente secundaria",
+  "conflictos": "estilo: neoclásico no aparece (Wikipedia dice colonial); conflicto: la ficha IDPC dice diseñador no documentado y da 1635 (hospicio) como inicio",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
+    "dice": "diseñados por el Alarife Mayor Diego Sánchez de Montemayor",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
+    "dice": "Comienzo 1686",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
+    "dice": "inaugurado en 1703",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110032001.pdf",
+    "dice": "construido entre 1635 y 1703; diseñador no documentado",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110032001.pdf",
+    "dice": "muros de carga en ladrillo pañetados, madera, teja de barro",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "la-concepcion": {
+  "arquitectos": null,
+  "inicio": 1583,
+  "fin": 1595,
+  "estilo": "Techumbre mudéjar",
+  "materiales": [
+   "madera (artesonado mudéjar)"
+  ],
+  "uso_original": "Iglesia del convento de monjas concepcionistas",
+  "uso_actual": "Iglesia",
+  "declaratoria": "Nacional: Decreto 1584 de 1975; Ley 36 de 1971",
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: no figuran",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_la_Concepci%C3%B3n_%28Bogot%C3%A1%29",
+    "dice": "Construcción 1583-1595",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_la_Concepci%C3%B3n_%28Bogot%C3%A1%29",
+    "dice": "1583-1595",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://es.wikipedia.org/wiki/Iglesia_de_la_Concepci%C3%B3n_%28Bogot%C3%A1%29",
+    "dice": "artesonado; techumbre mudéjar",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975; Ley 36 de 1971 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "camarin": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": "Teatro Camarín del Carmen",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "sin confirmar",
+  "conflictos": "inicio: 1655 no aparece en la ficha; solo en un listado turístico visto en resumen; uso_original: la ficha no lo dice",
+  "fuentes": [
+   {
+    "campo": "uso_actual",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003106032001.pdf",
+    "dice": "Teatro Camarín del Carmen",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "bordadita": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Capilla del Colegio Mayor del Rosario",
+  "uso_actual": "Capilla universitaria",
+  "declaratoria": "Nacional: Decreto 1584 de 1975; Resolución 0067 de 2021",
+  "estado": "sin confirmar",
+  "conflictos": "arquitectos e inicio/fin: solo la portada tiene fecha (1654)",
+  "fuentes": [
+   {
+    "campo": "uso_original",
+    "url": "https://urosario.edu.co/la-universidad/historia-simbolos/simbolos/la-bordadita",
+    "dice": "capilla del Colegio Mayor del Rosario; fachada concluida en 1654",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975; Resolución 0067 de 2021 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "echeverry": {
+  "arquitectos": [
+   "Gastón Lelarge"
+  ],
+  "inicio": null,
+  "fin": 1904,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Conjunto de cuatro casas (Palacio Echeverri)",
+  "uso_actual": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984",
+  "estado": "confirmado",
+  "conflictos": "estilo y uso_actual: la guía no los dice",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://archivobogota.secretariageneral.gov.co/sites/default/files/fondo_documental/Gui%CC%81a-GastonLelarge-25-oct-2023.pdf",
+    "dice": "construyó las cuatro casas que conformaron el Palacio Echeverri",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://archivobogota.secretariageneral.gov.co/sites/default/files/fondo_documental/Gui%CC%81a-GastonLelarge-25-oct-2023.pdf",
+    "dice": "cuya edificación culminó en 1904",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 2390 de 1984 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "marques": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa colonial del Marqués de San Jorge",
+  "uso_actual": "Museo arqueológico MUSA",
+  "declaratoria": "Nacional: Resolución 0647 de 2019",
+  "estado": "sin confirmar",
+  "conflictos": "fuente anterior (Scribd) no muestra texto; arquitectos, inicio, fin: sin fuente",
+  "fuentes": [
+   {
+    "campo": "uso_actual",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Sede del Museo Arqueológico Casa del Marqués de San Jorge",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Resolución 0647 de 2019 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "la-tercera": {
+  "arquitectos": [
+   "Isidro Díaz de Acuña",
+   "Esteban Lozano"
+  ],
+  "inicio": 1761,
+  "fin": 1782,
+  "estilo": null,
+  "materiales": [
+   "piedra (fachada)"
+  ],
+  "uso_original": "Iglesia de la Tercera Orden franciscana",
+  "uso_actual": "Iglesia",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "confirmado",
+  "conflictos": "materiales: madera tallada no aparece",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/el-idpc-inicia-recuperacion-de-la-fachada-de-la-iglesia-orden-tercera",
+    "dice": "ejecutada entre 1761 y 1782 por Isidro Díaz de Acuña y Esteban Lozano",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/el-idpc-inicia-recuperacion-de-la-fachada-de-la-iglesia-orden-tercera",
+    "dice": "1761",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/el-idpc-inicia-recuperacion-de-la-fachada-de-la-iglesia-orden-tercera",
+    "dice": "1782",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/el-idpc-inicia-recuperacion-de-la-fachada-de-la-iglesia-orden-tercera",
+    "dice": "fachada de bloques de piedra",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "la-veracruz": {
+  "arquitectos": null,
+  "inicio": 1631,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Iglesia de cofradía",
+  "uso_actual": "Iglesia",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "fuente secundaria",
+  "conflictos": "inicio: 1546 es la ermita anterior; el templo actual es de 1631; uso_actual: Panteón Nacional no leído",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://www.eltiempo.com/bogota/cuales-son-los-edificios-mas-antiguos-de-bogota-632665",
+    "dice": "se remonta a 1546; en 1631 la cofradía emprendió el templo que hoy existe",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "pedro-lopez": {
+  "arquitectos": [
+   "Robert M. Farrington"
+  ],
+  "inicio": 1919,
+  "fin": 1924,
+  "estilo": null,
+  "materiales": [
+   "estructura de acero atornillada revestida en concreto"
+  ],
+  "uso_original": "Edificio de oficinas de Pedro A. López",
+  "uso_actual": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984",
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: Fred T. Ley fue constructor; Las2orillas no abre (403)",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://es.wikipedia.org/wiki/Edificio_Pedro_A._L%C3%B3pez",
+    "dice": "Arquitecto Robert M. Farrington",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://es.wikipedia.org/wiki/Edificio_Pedro_A._L%C3%B3pez",
+    "dice": "Construcción 1919-1924",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://es.wikipedia.org/wiki/Edificio_Pedro_A._L%C3%B3pez",
+    "dice": "1919-1924",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://es.wikipedia.org/wiki/Edificio_Pedro_A._L%C3%B3pez",
+    "dice": "estructura de acero con revestimiento en concreto",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 2390 de 1984 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "el-tiempo": {
+  "arquitectos": [
+   "Bruno Violi"
+  ],
+  "inicio": null,
+  "fin": 1961,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Sede del diario El Tiempo",
+  "uso_actual": "Sede de la Universidad del Rosario (desde 2020)",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": "inicio: 1959 sin fuente (metrocuadrado solo dice diseñado en 1958)",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.eltiempo.com/vida/educacion/el-tiempo-entrego-iconico-edificio-de-los-anos-60-a-la-u-del-rosario-576528",
+    "dice": "diseñado por el arquitecto italiano Bruno Violi",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.eltiempo.com/vida/educacion/el-tiempo-entrego-iconico-edificio-de-los-anos-60-a-la-u-del-rosario-576528",
+    "dice": "inaugurada el 30 de enero de 1961",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://www.metrocuadrado.com/noticias/actualidad/edificio-el-tiempo-sera-la-nueva-sede-de-la-universidad-del-rosario-3870",
+    "dice": "nueva sede de la Universidad del Rosario",
+    "abierta": true
+   }
+  ]
+ },
+ "las-aguas": {
+  "arquitectos": null,
+  "inicio": 1640,
+  "fin": 1690,
+  "estilo": null,
+  "materiales": [
+   "teja de barro"
+  ],
+  "uso_original": "Iglesia y convento de dominicos recoletos",
+  "uso_actual": "Iglesia; el claustro es sede de Artesanías de Colombia",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: Juan de Cotrina fue promotor (\"por iniciativa de\"), no arquitecto; fechas: el cuerpo de Wikipedia dice 1657-1694",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003103015009.pdf",
+    "dice": "iglesia y ex convento construidos entre 1640-1690 por iniciativa de Juan de Cotrina",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003103015009.pdf",
+    "dice": "1640-1690",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003103015009.pdf",
+    "dice": "cubierta en teja de barro",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "gimnasio": {
+  "arquitectos": [
+   "Robert M. Farrington"
+  ],
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Colegio",
+  "uso_actual": "Colegio Gimnasio Moderno",
+  "declaratoria": "Nacional: Decreto 1133 de 1985",
+  "estado": "fuente secundaria",
+  "conflictos": "inicio 1918 y fin 1930: ninguna página abierta los dice",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://es.wikipedia.org/wiki/Gimnasio_Moderno",
+    "dice": "El diseño del campus fue encomendado a Robert M. Farrington",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1133 de 1985 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "san-jorge": {
+  "arquitectos": [
+   "Alberto Manrique Martín"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": "Art déco",
+  "materiales": [
+   "muros de carga (mampostería)"
+  ],
+  "uso_original": "Teatro-cine",
+  "uso_actual": "En restauración por Idartes; reapertura prevista 2027",
+  "declaratoria": "Distrital: Decreto 606 de 2001",
+  "estado": "confirmado",
+  "conflictos": "arquitectos: Fred T. Ley es constructor",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__006105008009.pdf",
+    "dice": "Diseñador: Alberto Manrique Martín; constructor Fred T. Ley",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__006105008009.pdf",
+    "dice": "construido en 1938",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__006105008009.pdf",
+    "dice": "Decreto 606 de 2001",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/cuando-se-terminara-la-restauracion-del-teatro-san-jorge-de-bogota",
+    "dice": "reapertura 2027",
+    "abierta": true
+   }
+  ]
+ },
+ "chico": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de hacienda colonial",
+  "uso_actual": "Museo del Chicó",
+  "declaratoria": null,
+  "estado": "sin confirmar",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "declaratoria",
+    "url": "https://www.pulzo.com/nacion/bogota/cual-es-casa-antigua-bogota-tiene-400-anos-permite-verla-adentro-PP4393124",
+    "dice": "En 1992 fue declarado bien de interés cultural del ámbito distrital",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://www.pulzo.com/nacion/bogota/cual-es-casa-antigua-bogota-tiene-400-anos-permite-verla-adentro-PP4393124",
+    "dice": "Museo El Chicó, parque-museo",
+    "abierta": true
+   }
+  ]
+ },
+ "hacienda-sb": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1989,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de hacienda (s. XIX)",
+  "uso_actual": "Centro comercial",
+  "declaratoria": "Nacional: Resolución 467 de 2005",
+  "estado": "fuente secundaria",
+  "conflictos": "Las fuentes no coinciden en los nombres de los autores; se deja sin autor.",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.pulzo.com/economia/hacienda-santa-barbara-como-se-veia-hace-anos-antes-ser-centro-comercial-PP2979328A",
+    "dice": "Samuel Hernán Vieco, Edgar Bueno y Rafael Obregón",
+    "abierta": true
+   },
+   {
+    "campo": "arquitectos",
+    "url": "https://www.pulzo.com/nacion/bogota/que-era-hacienda-santa-barbara-centro-comercial-bogota-que-tuvo-dueno-famoso-PP4358773",
+    "dice": "arquitectos y promotores principales (la otra lista incluye a Sergio Ruiz)",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.semana.com/especiales/articulo/construccion-vivienda-decoracion/13456-3/",
+    "dice": "abrió sus puertas el 1 de diciembre de 1989",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Resolución 467 de 2005 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "quinta-bolivar": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de campo",
+  "uso_actual": "Casa museo Quinta de Bolívar",
+  "declaratoria": "Nacional: Decreto 1584 de 1975; Resolución 1705 de 2010",
+  "estado": "sin confirmar",
+  "conflictos": "fin: \"hacia 1800\" es aproximado, no se pone",
+  "fuentes": [
+   {
+    "campo": "uso_original",
+    "url": "https://bogota.gov.co/mi-ciudad/candelaria/resena-historica-de-la-quinta-de-bolivar",
+    "dice": "La casa fue construida hacia 1800 por José Antonio Portocarrero",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975; Resolución 1705 de 2010 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "la-pena": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Santuario",
+  "uso_actual": "Iglesia",
+  "declaratoria": "Nacional: Decreto 1584 de 1975",
+  "estado": "sin confirmar",
+  "conflictos": "declaratoria: la ficha IDPC dice Decreto 1585; manda la lista nacional: 1584",
+  "fuentes": [
+   {
+    "campo": "uso_actual",
+    "url": "https://sisbic.idpc.gov.co/Fichas_606/Ficha__201404016001.pdf",
+    "dice": "Iglesia de la Peña, Santuario",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "bavaria": {
+  "arquitectos": null,
+  "inicio": 1889,
+  "fin": 1891,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Fábrica de cerveza Bavaria",
+  "uso_actual": "Parque Central Bavaria",
+  "declaratoria": "Nacional: Resolución 618 de 2002",
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: hubo varios por etapas; no se asignan",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/30d974a6-b20e-4a56-b5dc-0d46ed55a9c6/content",
+    "dice": "construcción inicia el 20 de junio de 1889",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/30d974a6-b20e-4a56-b5dc-0d46ed55a9c6/content",
+    "dice": "28 de mayo de 1891 se inaugura la cervecería",
+    "abierta": true
+   },
+   {
+    "campo": "uso_actual",
+    "url": "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/30d974a6-b20e-4a56-b5dc-0d46ed55a9c6/content",
+    "dice": "conjunto Parque Central Bavaria",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Resolución 618 de 2002 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "cinemateca": {
+  "arquitectos": [
+   "Colectivo 720"
+  ],
+  "inicio": null,
+  "fin": 2019,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Cinemateca distrital",
+  "uso_actual": "Cinemateca de Bogotá",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.archdaily.com/1120484/cinemateca-distrital-designed-by-colectivo-720-opens-its-doors-in-bogota",
+    "dice": "Designed by Colectivo 720",
+    "abierta": true
+   },
+   {
+    "campo": "arquitectos",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/dan-conocer-prediseno-ganador-de-la-nueva-cinemateca-de-bogota",
+    "dice": "Colectivo de Arquitectos 720 ganó el prediseño",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.idartes.gov.co/es/noticias/cinemateca-bogota-esta-lista-solo-falta-usted",
+    "dice": "apertura jueves 13 de junio de 2019",
+    "abierta": true
+   }
+  ]
+ },
+ "tecnico-central": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Instituto técnico",
+  "uso_actual": "Instituto Técnico Central",
+  "declaratoria": "Nacional: Decreto 2859 de 1984",
+  "estado": "sin confirmar",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "uso_actual",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Edificio sede del Instituto Técnico Central",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 2859 de 1984 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "san-jose": {
+  "arquitectos": [
+   "Pietro Cantini"
+  ],
+  "inicio": null,
+  "fin": 1925,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Hospital",
+  "uso_actual": "Hospital de San José",
+  "declaratoria": "Nacional: Decreto 2390 de 1984",
+  "estado": "confirmado",
+  "conflictos": "inicio: 1904 no aparece en la página",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://bogota.gov.co/mi-ciudad/salud/hospital-san-jose-cumple-120-anos-de-servicio-en-bogota-sec-de-salud",
+    "dice": "Cantini diseñó los planos y dirigió la construcción",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://bogota.gov.co/mi-ciudad/salud/hospital-san-jose-cumple-120-anos-de-servicio-en-bogota-sec-de-salud",
+    "dice": "el 8 de febrero de 1925 abrió sus puertas",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 2390 de 1984 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "est-usaquen": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estación del Ferrocarril del Nordeste",
+  "uso_actual": null,
+  "declaratoria": "Nacional: Decreto 746 de 1996",
+  "estado": "sin confirmar",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "uso_original",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Estación del Ferrocarril Usaquén",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 746 de 1996 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "santa-teresita": {
+  "arquitectos": null,
+  "inicio": 1933,
+  "fin": 1941,
+  "estilo": "Ecléctico-modernista",
+  "materiales": null,
+  "uso_original": "Iglesia de los carmelitas",
+  "uso_actual": "Iglesia",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "arquitectos: no figuran",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "construcción 1933-1941; comenzó en enero de 1933 (guía universitaria de estudiantes)",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+    "dice": "1933-1941 (el texto liga 1941 a la erección como parroquia)",
+    "abierta": true
+   }
+  ]
+ },
+ "alfonso-lopez": {
+  "arquitectos": [
+   "Leopoldo Rother"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estadio",
+  "uso_actual": "Estadio Alfonso López (Universidad Nacional)",
+  "declaratoria": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996",
+  "estado": "confirmado",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://radionacional.co/actualidad/deportes/estadio-alfonso-lopez-un-simbolo-de-bogota",
+    "dice": "diseño encargado a Leopoldo Rother",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://radionacional.co/actualidad/deportes/estadio-alfonso-lopez-un-simbolo-de-bogota",
+    "dice": "Inaugurado el 5 de agosto de 1938",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "cuan": {
+  "arquitectos": [
+   "Rafael Esguerra",
+   "Enrique García Merlano",
+   "Daniel Suárez",
+   "Juan Meléndez",
+   "Néstor Gutiérrez"
+  ],
+  "inicio": 1952,
+  "fin": 1958,
+  "estilo": "Arquitectura moderna",
+  "materiales": null,
+  "uso_original": "Conjunto de vivienda",
+  "uso_actual": "Vivienda",
+  "declaratoria": "Nacional: Resolución 965 de 2001",
+  "estado": "confirmado",
+  "conflictos": "materiales: concreto reforzado no aparece",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://www.eltiempo.com/bogota/centro-antonio-narino-cumple-60-anos-274704",
+    "dice": "Rafael Esguerra, Enrique García Merlano, Daniel Suárez, Juan Meléndez y Néstor Gutiérrez",
+    "abierta": true
+   },
+   {
+    "campo": "inicio",
+    "url": "https://www.eltiempo.com/bogota/centro-antonio-narino-cumple-60-anos-274704",
+    "dice": "Se construyó entre los años 52 y 58",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://www.eltiempo.com/bogota/centro-antonio-narino-cumple-60-anos-274704",
+    "dice": "1958",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Resolución 965 de 2001 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "mac": {
+  "arquitectos": [
+   "Eduardo del Valle",
+   "Jairo López"
+  ],
+  "inicio": null,
+  "fin": 1970,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Museo de Arte Contemporáneo",
+  "uso_actual": "Museo de Arte Contemporáneo",
+  "declaratoria": null,
+  "estado": "confirmado",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://radionacional.co/cultura/museo-de-arte-contemporaneo-un-tesoro-oculto-en-bogota",
+    "dice": "diseño a cargo de Eduardo del Valle y Jairo López",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://radionacional.co/cultura/museo-de-arte-contemporaneo-un-tesoro-oculto-en-bogota",
+    "dice": "En 1970 se inauguró la actual sede",
+    "abierta": true
+   }
+  ]
+ },
+ "engativa": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1960,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Iglesia del pueblo de Engativá",
+  "uso_actual": "Iglesia / santuario",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "uso_actual: \"catedral\" no aparece en la página; arquitectos: no figuran",
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/Engativ%C3%A1",
+    "dice": "The church was destroyed by earthquakes, but was rebuilt in 1960",
+    "abierta": true
+   }
+  ]
+ },
+ "techo": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1959,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estadio",
+  "uso_actual": "Estadio de Techo",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "uso_original: hipódromo no aparece",
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/Estadio_Metropolitano_de_Techo",
+    "dice": "Opened 1959",
+    "abierta": true
+   }
+  ]
+ },
+ "rother": {
+  "arquitectos": [
+   "Leopoldo Rother"
+  ],
+  "inicio": null,
+  "fin": 1948,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Imprenta de la Universidad Nacional",
+  "uso_actual": "Museo de Arquitectura Leopoldo Rother",
+  "declaratoria": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996",
+  "estado": "confirmado",
+  "conflictos": "inicio: 1945 es el comienzo del diseño",
+  "fuentes": [
+   {
+    "campo": "arquitectos",
+    "url": "https://dialnet.unirioja.es/descarga/articulo/6168929.pdf",
+    "dice": "Imprenta. Arquitecto: Leopoldo Rother, 1945-1946",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://dspace.palermo.edu/ojs/index.php/cdc/article/download/12125/21123",
+    "dice": "en 1948 termina la imprenta",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "fontibon": {
+  "arquitectos": null,
+  "inicio": 1621,
+  "fin": 1632,
+  "estilo": "Colonial español",
+  "materiales": null,
+  "uso_original": "Iglesia del pueblo de Fontibón",
+  "uso_actual": "Catedral de Santiago Apóstol (sede de diócesis desde 2003)",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "la ficha IDPC abierta no trae fecha de construcción",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://en.wikipedia.org/wiki/St._James_the_Apostle_Cathedral,_Fontib%C3%B3n",
+    "dice": "Was rebuilt between 1621 and 1632",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://en.wikipedia.org/wiki/St._James_the_Apostle_Cathedral,_Fontib%C3%B3n",
+    "dice": "1632; restored 1945-1955",
+    "abierta": true
+   }
+  ]
+ },
+ "san-juan-dios": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Hospital",
+  "uso_actual": "Hospital cerrado desde 2001",
+  "declaratoria": "Nacional: Ley 735 de 2002",
+  "estado": "sin confirmar",
+  "conflictos": "uso_actual: restauración en curso no verificada",
+  "fuentes": [
+   {
+    "campo": "uso_actual",
+    "url": "https://en.wikipedia.org/wiki/Hospital_San_Juan_de_Dios,_Bogot%C3%A1",
+    "dice": "It was closed on September 29, 2001",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Ley 735 de 2002 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "cruces": {
+  "arquitectos": null,
+  "inicio": 1924,
+  "fin": 1928,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Plaza de mercado",
+  "uso_actual": "Plaza distrital de mercado",
+  "declaratoria": "Nacional: Decreto 1941 de 1989",
+  "estado": "fuente secundaria",
+  "conflictos": "estilo y materiales: Las2orillas no abre (403); declaratoria: la página distrital dice 1983; manda la lista nacional (1989)",
+  "fuentes": [
+   {
+    "campo": "inicio",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/la-plaza-de-mercado-las-cruces-el-corazon-gastronomico-de-bogota",
+    "dice": "construida entre los años 1924 y 1928",
+    "abierta": true
+   },
+   {
+    "campo": "fin",
+    "url": "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/la-plaza-de-mercado-las-cruces-el-corazon-gastronomico-de-bogota",
+    "dice": "1928",
+    "abierta": true
+   },
+   {
+    "campo": "declaratoria",
+    "url": "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+    "dice": "Nacional: Decreto 1941 de 1989 (lista nacional BICN)",
+    "abierta": true
+   }
+  ]
+ },
+ "velodromo": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1951,
+  "estilo": null,
+  "materiales": [
+   "pista de cemento"
+  ],
+  "uso_original": "Velódromo (Estadio Santiago Trujillo Gómez)",
+  "uso_actual": "Velódromo Primero de Mayo",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": "declaratoria: RTVC (2024) habla de reconocimiento como patrimonio por el IDPC, sin acto administrativo",
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://idrd.gov.co/parques-y-escenarios/parque-deportivo-primero-de-mayo",
+    "dice": "inaugurado en octubre de 1951",
+    "abierta": true
+   },
+   {
+    "campo": "materiales",
+    "url": "https://idrd.gov.co/parques-y-escenarios/parque-deportivo-primero-de-mayo",
+    "dice": "pista de cemento",
+    "abierta": true
+   }
+  ]
+ },
+ "transmicable": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 2018,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estación de cable aéreo",
+  "uso_actual": "Estación Mirador del Paraíso de TransMiCable",
+  "declaratoria": null,
+  "estado": "fuente secundaria",
+  "conflictos": null,
+  "fuentes": [
+   {
+    "campo": "fin",
+    "url": "https://en.Wikipedia.com/wiki/TransMiCable",
+    "dice": "opened on 27 December 2018",
+    "abierta": true
+   }
+  ]
  }
 }
