@@ -336,9 +336,9 @@ vec3 detalle(vec3 b, float clase, vec3 nn, bool techo) {
     float piedra = smoothstep(0.42, 0.62, mancha(p * 0.9));
     return mix(b, vec3(0.6, 0.55, 0.47), piedra * 0.8) * (1.0 + 0.35 * z.x) * (1.0 - 0.3 * z.y);
   }
-  if (clase < 4.5) {
+  if (clase < 4.5) {      // en una cúpula las hileras no van derechas: ahí solo queda el color
     vec2 q = vec2(p.x / 0.24, p.y / 0.36), w = fwidth(q);
-    float ver = 1.0 - smoothstep(0.25, 0.7, max(w.x, w.y)), canal = abs(fract(q.x) - 0.5) * 2.0;
+    float ver = (1.0 - smoothstep(0.25, 0.7, max(w.x, w.y))) * (1.0 - smoothstep(0.0005, 0.004, length(fwidth(h)))), canal = abs(fract(q.x) - 0.5) * 2.0;
     b *= 0.88 + 0.24 * mancha(p * 0.35 + 3.0);
     return b * mix(1.0, (1.14 - 0.5 * canal * canal) * (0.9 + 0.2 * azarH(floor(q))) * (1.0 - 0.25 * smoothstep(0.8, 1.0, fract(q.y))), ver);
   }
