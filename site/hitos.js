@@ -212,11 +212,12 @@
   }
 
   // Dónde poner la ventana para que no tape el hito: debajo de su silueta en pantalla si cabe,
-  // si no encima, y si no cabe en ninguno, del lado con más espacio y se corre el mapa lo que
-  // falte. sil: polígono en píxeles; ancho y alto de la pantalla; tam: alto de la ventana.
+  // si no encima, si no a un lado, y si no cabe en ninguno, donde haya más espacio y se corre el
+  // mapa lo que falte. sil: polígono en píxeles; ancho y alto de la pantalla; tam: alto de la ventana.
   // techo: píxeles de arriba que ocupa la barra de lugares.
-  // Devuelve { x, y, anchor ('top' o 'bottom'), correr (px para mapa.panBy en y) }.
-  function lugarVentana(sil, ancho, alto, tam, margen, techo) {
+  // ladoAncho: ancho de la ventana (sin él no se prueba a los lados); izq: hasta dónde llega el panel.
+  // Devuelve { x, y, anchor ('top', 'bottom', 'left' o 'right'), correr (px para mapa.panBy en y) }.
+  function lugarVentana(sil, ancho, alto, tam, margen, techo, ladoAncho, izq) {
     const m = margen == null ? 8 : margen;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const [x, y] of sil || []) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -225,6 +226,13 @@
     const abajo = alto - m - Math.min(alto, y1 + m), arriba = Math.max(0, y0 - m) - Math.max(m, techo || 0);
     if (abajo >= tam) return { x: cx, y: y1 + m, anchor: 'top', correr: 0 };
     if (arriba >= tam) return { x: cx, y: y0 - m, anchor: 'bottom', correr: 0 };
+    if (ladoAncho) {
+      const alMedio = Math.min(alto - m - tam / 2, Math.max(Math.max(m, techo || 0) + tam / 2, (Math.max(0, y0) + Math.min(alto, y1)) / 2));
+      if (tam <= alto - m - Math.max(m, techo || 0)) {
+        if (x1 + m + ladoAncho <= ancho - m) return { x: x1 + m, y: alMedio, anchor: 'left', correr: 0 };
+        if (x0 - m - ladoAncho >= (izq || 0) + m) return { x: x0 - m, y: alMedio, anchor: 'right', correr: 0 };
+      }
+    }
     if (abajo >= arriba) {
       const falta = tam - Math.max(0, abajo);
       return { x: cx, y: y1 + m - falta, anchor: 'top', correr: falta };

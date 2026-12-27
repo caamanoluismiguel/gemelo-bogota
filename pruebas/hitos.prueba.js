@@ -267,5 +267,8 @@ for (const h of cat.hitos.filter((x) => x.sueloEn && x.tipo !== 'autor')) {
 {
   const s = [[100, 300], [300, 300], [300, 500], [100, 500]];
   revisar('la ventana no se mete bajo la barra de lugares', H.lugarVentana(s, 800, 600, 200, 8, 0).correr === 0 && H.lugarVentana(s, 800, 600, 260, 8, 60).correr < 0);
+  const l = H.lugarVentana(s, 800, 600, 260, 8, 60, 280, 0), z = H.lugarVentana([[500, 300], [700, 300], [700, 500], [500, 500]], 800, 600, 260, 8, 60, 280, 100);
+  revisar('sin lugar debajo ni encima va a un lado, sin mover el mapa', l.anchor === 'left' && l.x >= 300 && l.correr === 0 && z.anchor === 'right' && z.x <= 500 && z.correr === 0);
+  revisar('en un teléfono no cabe al lado: se corre el mapa', H.lugarVentana(s, 390, 600, 260, 8, 60, 280, 390).correr !== 0);
 }
 cierre('Hitos 3D');

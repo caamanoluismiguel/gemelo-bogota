@@ -221,7 +221,8 @@
   };
   mapa.on('zoom', ajustarPitchMax);
   ajustarPitchMax();
-  const soltarPitch = (si) => { pitchSuelto = si; if (si) mapa.setMaxPitch(85); else ajustarPitchMax(); };
+  let corrida = null;    // la ventana que tiene corrida la imagen (ver ventanaHito)
+  const soltarPitch = (si) => { if (si && corrida) corrida.pop.remove(); pitchSuelto = si; if (si) mapa.setMaxPitch(85); else ajustarPitchMax(); };
   // 'load' sale una sola vez. Si algo llega después, isStyleLoaded() puede dar falso un rato
   // (una fuente nueva cargando) y esperar otro 'load' lo dejaba colgado para siempre.
   let mapaCargado = false;
@@ -1071,6 +1072,8 @@
   }
   // Ventana de un hito 3D: cada alto con su marca (de fuente o supuesto) y la ventana debajo o
   // encima de la silueta, nunca sobre ella; si no cabe, el mapa se corre lo que falte.
+  // Correr el mapa de lado movía la cámara hacia adelante (con la vista casi horizontal, mucho). El
+  // margen del mapa solo desliza la imagen; al cerrar la ventana vuelve a su sitio.
   function ventanaHito(e, hito) {
     const caja = B.el('div', { clase: 'ficha-hito' });
     for (const [k, v, tipo] of hito.filas) {
@@ -1088,11 +1091,19 @@
     const pop = new maplibregl.Popup({ maxWidth: '270px', anchor: 'top' }).setLngLat(e.lngLat).setDOMContent(caja).addTo(mapa);
     const lienzo = mapa.getCanvas(), W = lienzo.clientWidth, H = lienzo.clientHeight;
     const tapa = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-panel')) || 0;
-    const tam = pop.getElement().getBoundingClientRect().height + 12;
+    const marco = pop.getElement().getBoundingClientRect(), tam = marco.height + 12, panelR = document.getElementById('panel');
     const barra = document.getElementById('entrada'), techo = barra ? barra.getBoundingClientRect().bottom : 0;
-    const l = B.hitos3d.lugarVentana(hito.silueta, W, Math.max(tam, H - tapa), tam, undefined, techo);
+    // Otra ventana puede tener ya corrida la imagen: se vuelve primero a su sitio.
+    const centroY = (p) => ((p.top || 0) - (p.bottom || 0)) / 2, antes = mapa.getPadding();
+    const base = corrida ? corrida.margen : { top: 0, bottom: 0, left: 0, right: 0, ...antes }, ya = centroY(antes) - centroY(base);
+    if (corrida) { corrida = null; mapa.setPadding(base); }
+    const l = B.hitos3d.lugarVentana(hito.silueta.map(([x, y]) => [x, y - ya]), W, Math.max(tam, H - tapa), tam, undefined, techo, marco.width + 12, panelR ? panelR.getBoundingClientRect().right : 0);
     if (!l) return;
-    if (l.correr) mapa.panBy([0, l.correr], { duration: 0 });
+    if (l.correr) {
+      const lado = l.correr < 0 ? 'top' : 'bottom', esta = corrida = { pop, margen: base };
+      mapa.setPadding({ ...base, [lado]: base[lado] + 2 * Math.abs(l.correr) });
+      pop.on('close', () => { if (corrida === esta) { corrida = null; mapa.setPadding(base); } });
+    }
     pop.options.anchor = l.anchor;
     pop.setLngLat(mapa.unproject([l.x, l.y]));
   }
