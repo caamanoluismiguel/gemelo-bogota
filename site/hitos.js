@@ -157,6 +157,10 @@
   // Metros por unidad Mercator a esa latitud, al revés: unidades Mercator por metro.
   const mercPorMetro = (lat) => 1 / (CIRC * Math.cos(lat * RAD));
 
+  // MapLibre mide las alturas con una Tierra de 6.371.008,8 m de radio y las distancias, como todos,
+  // con la de Web Mercator (6.378.137 m). A 2.600 m de altura son 2,9 m: sin esto el hito se hunde.
+  const ALTURA_ML = CIRC / (2 * Math.PI * 6371008.8);
+
   // Punto del modelo a píxeles de pantalla (o null si queda detrás de la cámara).
   function aPantalla(F, x, y, z, ancho, alto) {
     const cx = F[0] * x + F[4] * y + F[8] * z + F[12];
@@ -228,7 +232,7 @@
     return { x: cx, y: y0 - m + falta, anchor: 'bottom', correr: -falta };
   }
 
-  const puro = { leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
+  const puro = { leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   const B = raiz.Bogotwin = raiz.Bogotwin || {};
@@ -757,7 +761,7 @@ void main() {
         const h = x.h;
         const mc = raiz.maplibregl.MercatorCoordinate.fromLngLat([h.lon, h.lat]);
         const s = mercPorMetro(h.lat);
-        x.F = matrizModelo(M, mc.x, mc.y, x.suelo, s, x.F);
+        x.F = matrizModelo(M, mc.x, mc.y, x.suelo * ALTURA_ML, s, x.F);
         m32.set(x.F);
         gl.uniformMatrix4fv(u.u_matriz, false, m32);
         gl.uniform1f(u.u_ventanas, h.alto >= op.torre ? 1 : 0);

@@ -19,6 +19,9 @@
 (function (raiz) {
   const Z = 16;
   const CIRC = 40075016.686;
+  // Las alturas de MapLibre van con otra Tierra (6.371.008,8 m de radio): a 2.600 m son 2,9 m, y con la
+  // de Web Mercator los árboles quedaban hundidos esa medida.
+  const RADIO_ML = 6371008.8;
   const RAD = Math.PI / 180;
   const ZANCADA = 10;             // floats por árbol en el búfer de instancias
 
@@ -565,7 +568,7 @@ void main() {
         const datos = capa ? instancias(capa.objetos) : new Float32Array(0);
         const lat = latitudTesela(y);
         const t = { x, y, ext, n: datos.length / ZANCADA, datos, vb: null, vaoA: null, vaoS: null,
-          zMerc: 1 / (CIRC * Math.cos(lat * RAD)), unidadesM: ext / (CIRC * Math.cos(lat * RAD) / 2 ** Z), pendiente: true, intentos: 0 };
+          zMerc: 1 / (2 * Math.PI * RADIO_ML * Math.cos(lat * RAD)), unidadesM: ext / (CIRC * Math.cos(lat * RAD) / 2 ** Z), pendiente: true, intentos: 0 };
         soltar(k);
         teselas.set(k, t);
         ponerSuelo(t);

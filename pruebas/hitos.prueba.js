@@ -126,6 +126,7 @@ revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
   const q = (x, y, z) => [0, 1, 2].map((k) => F[k] * x + F[4 + k] * y + F[8 + k] * z + F[12 + k]);
   const a = q(2, 10, 4);
   revisar('matriz: este, arriba y sur al lugar correcto', Math.abs(a[0] - (0.3 + 1)) < 1e-12 && Math.abs(a[1] - (0.4 + 2)) < 1e-12 && Math.abs(a[2] - (2600 + 10) * 0.5) < 1e-9, a.join(','));
+  revisar('la altura va con la Tierra de MapLibre: a 2.600 m son 2,9 m', Math.abs(2600 * (H.ALTURA_ML - 1) - 2.9) < 0.05, (2600 * (H.ALTURA_ML - 1)).toFixed(2));
   // Silueta en la pantalla y el punto dentro.
   const sil = H.envolvente([[0, 0], [10, 0], [10, 10], [0, 10], [5, 5]]);
   revisar('envolvente de un cuadrado: 4 esquinas', sil.length === 4);
