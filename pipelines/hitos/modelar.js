@@ -329,13 +329,15 @@ function escribir(h) {
 
 if (require.main === module) {
   fs.mkdirSync(SALIDA, { recursive: true });
-  const hitos = [colpatria(), catedral(), santamaria(), capitolio()].map(escribir);
-  // Los de fotogrametría los escribe fotogrametria.js: se quedan como están.
+  // La catedral y el Capitolio ya no salen de aquí: los reemplazó el modelo de Luis Miguel Caamaño
+  // (catedral-luis/). Sus funciones se quedan como referencia de la forma sencilla.
+  const hitos = [colpatria(), santamaria()].map(escribir);
+  // Los de fotogrametría y los de autor los escriben sus propios archivos: se quedan como están.
   const cf = path.join(SALIDA, 'catalogo.json');
   const antes = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, 'utf8')).hitos : [];
-  for (const h of antes) if (h.tipo === 'fotogrametria') hitos.push(h);
+  for (const h of antes) if (h.tipo === 'fotogrametria' || h.tipo === 'autor') hitos.push(h);
   const catalogo = {
-    _nota: 'Hitos 3D del mapa (site/hitos.js). Los modelados los escribe pipelines/hitos/modelar.js y los de fotogrametría pipelines/hitos/fotogrametria.js; los ids de «ocultar» son de las teselas publicadas del release indicado y se rehacen con catastro-ids.js.',
+    _nota: 'Hitos 3D del mapa (site/hitos.js). Los modelados los escribe pipelines/hitos/modelar.js, los de fotogrametría pipelines/hitos/fotogrametria.js y los de la Plaza de Bolívar, del modelo de Luis Miguel Caamaño, pipelines/hitos/catedral-luis; los ids de «ocultar» son de las teselas publicadas del release indicado y se rehacen con catastro-ids.js.',
     teselas: ids.teselas,
     hitos
   };

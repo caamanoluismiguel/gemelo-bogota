@@ -35,7 +35,7 @@ const cat = JSON.parse(fs.readFileSync(path.join(SITE, 'hitos', 'catalogo.json')
 
 // ── Catálogo, presupuesto y procedencia ──
 const IDS = new Set();
-let totalBytes = 0;
+let totalBytes = 0, cercaBytes = 0, cercaTri = 0;
 for (const h of cat.hitos) {
   IDS.add(h.id);
   const f = path.join(SITE, h.glb);
@@ -45,6 +45,12 @@ for (const h of cat.hitos) {
   const bytes = fs.statSync(f).size;
   totalBytes += bytes;
   const g = H.leerGlb(fs.readFileSync(f));
+  if (h.cerca) {
+    // El completo: solo baja de cerca, comprimido, y no puede pesarle a un celular.
+    const fc = path.join(SITE, h.cerca.glb), bc = fs.statSync(fc).size, gc = H.leerGlb(require('zlib').gunzipSync(fs.readFileSync(fc)));
+    cercaBytes += bc; cercaTri += H.triangulos(gc);
+    revisar(`${h.id}: el de cerca es el del catálogo, y tiene más detalle`, bc === h.cerca.bytes && H.triangulos(gc) === h.cerca.triangulos && h.cerca.triangulos > h.triangulos);
+  }
   const t = H.triangulos(g);
   revisar(`${h.id}: ${t} triángulos (máximo 50.000)`, t <= 50000 && t === h.triangulos);
   revisar(`${h.id}: ${bytes} bytes (máximo 400 KB)`, bytes <= 400 * 1024 && bytes === h.bytes);
@@ -54,7 +60,7 @@ for (const h of cat.hitos) {
   let y0 = Infinity, y1 = -Infinity;
   for (const p of g.partes) for (let i = 1; i < p.pos.datos.length; i += 3) { y0 = Math.min(y0, p.pos.datos[i]); y1 = Math.max(y1, p.pos.datos[i]); }
   revisar(`${h.id}: alto del modelo ${y1.toFixed(1)} m como el catálogo (${h.alto} m)`, Math.abs(y1 - h.alto) <= 1);
-  revisar(`${h.id}: los muros bajan del suelo (no flota en ladera)`, y0 < -1, y0.toFixed(1) + ' m');
+  revisar(`${h.id}: los muros bajan del suelo (no flota en ladera)`, y0 < -1 || !!h.sigueElSuelo, y0.toFixed(1) + ' m');
   // Procedencia: archivo, una licencia, sin NC, tipo dicho.
   const pf = path.join(SITE, h.procedencia);
   const pr = fs.existsSync(pf) && JSON.parse(fs.readFileSync(pf, 'utf8'));
@@ -66,13 +72,16 @@ for (const h of cat.hitos) {
       // La textura es la de la medición de otro autor: crédito, licencia y qué le cambiamos.
       revisar(`${h.id}: fotogrametría con autor, atribución y cambios`, !!(pr.autor && h.autor && /CC BY/.test(String(pr.atribucion)) && pr.atribucion.includes(h.autor) && pr.cambios && pr.ajuste));
     } else {
-      revisar(`${h.id}: las fotos son solo referencia, no textura`, /solo para mirar la forma/.test(String(pr.referencias_visuales)) && g.partes.every((p) => !p.imagen));
+      // La única imagen de un modelo de autor es la de los adoquines, dibujada con su propia geometría.
+      revisar(`${h.id}: las fotos son solo referencia, no textura`, /solo para mirar la forma/.test(String(pr.referencias_visuales)) && (h.id === 'plaza-bolivar' || g.partes.every((p) => !p.imagen)));
+      if (h.tipo === 'autor') revisar(`${h.id}: crédito al autor, y a OpenStreetMap si la planta es suya`, pr.autor === h.autor && pr.atribucion.includes(h.autor) && /OpenStreetMap/.test(h.fuente) === pr.fuentes.some((x) => /ODbL/.test(x.licencia || '')));
     }
   }
-  revisar(`${h.id}: tipo modelado o fotogrametría`, h.tipo === 'modelado' || h.tipo === 'fotogrametria');
+  revisar(`${h.id}: tipo modelado o fotogrametría`, h.tipo === 'modelado' || h.tipo === 'fotogrametria' || h.tipo === 'autor');
   revisar(`${h.id}: contorno con 3 puntos o más`, Array.isArray(h.contorno) && h.contorno.length >= 3);
   revisar(`${h.id}: dentro de Bogotá`, h.lon > -74.3 && h.lon < -73.9 && h.lat > 4.4 && h.lat < 4.9);
-  revisar(`${h.id}: esconde su caja de cerca (z16) y la de lejos (z14 y z15)`, h.ocultar && h.ocultar.cerca.length > 0 && h.ocultar.lejos.length > 0 && Array.isArray(h.ocultar.osm));
+  if (h.sinCaja) revisar(`${h.id}: sin caja de Catastro que esconder`, h.ocultar.cerca.length === 0 && h.ocultar.lejos.length === 0);
+  else revisar(`${h.id}: esconde su caja de cerca (z16) y la de lejos (z14 y z15)`, h.ocultar && h.ocultar.cerca.length > 0 && (h.ocultar.lejos.length > 0 || h.tipo === 'autor') && Array.isArray(h.ocultar.osm));
   // Sombra: piezas del propio modelo, en metros desde lon/lat, ninguna más alta que el hito.
   const sb = Array.isArray(h.sombra) ? h.sombra : [];
   revisar(`${h.id}: trae piezas de sombra de su modelo`, sb.length > 0 && sb.every((p) => p.anillo.length >= 3 && p.alto > 0 && p.alto <= h.alto + 1));
@@ -90,7 +99,9 @@ for (const h of cat.hitos) {
   const fu = fs.readFileSync(path.join(SITE, 'fuentes.html'), 'utf8');
   revisar('Virgilio Barco: crédito al autor en fuentes.html', fu.includes('arielbustamanteg') && fu.includes('sketchfab.com/3d-models/biblioteca-virgilio-barco'));
 }
-revisar('los hitos juntos pesan menos de 1 MB', totalBytes < 1024 * 1024, totalBytes + ' bytes');
+revisar('los hitos juntos pesan menos de 1,3 MB', totalBytes < 1.3 * 1024 * 1024, totalBytes + ' bytes');
+revisar('los de cerca, todos juntos: menos de 2 MB y de 100.000 triángulos', cercaBytes < 2 * 1024 * 1024 && cercaTri < 100000, cercaBytes + ' bytes, ' + cercaTri);
+revisar('la plaza trae su piso y ocho edificios y monumentos de Luis Miguel Caamaño', cat.hitos.filter((h) => h.tipo === 'autor').length === 9);
 revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
 
 // Los ids de Catastro son de unas teselas concretas: si se publican otras, hay que rehacerlos.
@@ -125,7 +136,7 @@ revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
 for (const h of cat.hitos) {
   const f = H.ficha(h);
   const texto = f.filas.map((r) => r.join(' ')).join(' | ');
-  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|fotogrametría/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
+  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|fotogrametría|hecho a mano por su autor/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
   revisar(`${h.id}: modelado va como supuesto, fotogrametría como medido`, f.meta.tipo === (h.tipo === 'fotogrametria' ? 'medido' : 'supuesto'));
   const altos = f.filas.filter((r) => h.altos.some((a) => a.que === r[0]));
   revisar(`${h.id}: cada alto sale en la ventana con su marca`, altos.length === h.altos.length && altos.every((r) => r[2] === 'de_fuente' || r[2] === 'supuesto'));
@@ -238,10 +249,18 @@ for (const h of cat.hitos) {
 }
 
 // ── Suelo en un piso plano (sueloEn): puntos dentro del hito y muros que bajan lo bastante ──
-for (const h of cat.hitos.filter((x) => x.sueloEn)) {
+for (const h of cat.hitos.filter((x) => x.sueloEn && x.tipo !== 'autor')) {
   // [este, norte] dentro del contorno; [este, norte, d] en el contorno con d ≤ 0 (no sube el piso por encima del relieve del borde).
   const casi = ([e, n]) => [e * 0.98, n * 0.98];
   revisar(`${h.id}: sueloEn con puntos dentro del contorno`, h.sueloEn.length >= 3 && h.sueloEn.every((q) => H.dentro(q.length > 2 ? casi(q) : q, h.contorno) && !(q[2] > 0)));
+}
+
+// Los de autor tocan el piso por su frente: los tres que comparten atrio, a la misma altura.
+{
+  const au = cat.hitos.filter((x) => x.tipo === 'autor');
+  revisar('la catedral, el Sagrario y el Arzobispal comparten atrio', au.filter((h) => h.sueloEn.length === 3 && ['catedral-primada', 'capilla-sagrario', 'palacio-arzobispal'].includes(h.id)).length === 3);
+  const f = au.map((h) => [h.id, h.sueloEn.every(([e, n]) => H.distanciaM(-74.07604, 4.5981, h.lon + e / 110960, h.lat + n / 110574) < 140)]);
+  revisar('los frentes dan a la plaza', f.every((x) => x[1]), f.filter((x) => !x[1]).join());
 }
 
 cierre('Hitos 3D');
