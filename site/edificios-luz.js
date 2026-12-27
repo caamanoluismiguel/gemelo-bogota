@@ -342,7 +342,7 @@ vec3 brumaCielo(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
   vec3 c = aPantalla(cieloEnv(normalize(vec3(mirada, 0.05 * length(mirada) + 1e-3)), 0.3));
   // El brillo sigue siendo el de la bruma de la hora, para no perder la ciudad en un velo.
   float lb = dot(b, vec3(0.299, 0.587, 0.114)), lc = max(dot(c, vec3(0.299, 0.587, 0.114)), 1e-3);
-  return mix(b, c * mix(1.0, lb / lc, 0.55), 0.8);
+  return mix(b, c * mix(1.0, lb / lc, 0.85), 0.8);
 }
 `;
 
@@ -852,8 +852,9 @@ void main() {
     // El cielo de esta hora: las nubes de «Ahora» son las del aeropuerto; a otra hora, unas pocas.
     function componerCielo() {
       const sol = solActual(), B = raiz.Bogotwin || {}, S = B.solBarra && B.solBarra.estado;
-      cielo.bruma = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM).bruma.slice(0, 3);
-      cielo.componer({ altura: sol.altura, azimut: sol.azimut, aire: sol.aire, ahora: !!(S && S.activo && S.ahora), clave: S && S.cielo ? S.cielo.clave : 'sinDato' });
+      const t = sol.activo ? tinte(sol.altura, sol.azimut, sol.intensidad) : [1, 1, 1];
+      cielo.bruma = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM).bruma.slice(0, 3).map((v, i) => v * t[i]);
+      cielo.componer({ ms: S && S.activo ? Date.UTC(S.anio, S.mes - 1, S.dia, 5, S.min) : 0, altura: sol.altura, azimut: sol.azimut, aire: sol.aire, ahora: !!(S && S.activo && S.ahora), clave: S && S.cielo ? S.cielo.clave : 'sinDato' });
     }
 
     // La luz de MapLibre, como la usa su sombreador de extrusiones (ancla «viewport» gira con el mapa).
@@ -977,7 +978,7 @@ void main() {
             if (!op.relevo) tapado.sumar(op.id, op.capaML, op.fuente);
           }
           if (CIELO_HDR && CIELO_HDR.crear) {
-            if (!mapa._bogotwinCielo) mapa._bogotwinCielo = CIELO_HDR.crear(mapa, gl, { fino: !matchMedia('(pointer: coarse)').matches });
+            if (!mapa._bogotwinCielo) mapa._bogotwinCielo = CIELO_HDR.crear(mapa, gl, { fino: !matchMedia('(pointer: coarse)').matches, estrellas: () => fetch('estrellas.json').then((q) => { if (!q.ok) throw new Error('estrellas'); return q.json(); }) });
             cielo = mapa._bogotwinCielo;
           }
           est.activa = true;
@@ -1397,7 +1398,7 @@ void main() {
           if (cielo && !m.getLayer(cielo.capa.id)) m.addLayer(cielo.capa, antes);
           const A = raiz.Bogotwin && raiz.Bogotwin.acabado;
           if (cielo && A && !m.getLayer('acabado')) {
-            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora });
+            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora, cielo, bruma: () => cielo.bruma });
             m.addLayer(acabado.capa, antes);
           }
           ordenar();
@@ -1420,7 +1421,7 @@ void main() {
   const luzEdificios = { crear, paleta, tinte, deNoche, brumaHora, brumaHex, brumaAireHex, encendidas,
     pesoFoto, FOTO_ALTO, factorSaturacion, factorContraste, CASCADAS, origenCascada,
     indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb,
-    LUZ_GLSL, celdasCubiertas, curvaCamara, haciaSol, semillaLugar, cubre };
+    LUZ_GLSL, BRUMA_GLSL, celdasCubiertas, curvaCamara, haciaSol, semillaLugar, cubre };
   if (typeof module === 'object' && module.exports) module.exports = luzEdificios;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};

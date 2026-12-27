@@ -99,7 +99,7 @@ void main() {
         luz += 1.0 - smoothstep(-1.5, 2.5, leerTapado(p.xy, vec2(0.0), vec2(0.0)).a * 255.0 - (u_camh + p.z));
       }
       float nu = dot(normalize(D), u_S);
-      luz *= dt / 650.0 * (0.1 + 0.115 / pow(1.5625 - 1.5 * nu, 1.5)) * u_rayos;
+      luz *= dt / 650.0 * (0.06 + 0.1 / pow(1.5625 - 1.25 * nu, 1.5)) * u_rayos;
     }
   }
   float e = clamp(log2(1.0 + z) / 16.0, 0.0, 1.0) * 255.0;
@@ -134,7 +134,8 @@ void main() {
   vec3 s = lee(vec2(0.0)) * 4.0 + lee(vec2(-1.0, -1.0)) + lee(vec2(1.0, -1.0)) + lee(vec2(-1.0, 1.0)) + lee(vec2(1.0, 1.0));
   color = vec4(s / 8.0, 1.0);
 }`;
-  const FINAL_F = COMUN + `
+  // Lo que necesita del cielo y de la bruma de los edificios (edificios-luz.js), que se baja después.
+  const finalF = (LUZ) => COMUN + (LUZ ? LUZ.LUZ_GLSL + CIELO.GLSL + LUZ.BRUMA_GLSL : CIELO.VACIO + 'vec3 brumaCielo(vec3 b, vec2 m, vec2 s, float n) { return b; }') + `
 uniform sampler2D u_img;
 uniform sampler2D u_aire;
 uniform sampler2D u_brillo;
@@ -150,18 +151,20 @@ uniform vec3 u_antesF;    // la cámara del cuadro anterior
 uniform vec3 u_antesX;
 uniform vec3 u_antesY;
 uniform vec3 u_antesP;    // m entre las dos posiciones
-float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+uniform vec4 u_neblina;   // color de la bruma lejana y cuánta
+uniform vec3 u_solN;      // hacia el sol en planta y qué tan de noche
+float lumi(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 vec3 L(vec2 uv) { return textureLod(u_img, uv, 0.0).rgb; }
 // Suaviza el borde en la dirección en que corre (FXAA, versión corta propia).
 vec3 borde(vec2 uv) {
   vec3 m = L(uv);
-  float a = lum(L(uv + vec2(-0.5, -0.5) * u_px)), b = lum(L(uv + vec2(0.5, -0.5) * u_px)), c = lum(L(uv + vec2(-0.5, 0.5) * u_px)), d = lum(L(uv + vec2(0.5, 0.5) * u_px)), l = lum(m);
+  float a = lumi(L(uv + vec2(-0.5, -0.5) * u_px)), b = lumi(L(uv + vec2(0.5, -0.5) * u_px)), c = lumi(L(uv + vec2(-0.5, 0.5) * u_px)), d = lumi(L(uv + vec2(0.5, 0.5) * u_px)), l = lumi(m);
   float mn = min(l, min(min(a, b), min(c, d))), mx = max(l, max(max(a, b), max(c, d)));
   if (mx - mn < max(0.035, mx * 0.09)) return m;
   vec2 g = vec2((c + d) - (a + b), (a + c) - (b + d));
   g = clamp(vec2(-g.x, g.y) / (min(abs(g.x), abs(g.y)) + max((a + b + c + d) * 0.03, 0.008)), -7.0, 7.0) * u_px;
   vec3 x = 0.5 * (L(uv - g / 6.0) + L(uv + g / 6.0)), y = 0.5 * x + 0.25 * (L(uv - g * 0.5) + L(uv + g * 0.5));
-  float ly = lum(y);
+  float ly = lumi(y);
   return ly < mn || ly > mx ? x : y;
 }
 void main() {
@@ -184,15 +187,21 @@ void main() {
       }
     }
   }
+  if (u_neblina.a > 0.0 && d < u_np.z) {
+    // Los cerros y la Sabana a lo lejos toman el color del cielo de ese lado, como los edificios.
+    vec3 D = rayo(v_uv);
+    float z = lejosM(d);
+    if (z > 3000.0) c = mix(c, brumaCielo(u_neblina.rgb, D.xy, u_solN.xy, u_solN.z), u_neblina.a * (1.0 - exp(-(z - 3000.0) / 14000.0)));
+  }
   if (u_hayAire > 0.5) {
     vec2 a = texture(u_aire, v_uv).rg;
     // Donde ya hay mucha luz, el rincón se nota menos.
-    c *= mix(a.r, 1.0, 0.35 * lum(c));
+    c *= mix(a.r, 1.0, 0.35 * lumi(c));
     vec3 r = u_colorRayo * a.g;
-    c = c + (1.0 - c) * (1.0 - exp(-r));
+    c = c + (1.0 - c) * 0.42 * (1.0 - exp(-r * 1.4));
   }
   if (u_fBrillo > 0.0) { vec3 b = texture(u_brillo, v_uv).rgb * u_fBrillo; c = 1.0 - (1.0 - c) * (1.0 - clamp(b, 0.0, 1.0)); }
-  float l = lum(c);
+  float l = lumi(c);
   c = mix(vec3(l), c, u_g.y);
   c *= mix(u_gSombras, u_gLuces, smoothstep(0.1, 0.75, l));
   c = clamp(c, 0.0, 1.0);
@@ -264,7 +273,7 @@ void main() {
       if (est.error || !nivel) { antes = null; return; }
       const t0 = performance.now(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
       try {
-        if (!pr) { pr = { aire: programa(AIRE_F), limpia: programa(LIMPIA_F), brillo: programa(BRILLO_F), final: programa(FINAL_F) }; vao = gl.createVertexArray(); }
+        if (!pr) { pr = { aire: programa(AIRE_F), limpia: programa(LIMPIA_F), brillo: programa(BRILLO_F), final: programa(finalF(raiz.Bogotwin && raiz.Bogotwin.luzEdificios)) }; vao = gl.createVertexArray(); }
         gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
         gl.colorMask(true, true, true, true); gl.depthMask(true);
         medidas(W, H);
@@ -310,7 +319,9 @@ void main() {
         pon(1, hondo ? T.prof : T.color.t); gl.uniform1i(u.u_prof, 1);
         pon(2, T.limpio.t); gl.uniform1i(u.u_aire, 2);
         pon(3, T.brillo[0].t); gl.uniform1i(u.u_brillo, 3);
-        un(u, 'u_px', [1 / W, 1 / H]); un(u, 'u_hayAire', hondo ? 1 : 0); un(u, 'u_fBrillo', 0.16 + 0.2 * (1 - suave(-7, 3, sol.altura)));
+        un(u, 'u_px', [1 / W, 1 / H]); un(u, 'u_hayAire', hondo ? 1 : 0); un(u, 'u_fBrillo', 0.16 + 0.42 * (1 - suave(-7, 3, sol.altura)));
+        const LE = raiz.Bogotwin && raiz.Bogotwin.luzEdificios, nb = api.bruma();
+        if (LE && hondo) { if (op.cielo) op.cielo.usar(u); un(u, 'u_neblina', [...nb, 0.85]); un(u, 'u_solN', [...LE.haciaSol(sol.azimut), LE.deNoche(sol.altura)]); } else un(u, 'u_neblina', [0, 0, 0, 0]);
         const cs = h ? h.sol : [1, 0.9, 0.7], m = Math.max(cs[0], cs[1], cs[2], 1e-3);
         un(u, 'u_colorRayo', cs.map((v) => v / m));
         un(u, 'u_gSombras', g.sombras); un(u, 'u_gLuces', g.luces); un(u, 'u_g', [g.contraste, g.saturacion, g.vineta]);
@@ -357,13 +368,13 @@ void main() {
     }
     const api = {
       capa, estado: est, soltar,
-      camara: op.camara, sol: op.sol, hora: op.hora || (() => null),
+      camara: op.camara, sol: op.sol, hora: op.hora || (() => null), bruma: op.bruma || (() => [0.78, 0.84, 0.9]),
       nivel: () => { const C = raiz.Bogotwin && raiz.Bogotwin.calidad; return C && C.efectos ? C.efectos() : 2; }
     };
     return api;
   }
 
-  const puro = { crear, grado, cuantoRayo, umbral, FINAL_F, AIRE_F };
+  const puro = { crear, grado, cuantoRayo, umbral, finalF, AIRE_F };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
   raiz.Bogotwin = raiz.Bogotwin || {};
   raiz.Bogotwin.acabado = puro;

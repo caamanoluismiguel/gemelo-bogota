@@ -824,6 +824,7 @@
         }
       }).catch(() => {});
     };
+    B.esperaLuz = bajarLuz;
     B.luzEdificios3d = () => luz;
     B.luzLejos3d = () => luzLejos;
     if (vistaCalle) alVistaCalle(true);
@@ -842,7 +843,8 @@
       .then(() => bajarJs('arboles.js')).catch((e) => { bajandoArb = null; throw e; }));
     const alArboles = (si) => {
       if (!si) { if (arboles) arboles.apagar(mapa); return; }
-      bajarArboles().then(() => {
+      // Después de la luz: las hojas usan el mismo cielo.
+      Promise.all([bajarArboles(), B.esperaLuz ? B.esperaLuz().catch(() => {}) : null]).then(() => {
         if (!vistaCalle) return;
         if (!arboles) arboles = B.arboles.crear({ url: B.mapaApi.teselaUrl('arboles-bogota.pmtiles'), alFallar: (m) => console.warn('Árboles apagados:', m) });
         arboles.prender(mapa);

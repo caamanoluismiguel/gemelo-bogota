@@ -8,14 +8,16 @@
 // lento, espera el doble antes de volver a intentarlo. Los datos y las capas no cambian, y nada de
 // lo que se mide sale del navegador.
 (function (raiz) {
-  const PASOS = [1, 0.85, 0.7, 0.55];
+  // Cada paso: resolución del lienzo y efectos del acabado (acabado.js): 2 todos, 1 sin los que
+  // recorren la profundidad (rincones, luz en el aire, movimiento), 0 ninguno.
+  const PASOS = [[1, 2], [1, 1], [0.85, 1], [0.7, 0], [0.55, 0]];
   const REGLAS = { lentoMs: 42, sobradoMs: 21, minCuadros: 20, seguidos: 3, esperaMs: 30000, esperaMaxMs: 480000, minimo: 0.75 };
 
   const mediana = (v) => { const o = v.slice().sort((a, b) => a - b); return o[o.length >> 1]; };
 
   // La decisión, sin mapa: recibe los tiempos de un movimiento y dice en qué paso queda.
-  function crearRegla() {
-    let paso = 0, sobrados = 0, espera = REGLAS.esperaMs, hasta = 0, recienSubido = false;
+  function crearRegla(inicio) {
+    let paso = inicio || 0, sobrados = 0, espera = REGLAS.esperaMs, hasta = 0, recienSubido = false;
     return {
       paso: () => paso,
       movimiento(tiempos, ahora) {
@@ -35,18 +37,20 @@
     };
   }
   // Resolución del lienzo para un paso: nunca por debajo de 0,75 puntos por punto de pantalla.
-  const razon = (dpr, paso) => Math.max(Math.min(dpr, REGLAS.minimo), dpr * PASOS[paso]);
+  const razon = (dpr, paso) => Math.max(Math.min(dpr, REGLAS.minimo), dpr * PASOS[paso][0]);
 
   function crear(mapa) {
     if (typeof mapa.setPixelRatio !== 'function') return null;
-    const regla = crearRegla();
-    let tiempos = null, ultimo = 0, entera = false, puesto = 0;
+    // Con pantalla táctil arranca un paso abajo y sube solo si va sobrado.
+    const regla = crearRegla(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1 : 0);
+    let tiempos = null, ultimo = 0, entera = false, puesto = regla.paso();
     function poner() {
       const p = entera ? 0 : regla.paso();
       if (p === puesto) return;
       puesto = p;
       // Con «undefined» MapLibre vuelve a seguir la densidad de la pantalla.
-      mapa.setPixelRatio(p ? razon(raiz.devicePixelRatio || 1, p) : undefined);
+      mapa.setPixelRatio(PASOS[p][0] < 1 ? razon(raiz.devicePixelRatio || 1, p) : undefined);
+      mapa.triggerRepaint();
     }
     mapa.on('movestart', () => { tiempos = []; ultimo = 0; });
     mapa.on('render', () => {
@@ -65,6 +69,7 @@
     });
     return {
       paso: () => puesto,
+      efectos: () => PASOS[puesto][1],
       // El modo foto pide la nitidez entera mientras dure.
       ponerEntera(si) { entera = !!si; poner(); }
     };
