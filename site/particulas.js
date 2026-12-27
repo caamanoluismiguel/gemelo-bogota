@@ -10,7 +10,7 @@
 // siempre, para no gastar batería. Con «menos movimiento» en el equipo, no se animan.
 (function (raiz) {
   const RAD = Math.PI / 180, CIRC = 40075016.686;
-  const GOTAS = 1500, MOTAS = 520, CAJA_G = [46, 46, 34], CAJA_M = [44, 44, 18], SEGUNDOS = 6;
+  const GOTAS = 5000, MOTAS = 900, CAJA_G = [46, 46, 34], CAJA_M = [44, 44, 18], SEGUNDOS = 6;
   const COMUN = `#version 300 es
 precision highp float;
 uniform vec3 u_ejeF;
@@ -39,14 +39,14 @@ void main() {
   vec3 r = azar(float(gl_InstanceID)), cae = vec3(0.9, 0.5, -8.0 - 1.5 * r.x);
   vec3 p = mod(r * u_caja + cae * u_t - u_lugar, u_caja) - 0.5 * u_caja;
   p += u_ejeF * 0.42 * u_caja.x;
-  vec4 a = pantalla(p), b = pantalla(p - cae * 0.055);
+  vec4 a = pantalla(p), b = pantalla(p - cae * 0.08);
   float lejos = length(p);
   if (min(a.w, b.w) < u_np.x * 1.02 || lejos < 1.2) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
-  vec2 dir = normalize((a.xy / a.w - b.xy / b.w) / u_px + 1e-5), lado = vec2(-dir.y, dir.x) * u_px * clamp(9.0 / lejos, 0.7, 2.2);
+  vec2 dir = normalize((a.xy / a.w - b.xy / b.w) / u_px + 1e-5), lado = vec2(-dir.y, dir.x) * u_px * clamp(11.0 / lejos, 0.8, 2.4);
   vec4 c = mix(a, b, k.y);
   c.xy += lado * (k.x * 2.0 - 1.0) * c.w;
   v_q = k;
-  v_c = vec4(vec3(1.0), (0.1 + 0.16 * r.z) * u_f * smoothstep(1.2, 4.0, lejos) * (1.0 - smoothstep(24.0, 40.0, lejos)));
+  v_c = vec4(vec3(1.0), (0.24 + 0.34 * r.z) * u_f * smoothstep(1.2, 4.0, lejos) * (1.0 - smoothstep(24.0, 40.0, lejos)));
   gl_Position = c;
 }`;
   const MOTA_V = COMUN + `
