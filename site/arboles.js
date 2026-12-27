@@ -308,7 +308,7 @@ void main() {
   vec3 base = v_color * (1.0 + 0.3 * (hoja - 0.5) + 0.25 * (g - 0.5) * medio);
   vec3 c = base * (cielo + dif) * dentro * v_ao * hueco;
   float contra = pow(max(dot(V, u_sol), 0.0), 3.0), fina = 0.35 + 0.65 * (1.0 - abs(dot(normalize(v_normal), V)));
-  c += copa * v_color * vec3(1.75, 1.7, 0.55) * u_luz.x * (0.95 * contra * fina + 0.16 * max(-ns, 0.0)) * mix(0.6, 1.15, hoja) * v_ao;
+  c += copa * v_color * vec3(1.45, 1.4, 0.55) * u_luz.x * (0.72 * contra * fina + 0.16 * max(-ns, 0.0)) * mix(0.6, 1.15, hoja) * v_ao;
   // La misma idea de la curva de cámara de edificios-luz.js: de día abre lo oscuro de la copa.
   c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
   // De noche les llega algo de la luz de la calle, desde abajo (supuesto).

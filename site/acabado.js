@@ -39,7 +39,7 @@
   // Cuánta luz volumétrica: sol bajo y aire turbio. Sin dato de aire, un aire limpio.
   const cuantoRayo = (altura, aire, directo) => (directo < 0.75 ? 0 : 1) * suave(-0.5, 2, altura) * (1 - 0.75 * suave(12, 40, altura)) * (0.4 + 1.1 * Math.min(1, Math.max(0, aire || 0)));
   // Desde dónde brilla algo: de día casi nada, de noche una ventana prendida.
-  const umbral = (altura) => 0.62 + 0.32 * suave(-7, 3, altura);
+  const umbral = (altura) => 0.42 + 0.52 * suave(-7, 3, altura);
 
   const COMUN = `#version 300 es
 precision highp float;
@@ -135,7 +135,7 @@ void main() {
   color = vec4(s / 8.0, 1.0);
 }`;
   // Lo que necesita del cielo y de la bruma de los edificios (edificios-luz.js), que se baja después.
-  const finalF = (LUZ) => COMUN + (LUZ ? LUZ.LUZ_GLSL + CIELO.GLSL + LUZ.BRUMA_GLSL : CIELO.VACIO + 'vec3 brumaCielo(vec3 b, vec2 m, vec2 s, float n) { return b; }') + `
+  const finalF = (LUZ) => COMUN + (TAPADO ? TAPADO.GLSL + 'uniform sampler2D u_tapA;\nuniform sampler2D u_tapB;\n#define CON_TAP 1\n' : '') + (LUZ ? LUZ.LUZ_GLSL + CIELO.GLSL + LUZ.BRUMA_GLSL : CIELO.VACIO + 'vec3 brumaCielo(vec3 b, vec2 m, vec2 s, float n) { return b; }') + `
 uniform sampler2D u_img;
 uniform sampler2D u_aire;
 uniform sampler2D u_brillo;
@@ -152,6 +152,7 @@ uniform vec3 u_antesX;
 uniform vec3 u_antesY;
 uniform vec3 u_antesP;    // m entre las dos posiciones
 uniform vec4 u_neblina;   // color de la bruma lejana y cuánta
+uniform vec2 u_ola;
 uniform vec3 u_solN;      // hacia el sol en planta y qué tan de noche
 float lumi(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 vec3 L(vec2 uv) { return textureLod(u_img, uv, 0.0).rgb; }
@@ -167,6 +168,50 @@ vec3 borde(vec2 uv) {
   float ly = lumi(y);
   return ly < mn || ly > mx ? x : y;
 }
+#ifdef CON_TAP
+// Reflejo plano: en el agua quieta y en el piso mojado se ve al revés lo que hay enfrente. Se sigue la
+// mirada que rebota, paso a paso, sobre la profundidad de la pantalla. Lo que queda fuera de la pantalla
+// no se puede reflejar: ahí queda el cielo, que ya viene puesto (cielo-tapado.js).
+float azar2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float onda(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azar2(i), azar2(i + vec2(1.0, 0.0)), f.x), mix(azar2(i + vec2(0.0, 1.0)), azar2(i + vec2(1.0, 1.0)), f.x), f.y); }
+vec3 reflejar(vec3 c, float d) {
+  float z = lejosM(d);
+  vec3 P = rayo(v_uv) * z;
+  if (u_tap < 0.5 || z > 1600.0) return c;
+  vec2 uc = P.xy * u_tapUC.x + u_tapUC.yz, ul = P.xy * u_tapUL.x + u_tapUL.yz;
+  float agua = mix(textureLod(u_tapB, ul, 0.0).b * tapDentro(ul), textureLod(u_tapA, uc, 0.0).b, tapDentro(uc)), moja = u_nmoja > 0.5 ? 0.55 * mojado(P.xy) : 0.0, cuanto = max(agua, moja);
+  if (cuanto < 0.02) return c;
+  vec3 px = rayo(v_uv + vec2(u_px.x, 0.0)) * lejosM(texture(u_prof, v_uv + vec2(u_px.x, 0.0)).r) - P, py = rayo(v_uv + vec2(0.0, u_px.y)) * lejosM(texture(u_prof, v_uv + vec2(0.0, u_px.y)).r) - P;
+  if (abs(normalize(cross(px, py)).z) < 0.9) return c;
+  vec2 q = P.xy + u_ola;
+  float fino = 1.0 - smoothstep(60.0, 400.0, z);
+  vec3 V = normalize(P), n = normalize(vec3((vec2(onda(q / 1.7), onda(q / 1.7 + 9.0)) - 0.5) * mix(0.10, 0.035, agua) * fino + (vec2(onda(q / 5.3), onda(q / 5.3 + 9.0)) - 0.5) * 0.02, 1.0));
+  vec3 R = reflect(V, n); R.z = max(R.z, 0.01);
+  float t = 0.4 + z * 0.004, t0 = 0.0, r0 = 0.6 + 0.8 * azarPx(gl_FragCoord.xy);
+  vec2 da = vec2(-1.0);
+  for (int i = 0; i < 26; i++) {
+    vec3 Q = P + R * t * r0;
+    float zf = dot(Q, u_ejeF);
+    vec2 uv = (vec2(dot(Q, u_ejeX) / dot(u_ejeX, u_ejeX), dot(Q, u_ejeY) / dot(u_ejeY, u_ejeY)) / zf - u_centro) * 0.5 + 0.5;
+    if (zf < 0.1 || uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+    float dq = texture(u_prof, uv).r, zq = lejosM(dq);
+    if (dq < u_np.z && zf > zq && zf - zq < 2.0 + (t - t0) * 1.6 + zq * 0.01) {
+      float a = t0, b = t;
+      for (int j = 0; j < 5; j++) {
+        float m = 0.5 * (a + b); Q = P + R * m * r0; zf = dot(Q, u_ejeF);
+        vec2 u2 = (vec2(dot(Q, u_ejeX) / dot(u_ejeX, u_ejeX), dot(Q, u_ejeY) / dot(u_ejeY, u_ejeY)) / zf - u_centro) * 0.5 + 0.5;
+        if (zf > lejosM(texture(u_prof, u2).r)) { b = m; uv = u2; } else a = m;
+      }
+      da = uv; break;
+    }
+    t0 = t; t *= 1.33;
+  }
+  if (da.x < 0.0) return c;
+  vec2 b = smoothstep(vec2(0.0), vec2(0.07), da) * (1.0 - smoothstep(vec2(0.93), vec2(1.0), da));
+  float refleja = mix(0.16, 0.92, pow(1.0 - clamp(-V.z, 0.0, 1.0), 3.0));
+  return mix(c, L(da) * mix(vec3(0.8), vec3(0.78, 0.86, 0.84), agua), cuanto * refleja * b.x * b.y);
+}
+#endif
 void main() {
   vec3 c = borde(v_uv);
   float d = 1.0;
@@ -187,6 +232,9 @@ void main() {
       }
     }
   }
+#ifdef CON_TAP
+  if (u_np.z > 0.0 && d < u_np.z) c = reflejar(c, d);
+#endif
   if (u_neblina.a > 0.0 && d < u_np.z) {
     // Los cerros y la Sabana a lo lejos toman el color del cielo de ese lado, como los edificios.
     vec3 D = rayo(v_uv);
@@ -339,6 +387,8 @@ void main() {
         }
         est.mueve = mueve;
         un(u, 'u_mueve', mueve);
+        un(u, 'u_ola', [(cam.x / k) % 1024, (cam.y / k) % 1024]);
+        if (op.tapado) { op.tapado.usar(u, cam); if (!hondo && u.u_tap) gl.uniform1f(u.u_tap, 0); }
         antes = { x: cam.x, y: cam.y, alt, e }; tAntes = ahora;
         dibuja();
         for (let i = 3; i >= 0; i--) pon(i, null);

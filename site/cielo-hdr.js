@@ -361,7 +361,7 @@ out vec3 v_D;
 void main() {
   vec3 D = u_giro * a_e.xyz; v_D = D;
   float f = dot(D, u_ejeF), brillo = pow(2.512, -0.62 * a_e.w);
-  v_c = mix(mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.97, 0.92), smoothstep(-0.1, 0.6, a_bv)), vec3(1.0, 0.76, 0.55), smoothstep(0.7, 1.8, a_bv)) * min(1.0, 0.2 + 0.85 * brillo) * smoothstep(0.02, 0.4, D.z);
+  v_c = mix(mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.97, 0.92), smoothstep(-0.1, 0.6, a_bv)), vec3(1.0, 0.76, 0.55), smoothstep(0.7, 1.8, a_bv)) * min(1.0, 0.34 + 0.9 * brillo) * smoothstep(0.015, 0.2, D.z);
   gl_PointSize = u_px * clamp(1.35 + 1.5 * brillo, 1.4, 3.6);
   gl_Position = f <= 0.0 || D.z < 0.01 ? vec4(0.0, 0.0, 2.0, 1.0) : vec4(vec2(dot(D, u_ejeX) / dot(u_ejeX, u_ejeX), dot(D, u_ejeY) / dot(u_ejeY, u_ejeY)) / f - u_centro, 1.0, 1.0);
 }`;
