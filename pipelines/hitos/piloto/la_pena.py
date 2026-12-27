@@ -12,7 +12,7 @@ DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 15.2, 'altura_tipo': 'deducida'
 COLORES = {'cal': ((240, 239, 234), .95, 0), 'cal-moldura': ((224, 222, 215), .95, 0), 'teja': ((140, 78, 56), .95, 0), 'madera': ((150, 76, 40), .6, 0), 'madera-oscura': ((104, 50, 32), .65, 0),
            'vidrio': ((44, 50, 56), .15, .2), 'vidrio-ambar': ((176, 124, 48), .3, .1), 'ladrillo': ((132, 62, 48), .9, 0), 'piedra': ((196, 180, 142), .95, 0), 'hierro': ((38, 38, 40), .5, .5)}
 m = Marco(-17.23, -29.63, -31.3)           # u de izquierda a derecha por la fachada, v hacia el fondo del templo
-SUELO_EN = [(-14, -32, .2)]   # el atrio, al frente; los muros bajan por la ladera hacia el occidente
+SUELO_EN = [(-10.4, -28), (-12.8, -30), (-15.3, -28.4)]   # el atrio, al frente; los muros bajan por la ladera hacia el occidente
 Q = 1.05                                   # nivel del atrio sobre la calle
 cam = lambda u, v, z: (*m(u, v), z)
 CAMARAS = [(cam(1.5, -23, 1.7), cam(2.6, 0, 7), 34), (cam(38, -30, 26), cam(4, 11, 4), 38), (cam(17, -13, 1.7), cam(4.6, 0, 6.6), 38)]

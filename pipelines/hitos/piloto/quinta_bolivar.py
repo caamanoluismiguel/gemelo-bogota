@@ -17,7 +17,7 @@ ZA, ZR = 4.15, 7.8                         # alero y cumbrera
 cam = lambda u, v, z: (*m(u, v), z)
 CAMARAS = [(cam(14, -17.5, 1.7), cam(14, 0, 3.1), 24), (cam(-16, -26, 22), cam(17, 12, 1), 36), (cam(5.5, -13, 1.6), cam(15.5, 1, 3.0), 30)]
 SOL = 250
-SUELO_EN = [(-24.4, -15.7, .9)]   # el frente de la casa; las dependencias bajan o suben con la ladera (dz, del relieve del mapa)
+SUELO_EN = [(-13.4, -15.7), (-22.4, -15.7), (-10.5, -25.7)]   # el frente de la casa; las dependencias bajan o suben con la ladera (dz, del relieve del mapa)
 
 
 def hacer(cerca=True):
