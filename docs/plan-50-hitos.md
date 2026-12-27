@@ -1,6 +1,6 @@
 # Plan: 50 hitos arquitectónicos de Bogotá
 
-Estado: hecho y publicado el 27 de diciembre de 2026 (ver «Estado» al final). Los otros 50 están modelados y sin publicar; `docs/segunda-lista-50-hitos.html` muestra cada modelo junto a su foto.
+Estado: hecho y publicado el 27 de diciembre de 2026 (ver «Estado» al final). Los otros 50 también están publicados; `docs/segunda-lista-50-hitos.html` muestra cada modelo junto a su foto.
 
 ## Decisión en breve
 
@@ -255,8 +255,8 @@ FALTA:
 
 ### Los otros 50 (100 en total)
 
-- Modelados, catalogados y revisados aparte contra fuentes. Sin publicar.
+- Publicados el 27 de diciembre de 2026, después de revisarlos aparte contra fuentes.
 - Cada hito abre en un encuadre propio, uno para computador y otro para teléfono, con su hora de luz: `pipelines/hitos/tomas.json` (lo que se edita) y `tomas-fijas.json` (lo resuelto con `toma.js`). Si cambia la base de un modelo, se repite su toma.
 - En ladera, `SUELO_EN` fija el piso con tres o más puntos dentro del contorno, y los muros bajan lo que haga falta. Así se corrigieron la Quinta de Bolívar y La Peña.
 - Límites: en San Carlos, La Concepción y la casa del Marqués de San Jorge la cámara va alta porque los vecinos tapan la fachada. La Quinta de Bolívar se ve en diagonal por los cipreses.
-- Pendiente antes de publicar: carga a demanda, para que los modelos lejanos no se descarguen. Toda tanda nueva de hitos pasa por esa revisión de rendimiento.
+- Carga a demanda: solo baja lo que cae en el cuadro de la cámara, con tope de 2,5 MB de modelos livianos a la vez (2 MB en teléfono). Toda tanda nueva de hitos pasa por esa revisión de rendimiento.
