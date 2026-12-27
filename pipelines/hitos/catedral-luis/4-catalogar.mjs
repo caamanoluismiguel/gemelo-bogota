@@ -43,7 +43,7 @@ const H = {
     altos: [{ que: 'Alto', valor: '8 m; 10 m en el caballete', tipo: 'supuesto' }], sombra: [[rect(-61, -29, -10, -1), 9], [rect(-40, -28, -25, -9), 9]] },
   'monumento-bolivar': { nombre: 'Monumento a Bolívar', alto: 6.4, planta: [rect(39, 54, 47, 63)], frente: [[47, 55, 0.25]], sinCaja: true,
     altos: [{ que: 'Alto', valor: '6 m con el pedestal', tipo: 'supuesto' }], sombra: [[rect(45.8, 48.2, 53.8, 56.8), 4.2], [rect(46.4, 47.6, 54.8, 55.9), 6.2]] },
-  'plaza-bolivar': { nombre: 'Plaza de Bolívar', alto: 6.2, planta: [rect(-22, 84, 14, 104)], frente: [[31, 60, 0]], sinCaja: true, sigueElSuelo: 0.18,
+  'plaza-bolivar': { nombre: 'Plaza de Bolívar', alto: 6.2, planta: [rect(-22, 84, 14, 104)], frente: [[31, 60, 0]], sinCaja: true, sigueElSuelo: 0.35,
     altos: [{ que: 'Faroles', valor: '6 m', tipo: 'supuesto' }], sombra: [[rect(31, 31.4, 14, 14.4), 6]] }
 };
 const PLAZA = { x0: -32, x1: 88, z0: 18, z1: 111, a: [-22, 84, 18.6, 102] };   // lo que cubre piso.jpg, y lo que se usa

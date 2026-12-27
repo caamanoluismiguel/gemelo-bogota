@@ -24,7 +24,7 @@ const mats = raiz.listMaterials().map((m) => m.getName());
 const NIVELES = { cerca: { error: 0.02, talla: 0.14, delgado: 0.03 }, lejos: { error: 0.12, talla: 1.1, delgado: 0.22 } };
 
 // ── Qué se deja por fuera ──
-const FUERA = /^(Real terrain|Site ground|Street kerb|Calle \d|Carrera \d|IDPC module pavers|Individual overlapping barrel|Crossing dome individual tile|Embedded rubble stone|Pipe fixing|Clock minute tick|Bolívar podium \| stone joint|Bolívar pedestal \| ashlar bed)|eave barrel/;
+const FUERA = /^(Real terrain|Site ground|Street kerb|Calle \d|Carrera \d|IDPC module pavers|Individual overlapping barrel|Crossing dome individual tile|Embedded rubble stone|Pipe fixing|Plaza stone apron|Plaza drainage|Plaza side drainage|Clock minute tick|Bolívar podium \| stone joint|Bolívar pedestal \| ashlar bed)|eave barrel/;
 const CON_OSM = /^(Capitolio Nacional|Palacio de Justicia|Palacio Liévano|Casa del Cabildo|Casa del Florero) \|/;
 
 function hitoDe(n, lo, hi) {

@@ -41,7 +41,7 @@
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el piso de la plaza"
  },
  "triangulos": 1192,
- "triangulos_cerca": 3551,
+ "triangulos_cerca": 3552,
  "bytes": 47040,
- "bytes_cerca": 68379
+ "bytes_cerca": 68402
 }

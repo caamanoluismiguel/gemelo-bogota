@@ -103,7 +103,8 @@ int main(int c, char **v) {
   FILE *f = fopen((dir + "/" + nivel + ".sal").c_str(), "wb"); vector<float> S(qued.size() * 3 * 8);
   repartir(qued.size(), [&](int i) { int t = qued[i]; V n = cruz(T[3 * t + 1] - T[3 * t], T[3 * t + 2] - T[3 * t]), nu = uni(n), m = (T[3 * t] + T[3 * t + 1] + T[3 * t + 2]) * (1 / 3.f);
     for (int k = 0; k < 3; k++) { V p = T[3 * t + k], s{0, 0, 0}; for (int o : en[clave(p, mT[t])]) { V g = cruz(T[3 * o + 1] - T[3 * o], T[3 * o + 2] - T[3 * o]); if (dot(uni(g), nu) > .82f) s = s + g; } s = uni(s);
-      unsigned z = 1234567 + (unsigned)clave(p, 0) * 31; V q = p + (m - p) * min(.35f, .08f / max(.01f, largo(m - p))) + nu * .012f; float ao = 0; const int R = 96; for (int r = 0; r < R; r++) { V d = coseno(s, z); if (dot(d, nu) < 0) { ao += .5f; continue; } float h = rayo(q, d, 4); ao += h < 0 ? 1 : (h / 4) * .7f; }
+      unsigned z = 1234567 + (unsigned)clave(p, 0) * 31; float lm = max(.01f, largo(m - p)), f0 = min(.35f, .08f / lm), f1 = max(f0, min(.6f, lm * .25f)); float ao = 0;   // en un muro grande la esquina cae detrás de una pilastra: se mira a lo largo de la cara
+      const int R = 96; for (int r = 0; r < R; r++) { V d = coseno(s, z); if (dot(d, nu) < 0) { ao += .5f; continue; } V q = p + (m - p) * (f0 + (f1 - f0) * (r + .5f) / R) + nu * .012f; float h = rayo(q, d, 4); ao += h < 0 ? 1 : (h / 4) * .7f; }
       float *u = &S[(i * 3 + k) * 8]; u[0] = p.x; u[1] = p.y; u[2] = p.z; u[3] = s.x; u[4] = s.y; u[5] = s.z; u[6] = ao / R; u[7] = hT[t] * 100 + mT[t]; } });
   fwrite(S.data(), 4, S.size(), f); fclose(f); ofstream(dir + "/hitos.txt") << [&] { string r; for (auto &h : hitos) r += h + "\n"; return r; }();
   map<int, int> cu; for (int t : qued) cu[hT[t]]++; printf("%s: %d de %d\n", nivel.c_str(), (int)qued.size(), nt); for (auto &x : cu) printf("  %s %d\n", hitos[x.first].c_str(), x.second);
