@@ -2659,7 +2659,7 @@
   },
   {
    "id": "templo-sud",
-   "nombre": "Templo de Bogotá",
+   "nombre": "Templo de Bogotá, Iglesia de Jesucristo SUD",
    "obra": {
     "arquitectos": [
      "Cuéllar Serrano Gómez",
@@ -2747,7 +2747,7 @@
   },
   {
    "id": "movistar",
-   "nombre": "Movistar Arena",
+   "nombre": "El Corazón de Bogotá Arena (antes Movistar Arena)",
    "obra": {
     "arquitectos": null,
     "inicio": 1971,
@@ -3163,7 +3163,7 @@
   },
   {
    "id": "transmicable",
-   "nombre": "TransMiCable, estación Mirador del Paraíso",
+   "nombre": "TransMiCable, estación Manitas",
    "obra": {
     "arquitectos": null,
     "inicio": null,
@@ -3171,7 +3171,7 @@
     "estilo": null,
     "materiales": null,
     "uso_original": "Estación de cable aéreo",
-    "uso_actual": "Estación Mirador del Paraíso de TransMiCable",
+    "uso_actual": "estación de cable aéreo",
     "texto": "2018",
     "estado": "fuente secundaria",
     "conflictos": null,
