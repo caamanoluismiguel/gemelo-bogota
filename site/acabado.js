@@ -290,11 +290,13 @@ void main() {
       if (T.prof) gl.deleteTexture(T.prof);
       T = null;
     }
-    function medidas(w, h) {
-      if (T && T.w === w && T.h === h) return;
+    function medidas(w, h, conProf) {
+      if (T && T.w === w && T.h === h && T.conProf === conProf) return;
       soltarT();
       const color = pieza(w, h), mw = Math.max(1, w >> 1), mh = Math.max(1, h >> 1);
-      let prof = textura(w, h, gl.DEPTH24_STENCIL8, gl.NEAREST);
+      let prof = null;
+      if (conProf) {
+      prof = textura(w, h, gl.DEPTH24_STENCIL8, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, color.b);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, prof, 0);
       while (gl.getError()) { /* limpia lo de antes */ }
@@ -305,10 +307,11 @@ void main() {
         gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, null, 0);
         gl.deleteTexture(prof); prof = null;
       }
+      }
       est.profundidad = !!prof;
       const brillo = [];
       for (let k = 2; k <= 5; k++) brillo.push(pieza(Math.max(1, w >> k), Math.max(1, h >> k)));
-      T = { w, h, color, prof, aire: pieza(mw, mh), limpio: pieza(mw, mh), brillo };
+      T = { w, h, conProf, color, prof, aire: pieza(prof ? mw : 1, prof ? mh : 1), limpio: pieza(prof ? mw : 1, prof ? mh : 1), brillo };
     }
     const un = (u, n, v) => { if (u[n] == null) return; if (typeof v === 'number') gl.uniform1f(u[n], v); else gl['uniform' + v.length + 'fv'](u[n], v); };
     const pon = (unidad, t) => { gl.activeTexture(gl.TEXTURE0 + unidad); gl.bindTexture(gl.TEXTURE_2D, t); };
@@ -324,7 +327,7 @@ void main() {
         if (!pr) { pr = { aire: programa(AIRE_F), limpia: programa(LIMPIA_F), brillo: programa(BRILLO_F), final: programa(finalF(raiz.Bogotwin && raiz.Bogotwin.luzEdificios)) }; vao = gl.createVertexArray(); }
         gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
         gl.colorMask(true, true, true, true); gl.depthMask(true);
-        medidas(W, H);
+        medidas(W, H, nivel > 1);
         const sol = api.sol(), t = mapa.transform, e = CIELO.ejes(t), hondo = nivel > 1 && T.prof;
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.color.b);
         gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT | (hondo ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST);

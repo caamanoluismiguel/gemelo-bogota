@@ -137,7 +137,7 @@ void main() {
       } catch (x) { est.error = String(x && x.message || x); gl.bindVertexArray(null); }
     }
     const capa = {
-      id: 'particulas', type: 'custom', renderingMode: '3d', render,
+      id: 'particulas', estado: est, type: 'custom', renderingMode: '3d', render,
       onAdd() { alMover(); mapa.on('move', alMover); },
       onRemove() { mapa.off('move', alMover); if (pr) for (const k in pr) gl.deleteProgram(pr[k].p); if (vao) gl.deleteVertexArray(vao); pr = null; vao = null; }
     };
