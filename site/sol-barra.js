@@ -687,5 +687,6 @@
 
   // Pone una hora desde otra parte del visor (los encuadres de entrada.js), sin tocar el día.
   const ponerHora = (min) => { if (!S.activo) return; S.ahora = false; S.min = T.ajustarHora(min); todo(); };
-  B.solBarra = { ponerHora, prender, apagar, filaPopup, estado: S, capa: () => sombras, velo: V, aire: A, bajarCerros: () => { if (!api) api = B.mapaApi; return bajarVelo(); } };
+  const ponerAhora = () => { if (!S.activo || S.ahora) return; S.ahora = true; tomarAhora(); todo(); };
+  B.solBarra = { ponerHora, ponerAhora, prender, apagar, filaPopup, estado: S, capa: () => sombras, velo: V, aire: A, bajarCerros: () => { if (!api) api = B.mapaApi; return bajarVelo(); } };
 })(window);

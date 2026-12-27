@@ -81,6 +81,7 @@
     if (v) panel.dataset.hitos = v; else delete panel.dataset.hitos;
     document.body.classList.toggle('con-hitos', !!v);
     document.body.classList.toggle('con-ficha-hito', v === 'ficha');
+    if (v !== 'ficha') B.mapaApi.limpiarFoto(false);
     const hoja = B.panelUi ? B.panelUi.estado.hoja : 'asomada';
     raiz.dispatchEvent(new CustomEvent('bogotwin:panel', { detail: { plegado: hoja === 'asomada', hoja } }));
   }
@@ -163,9 +164,11 @@
     const paso = (texto, d) => { const b = boton(texto, () => mover(d), 'secundario'); b.dataset.paso = d; return b; };
     // En el teléfono la ficha esconde la fila de arriba, donde está «Compartir»: aquí va el suyo.
     const compartir = boton('Compartir', () => B.entrada.compartir((t) => { compartir.textContent = 'Listo'; voz.textContent = t; if (/^No/.test(t)) { compartir.textContent = 'Compartir'; estado.hidden = false; estado.textContent = t; } }), 'secundario hl-compartir');
+    const luz = el('p', { clase: 'nota hl-luz' });
+    luz.hidden = true;
     dentro.replaceChildren(
       el('div', { clase: 'hl-cabeza' }, el('p', { clase: 'hl-donde', texto: `${h.zona}, ${n}\u00a0de\u00a0${lista.length}` }), compartir, boton('Cerrar', () => cerrar())),
-      el('div', { clase: 'hl-ficha' }, titulo, datosH, estado, mas),
+      el('div', { clase: 'hl-ficha' }, titulo, datosH, luz, estado, mas),
       el('div', { clase: 'hl-botones', role: 'group', 'aria-label': 'Pasar de un hito a otro' }, boton('Lista', alaLista), paso('Anterior', -1), paso('Siguiente', 1)));
     dentro.querySelector('[data-paso="1"]').classList.remove('secundario');
     // Mientras baja el modelo se ve la caja de Catastro: se dice, y se quita al llegar.
@@ -231,9 +234,24 @@
       if (actual !== h.id || vista !== 'ficha') return;
       const lente = document.querySelector('input[name="lente"][value="como-se-ve"]');
       if (lente && !lente.checked) { lente.checked = true; lente.dispatchEvent(new Event('change', { bubbles: true })); }
-      const c = mapa.getCenter(), e = encuadre(h, ...libre());
-      B.camara.volar(e, { sinVuelo, duracion: duracion([c.lng, c.lat], mapa.getBearing(), e.vista) });
+      const c = mapa.getCenter(), dura = (v) => duracion([c.lng, c.lat], mapa.getBearing(), v);
+      // La toma de director de fotografía (pipelines/hitos/tomas.json); sin ella, el encuadre calculado.
+      if (h.toma) { B.camara.foto(h.toma, { sinVuelo, duracion: dura }); decirLuz(h); return; }
+      const e = encuadre(h, ...libre());
+      B.camara.volar(e, { sinVuelo, duracion: dura(e.vista) });
     });
+  }
+  // La hora la escogió la foto: se dice en la ficha y se puede volver a la de verdad.
+  function decirLuz(h, n = 0) {
+    if (actual !== h.id || vista !== 'ficha') return;   // ya va en otro hito
+    const hora = h.toma.hora;
+    const p = dentro.querySelector('.hl-luz'), s = B.solBarra && B.solBarra.estado;
+    if (!p) return;
+    if ((!s || B.camara.horaDeFoto() !== hora || s.min !== hora) && n < 20) { setTimeout(() => decirLuz(h, n + 1), 400); return; }
+    p.hidden = !s || !s.activo || s.ahora || s.min !== hora;
+    if (p.hidden) return;
+    const h12 = Math.floor(hora / 60) % 12 || 12, m = String(hora % 60).padStart(2, '0');
+    p.replaceChildren(el('span', { texto: `Luz de las ${h12}:${m}\u00a0${hora < 720 ? 'a' : 'p'}.\u00a0m. ` }), boton('Ver con la luz de ahora', () => { B.camara.soltarLuz(); p.hidden = true; }, 'hl-ahora'));
   }
   function mover(paso) { const v = vecino(lista, actual, paso); if (v) ir(v.id, { paso }); }
   function alaLista() {
@@ -244,6 +262,7 @@
     turno++;
     if (!callado) anotar(null, null, false);
     poner(null);
+    B.camara.soltarLuz();
     dentro.replaceChildren();
     const f = volverA && volverA.isConnected && volverA.offsetParent ? volverA : document.getElementById('entrada-hitos');
     volverA = null;

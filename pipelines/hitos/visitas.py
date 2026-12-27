@@ -63,6 +63,7 @@ veinte-julio|Giovanni Buscaglione, 1942
 ciudad-autoconstruida|''')]
 cat = {h['id']: h for h in json.load(open(f'{R}/site/hitos/catalogo.json'))['hitos']}
 vis = json.load(open(f'{A}/vistas.json'))
+fijas = json.load(open(f'{A}/tomas-fijas.json')) if os.path.exists(f'{A}/tomas-fijas.json') else {}   # la foto de cada hito, resuelta por toma.js
 suelo = json.load(open(f'{A}/suelos.json'))   # metros sobre el mar, leídos del relieve del mapa
 zonas = []
 for nombre, filas in Z:
@@ -70,7 +71,7 @@ for nombre, filas in Z:
     for l in filas.strip().split('\n'):
         i, de = l.split('|'); c = cat[i]
         hs.append(dict(id=i, nombre=c['nombre'], **({'de': de} if de else {}), altos=[{k: a[k] for k in ('que', 'valor', 'tipo') if k in a} for a in c.get('altos') or []],
-                       lon=c['lon'], lat=c['lat'], suelo=suelo[i], alto=c['alto'], contorno=c['contorno'], vista={k: vis[i][k] for k in ('giro', 'inclinacion', 'zoom') if k in vis[i]}))
+                       lon=c['lon'], lat=c['lat'], suelo=suelo[i], alto=c['alto'], contorno=c['contorno'], vista={k: vis[i][k] for k in ('giro', 'inclinacion', 'zoom') if k in vis[i]}, **({'toma': fijas[i]} if i in fijas else {})))
     zonas.append(dict(nombre=nombre, **({'plaza': True} if nombre == 'Centro histórico' else {}), hitos=hs))
 ids = [h['id'] for z in zonas for h in z['hitos']]
 assert len(ids) == len(set(ids)) == 50 and set(ids) == {i for i, h in cat.items() if h.get('arquitectura')}, len(ids)

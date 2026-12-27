@@ -195,7 +195,7 @@
   let mapa;
   try {
     mapa = new maplibregl.Map({
-    container: 'mapa', style: estilo, center: vistaArranque.center, zoom: vistaArranque.zoom, pitch: vistaArranque.pitch, bearing: vistaArranque.bearing, minZoom: 8, maxZoom: 19, maxPitch: 85,
+    container: 'mapa', style: estilo, center: vistaArranque.center, zoom: vistaArranque.zoom, pitch: vistaArranque.pitch, bearing: vistaArranque.bearing, minZoom: 8, maxZoom: 20.6, maxPitch: 85,
     maxBounds: [[-74.9, 3.4], [-73.6, 5.0]], hash: true, attributionControl: { compact: true },
     cooperativeGestures: false
     });
@@ -214,9 +214,26 @@
   // Durante el vuelo de los encuadres (entrada.js) no se toca: cambiar el tope a mitad de camino
   // frena el vuelo.
   let pitchSuelto = false;
+  // Una foto de hito (entrada.js) ya se miró: a su zoom, la cámara puede quedar tan baja como en la foto.
+  let fotoFija = null;
+  // Mientras se mira la foto no hay letreros del mapa ni botones encima; vuelven apenas alguien mueve el mapa.
+  let letreros = null;
+  function limpiarFoto(si) {
+    document.body.classList.toggle('en-foto-hito', si);
+    if (si && !letreros) {
+      letreros = mapa.getStyle().layers.filter((c) => c.type === 'symbol' && (c.layout || {}).visibility !== 'none').map((c) => c.id);
+      for (const id of letreros) mapa.setLayoutProperty(id, 'visibility', 'none');
+    } else if (!si && letreros) {
+      for (const id of letreros) if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', 'visible');
+      letreros = null;
+    }
+  }
+  mapa.on('movestart', (e) => { if (e.originalEvent && letreros) limpiarFoto(false); });
+  const fijarFoto = (v) => { fotoFija = v; limpiarFoto(!!v); };
   const ajustarPitchMax = () => {
     if (pitchSuelto) return;
-    const m = Math.round(pitchMax(mapa.getZoom()) * 10) / 10;
+    const z = mapa.getZoom(), f = fotoFija && Math.abs(z - fotoFija.zoom) < 0.3 ? fotoFija.pitch : 0;
+    const m = Math.max(f, Math.round(pitchMax(z) * 10) / 10);
     if (m !== mapa.getMaxPitch()) mapa.setMaxPitch(m);
   };
   mapa.on('zoom', ajustarPitchMax);
@@ -799,7 +816,7 @@
     mapa.once('load', () => poner3d('arranque'));
     vigilar3d();
   } else mapa.on('error', sinOrto);
-  B.mapaApi = { mapa, movil, soltarPitch, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA, noche: () => noche };
+  B.mapaApi = { mapa, movil, soltarPitch, fijarFoto, limpiarFoto, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA, noche: () => noche };
   // Luz propia de los edificios en la vista de calle (edificios-luz.js): cara al sol cálida,
   // cara a la sombra fría y el pie de las fachadas un poco más oscuro. Se baja solo al entrar a
   // la vista de calle y solo con WebGL2; si no carga o falla, queda la luz de MapLibre.

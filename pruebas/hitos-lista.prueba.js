@@ -40,6 +40,16 @@ for (const [W, H, libre] of [[1200, 800, { x0: 384, x1: 1140, y0: 100, y1: 675 }
 }
 const d = (a, b, g) => duracion([L.find((h) => h.id === a).lon, L.find((h) => h.id === a).lat], g, { center: [L.find((h) => h.id === b).lon, L.find((h) => h.id === b).lat], bearing: 10 });
 revisar('el vuelo dura entre 1,6 y 6 segundos y no gira de golpe', d('san-ignacio', 'teatro-colon', 10) >= 1600 && d('san-ignacio', 'eldorado', 10) <= 6000 && d('egipto', 'egipto', 190) === 2700 && d('egipto', 'egipto', 350) === 1600);
+const tomas = L.filter((h) => h.toma), vistas = tomas.flatMap((h) => [h.toma.ancha, h.toma.alta].map((v) => [h, v]));
+revisar('los hitos abren en su foto, de día, una para computador y otra para teléfono', tomas.length === L.length && tomas.every((h) => h.toma.hora >= 390 && h.toma.hora <= 1050) && vistas.every(([, v]) => v.zoom > 14 && v.zoom <= 19.81 && v.pitch >= 45 && v.pitch <= 85));
+// Desde la cámara, el hito (su centro o una esquina, si es largo) queda delante y dentro del ancho de la foto.
+const desvio = (h, v) => Math.min(...[[0, 0], ...h.contorno].map(([x, y]) => angulo(h, v, x, y)));
+function angulo(h, v, x, y) { const R = Math.PI / 180, D = 1200 * 40075016.686 * Math.cos(h.lat * R) / 512 / 2 ** v.zoom * Math.sin(v.pitch * R);
+  const e = (h.lon - v.centro[0]) * 110900 + x + D * Math.sin(v.bearing * R), n = (h.lat - v.centro[1]) * 111319 + y + D * Math.cos(v.bearing * R);
+  return Math.abs(((Math.atan2(e, n) / R - v.bearing) % 360 + 540) % 360 - 180);
+}
+const fuera = vistas.filter(([h, v]) => desvio(h, v) > 24).map(([h]) => h.id);
+revisar(`cada foto tiene a su hito en el cuadro${fuera.length ? ' (no: ' + fuera.join(', ') + ')' : ''}`, !fuera.length);
 const mapa = leer('site/mapa.js'), html = leer('site/index.html');
 revisar('las dos puertas dicen lo mismo', html.split('>50 hitos en 3D<').length === 3 && /id="entrada-hitos"/.test(html) && /id="ir-hitos"/.test(html));
 revisar('la lista no baja con la página: solo al abrirla o con el enlace', !/hitos-lista\.js/.test(html) && /bajarScript\('hitos-lista\.js'\)/.test(mapa));

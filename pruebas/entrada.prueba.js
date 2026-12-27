@@ -16,7 +16,7 @@ function nodo() {
 function abrir({ es3d = true, movil = false, conMapa = true, ancho = 1440, alto = 800, sol = null } = {}) {
   const ids = {}, vuelos = [], ventana = { oyentes: {} };
   const $ = (id) => ids[id] || (ids[id] = nodo());
-  const saltos = [], alLlegar = [], suelto = [];
+  const saltos = [], alLlegar = [], suelto = [], fotos = [];
   // Mapa de mentira: guarda el vuelo; terminar(k) lo lleva hasta el paso k y avisa la llegada.
   const mapa = { flyTo: (o) => vuelos.push(o), jumpTo: (o) => saltos.push(o), stop() {}, getCenterElevation: () => 2550, getContainer: () => ({ clientWidth: ancho, clientHeight: alto }),
     once: (t, f) => { if (t === 'moveend') alLlegar.push(f); }, transformCameraUpdate: null };
@@ -24,9 +24,9 @@ function abrir({ es3d = true, movil = false, conMapa = true, ancho = 1440, alto 
   const caja = { URL, setTimeout: () => 0, clearTimeout() {}, Event: function (t) { this.type = t; }, CustomEvent: function (t) { this.type = t; }, navigator: {}, console,
     location: { href: 'https://x.co/?3d=1&p=ciudad&q=hola&sombras=1#17/4.6/-74/15/79' }, document: { getElementById: $, body: nodo(), querySelector: () => null },
     addEventListener: (t, f) => { ventana.oyentes[t] = f; } };
-  caja.window = { Bogotwin: { el: (t, p) => Object.assign(nodo(), { textContent: p && p.texto }), solBarra: sol || undefined, mapaApi: conMapa ? { mapa, soltarPitch: (si) => suelto.push(si), es3d: () => es3d, movil: { matches: movil } } : undefined }, dispatchEvent() {} };
+  caja.window = { Bogotwin: { el: (t, p) => Object.assign(nodo(), { textContent: p && p.texto }), solBarra: sol || undefined, mapaApi: conMapa ? { mapa, soltarPitch: (si) => suelto.push(si), fijarFoto: (v) => fotos.push(v), es3d: () => es3d, movil: { matches: movil } } : undefined }, dispatchEvent() {} };
   vm.runInNewContext(codigo, caja);
-  return { B: caja.window.Bogotwin, mapa, saltos, suelto, terminar, ids, vuelos, ventana, cuerpo: caja.document.body };
+  return { B: caja.window.Bogotwin, fotos, mapa, saltos, suelto, terminar, ids, vuelos, ventana, cuerpo: caja.document.body };
 }
 const a = abrir();
 const L = a.B.entrada.LUGARES;
@@ -56,6 +56,21 @@ revisar('con el sol en «Ahora», la foto pone su hora', h1.e.ahora === false &&
 h1.tocar(1);
 revisar('de un lugar a otro, la hora de la foto cambia', h1.e.min === 1020); h1.e.min = 700; h1.tocar(2);
 revisar('una hora puesta a mano se respeta', h1.e.min === 700);
+// La foto de un hito va más cerca que la de un lugar y puede quedar más baja.
+const T = { hora: 975, tope: 20.6, ancha: { centro: [-74.07, 4.6], zoom: 19.5, pitch: 80, bearing: 10, suelo: 2600 }, alta: { centro: [-74.07, 4.6], zoom: 19, pitch: 78, bearing: 20, suelo: 2600 } };
+const f = abrir({ alto: 1600 });
+f.B.camara.foto(T);
+revisar('la foto de un hito se acerca hasta su propio tope y el mapa recibe su inclinación', f.vuelos[0].zoom === 20.5 && f.fotos[0].pitch === 80);
+f.ids['entrada-lugares'].hijos[0].click();
+revisar('la de un lugar no deja nada fijo', f.fotos[1] === null);
+{ const e = { activo: true, ahora: true, min: 520 }; let ahora = 0;
+  const x = abrir({ sol: { estado: e, ponerHora: (q) => { e.ahora = false; e.min = q; }, ponerAhora: () => { ahora++; e.ahora = true; } } });
+  x.B.camara.foto(T); x.terminar(1);
+  revisar('la foto del hito pone su hora', e.min === 975 && x.B.camara.horaDeFoto() === 975);
+  x.B.camara.soltarLuz();
+  revisar('al cerrar vuelve la hora de verdad', ahora === 1 && x.B.camara.horaDeFoto() === null);
+  x.B.camara.foto(T); x.terminar(1); e.min = 700; x.B.camara.soltarLuz();
+  revisar('si alguien movió la hora, al cerrar se respeta', ahora === 1); }
 const p = abrir({ es3d: false });
 p.ids['entrada-lugares'].hijos[0].click();
 revisar('desde el 2D prende el 3D y vuela después', p.ids['ver-3d'].checked === true && p.vuelos.length === 0);

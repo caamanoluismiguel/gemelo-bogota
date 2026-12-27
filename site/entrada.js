@@ -65,7 +65,7 @@
   function encuadre(l) {
     const c = mapa.getContainer(), an = c.clientWidth, al = c.clientHeight;
     const v = an < al * 0.8 ? l.alta : l.ancha;
-    return { suelo: v.suelo, vista: { center: v.centro, zoom: Math.min(17.5, v.zoom + Math.log2(al / 800)), pitch: v.pitch, bearing: v.bearing } };
+    return { suelo: v.suelo, vista: { center: v.centro, zoom: Math.min(l.tope || 17.5, v.zoom + Math.log2(al / 800)), pitch: v.pitch, bearing: v.bearing } };
   }
 
   // Con la cámara casi acostada, un error de 10 m en la altura del suelo corre la foto más de 100 m.
@@ -106,8 +106,21 @@
     const c = $('ver-3d');
     if (c) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
   }
-  const ir = (l) => en3d(() => volar(encuadre(l), { alEmpezar: () => luz(l), alLlegar: () => luz(l) }));
-  B.camara = { volar, en3d, lugar: (id) => ir(LUGARES.find((l) => l.id === id)) };
+  const ir = (l, o) => en3d(() => verFoto(l, o));
+  // Una foto: la vista exacta de l y su hora de luz. Las de los hitos van más cerca que las de los
+  // lugares (tope 20,6: en una ventana alta se acerca más y es la misma foto); ahí el mapa deja la cámara baja solo mientras nadie cambie el zoom.
+  function verFoto(l, o) {
+    const e = encuadre(l);
+    api.fijarFoto(l.tope ? e.vista : null);
+    volar(e, Object.assign({ alEmpezar: () => luz(l), alLlegar: () => luz(l) }, o && o.duracion ? Object.assign({}, o, { duracion: o.duracion(e.vista) }) : o));
+  }
+  // Deja la hora como va de verdad, si la que hay la puso una foto.
+  function soltarLuz() {
+    const s = B.solBarra && B.solBarra.estado;
+    if (s && s.activo && !s.ahora && s.min === horaMia) B.solBarra.ponerAhora();
+    horaMia = null;
+  }
+  B.camara = { volar, en3d, foto: verFoto, soltarLuz, horaDeFoto: () => horaMia, lugar: (id) => ir(LUGARES.find((l) => l.id === id)) };
   const lugares = $('entrada-lugares');
   for (const l of LUGARES) {
     const b = el('button', { clase: 'chip', type: 'button', texto: l.nombre });
