@@ -116,11 +116,27 @@ for (const h of cat.hitos) {
     revisar(`teléfono: la Catedral con detalle a ${e}, ${n} m del centro de la plaza`, H.elegirCerca(l, H.CUPO_MOVIL).has('catedral-primada'));
   }
 }
-// Lo que un teléfono baja a la vez: los livianos a menos de 2 km y los completos a menos de 420 m de un mismo punto.
-const juntos = (r, que) => Math.max(...cat.hitos.map((o) => cat.hitos.filter((h) => H.distanciaM(o.lon, o.lat, h.lon, h.lat) <= r).reduce((t, h) => t + que(h), 0)));
-const cargaL = juntos(2000, (h) => h.bytes), cargaMovil = juntos(1200, (h) => h.bytes);
-revisar('los livianos que se cargan a la vez pesan menos de 2,5 MB', cargaL < 2.5 * 1024 * 1024, cargaL + ' bytes de ' + totalBytes);
-revisar('teléfono: los livianos pesan menos de 2 MB', cargaMovil < 2 * 1024 * 1024, cargaMovil + ' bytes');
+// Lo que se baja al llegar a un sitio: los livianos que se ven, no todos los que hay a 2 km. Se prueba parado en cada hito,
+// a 60 m de alto y mirando a los ocho lados, y con la cámara de la foto de cada hito del menú.
+const fotos = JSON.parse(fs.readFileSync(path.join(SITE, 'hitos', 'visitas.json'), 'utf8')).zonas.flatMap((z) => z.hitos).filter((h) => h.toma);
+const camaraFoto = ({ centro: [lon, lat], zoom, pitch, bearing, suelo }, ancho, alto) => {
+  const p = pitch * Math.PI / 180, b = bearing * Math.PI / 180, fov = 0.6435, k = 111319.49, piso = suelo || 2600;
+  const D = 400 / Math.tan(fov / 2) * 40075016.686 * Math.cos(lat * Math.PI / 180) / 512 / 2 ** zoom, atras = D * Math.sin(p);
+  return { lon: lon - atras * Math.sin(b) / k / Math.cos(lat * Math.PI / 180), lat: lat - atras * Math.cos(b) / k, z: piso + D * Math.cos(p), piso, rumbo: b, pitch: p, fov, ancho, alto };
+};
+revisar('los livianos que se guardan a la vez tienen el mismo tope: 2,5 MB, y 2 MB en teléfono', H.TOPE.livianos === 2.5 * 1024 * 1024 && H.TOPE_MOVIL.livianos === 2 * 1024 * 1024);
+for (const [donde, forma, ancho, alto, radio, tope, max] of [['computador', 'ancha', 1200, 800, 2000, H.TOPE.triangulos - H.CUPO.triangulos, 2.5], ['teléfono', 'alta', 390, 844, 1200, H.TOPE_MOVIL.triangulos - H.CUPO_MOVIL.triangulos, 2]]) {
+  // Y una malla de 250 m sobre el centro, de la Candelaria al Centro Internacional, a tres alturas y tres inclinaciones.
+  const malla = [];
+  for (let lon = -74.085; lon <= -74.062; lon += 0.00225) for (let lat = 4.588; lat <= 4.622; lat += 0.00225) for (const [sube, pitch] of [[40, 1.35], [200, 1.1], [600, 0.8]]) for (let g = 0; g < 8; g++) malla.push({ lon, lat, z: 2620 + sube, piso: 2620, rumbo: g * Math.PI / 4, pitch, fov: 0.6435, ancho, alto });
+  const camaras = malla.concat(cat.hitos.flatMap((o) => [...Array(8).keys()].map((g) => ({ lon: o.lon, lat: o.lat, z: 2660, piso: 2600, rumbo: g * Math.PI / 4, pitch: 1.3, fov: 0.6435, ancho, alto })))).concat(fotos.map((h) => camaraFoto(h.toma[forma], ancho, alto)));
+  let peor = 0, tri = 0;
+  for (const cam of camaras) {
+    const l = H.elegirLivianos(cat.hitos.map((h) => ({ h, ...H.enVista(cam, h, null) })).filter((x) => x.d <= (x.h.alto >= 100 ? 3500 : radio)), tope);
+    peor = Math.max(peor, l.reduce((t, x) => t + x.h.bytes, 0)); tri = Math.max(tri, l.reduce((t, x) => t + x.h.triangulos, 0));
+  }
+  revisar(`${donde}: los livianos que pide un encuadre, el peor, pesan menos de ${max} MB`, peor < max * 1024 * 1024 && tri <= tope, peor + ' bytes, ' + tri + ' triángulos, de ' + totalBytes + ' bytes en total');
+}
 // El visor detalla solo los más próximos hasta llenar su cupo: se prueba parado en cada hito, en computador y en teléfono.
 for (const [donde, radio, cupo] of [['computador', 420, H.CUPO], ['teléfono', 200, H.CUPO_MOVIL]]) {
   let tri = 0, by = 0, solos = [];
@@ -135,6 +151,50 @@ for (const [donde, radio, cupo] of [['computador', 420, H.CUPO], ['teléfono', 2
 revisar('el que ya está puesto no sale por otro casi igual de cerca', (() => { const h = (id) => ({ id, cerca: { triangulos: 10, bytes: 1 } }), v = H.elegirCerca([{ h: h('a'), d: 100, puesto: true }, { h: h('b'), d: 90 }], { triangulos: 10, bytes: 9 }); return v.has('a') && !v.has('b'); })());
 revisar('la plaza trae su piso y ocho edificios y monumentos de Luis Miguel Caamaño', cat.hitos.filter((h) => h.tipo === 'autor').length === 9);
 revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
+
+// ── A demanda: qué se trae, en qué orden y qué se suelta ──
+{
+  const plaza = cat.hitos.find((h) => h.id === 'plaza-bolivar'), RAD = Math.PI / 180;
+  // De pie en la plaza, a 60 m de alto, casi acostada; rumbo en grados.
+  const cam = (rumbo, o) => ({ lon: plaza.lon, lat: plaza.lat, z: 2660, piso: 2600, rumbo: rumbo * RAD, pitch: 75 * RAD, fov: 36.87 * RAD, ancho: 1200, alto: 800, ...o });
+  const a = (e, n, o) => ({ id: 'x', lon: plaza.lon + e / (111319.49 * Math.cos(plaza.lat * RAD)), lat: plaza.lat + n / 111319.49, alto: 20, contorno: [[-20, -20], [20, -20], [20, 20], [-20, 20]], triangulos: 3000, ...o });
+  const ve = (c, h, z = 2600) => H.enVista(c, h, z).ve;
+  revisar('en vista: el de enfrente sí, el de la espalda no', ve(cam(0), a(0, 500)) && !ve(cam(0), a(0, -500)) && ve(cam(180), a(0, -500)) && ve(cam(90), a(500, 0)) && ve(cam(-90), a(-500, 0)));
+  // Medio campo horizontal: 26,6 grados en el computador y 8,8 en el teléfono, y 15 de margen.
+  const aGrados = (g) => a(800 * Math.sin(g * RAD), 800 * Math.cos(g * RAD));
+  revisar('en vista: con margen a los lados, y el teléfono parado ve menos', ve(cam(0), aGrados(38)) && !ve(cam(0), aGrados(55)) && !ve(cam(0, { ancho: 390, alto: 844 }), aGrados(38)));
+  revisar('en vista: el que está encima de uno no se pierde aunque se mire a otro lado', ve(cam(0, { z: 2610 }), a(0, -15)));
+  revisar('en vista: mirando derecho abajo no manda el rumbo', ve(cam(0, { pitch: 0, z: 3600 }), a(0, -200)) && ve(cam(180, { pitch: 0, z: 3600 }), a(0, 200)) && !ve(cam(0, { pitch: 0, z: 3600 }), a(0, 1500)));
+  revisar('en vista: sin relieve todavía no se descarta por alto', !ve(cam(0), a(0, 800), 3150) && ve(cam(0), a(0, 800), null));
+  revisar('en vista: distingue lo que está en el cuadro de lo que cae en el margen', H.enVista(cam(0), aGrados(20), 2600).pleno && !H.enVista(cam(0), aGrados(38), 2600).pleno);
+  const p1 = H.enVista(cam(0), a(0, 400), 2600).px, p2 = H.enVista(cam(0), a(0, 800), 2600).px;
+  revisar('en vista: al doble de lejos, la mitad de grande', Math.abs(p1 / p2 - 2) < 0.05, p1.toFixed(1) + ' y ' + p2.toFixed(1) + ' px');
+  const cuantos = (c) => cat.hitos.filter((h) => { const v = H.enVista(c, h, 2600); return v.ve && v.px >= H.PX && v.d <= 2000; }).length, cerca2 = H.cercanos(cat.hitos, plaza.lon, plaza.lat, 2000).length;
+  const giro = [...Array(8).keys()].map((i) => cuantos(cam(i * 45)));
+  revisar('en la plaza, a cualquier lado que se mire hace falta el 60 % o menos de los que hay a 2 km', giro.every((x) => x <= cerca2 * 0.6), giro.join(', ') + ' de ' + cerca2);
+
+  const o = (id, px, m) => ({ h: { id, triangulos: 3000 }, ve: true, px, ...m }), ids = (l) => l.map((x) => x.h.id).join();
+  revisar('livianos: el más grande en pantalla primero, y ni los diminutos ni los de atrás', ids(H.elegirLivianos([o('a', 20), o('b', 90), o('c', H.PX - 1), o('d', 200, { ve: false })], 80000)) === 'b,a');
+  revisar('livianos: a tamaño parecido, el del cuadro antes que el del margen', ids(H.elegirLivianos([o('a', 60, { pleno: false }), o('b', 50, { pleno: true })], 80000)) === 'b,a');
+  revisar('livianos: el del menú va de primero aunque la cámara no haya llegado', ids(H.elegirLivianos([o('a', 90), o('m', 1, { ve: false, elegido: true })], 80000)) === 'm,a');
+  revisar('livianos: no pasan del tope, y el que no cabe es el más chico', ids(H.elegirLivianos([o('a', 20), o('b', 90), o('c', 50)], 6000)) === 'b,c');
+  revisar('livianos: el que ya está aguanta un poco más chico, para que no entre y salga', ids(H.elegirLivianos([o('a', H.PX * 0.9, { puesto: true }), o('b', H.PX * 0.9)], 80000)) === 'a');
+
+  const g = (id, uso, m) => ({ id, tri: 10, bytes: 10, uso, hace: false, ...m }), T = { triangulos: 25, bytes: 1e9 };
+  revisar('soltar: si cabe y se vio hace poco, no se suelta nada', H.sobran([g('a', 1), g('b', 2)], T, 100, 1000).length === 0);
+  revisar('soltar: pasado el tope sale el menos usado, y uno que hace falta no sale', H.sobran([g('a', 1, { hace: true }), g('b', 3), g('c', 2)], T, 100, 1000).join() === 'c');
+  revisar('soltar: el tope de bytes también cuenta', H.sobran([g('a', 1), g('b', 2)], { triangulos: 1e9, bytes: 15 }, 100, 1000).join() === 'a');
+  revisar('soltar: lo que hace rato no se ve se va aunque quepa', H.sobran([g('a', 1), g('b', 2000)], T, 2100, 1000).join() === 'a');
+  for (const [t, c] of [[H.TOPE, H.CUPO], [H.TOPE_MOVIL, H.CUPO_MOVIL]]) revisar('el tope deja sitio para los livianos además de los completos', t.triangulos - c.triangulos >= 40000 && t.bytes > c.bytes, JSON.stringify(t));
+
+  const d0 = { t: 0, lon: -74.07, lat: 4.6, zoom: 16, rumbo: 350 }, mov = (m) => H.deprisa(d0, { ...d0, t: 200, ...m }, 800);
+  revisar('de prisa: un vuelo, un zoom y un giro bruscos sí; un paseo no', mov({ lon: -74.06 }) && mov({ zoom: 15.8 }) && mov({ rumbo: 20 }) && !mov({ lon: -74.0701, rumbo: 355 }) && !mov({}));
+
+  const id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], corrida = (x) => { const F = id.slice(); F[12] = x; return F; };
+  revisar('fuera del cuadro: solo si toda la esfera queda por fuera', !H.fuera(id, 0, 0.1) && !H.fuera(corrida(1.05), 0, 0.1) && H.fuera(corrida(1.2), 0, 0.1) && H.fuera(corrida(-1.2), 0, 0.1));
+  revisar('completos: el que quedó a la espalda cede el cupo al que se ve', H.elegirCerca([{ h: { id: 'a', cerca: { triangulos: 10, bytes: 1 } }, d: 10, puesto: true, ve: false }, { h: { id: 'b', cerca: { triangulos: 10, bytes: 1 } }, d: 90, ve: true }], { triangulos: 10, bytes: 9 }).has('b'));
+  revisar('completos: el del menú siempre cabe', H.elegirCerca([{ h: { id: 'a', cerca: { triangulos: 10, bytes: 1 } }, d: 10 }, { h: { id: 'b', cerca: { triangulos: 10, bytes: 1 } }, d: 900, elegido: true }], { triangulos: 10, bytes: 9 }).has('b'));
+}
 
 // Los ids de Catastro son de unas teselas concretas: si se publican otras, hay que rehacerlos.
 {

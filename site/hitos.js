@@ -13,7 +13,9 @@
 // otra completa que solo baja cuando la cámara está a menos de 420 m (200 m en el teléfono).
 //
 // Cómo trabaja: una capa propia de MapLibre en 3D (comparte la profundidad con los edificios).
-// Solo baja el modelo de un hito cuando la cámara está a menos de 2 km y el zoom es 14 o más.
+// Solo baja lo que la cámara tiene al frente (zoom 14 o más y a menos de 2 km), de lo que se ve más
+// grande a lo más chico y de a pocos; lo que queda atrás se guarda un rato, con un tope de memoria.
+// Con la cámara de prisa no baja nada, salvo el hito escogido en el menú, que va siempre de primero.
 // El suelo sale del relieve (queryTerrainElevation) en el centro y el contorno del hito: el más
 // bajo, y los muros bajan 6 m más, así nada queda flotando en una ladera. La luz es la misma de
 // edificios-luz.js (cara al sol cálida, a la sombra fría, pie oscuro, bruma de lejos).
@@ -243,20 +245,74 @@
 
   // Tamaño con que se ve de frente: raíz de su alto por su medio ancho. Un edificio alto y ancho gana sobre uno bajo y extendido.
   const tamano = (h) => Math.sqrt(Math.max(h.alto || 0, 5) * Math.max(10, ...(h.contorno || []).map(([e, n]) => Math.hypot(e, n))));
+  // Lo que la cámara tiene al frente. cam: { lon, lat, z (altura de la cámara) y piso (del centro), en metros sobre el
+  // mar; rumbo, pitch y fov (vertical) en radianes; ancho y alto en píxeles }. z: suelo del hito, o null si no ha llegado
+  // el relieve (entonces no se descarta por alto ni por bajo). Devuelve { ve: si cae en la vista, con 15 grados de
+  // margen; pleno: si cae sin el margen; px: tamaño en pantalla; d: metros por el suelo hasta la cámara }.
+  const MARGEN = 15 * RAD;
+  function enVista(cam, h, z) {
+    const k = R_TIERRA * RAD, e = (h.lon - cam.lon) * k * Math.cos(cam.lat * RAD), n = (h.lat - cam.lat) * k;
+    const u = (z == null ? cam.piso : z) + (h.alto || 0) / 2 - cam.z, D = Math.max(1, Math.hypot(e, n, u)), R = radio(h);
+    const sb = Math.sin(cam.rumbo), cb = Math.cos(cam.rumbo), st = Math.sin(cam.pitch), ct = Math.cos(cam.pitch);
+    const a = e * sb + n * cb, fondo = a * st - u * ct, f = cam.alto / 2 / Math.tan(cam.fov / 2);
+    const cabe = (v, medio, margen) => { const t = Math.atan(medio / f) + margen; return Math.abs(v) * Math.cos(t) - fondo * Math.sin(t) <= R; };
+    const vista = (g) => D <= R || (cabe(e * cb - n * sb, cam.ancho / 2, g) && (z == null || cabe(a * ct + u * st, cam.alto / 2, g)));
+    return { ve: vista(MARGEN), pleno: vista(0), px: f * tamano(h) / D, d: Math.hypot(e, n) };
+  }
+  // Radio de la esfera que encierra el hito.
+  const radio = (h) => Math.hypot((h.alto || 0) / 2, Math.max(0, ...(h.contorno || []).map(([e, n]) => Math.hypot(e, n))));
+  // Los livianos que hacen falta: los que se ven de PX píxeles o más, del más grande al más chico, hasta llenar el tope de
+  // triángulos; los del margen cuentan la mitad. El escogido en el menú va siempre, y de primero. El que ya está puesto aguanta hasta que se ve un poco más chico.
+  const PX = 12, valor = (o) => o.px * (o.pleno === false ? 0.5 : 1);
+  function elegirLivianos(lista, tope) {
+    let tri = 0;
+    return lista.filter((o) => o.elegido || (o.ve && o.px >= PX * (o.puesto ? 0.8 : 1))).sort((a, b) => !!b.elegido - !!a.elegido || valor(b) - valor(a))
+      .filter((o) => { if (!o.elegido && tri + o.h.triangulos > tope) return false; tri += o.h.triangulos; return true; });
+  }
+  // Los que se sueltan: los que hace más de «guardar» ms no se ven y, si aún no cabe, los menos usados. lista: { id, tri,
+  // bytes, uso (cuándo se vio por última vez), hace (si hace falta ahora: ese no se toca) }.
+  function sobran(lista, tope, ahora, guardar) {
+    let tri = lista.reduce((s, o) => s + o.tri, 0), bytes = lista.reduce((s, o) => s + o.bytes, 0);
+    const van = [];
+    for (const o of lista.filter((o) => !o.hace).sort((a, b) => a.uso - b.uso)) {
+      if (ahora - o.uso <= guardar && tri <= tope.triangulos && bytes <= tope.bytes) break;
+      van.push(o.id); tri -= o.tri; bytes -= o.bytes;
+    }
+    return van;
+  }
+  // Si la cámara va de prisa entre a y b ({ t en ms, lon, lat, zoom, rumbo en grados }): más de media pantalla, medio zoom
+  // o 45 grados por segundo.
+  function deprisa(a, b, altoPx) {
+    const s = Math.max(1, b.t - a.t) / 1000, pantalla = CIRC * Math.cos(b.lat * RAD) / 512 / 2 ** b.zoom * altoPx;
+    return distanciaM(a.lon, a.lat, b.lon, b.lat) / pantalla / s > 0.5 || Math.abs(b.zoom - a.zoom) / s > 0.5 || Math.abs(((b.rumbo - a.rumbo) % 360 + 540) % 360 - 180) / s > 45;
+  }
+  // Si una esfera de radio R metros, a y metros sobre el pie del hito, queda toda fuera del cuadro. F: la de matrizModelo.
+  function fuera(F, y, R) {
+    for (const i of [0, 1]) for (const s of [1, -1]) {
+      const a = F[3] + s * F[i], b = F[7] + s * F[4 + i], c = F[11] + s * F[8 + i];
+      if (b * y + F[15] + s * F[12 + i] < -R * Math.hypot(a, b, c)) return true;
+    }
+    return false;
+  }
+
   // Cuáles se ven completos: los que se ven más grandes, hasta llenar el cupo de triángulos y de bytes. En el centro hay
-  // más de diez hitos en unas cuadras. El que ya está puesto cuenta un poco más cerca, para que no entre y salga.
+  // más de diez hitos en unas cuadras. El que ya está puesto cuenta un poco más cerca, para que no entre y salga. Los que
+  // quedaron a la espalda (ve: false) solo ocupan lo que sobre, y el escogido en el menú va de primero.
   function elegirCerca(lista, cupo) {
     const van = new Set();
     let tri = 0, bytes = 0;
-    for (const o of lista.map((o) => ({ ...o, v: o.d / tamano(o.h) * (o.puesto ? 0.8 : 1) })).sort((a, b) => a.v - b.v)) {
+    for (const o of lista.map((o) => ({ ...o, v: o.d / tamano(o.h) * (o.puesto ? 0.8 : 1) })).sort((a, b) => !!b.elegido - !!a.elegido || (a.ve === false) - (b.ve === false) || a.v - b.v)) {
       if (tri + o.h.cerca.triangulos > cupo.triangulos || bytes + o.h.cerca.bytes > cupo.bytes) continue;
       van.add(o.h.id); tri += o.h.cerca.triangulos; bytes += o.h.cerca.bytes;
     }
     return van;
   }
   const CUPO = { triangulos: 160000, bytes: 2.6 * 1024 * 1024 }, CUPO_MOVIL = { triangulos: 90000, bytes: 1.8 * 1024 * 1024 };
+  // Lo que puede haber en la tarjeta de video, con lo guardado: livianos y completos, sus búferes y sus texturas. Y
+  // «livianos»: cuánto pueden pesar los archivos de los livianos que están a la vez.
+  const TOPE = { triangulos: 280000, bytes: 24 * 1024 * 1024, livianos: 2.5 * 1024 * 1024 }, TOPE_MOVIL = { triangulos: 160000, bytes: 14 * 1024 * 1024, livianos: 2 * 1024 * 1024 };
 
-  const puro = { elegirCerca, CUPO, CUPO_MOVIL, leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
+  const puro = { elegirCerca, CUPO, CUPO_MOVIL, enVista, elegirLivianos, sobran, deprisa, fuera, TOPE, TOPE_MOVIL, PX, leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   const B = raiz.Bogotwin = raiz.Bogotwin || {};
@@ -450,12 +506,14 @@ void main() {
     return { p, u };
   }
 
-  // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
+  // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), guardar (ms), aLaVez (descargas), alFallar }
   function crear(opciones) {
-    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 3500,
+    const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, guardar: 60000, aLaVez: 4, zoomMin: 14, torre: 100, radioTorre: 3500,
       lejos: [250, 5000], cerca: 420, cercaMovil: 200, radioMovil: 1200, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0) y plantas de OpenStreetMap (ODbL)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
-    const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
+    const hitos = new Map();   // id → { h, estado: 'bajando'|'listo'|'falla', partes, suelo, intentos, F, uso, cerca, partesCerca }
+    const bajando = new Map(); // archivo → AbortController
+    let previo = null, vuela = false, relojes = {}, escogido = null;
     const est = { activa: false, error: null, cargados: 0, dibujados: 0, ms: 0, triangulos: 0, bytes: 0, ocultos: [] };
     const m32 = new Float32Array(16);
 
@@ -512,8 +570,8 @@ void main() {
     }
 
     // Un GLB, comprimido o no. Un servidor puede entregar el .gz ya abierto: lo dicen sus dos primeros bytes.
-    function traer(ruta) {
-      return fetch(new URL(ruta, base).href).then((r) => {
+    function traer(ruta, signal, priority) {
+      return fetch(new URL(ruta, base).href, { signal, priority }).then((r) => {
         if (!r.ok) throw new Error(ruta + ': ' + r.status);
         return r.arrayBuffer();
       }).then((ab) => {
@@ -552,18 +610,32 @@ void main() {
     }
     function borrar(partes) {
       if (gl && partes) for (const p of partes) {
+        p.borrada = true;
         gl.deleteVertexArray(p.vao);
         for (const b of p.bufs) gl.deleteBuffer(b);
         if (p.tex) gl.deleteTexture(p.tex);
       }
     }
 
+    // Baja un archivo y lo entrega a «usar». Si falla, el hito se queda como estaba: con el liviano o con la caja de
+    // Catastro. Al terminar se mira qué sigue; si se canceló, quien canceló ya dejó todo en su sitio.
+    function pedir(ruta, primero, usar, alFallo) {
+      const c = new AbortController();
+      bajando.set(ruta, c);
+      traer(ruta, c.signal, primero ? 'high' : 'auto').then((ab) => { if (!c.signal.aborted && mapa && !caida) usar(ab); })
+        .catch((e) => { if (!c.signal.aborted) alFallo(e); })
+        .then(() => { if (bajando.get(ruta) === c) { bajando.delete(ruta); luego('sigue', 0); } });
+    }
+    function cancelar(ruta) {
+      const c = bajando.get(ruta);
+      if (c) { bajando.delete(ruta); c.abort(); }
+    }
+
     // El modelo completo, solo mientras la cámara está cerca. El liviano se queda: sirve de relevo y
     // para el mapa de alturas de cielo-tapado.js.
-    function bajarCerca(x) {
+    function bajarCerca(x, primero) {
       x.cerca = 'bajando';
-      traer(x.h.cerca.glb).then((ab) => {
-        if (!mapa || caida || hitos.get(x.h.id) !== x || x.cerca !== 'bajando') return;
+      pedir(x.h.cerca.glb, primero, (ab) => {
         const g = leerGlb(ab);
         if (x.h.sigueElSuelo && !seguirSuelo(x.h, g.partes)) { x.cerca = null; return; }
         x.partesCerca = subirTodas(x.h, g.partes);
@@ -571,19 +643,19 @@ void main() {
         x.cerca = 'listo';
         contar();
         mapa.triggerRepaint();
-      }).catch((e) => { console.warn('Hito 3D sin su modelo de cerca:', x.h.id, e && e.message); x.cerca = 'falla'; });
+      }, (e) => { console.warn('Hito 3D sin su modelo de cerca:', x.h.id, e && e.message); x.cerca = 'falla'; });
     }
     function soltarCerca(x) {
+      if (x.h.cerca) cancelar(x.h.cerca.glb);
       borrar(x.partesCerca);
       x.partesCerca = null; x.triCerca = 0;
       if (x.cerca !== 'falla') x.cerca = null;
     }
 
-    function bajar(h) {
-      const x = { h, estado: 'bajando', partes: null, suelo: null, intentos: 0, F: null, cerca: null, partesCerca: null, triCerca: 0 };
+    function bajar(h, primero) {
+      const x = { h, estado: 'bajando', partes: null, suelo: null, intentos: 0, F: null, uso: performance.now(), cerca: null, partesCerca: null, triCerca: 0 };
       hitos.set(h.id, x);
-      traer(h.glb).then((ab) => {
-        if (!mapa || caida || hitos.get(h.id) !== x) return;
+      pedir(h.glb, primero, (ab) => {
         const g = leerGlb(ab);
         x.piezas = h.sigueElSuelo ? g.partes : null;   // el piso se rehace si cambia el relieve
         x.partes = subirTodas(h, g.partes);
@@ -593,10 +665,10 @@ void main() {
         ponerSuelo(x);
         contar();
         mapa.triggerRepaint();
-      }).catch((e) => {
+      }, (e) => {
         // Un hito que no baja no tumba la capa: se queda la caja de Catastro.
         console.warn('Hito 3D sin modelo:', h.id, e && e.message);
-        if (hitos.get(h.id) === x) x.estado = 'falla';
+        x.estado = 'falla';
       });
     }
 
@@ -606,9 +678,26 @@ void main() {
       if (x.piezas) { borrar(x.partes); x.partes = subirTodas(x.h, x.piezas); soltarCerca(x); }
       x.suelo = s;
       x.conTerreno = !!mapa.terrain;
-      // Desde aquí el modelo se dibuja: la caja de Catastro se esconde y su sombra entra.
-      if (B.cajasOcultas && x.h.ocultar && !x.h.sinCaja) B.cajasOcultas.agregar(origen(x.h), x.h.ocultar);
-      if (!x.conSombra) { x.conSombra = true; avisarSombra(); }
+      // Desde aquí el modelo se dibuja: la caja de Catastro se esconde y su sombra entra. Cada cambio rehace los
+      // edificios y las sombras de toda la vista, así que los que llegan casi juntos van en uno solo.
+      if (!x.conSombra) luego('cajas', 150);
+    }
+    function esconderCajas() {
+      let hay = false;
+      for (const x of hitos.values()) if (x.suelo !== null && !x.conSombra) {
+        if (B.cajasOcultas && x.h.ocultar && !x.h.sinCaja) B.cajasOcultas.agregar(origen(x.h), x.h.ocultar);
+        x.conSombra = hay = true;
+      }
+      if (hay) { avisarSombra(); contar(); }
+    }
+    // Un solo reloj por oficio: 'cajas', 'sombra' y los que vuelven a revisar.
+    function luego(que, ms) {
+      if (relojes[que]) return;
+      relojes[que] = setTimeout(() => {
+        relojes[que] = 0;
+        if (!mapa || caida) return;
+        if (que === 'cajas') esconderCajas(); else if (que === 'sombra') avisarSombra(); else revisar();
+      }, ms);
     }
 
     // Piezas de sombra de los hitos que se dibujan (sombras-capa.js las suma a las de Catastro).
@@ -644,10 +733,10 @@ void main() {
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.idx.datos, gl.STATIC_DRAW);
       gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
-      const parte = { vao, bufs, n: p.idx.datos.length, tipoIdx: p.idx.tipo, tex: null };
+      const parte = { vao, bufs, n: p.idx.datos.length, tipoIdx: p.idx.tipo, tex: null, bytes: [p.pos, p.nor, p.col, p.uv, p.idx].reduce((t, a) => t + (a ? a.datos.byteLength : 0), 0) };
       if (p.imagen && raiz.createImageBitmap) {
         raiz.createImageBitmap(new Blob([p.imagen.bytes], { type: p.imagen.mime }), { imageOrientation: 'none' }).then((im) => {
-          if (!gl || caida) return;
+          if (!gl || caida || parte.borrada) { im.close(); return; }   // se soltó mientras se abría la imagen
           const t = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, t);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
@@ -657,6 +746,8 @@ void main() {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           gl.bindTexture(gl.TEXTURE_2D, null);
           parte.tex = t;
+          parte.bytes += im.width * im.height * 16 / 3;
+          im.close();
           if (mapa) mapa.triggerRepaint();
         }).catch(() => {});
       }
@@ -666,11 +757,13 @@ void main() {
     function soltar(id) {
       const x = hitos.get(id);
       if (!x) return;
-      borrar(x.partes); borrar(x.partesCerca);
-      x.cerca = null;
-      if (B.cajasOcultas) B.cajasOcultas.quitar(origen(x.h));
+      cancelar(x.h.glb);
+      soltarCerca(x);
+      borrar(x.partes);
+      // Si el estilo se está deshaciendo, el filtro no se puede poner: ese error no puede cortar a MapLibre.
+      try { if (B.cajasOcultas) B.cajasOcultas.quitar(origen(x.h)); } catch (e) { /* se aplica al volver */ }
       hitos.delete(id);
-      if (x.conSombra) avisarSombra();
+      if (x.conSombra) luego('sombra', 0);
     }
 
     function contar() {
@@ -684,33 +777,97 @@ void main() {
     const esMovil = () => !!(raiz.matchMedia && raiz.matchMedia('(max-width: 600px)').matches);
     const ahorra = () => !!(raiz.navigator && raiz.navigator.connection && raiz.navigator.connection.saveData);
     const radioDe = (h) => (h.alto >= op.torre ? op.radioTorre : esMovil() ? op.radioMovil : op.radio);
-    function alQuedarQuieto() {
+    // El que está abierto en el menú (hitos-lista.js), aunque la cámara apenas vaya en camino.
+    const delMenu = () => { const L = B.hitosLista; return L && L.vista && L.vista() === 'ficha' ? L.actual() : null; };
+    function alMenu() {
+      const id = delMenu(), x = id && hitos.get(id);
+      if (id === escogido) return;
+      escogido = id;
+      if (x && x.estado === 'falla') hitos.delete(id);   // lo pidieron otra vez: se intenta otra vez
+      revisar();
+    }
+    // Mientras la cámara se mueve se mira cinco veces por segundo: si va despacio, se trae lo que aparece; si va de
+    // prisa, solo se cancela lo que quedó atrás.
+    function alMover() {
+      const t = performance.now();
+      if (previo && t - previo.t < 200) return;
+      const c = mapa.getCenter(), a = { t, lon: c.lng, lat: c.lat, zoom: mapa.getZoom(), rumbo: mapa.getBearing() };
+      if (previo) { vuela = deprisa(previo, a, mapa.transform.height); revisar(); }
+      previo = a;
+    }
+    function alQuedarQuieto() { previo = null; vuela = false; revisar(true); }
+
+    function camara() {
+      const t = mapa.transform, c = sueloBajoCamara(), piso = t.elevation || 0;
+      return { lon: c.lng, lat: c.lat, z: t.getCameraAltitude ? t.getCameraAltitude() : piso + 1000, piso, rumbo: mapa.getBearing() * RAD, pitch: mapa.getPitch() * RAD, fov: (t.fov || 36.87) * RAD, ancho: t.width, alto: t.height };
+    }
+    // Qué hace falta, qué sobra y qué se baja ahora. quieto: la cámara paró, y se vuelve a medir el suelo de todos.
+    function revisar(quieto) {
       if (!mapa || caida || !catalogo) return;
-      // Cerca de la cámara o del centro de la pantalla: con la vista muy inclinada la cámara
-      // queda lejos de lo que se mira.
-      const c = sueloBajoCamara(), m = mapa.getCenter();
-      const dist = (h) => Math.min(distanciaM(c.lng, c.lat, h.lon, h.lat), distanciaM(m.lng, m.lat, h.lon, h.lat));
-      const zoomOk = mapa.getZoom() >= op.zoomMin;
-      const cerca = zoomOk ? catalogo.hitos.filter((h) => dist(h) <= radioDe(h)) : [];
-      for (const h of cerca) if (!hitos.has(h.id)) bajar(h);
-      const movil = esMovil(), radio = ahorra() ? 0 : movil ? op.cercaMovil : op.cerca;   // con ahorro de datos, solo los livianos
-      // De cerca manda la cámara, no el centro de la pantalla.
-      const dCam = (h) => distanciaM(c.lng, c.lat, h.lon, h.lat);
-      const completos = elegirCerca([...hitos.values()].filter((x) => x.h.cerca && dCam(x.h) <= radio * (x.cerca ? 1.6 : 1)).map((x) => ({ h: x.h, d: dCam(x.h), puesto: !!x.cerca })), movil ? CUPO_MOVIL : CUPO);
-      for (const [id, x] of [...hitos]) {
-        const d = dist(x.h);
-        if (!zoomOk || d > radioDe(x.h) + op.soltar - op.radio) { soltar(id); continue; }
+      const ahora = performance.now(), movil = esMovil(), tope = movil ? TOPE_MOVIL : TOPE, cupo = movil ? CUPO_MOVIL : CUPO;
+      const cam = camara(), m = mapa.getCenter(), zoomOk = mapa.getZoom() >= op.zoomMin;
+      escogido = delMenu();
+      const lista = [];
+      for (const h of catalogo.hitos) {
+        const x = hitos.get(h.id), elegido = h.id === escogido;
+        if (!zoomOk && !elegido && !x) continue;
+        const z = x && x.suelo !== null && x.suelo !== undefined ? x.suelo : mapa.terrain ? mapa.queryTerrainElevation([h.lon, h.lat]) || null : 0;
+        const o = Object.assign(enVista(cam, h, z), { h, x, elegido, puesto: !!x });
+        // Con la vista muy inclinada la cámara queda lejos de lo que se mira: cuenta también el centro de la pantalla.
+        o.ve = o.ve && zoomOk && Math.min(o.d, distanciaM(m.lng, m.lat, h.lon, h.lat)) <= radioDe(h);
+        if (o.ve && x) x.uso = ahora;
+        lista.push(o);
+      }
+      const livianos = elegirLivianos(lista, tope.triangulos - cupo.triangulos), faltan = new Set(livianos.map((o) => o.h.id));
+      // De cerca manda la cámara, no el centro de la pantalla. Con ahorro de datos, solo los livianos.
+      const cerca = ahorra() ? 0 : movil ? op.cercaMovil : op.cerca;
+      const completos = elegirCerca(lista.filter((o) => o.h.cerca && cerca && (o.elegido || (o.d <= cerca * (o.x && o.x.cerca ? 1.6 : 1) && (o.ve || (o.x && o.x.partesCerca)))))
+        .map((o) => ({ ...o, puesto: !!(o.x && o.x.cerca) })), cupo);
+
+      // Lo que ya está: se cancela lo que dejó de importar y se suelta lo que sobra.
+      for (const { h, x, elegido, ve } of lista) {
+        if (!x) continue;
+        if (x.estado === 'bajando') { if (!faltan.has(h.id)) soltar(h.id); continue; }
+        if (x.cerca === 'bajando' ? !completos.has(h.id) || !(ve || elegido) : x.partesCerca && !completos.has(h.id)) soltarCerca(x);
+        if (x.estado !== 'listo') continue;
         // El relieve pudo llegar o cambiar (3D prendido o apagado): se vuelve a medir el suelo.
         // También cuando llega el relieve fino: al saltar de lejos, el primero es grueso y el modelo
         // quedaba enterrado en los cerros.
-        if (x.estado === 'listo') {
-          if (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain) ponerSuelo(x);
-          else if (x.suelo !== null) { const s = suelo(x.h); if (s !== null && Math.abs(s - x.suelo) > 0.5) ponerSuelo(x); }
+        if (x.suelo === null) {
+          if ((ve || elegido) && (quieto || x.intentos < 100)) { ponerSuelo(x); if (x.suelo === null && x.intentos < 100) luego('suelo', 200); }
+        } else if (quieto) {
+          if (x.conTerreno !== !!mapa.terrain) ponerSuelo(x);
+          else { const s = suelo(h); if (s !== null && Math.abs(s - x.suelo) > 0.5) ponerSuelo(x); }
         }
-        if (!x.h.cerca || x.estado !== 'listo' || x.suelo === null) continue;
-        if (completos.has(x.h.id)) { if (!x.cerca) bajarCerca(x); } else if (x.partesCerca) soltarCerca(x);
       }
+      const pesa = (ps) => (ps || []).reduce((t, p) => t + p.bytes, 0);
+      const puestos = [...hitos.values()].filter((x) => x.estado !== 'bajando');
+      for (const id of sobran(puestos.map((x) => ({ id: x.h.id, tri: (x.triangulos || 0) + x.triCerca, bytes: pesa(x.partes) + pesa(x.partesCerca), uso: x.uso, hace: faltan.has(x.h.id) })), tope, ahora, op.guardar)) soltar(id);
+      // Lo mismo con el peso de los livianos, contando los que hacen falta y aún no llegan: se les hace campo antes de traerlos.
+      const liviano = lista.filter((o) => faltan.has(o.h.id) || hitos.has(o.h.id)).map((o) => ({ id: o.h.id, tri: 0, bytes: o.h.bytes, uso: o.x ? o.x.uso : ahora, hace: faltan.has(o.h.id) }));
+      for (const id of sobran(liviano, { triangulos: 0, bytes: tope.livianos }, ahora, op.guardar)) soltar(id);
+
+      // Lo que falta: de a pocos y primero lo que se ve más grande. El completo de un hito va antes que el liviano de otro
+      // que se ve cuatro veces más chico. De prisa, solo el escogido.
+      const cola = [];
+      for (const o of livianos) {
+        const x = hitos.get(o.h.id), v = o.elegido ? Infinity : valor(o);
+        if (vuela && !o.elegido) continue;
+        const conCerca = completos.has(o.h.id), yaCerca = o.elegido && conCerca && !o.h.sigueElSuelo;   // el escogido trae los dos a la vez
+        if (!x) cola.push({ v: v * 4, traer: (primero) => { bajar(o.h, primero); if (yaCerca) bajarCerca(hitos.get(o.h.id), true); } });
+        else if (conCerca && !x.cerca && (yaCerca ? x.estado !== 'falla' : x.estado === 'listo' && x.suelo !== null)) cola.push({ v, traer: (primero) => bajarCerca(x, primero) });
+      }
+      cola.sort((a, b) => (a.v === b.v ? 0 : b.v - a.v));
+      for (const c of cola) { if (bajando.size >= op.aLaVez && c.v !== Infinity) break; c.traer(c === cola[0]); }
+      if (hitos.size > livianos.length) luego('guardados', op.guardar + 1000);
       contar();
+    }
+
+    // Al perder el contexto de video MapLibre deshace el estilo y quita esta capa; al volver no la pone. Aquí se vuelve a
+    // poner, si seguía prendida, y las cajas quedan como toca.
+    function volver() {
+      const m = this;
+      if (est.activa) m.once('idle', () => { if (!est.activa) return; apagar(m); if (B.cajasOcultas) B.cajasOcultas.aplicar(m); prender(m); });
     }
 
     const capa = {
@@ -725,15 +882,23 @@ void main() {
           pr = programa(gl, VERTICE, fragmento(((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || LUZ_SIMPLE) + ((B.cieloTapado && B.cieloTapado.GLSL) || TAPADO_SIMPLE)), ['a_pos', 'a_nor', 'a_col', 'a_uv']);
           mapa.on('idle', alQuedarQuieto);
           mapa.on('moveend', alQuedarQuieto);
+          mapa.on('move', alMover);
+          mapa.off('webglcontextrestored', volver); mapa.on('webglcontextrestored', volver);
+          raiz.addEventListener('bogotwin:panel', alMenu);
           alQuedarQuieto();
         } catch (e) { gl = null; fallar(e); }
       },
       onRemove() {
         if (mapa && mapa._bogotwinTapado) mapa._bogotwinTapado.modelos.delete(op.id);
+        const habia = [...hitos.values()].some((x) => x.conSombra);
         for (const id of [...hitos.keys()]) soltar(id);
+        if (habia) avisarSombra();
+        for (const k in relojes) clearTimeout(relojes[k]);
+        relojes = {}; previo = null; vuela = false;
         if (gl && pr) gl.deleteProgram(pr.p);
         pr = null;
-        if (mapa) { mapa.off('idle', alQuedarQuieto); mapa.off('moveend', alQuedarQuieto); }
+        if (mapa) { mapa.off('idle', alQuedarQuieto); mapa.off('moveend', alQuedarQuieto); mapa.off('move', alMover); }
+        raiz.removeEventListener('bogotwin:panel', alMenu);
         mapa = null; gl = null;
         contar();
       },
@@ -794,6 +959,7 @@ void main() {
         const mc = raiz.maplibregl.MercatorCoordinate.fromLngLat([h.lon, h.lat]);
         const s = mercPorMetro(h.lat);
         x.F = matrizModelo(M, mc.x, mc.y, x.suelo * ALTURA_ML, s, x.F);
+        if (fuera(x.F, (h.alto || 0) / 2, radio(h) + 10)) continue;   // a la espalda: guardado, sin dibujar
         m32.set(x.F);
         gl.uniformMatrix4fv(u.u_matriz, false, m32);
         gl.uniform1f(u.u_ventanas, h.alto >= op.torre ? 1 : 0);
