@@ -192,12 +192,12 @@
    "lon": -74.075017,
    "lat": 4.5977891,
    "glb": "hitos/catedral-primada.glb",
-   "bytes": 315660,
-   "triangulos": 8623,
+   "bytes": 316736,
+   "triangulos": 8664,
    "cerca": {
     "glb": "hitos/catedral-primada-cerca.glb.gz",
-    "bytes": 671008,
-    "triangulos": 37222
+    "bytes": 671139,
+    "triangulos": 37267
    },
    "alto": 52,
    "altos": [
@@ -983,12 +983,12 @@
    "lon": -74.0765579,
    "lat": 4.5972104,
    "glb": "hitos/capitolio.glb",
-   "bytes": 83368,
-   "triangulos": 2116,
+   "bytes": 86064,
+   "triangulos": 2240,
    "cerca": {
     "glb": "hitos/capitolio-cerca.glb.gz",
-    "bytes": 280561,
-    "triangulos": 17740
+    "bytes": 282645,
+    "triangulos": 17867
    },
    "alto": 18,
    "altos": [
@@ -2052,12 +2052,12 @@
    "lon": -74.0754841,
    "lat": 4.5977366,
    "glb": "hitos/capilla-sagrario.glb",
-   "bytes": 53836,
-   "triangulos": 1509,
+   "bytes": 54756,
+   "triangulos": 1556,
    "cerca": {
     "glb": "hitos/capilla-sagrario-cerca.glb.gz",
-    "bytes": 111232,
-    "triangulos": 6093
+    "bytes": 112259,
+    "triangulos": 6157
    },
    "alto": 24.5,
    "altos": [
@@ -2189,12 +2189,12 @@
    "lon": -74.0756957,
    "lat": 4.5975237,
    "glb": "hitos/palacio-arzobispal.glb",
-   "bytes": 47040,
-   "triangulos": 1192,
+   "bytes": 47180,
+   "triangulos": 1199,
    "cerca": {
     "glb": "hitos/palacio-arzobispal-cerca.glb.gz",
-    "bytes": 68097,
-    "triangulos": 3552
+    "bytes": 68171,
+    "triangulos": 3561
    },
    "alto": 19,
    "altos": [
@@ -2305,12 +2305,12 @@
    "lon": -74.0768906,
    "lat": 4.5986463,
    "glb": "hitos/palacio-lievano.glb",
-   "bytes": 128296,
-   "triangulos": 3352,
+   "bytes": 134572,
+   "triangulos": 3606,
    "cerca": {
     "glb": "hitos/palacio-lievano-cerca.glb.gz",
-    "bytes": 202476,
-    "triangulos": 11892
+    "bytes": 205870,
+    "triangulos": 12147
    },
    "alto": 24,
    "altos": [
@@ -2534,12 +2534,12 @@
    "lon": -74.0755088,
    "lat": 4.5989772,
    "glb": "hitos/palacio-justicia.glb",
-   "bytes": 15856,
-   "triangulos": 371,
+   "bytes": 17768,
+   "triangulos": 452,
    "cerca": {
     "glb": "hitos/palacio-justicia-cerca.glb.gz",
-    "bytes": 19258,
-    "triangulos": 1220
+    "bytes": 20100,
+    "triangulos": 1300
    },
    "alto": 23,
    "altos": [
@@ -2663,12 +2663,12 @@
    "lon": -74.0751249,
    "lat": 4.5983152,
    "glb": "hitos/casa-florero.glb",
-   "bytes": 28304,
-   "triangulos": 653,
+   "bytes": 28724,
+   "triangulos": 675,
    "cerca": {
     "glb": "hitos/casa-florero-cerca.glb.gz",
-    "bytes": 61507,
-    "triangulos": 3476
+    "bytes": 61694,
+    "triangulos": 3497
    },
    "alto": 10.4,
    "altos": [
@@ -2775,12 +2775,12 @@
    "lon": -74.0760831,
    "lat": 4.5979581,
    "glb": "hitos/monumento-bolivar.glb",
-   "bytes": 6128,
-   "triangulos": 120,
+   "bytes": 6788,
+   "triangulos": 147,
    "cerca": {
     "glb": "hitos/monumento-bolivar-cerca.glb.gz",
-    "bytes": 18002,
-    "triangulos": 884
+    "bytes": 18369,
+    "triangulos": 910
    },
    "alto": 6.4,
    "altos": [
@@ -2884,7 +2884,7 @@
    "triangulos": 847,
    "cerca": {
     "glb": "hitos/plaza-bolivar-cerca.glb.gz",
-    "bytes": 323486,
+    "bytes": 323504,
     "triangulos": 1925
    },
    "alto": 6.2,

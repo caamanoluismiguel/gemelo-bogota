@@ -76,8 +76,15 @@ int main(int c, char **v) {
   vector<string> hitos; vector<int> hT, mT;
   { ifstream f(dir + "/" + nivel + ".txt"); string l; while (getline(f, l)) { stringstream s(l); string h; int m, n; s >> h >> m >> n; int i = find(hitos.begin(), hitos.end(), h) - hitos.begin(); if (i == (int)hitos.size()) hitos.push_back(h); while (n--) hT.push_back(i), mT.push_back(m); } }
   int nt = hT.size(); T.resize(nt * 3); { FILE *f = fopen((dir + "/" + nivel + ".f32").c_str(), "rb"); if (fread(T.data(), 12, nt * 3, f) != size_t(nt * 3)) return 1; fclose(f); }
-  // Los pies bajan: el relieve de la plaza cae unos 3 m y así nada queda en el aire.
-  for (int i = 0; i < nt * 3; i++) { const string &h = hitos[hT[i / 3]]; if (T[i].y < 0.09f && h != "plaza-bolivar") T[i].y = h == "monumento-bolivar" ? -2 : -6; }
+  // Zócalo: el relieve de la plaza cae unos 3 m. Donde un muro toca el piso se le suma un faldón que
+  // baja, sin mover sus vértices (moverlos tapaba las puertas).
+  for (int t = 0, n0 = nt; t < n0; t++) {
+    const string &h = hitos[hT[t]]; if (h == "plaza-bolivar") continue;
+    V n = uni(cruz(T[3 * t + 1] - T[3 * t], T[3 * t + 2] - T[3 * t])); if (fabs(n.y) > .5f) continue;
+    float pie = h == "monumento-bolivar" ? -2 : -6;
+    for (int k = 0; k < 3; k++) { V a = T[3 * t + k], b = T[3 * t + (k + 1) % 3]; if (a.y > .09f || b.y > .09f || largo(b - a) < .15f) continue;
+      V a2 = a, b2 = b; a2.y = b2.y = pie; for (V q : {b, a, a2, b, a2, b2}) T.push_back(q); for (int r = 0; r < 2; r++) hT.push_back(hT[t]), mT.push_back(mT[t]), nt++; }
+  }
   for (int i = 0; i < nt; i++) orden.push_back(i);
   armar(0, nt);
   if (foto) {
@@ -94,7 +101,7 @@ int main(int c, char **v) {
   repartir(nt, [&](int t) {
     V a = T[3 * t], b = T[3 * t + 1], q = T[3 * t + 2], n = uni(cruz(b - a, q - a)), m = (a + b + q) * (1 / 3.f); unsigned s = 9176 + t * 2654435761u;
     float area = largo(cruz(b - a, q - a)) / 2; int rayos = area > 4 ? 260 : area > .3f ? 130 : 80;
-    for (int k = 0; k < rayos && !ve[t]; k++) { float x = azar(s), y = azar(s); if (x + y > 1) x = 1 - x, y = 1 - y; V p = a + (b - a) * x + (q - a) * y; p = p + (m - p) * .03f; V w = k & 1 ? n * -1 : n; V d = coseno(w, s); if (d.y < -.04f) continue; if (p.y < -.5f && a.y > -3) continue; if (rayo(p + w * .004f, d, 130) < 0) ve[t] = 1; }
+    for (int k = 0; k < rayos && !ve[t]; k++) { float x = azar(s), y = azar(s); if (x + y > 1) x = 1 - x, y = 1 - y; V p = a + (b - a) * x + (q - a) * y; p = p + (m - p) * .03f; V w = k & 1 ? n * -1 : n; V d = coseno(w, s); if (d.y < -.04f) continue; if (p.y < -.5f) { ve[t] = 1; break; } if (rayo(p + w * .004f, d, 130) < 0) ve[t] = 1; }
   });
   // Normales por vértice: juntas las caras vecinas que doblan menos de 35°, y sombra de rincón a 4 m.
   vector<int> qued; for (int t = 0; t < nt; t++) if (ve[t]) qued.push_back(t);
