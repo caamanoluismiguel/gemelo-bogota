@@ -12,8 +12,7 @@
  "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
  "arquitectura": {
   "arquitectos": [
-   "Thomas Reed",
-   "Mario Lambardi"
+   "Thomas Reed"
   ],
   "inicio": null,
   "fin": 1880,
@@ -23,7 +22,7 @@
   ],
   "uso_original": "Monumento conmemorativo",
   "uso_actual": "Monumento conmemorativo",
-  "texto": "Thomas Reed, Mario Lambardi. 1880",
+  "texto": "Thomas Reed. 1880",
   "estado": "fuente secundaria",
   "fuentes": [
    "https://bogota.gov.co/mi-ciudad/martires/historia-del-poblamiento-de-los-martires",
@@ -53,7 +52,7 @@
   "Deducido de fotos: todas las proporciones por la altura citada de 17 m (es.wikipedia.org, fuente secundaria) en «2018 Bogotá - Obelisco de la Plaza de Los Mártires.jpg»: dado de 4,5 m, cuatro gradas, pedestal y aguja; ménsulas de esquina, águilas, urnas y lápidas en «BOG Mártires zócalo óbelisco.JPG» y «Los Mártires Obelisco.JPG».",
   "Supuesto: giro de la base, igual al de las manzanas vecinas de Catastro. Las águilas son un volumen simple y las lápidas van sin texto."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:BOG Mártires zócalo óbelisco.JPG; File:2018 Bogotá - Obelisco de la Plaza de Los Mártires.jpg; File:Los Mártires Obelisco.JPG; File:Bogotá, obelisco de Los Mártires.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:BOG Mártires zócalo óbelisco.JPG; File:2018 Bogotá - Obelisco de la Plaza de Los Mártires.jpg; File:Los Mártires Obelisco.JPG; File:Bogotá, obelisco de Los Mártires.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.08173,
@@ -62,7 +61,7 @@
  },
  "triangulos": 720,
  "vertices": 1454,
- "bytes": 13156,
+ "bytes": 13153,
  "triangulos_cerca": 2958,
- "bytes_cerca": 43684
+ "bytes_cerca": 43686
 }

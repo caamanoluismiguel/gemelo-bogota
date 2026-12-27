@@ -18,9 +18,7 @@
   "fin": 1943,
   "estilo": "Republicano, lenguaje neogótico",
   "materiales": [
-   "concreto",
-   "tres naves",
-   "dos torres con chapitel"
+   "concreto"
   ],
   "uso_original": "Iglesia",
   "uso_actual": "Iglesia parroquial",
@@ -52,7 +50,7 @@
   "Deducido de fotos: alturas, portadas, rosetón, frisos, contrafuertes, campanarios, agujas y los cinco tramos del costado, por proporción con ese frente y con las personas en «La Porciuncula Bogota.JPG», la única foto.",
   "Supuesto: el costado noroccidental repite al suroriental y el ábside sigue sus mismas alturas y ventanas; retiro de la nave alta sobre las laterales. El escudo del frontón va como un relieve liso."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:La Porciuncula Bogota.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:La Porciuncula Bogota.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.05826,
@@ -61,7 +59,7 @@
  },
  "triangulos": 3924,
  "vertices": 6322,
- "bytes": 57882,
+ "bytes": 57863,
  "triangulos_cerca": 20768,
- "bytes_cerca": 253803
+ "bytes_cerca": 253786
 }

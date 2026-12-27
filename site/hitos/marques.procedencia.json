@@ -44,7 +44,7 @@
   "Deducido de fotos: reparto de la fachada (portada, tres balcones de hierro, balcón de madera de la esquina, faroles) por perspectiva y alturas (imposta 3,55 m, alero 7,1 m) por proporción, en \"Casa MSJ fachada\" y \"Museo Arqueologico Bogota\" (Commons); corredor del patio en \"Casa MSJ patio\" (Commons).",
   "Supuesto: fachada de la calle 8, vuelta del balcón de esquina, cumbreras, cuerpos del fondo; no se modelan placas ni matas."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Casa MSJ fachada.JPG; Museo Arqueologico Bogota.jpg; Casa MSJ patio.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De otras páginas: Casa MSJ fachada.JPG; Museo Arqueologico Bogota.jpg; Casa MSJ patio.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.07614,

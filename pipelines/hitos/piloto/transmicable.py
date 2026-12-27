@@ -6,7 +6,7 @@ PROCEDENCIA = ('MEDIDO: contorno de la estación, unión de 24 construcciones de
                'DEDUCIDO: altura de 14,2 m por la proporción de la fachada occidental en la foto «Manitas TransMiCable» contra su ancho medido (OpenStreetMap, ODbL, anota 15 m y 3 pisos); franja oscura con letrero, persianas blancas, base de concreto y boca roja de la misma foto; '
                'cubierta verde, lugar de las dos bocas, soporte de la salida occidental y pilona nororiental de la imagen satelital World Imagery (Esri), corregida por la inclinación de la toma; rumbo de la línea y pilona occidental de OpenStreetMap; pilona y cabinas en las fotos «TransMiCable P1140573» y «TransMiCable P1140725». '
                'SUPUESTO: detalle de las fachadas sur, suroriental y nororiental, que no salen en las fotos y repiten la occidental; persianas donde en 2018 había un aviso azul temporal; altura de las pilonas y terreno plano: en la realidad la ladera sube al occidente.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 14.2, 'altura_tipo': 'deducida', 'altura_que': 'borde de la cubierta de la estación'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 14.2, 'altura_tipo': 'deducida'}
 COLORES = {'concreto': ((172, 168, 160), .9, 0), 'concreto-bloque': ((138, 138, 136), .95, 0), 'metal-oscuro': ((52, 53, 60), .5, .3), 'metal-cubierta': ((28, 98, 90), .6, .2), 'metal-blanco': ((226, 226, 222), .5, .1),
            'vidrio': ((44, 52, 60), .15, .2), 'metal-rojo': ((206, 34, 58), .4, .1), 'metal': ((150, 156, 160), .5, .4), 'sombra': ((34, 34, 38), .95, 0)}
 ORIGEN = (-74.15057, 4.55028)

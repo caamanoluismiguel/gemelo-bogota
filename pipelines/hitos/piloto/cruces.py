@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro, barra, revolucion
 PROCEDENCIA = ('MEDIDO: planta en H con esquinas ochavadas, Catastro Bogotá (UAECD, CC BY 4.0). '
                'DEDUCIDO: zócalo de ladrillo, vanos con reja, fajas crema, cornisa, portal en arco y ochavas por proporción con los tramos de 4 m en las fotos «Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2» y «2018 Bogotá plaza de mercado de Las Cruces»; cubiertas rojas y claras con lucernario en la imagen satelital World Imagery (Esri). '
                'SUPUESTO: alto de las cubiertas y fachadas a los dos patios y al oriente, repetidas de la principal; el escudo de piedra del portal es un volumen simple.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 11.4, 'altura_tipo': 'deducida', 'altura_que': 'lucernario de la cubierta'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 11.4, 'altura_tipo': 'deducida'}
 COLORES = {'ladrillo': ((178, 92, 62), .9, 0), 'cal': ((236, 228, 206), .9, 0), 'cal-sombra': ((206, 196, 172), .9, 0), 'sombra': ((44, 36, 34), .95, 0), 'hierro': ((112, 54, 42), .6, .3),
            'metal-rojo': ((172, 58, 62), .6, .1), 'metal-claro': ((232, 220, 218), .5, .1), 'piedra-oscura': ((104, 72, 58), .95, 0), 'concreto': ((160, 156, 148), .95, 0)}
 ORIGEN = (-74.07816, 4.58752)

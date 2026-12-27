@@ -6,7 +6,7 @@ PROCEDENCIA = ('MEDIDO: planta de las dos edificaciones sobre la tribuna nororie
                'DEDUCIDO: trazado de la pista (unos 175 m por 80 m), tribunas, óvalo de patinaje, cancha y plazoleta redonda, calcados de la imagen satelital World Imagery (Esri) y corridos 4 m para casar con Catastro; casetas de ladrillo con franja de ventanas, pista amarilla con banda azul y líneas, graderías grises con escaleras amarillas y barandas en la foto «Tribuna principal Velódromo Primero de Mayo» y en las del IDRD publicadas en '
                'https://bogota.gov.co/mi-ciudad/cultura-deporte-y-recreacion/alcaldia-penalosa-remodelo-velodromo-primero-de-mayo . '
                'SUPUESTO: alto exacto del peralte (3,4 m en curva y 0,9 m en recta), alto y número de gradas, alto y lugar de las cuatro torres de luz, lugar exacto de la línea de meta y alto de las edificaciones.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 9.6, 'altura_que': 'las edificaciones sobre la tribuna; las torres de luz llegan a unos 20 m', 'altura_tipo': 'supuesta'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 9.6, 'altura_que': 'las torres de luz', 'altura_tipo': 'supuesta'}
 COLORES = {'concreto-pista': ((236, 188, 62), .8, 0), 'concreto': ((168, 165, 158), .9, 0), 'concreto-grada': ((128, 134, 144), .9, 0), 'cesped': ((92, 124, 58), .95, 0),
            'concreto-claro': ((222, 218, 206), .85, 0), 'ladrillo-patin': ((168, 62, 54), .9, 0), 'metal-amarillo': ((232, 178, 40), .5, .1), 'metal-verde': ((40, 78, 62), .6, .2),
            'ladrillo': ((150, 78, 54), .9, 0), 'metal-azul': ((66, 150, 196), .7, 0)}

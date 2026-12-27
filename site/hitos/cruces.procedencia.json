@@ -47,7 +47,7 @@
   "Deducido de fotos: zócalo de ladrillo, vanos con reja, fajas crema, cornisa, portal en arco y ochavas por proporción con los tramos de 4 m en las fotos «Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2» y «2018 Bogotá plaza de mercado de Las Cruces»; cubiertas rojas y claras con lucernario en la imagen satelital World Imagery (Esri).",
   "Supuesto: alto de las cubiertas y fachadas a los dos patios y al oriente, repetidas de la principal; el escudo de piedra del portal es un volumen simple."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2.jpg; File:2018 Bogotá plaza de mercado de Las Cruces.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2.jpg; File:2018 Bogotá plaza de mercado de Las Cruces.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.07816,
@@ -56,7 +56,7 @@
  },
  "triangulos": 1500,
  "vertices": 2828,
- "bytes": 26096,
+ "bytes": 26085,
  "triangulos_cerca": 6000,
- "bytes_cerca": 89065
+ "bytes_cerca": 89050
 }

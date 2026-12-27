@@ -15,11 +15,11 @@ teatro-colon|Pietro Cantini, 1895
 cc-garcia-marquez|Rogelio Salmona, 2008
 luis-angel-arango|Germán Samper y su firma, 1958
 egipto|
-la-candelaria|Diego Sánchez de Montemayor, 1686 a 1703
+la-candelaria|1686 a 1703
 bordadita|
 casa-moneda|Tomás Sánchez Reciente, 1753 a 1756
 marques|
-san-carlos|1585
+san-carlos|Finales del siglo XVI
 camarin|
 echeverry|Gastón Lelarge, 1904
 la-concepcion|1583 a 1595
@@ -62,7 +62,7 @@ estacion-sabana|Mariano Sanz de Santamaría, 1917
 voto-nacional|Julián Lombana y otros, 1938
 martires|Thomas Reed, 1880
 san-jose|Pietro Cantini, 1925
-medicina|Gaston Lelarge y otros, 1916 a 1936
+medicina|Gastón Lelarge y otros, 1916 a 1936
 tecnico-central|
 san-jorge|Alberto Manrique Martín, 1938'''),
 ('Cerros', '''
@@ -73,7 +73,7 @@ lourdes|Julián Lombana y Arturo Jaramillo, desde 1875
 cefe-chapinero|Alejandro Rogelis, 2024
 usaquen|
 santo-domingo|Daniel Bermúdez, 2010
-santa-teresita|1933 a 1941
+santa-teresita|Obra iniciada en 1933
 chiquinquira|Orjuela y Acebedo, 1919 a 1959
 porciuncula|Juan Bautista Arnaud, 1919 a 1943
 gimnasio|Robert M. Farrington
@@ -99,7 +99,7 @@ tropicario|DARP, 2017 a 2021
 maloka|1998
 mac|Eduardo del Valle y Jairo López, 1970
 mezquita|2010 a 2011
-engativa|1960
+engativa|
 fontibon|1621 a 1632
 techo|1959'''),
 ('Sur', '''

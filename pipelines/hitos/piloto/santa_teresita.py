@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro as MuroP, barra, revolucion
 PROCEDENCIA = ('MEDIDO: planta de la iglesia y de la nave, Catastro Bogotá (UAECD, CC BY 4.0); ritmo de contrafuertes, ábside, ubicación de la torre y color actual del techo en la ortoimagen 2025 de Catastro (CC BY 4.0). '
                'DEDUCIDO: la huella se identificó porque ábside, esquina curva y torre al oriente coinciden con la foto «Iglesia Santa Teresita, barrio Santa Teresita, Bogotá»; alturas, vanos, barandas, hastiales, pináculos y torre medidos en esa foto con la cámara ubicada sobre la planta (error cercano a 1 m, 2 m en la torre). '
                'SUPUESTO: fachada oriental y costado sur, que ninguna foto usada muestra: se repite el lenguaje del costado norte. El techo se ve verde en la foto y rojo en la ortoimagen de 2025; se usa el rojo. No se modela la reja.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 45.5, 'altura_tipo': 'deducida', 'altura_que': 'cruz de la torre'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 45.5, 'altura_tipo': 'deducida'}
 HUELLAS = [616123, 616124]
 FOTOS = ['File:Iglesia Santa Teresita, barrio Santa Teresita, Bogotá.jpg']
 ORIGEN = (-74.0718, 4.633)

@@ -11,9 +11,7 @@
  "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
  "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
  "arquitectura": {
-  "arquitectos": [
-   "Diego Sánchez de Montemayor"
-  ],
+  "arquitectos": null,
   "inicio": 1686,
   "fin": 1703,
   "estilo": null,
@@ -24,7 +22,7 @@
   ],
   "uso_original": "Iglesia y convento de agustinos recoletos",
   "uso_actual": "Iglesia y convento",
-  "texto": "Diego Sánchez de Montemayor. 1686 a 1703",
+  "texto": "1686 a 1703",
   "estado": "fuente secundaria",
   "fuentes": [
    "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
@@ -54,7 +52,7 @@
   "Deducido de fotos: dos torres de tres cuerpos con remate de ocho lados, arco ciego, portadas y frontón, contados en fotos de es-academic.com (Iglesia de La Candelaria) y dragontravelmag.blogspot.com (febrero de 2025); la forma se cotejó después con la foto de Commons, que tiene el color anterior; alturas (cornisa 11,3 m, torre 14,4 m, frontón 14,9 m) por ajuste de cámara a la foto de es-academic con el frente de Catastro.",
   "Supuesto: torre oriental igual a la occidental, presbiterio, cubiertas y costado oriental; el escudo del frontón va simplificado."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia de la Candelaria-Bogota.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Iglesia de la Candelaria-Bogota.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.07248,
@@ -63,7 +61,7 @@
  },
  "triangulos": 3000,
  "vertices": 5408,
- "bytes": 45340,
+ "bytes": 45308,
  "triangulos_cerca": 14000,
- "bytes_cerca": 189418
+ "bytes_cerca": 189385
 }

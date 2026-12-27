@@ -48,7 +48,7 @@
   "Deducido de fotos: siete hiladas de paneles, cerca de 54 por vuelta, y borde superior a 25,5 m por proporción en «Ma2 Bog agt 2019» y «Movistar-Arena-Bogota-2» (error cercano a 2 m); WSP publica 30 m para el edificio sin decir hasta dónde los mide.",
   "Supuesto: altura de la cubierta interior, de la plataforma oriental y de los dos anexos; posición exacta de la pantalla en el costado occidental, mostrada apagada y sin marca."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Ma2 Bog agt 2019.jpg; File:Movistar-Arena-Bogota-2.jpg; File:Coliseo 3 Btá may 2018 Col.jpg; File:Movistar Arena, lugar de conciertos y eventos de todo tipo, en Bogotá.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Ma2 Bog agt 2019.jpg; File:Movistar-Arena-Bogota-2.jpg; File:Coliseo 3 Btá may 2018 Col.jpg; File:Movistar Arena, lugar de conciertos y eventos de todo tipo, en Bogotá.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.07735,
@@ -57,7 +57,7 @@
  },
  "triangulos": 3000,
  "vertices": 5297,
- "bytes": 38341,
+ "bytes": 38331,
  "triangulos_cerca": 14000,
- "bytes_cerca": 181230
+ "bytes_cerca": 181218
 }

@@ -13,12 +13,12 @@
  "arquitectura": {
   "arquitectos": null,
   "inicio": 1933,
-  "fin": 1941,
+  "fin": null,
   "estilo": "Ecléctico-modernista",
   "materiales": null,
   "uso_original": "Iglesia de los carmelitas",
   "uso_actual": "Iglesia",
-  "texto": "1933 a 1941",
+  "texto": "Desde 1933",
   "estado": "fuente secundaria",
   "fuentes": [
    "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf"
@@ -45,7 +45,7 @@
   "Deducido de fotos: la huella se identificó porque ábside, esquina curva y torre al oriente coinciden con la foto «Iglesia Santa Teresita, barrio Santa Teresita, Bogotá»; alturas, vanos, barandas, hastiales, pináculos y torre medidos en esa foto con la cámara ubicada sobre la planta (error cercano a 1 m, 2 m en la torre).",
   "Supuesto: fachada oriental y costado sur, que ninguna foto usada muestra: se repite el lenguaje del costado norte. El techo se ve verde en la foto y rojo en la ortoimagen de 2025; se usa el rojo. No se modela la reja."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia Santa Teresita, barrio Santa Teresita, Bogotá.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Iglesia Santa Teresita, barrio Santa Teresita, Bogotá.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0717441,
@@ -54,7 +54,7 @@
  },
  "triangulos": 3000,
  "vertices": 5792,
- "bytes": 48868,
+ "bytes": 48853,
  "triangulos_cerca": 14000,
- "bytes_cerca": 197926
+ "bytes_cerca": 197919
 }

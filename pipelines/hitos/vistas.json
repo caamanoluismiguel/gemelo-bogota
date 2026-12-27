@@ -282,7 +282,7 @@
   "evidencia": "fachada o esquina de la foto, vista desde 319° (nota de modelado)"
  },
  "techo": {
-  "giro": 65,
+  "giro": 250,
   "evidencia": "fachada o esquina de la foto, vista desde 245° (nota de modelado)"
  },
  "san-juan-dios": {
@@ -358,8 +358,8 @@
   "evidencia": "fachada o esquina de la foto, vista desde 150° (nota de modelado)"
  },
  "santa-teresita": {
-  "giro": 145,
-  "evidencia": "fachada o esquina de la foto, vista desde 325° (nota de modelado)"
+  "giro": 260,
+  "evidencia": "fachada con la torre, vista en el mapa"
  },
  "movistar": {
   "giro": 90,

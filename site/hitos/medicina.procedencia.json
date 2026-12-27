@@ -12,7 +12,7 @@
  "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
  "arquitectura": {
   "arquitectos": [
-   "Gaston Lelarge",
+   "Gastón Lelarge",
    "Alberto Manrique Martín",
    "Pablo de la Cruz",
    "Herrera Carrizosa",
@@ -24,7 +24,7 @@
   "materiales": null,
   "uso_original": "Escuela de Medicina (Universidad Nacional)",
   "uso_actual": "Dirección de Reclutamiento del Ejército (según estudio oficial)",
-  "texto": "Gaston Lelarge, Alberto Manrique Martín, Pablo de la Cruz, Herrera Carrizosa, Casanovas & Mannheim. 1916 a 1936",
+  "texto": "Gastón Lelarge, Alberto Manrique Martín, Pablo de la Cruz, Herrera Carrizosa, Casanovas & Mannheim. 1916 a 1936",
   "estado": "confirmado",
   "fuentes": [
    "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
@@ -53,7 +53,7 @@
   "Deducido de fotos: 8 ejes entre pabellones en la fachada nororiental y 9 en la suroccidental, contados en «Antigua Facultad de Medicina Bogotá Parque Los Mártires.JPG» y «Antigua facultad de Medicina - Bogotá.JPG»; balcones, frontones, pórtico de cuatro pares de columnas con escalinata y alturas por proporción con esos ejes en las mismas fotos, «Bogotá, antigua Facultad de Medicina.JPG» y «Arquitectura 2.jpg».",
   "Supuesto: que el pórtico quede al centro de la fachada noroccidental y los 7 ejes a cada lado; cubiertas, patios y fachada posterior, sin foto."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá, antigua Facultad de Medicina.JPG; File:Antigua Facultad de Medicina Bogotá Parque Los Mártires.JPG; File:Arquitectura 2.jpg; File:Antigua facultad de Medicina - Bogotá.JPG; File:Postal Facultad de Medicina - Bogota.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bogotá, antigua Facultad de Medicina.JPG; File:Antigua Facultad de Medicina Bogotá Parque Los Mártires.JPG; File:Arquitectura 2.jpg; File:Antigua facultad de Medicina - Bogotá.JPG; File:Postal Facultad de Medicina - Bogota.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0825082,
@@ -64,5 +64,5 @@
  "vertices": 5007,
  "bytes": 44391,
  "triangulos_cerca": 14000,
- "bytes_cerca": 202498
+ "bytes_cerca": 202499
 }

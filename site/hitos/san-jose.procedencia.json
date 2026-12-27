@@ -49,7 +49,7 @@
   "Deducido de fotos: alturas, tres ejes de vanos, balcón y portada del cuerpo de entrada por proporción con esos 16,7 m en «Bogotá Hospital de San José.JPG»; costado, galería y techos en «Bogotá - Hospital de San José Los Mártires.JPG» y «Hospital San José.JPG»; ala de tres pisos con 14 ejes en «2019 Bogotá - Fachada oriental del Hospital de San José».",
   "Supuesto: ritmo de ventanas de los costados internos, cuerpo posterior y sus cubiertas, sin foto. No se modelan los anexos bajos del suroccidente."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá Hospital de San José.JPG; File:Bogotá - Hospital de San José Los Mártires.JPG; File:Hospital San José.JPG; File:2019 Bogotá - Fachada oriental del Hospital de San Joséen el barrio San Bernardo - Carrera 13 con calle 3.jpg; File:Hospital de S.José.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bogotá Hospital de San José.JPG; File:Bogotá - Hospital de San José Los Mártires.JPG; File:Hospital San José.JPG; File:2019 Bogotá - Fachada oriental del Hospital de San Joséen el barrio San Bernardo - Carrera 13 con calle 3.jpg; File:Hospital de S.José.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.08639,

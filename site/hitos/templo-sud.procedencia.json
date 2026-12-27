@@ -19,8 +19,7 @@
   "fin": 1999,
   "estilo": "Moderno clásico, aguja única",
   "materiales": [
-   "granito brasileño Asa Branca",
-   "estatua de Moroni"
+   "granito brasileño Asa Branca"
   ],
   "uso_original": "Templo",
   "uso_actual": "Templo",
@@ -53,7 +52,7 @@
   "Deducido de fotos: cuerpos, cornisas, cinco arcos del pórtico, torre y estatua por proporción en «Templo Sud de Bogotá jul 2018 - 1», con el ancho de Catastro como escala (error cercano a 0,5 m); costado norte en «Iglesia SUD en Bogotá».",
   "Supuesto: costado sur y fondo iguales al norte y a los extremos visibles; dibujo de los vitrales simplificado. No se modelan la reja ni los edificios vecinos del conjunto."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Templo Sud de Bogotá jul 2018 - 1.jpg; File:Iglesia SUD en Bogotá.jpg; File:Templo 2 Bogotá jul 2018.jpeg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Templo Sud de Bogotá jul 2018 - 1.jpg; File:Iglesia SUD en Bogotá.jpg; File:Templo 2 Bogotá jul 2018.jpeg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.05622,
@@ -62,7 +61,7 @@
  },
  "triangulos": 3000,
  "vertices": 4913,
- "bytes": 43844,
+ "bytes": 43825,
  "triangulos_cerca": 14000,
- "bytes_cerca": 183430
+ "bytes_cerca": 183417
 }

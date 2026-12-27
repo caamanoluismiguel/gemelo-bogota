@@ -49,7 +49,7 @@
   "Deducido de fotos: siete filas de grada, muro blanco posterior a 6,8 m y dos torres de la portada norte a unos 18 m por proporción con personas y arcos en «Bogota-Academia» y «EstadioLopesPumarejoUNAL» (error cercano a 1 m en el muro y 2 m en las torres); voladizo con vigas a la vista en la segunda foto.",
   "Supuesto: alto de la cubierta de la tribuna (12 m) y del anexo, su espalda oriental, puerta sur y cuerpos salientes, simplificados: ninguna foto usada los muestra por fuera."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:EstadioLopesPumarejoUNAL.JPG; File:Bogota-Academia.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:EstadioLopesPumarejoUNAL.JPG; File:Bogota-Academia.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.08646,
@@ -58,7 +58,7 @@
  },
  "triangulos": 2010,
  "vertices": 2688,
- "bytes": 27058,
+ "bytes": 27018,
  "triangulos_cerca": 12458,
- "bytes_cerca": 137116
+ "bytes_cerca": 137091
 }

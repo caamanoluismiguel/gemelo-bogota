@@ -5,7 +5,7 @@ from piezas import Malla, barra, revolucion
 PROCEDENCIA = ('MEDIDO: círculo de la fachada (radio 59,5 m), cubierta blanca, cuerpo central, cerchas, plataforma de parqueo oriental y rampa, leídos sobre la ortoimagen 2025 de Catastro Bogotá (UAECD, CC BY 4.0). La huella vectorial de Catastro conserva el contorno del coliseo anterior a la obra y no coincide con el cilindro actual. '
                'DEDUCIDO: siete hiladas de paneles, cerca de 54 por vuelta, y borde superior a 25,5 m por proporción en «Ma2 Bog agt 2019» y «Movistar-Arena-Bogota-2» (error cercano a 2 m); WSP publica 30 m para el edificio sin decir hasta dónde los mide. '
                'SUPUESTO: altura de la cubierta interior, de la plataforma oriental y de los dos anexos; posición exacta de la pantalla en el costado occidental, mostrada apagada y sin marca.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 25.5, 'altura_tipo': 'deducida', 'altura_que': 'borde superior de la fachada de paneles'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 25.5, 'altura_tipo': 'deducida'}
 HUELLAS = [436016, 436017, 436018, 436019]
 FOTOS = ['File:Ma2 Bog agt 2019.jpg', 'File:Movistar-Arena-Bogota-2.jpg', 'File:Coliseo 3 Btá may 2018 Col.jpg', 'File:Movistar Arena, lugar de conciertos y eventos de todo tipo, en Bogotá.jpg']
 ORIGEN = (-74.07735, 4.64922)

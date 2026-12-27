@@ -1,5 +1,5 @@
 {
- "hito": "Catedral de Engativá",
+ "hito": "Catedral de San Juan Bautista de la Estrada, Engativá",
  "archivo": "engativa.glb.gz",
  "archivo_cerca": "engativa-cerca.glb.gz",
  "fecha": "2026-12-27",
@@ -13,15 +13,15 @@
  "arquitectura": {
   "arquitectos": null,
   "inicio": null,
-  "fin": 1960,
+  "fin": null,
   "estilo": null,
   "materiales": null,
-  "uso_original": "Iglesia del pueblo de Engativá",
-  "uso_actual": "Iglesia / santuario",
-  "texto": "1960",
+  "uso_original": "Iglesia parroquial",
+  "uso_actual": "Catedral de la Diócesis de Engativá, desde 2003",
+  "texto": null,
   "estado": "fuente secundaria",
   "fuentes": [
-   "https://en.wikipedia.org/wiki/Engativ%C3%A1"
+   "https://es.wikipedia.org/wiki/Catedral_de_San_Juan_Bautista_de_la_Estrada"
   ]
  },
  "patrimonio": {
@@ -45,7 +45,7 @@
   "Deducido de fotos: alturas, nicho central, vitrales, parteluces, puertas y campanario por proporción con la fachada de 22 m en las fotos «Catedral San Juan Bautista de la Estrada» y «CampanarioSJB»; dos aguas en teja gris y aleros en la imagen satelital World Imagery (Esri).",
   "Supuesto: reparto de ladrillo y vidrio en los dientes laterales, según el modelo volumétrico publicado en Commons («Catedral San Juan Bautista.png»), y fachada de atrás ciega. No se modelan la reja ni las figuras de los vitrales."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Catedral San Juan Bautista de la Estrada.jpg; File:CampanarioSJB.JPG; File:Fachada2SJB.JPG; File:Catedral San Juan Bautista.png",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Catedral San Juan Bautista de la Estrada.jpg; File:CampanarioSJB.JPG; File:Fachada2SJB.JPG; File:Catedral San Juan Bautista.png.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.09276,
@@ -54,7 +54,7 @@
  },
  "triangulos": 1500,
  "vertices": 2549,
- "bytes": 22310,
+ "bytes": 22323,
  "triangulos_cerca": 3639,
- "bytes_cerca": 44377
+ "bytes_cerca": 44397
 }

@@ -44,7 +44,7 @@
   "Deducido de fotos: alturas a 3,3 m por piso; franjas de ladrillo y vidrio, pilastras, culata con letrero, bloque bajo y pabellones blancos de teja en las fotos «Bogotá, Hospital San Juan de Dios, carrera Décima», «Hospital San Juan de Dios. Visión desde Instituto Materno Infantil» y «Bogotá, av carrera Décima Hospital San Juan de Dios»; cubiertas en la imagen satelital World Imagery (Esri).",
   "Supuesto: fachada suroccidental del bloque central, caras de la torre y vanos de los pabellones 659441 y 659657, repetidos del que sale en la foto. El complejo tiene muchos más edificios: aquí solo están el central y sus vecinos más reconocibles."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá, Hospital San Juan de Dios, carrera Décima.JPG; File:Hospital San Juan de Dios. Visión desde Instituto Materno Infantil.jpg; File:Bogotá, av carrera Décima Hospital San Juan de Dios.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bogotá, Hospital San Juan de Dios, carrera Décima.JPG; File:Hospital San Juan de Dios. Visión desde Instituto Materno Infantil.jpg; File:Bogotá, av carrera Décima Hospital San Juan de Dios.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0862321,
@@ -53,7 +53,7 @@
  },
  "triangulos": 3000,
  "vertices": 5375,
- "bytes": 44408,
+ "bytes": 44374,
  "triangulos_cerca": 14000,
- "bytes_cerca": 196430
+ "bytes_cerca": 196358
 }

@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro, barra, revolucion
 PROCEDENCIA = ('MEDIDO: planta de las dos tribunas cubiertas del occidente, Catastro Bogotá (UAECD, CC BY 4.0). Catastro no tiene la cancha ni las tribunas norte y oriental. '
                'DEDUCIDO: cancha, tribunas norte y oriental, borde de las cubiertas y lugar de las cuatro torres de luz, calcados de la imagen satelital World Imagery (Esri) y corridos 3 m para casar con Catastro; silletería, escaleras amarillas, letras IDRD, bancos de suplentes, barandas y cubierta plegada en las fotos de Commons. '
                'SUPUESTO: alto de graderías, cubiertas y torres, número de filas y fachadas de atrás, que no salen en las fotos.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 13.1, 'altura_tipo': 'supuesta', 'altura_que': 'cubierta de occidental; las torres de luz llegan a unos 28 m'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 13.1, 'altura_tipo': 'supuesta', 'altura_que': 'las torres de luz'}
 COLORES = {'cesped': ((74, 122, 50), .95, 0), 'cesped-claro': ((92, 140, 60), .95, 0), 'concreto': ((176, 170, 158), .9, 0), 'concreto-cubierta': ((198, 196, 190), .85, 0), 'metal-amarillo': ((240, 186, 30), .5, .1),
            'plastico-silla': ((214, 184, 120), .7, 0), 'plastico-rojo': ((190, 44, 40), .6, 0), 'cal': ((238, 238, 234), .8, 0), 'metal': ((206, 210, 212), .45, .4), 'vidrio': ((62, 72, 80), .3, 0)}
 ORIGEN = (-74.13561, 4.62355)

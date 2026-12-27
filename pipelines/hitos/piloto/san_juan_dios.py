@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro, barra, revolucion, area
 PROCEDENCIA = ('MEDIDO: plantas y número de pisos del bloque central (9), la torre (13), el bloque de la carrera Décima (4), los basamentos y tres pabellones, Catastro Bogotá (UAECD, CC BY 4.0). '
                'DEDUCIDO: alturas a 3,3 m por piso; franjas de ladrillo y vidrio, pilastras, culata con letrero, bloque bajo y pabellones blancos de teja en las fotos «Bogotá, Hospital San Juan de Dios, carrera Décima», «Hospital San Juan de Dios. Visión desde Instituto Materno Infantil» y «Bogotá, av carrera Décima Hospital San Juan de Dios»; cubiertas en la imagen satelital World Imagery (Esri). '
                'SUPUESTO: fachada suroccidental del bloque central, caras de la torre y vanos de los pabellones 659441 y 659657, repetidos del que sale en la foto. El complejo tiene muchos más edificios: aquí solo están el central y sus vecinos más reconocibles.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 43, 'altura_tipo': 'deducida', 'altura_que': 'torre de 13 pisos según Catastro; el bloque central mide unos 30 m'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 43, 'altura_tipo': 'deducida'}
 COLORES = {'concreto': ((196, 190, 172), .95, 0), 'concreto-gris': ((164, 160, 150), .95, 0), 'ladrillo': ((146, 78, 60), .9, 0), 'vidrio': ((58, 68, 76), .3, .1), 'cal': ((232, 230, 228), .9, 0),
            'teja': ((180, 98, 68), .95, 0), 'sombra': ((48, 48, 50), .95, 0), 'metal': ((112, 112, 110), .6, .3), 'cubierta-gris': ((120, 120, 116), .95, 0)}
 ORIGEN = (-74.0873, 4.5895)

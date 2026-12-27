@@ -47,7 +47,7 @@
   "Deducido de fotos: trazado de la pista (unos 175 m por 80 m), tribunas, óvalo de patinaje, cancha y plazoleta redonda, calcados de la imagen satelital World Imagery (Esri) y corridos 4 m para casar con Catastro; casetas de ladrillo con franja de ventanas, pista amarilla con banda azul y líneas, graderías grises con escaleras amarillas y barandas en la foto «Tribuna principal Velódromo Primero de Mayo» y en las del IDRD publicadas en https://bogota.gov.co/mi-ciudad/cultura-deporte-y-recreacion/alcaldia-penalosa-remodelo-velodromo-primero-de-mayo .",
   "Supuesto: alto exacto del peralte (3,4 m en curva y 0,9 m en recta), alto y número de gradas, alto y lugar de las cuatro torres de luz, lugar exacto de la línea de meta y alto de las edificaciones."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Tribuna principal Velódromo Primero de Mayo.jpg; File:Velodromo Primero de Mayo Bogotá.jpg; File:Velodromo Primero de Mayo en Bogotá.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Tribuna principal Velódromo Primero de Mayo.jpg; File:Velodromo Primero de Mayo Bogotá.jpg; File:Velodromo Primero de Mayo en Bogotá.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0891665,
@@ -56,7 +56,7 @@
  },
  "triangulos": 2340,
  "vertices": 3450,
- "bytes": 32756,
+ "bytes": 32741,
  "triangulos_cerca": 14000,
- "bytes_cerca": 169523
+ "bytes_cerca": 169515
 }

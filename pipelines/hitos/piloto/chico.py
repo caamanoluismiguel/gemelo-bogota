@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro as MuroP, revolucion
 PROCEDENCIA = ('MEDIDO: planta, patios y cuerpos de dos pisos, Catastro Bogotá (UAECD, CC BY 4.0); cumbreras, tapia y patio con fuente en la ortoimagen 2025 de Catastro (CC BY 4.0). '
                'DEDUCIDO: fachada sur (balcón volado de madera, portal de piedra, espadaña, caseta delantera y aleros) por proporción en la vista aérea del reportaje de la Voz de América (vozdeamerica.com/a/7271160.html) y en la foto que publica Pulzo (PP4393124); error cercano a 0,6 m. '
                'SUPUESTO: vanos de los costados y de los patios, y detalle de la espadaña por detrás. La portada de piedra de «Museo del Chicó, Bogotá» no se modela porque su sitio exacto en el parque no se pudo comprobar.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 10.6, 'altura_tipo': 'deducida', 'altura_que': 'remate de la espadaña; la cumbrera de la casa de dos pisos está a 8,6 m'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 10.6, 'altura_tipo': 'deducida'}
 HUELLAS = [525201, 525203, 525202, 525200]
 FOTOS = ['https://www.vozdeamerica.com/a/casa-museo-bogota-expone-arte-colonial-/7271160.html', 'https://www.pulzo.com/nacion/bogota/cual-es-casa-antigua-bogota-tiene-400-anos-permite-verla-adentro-PP4393124', 'File:Museo del Chicó, Bogotá.jpg']
 ORIGEN = (-74.04406, 4.67397)

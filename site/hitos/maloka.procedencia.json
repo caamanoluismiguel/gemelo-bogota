@@ -45,7 +45,7 @@
   "Deducido de fotos: domo geodésico de media esfera con seis hileras de triángulos en «Domo de Maloka.jpg»; prisma de vidrio inclinado en «Maloka (168089261).jpg» y «HUERTA UAQUE MALOKA - BOGOTÁ.jpg»; gradas, cilindro de concreto y aro en «Maloka.jpg»; planta del prisma y de la nave de lámina en la imagen satelital World Imagery (Esri), corrida 2 m para casar con Catastro.",
   "Supuesto: alto del prisma (12 m sobre la plaza) y de la nave, caras de la nave que no salen en las fotos, y alto de las casetas. Las salas están bajo la plaza y no se modelan."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Maloka.jpg; File:Domo de Maloka.jpg; File:Maloka (168089261).jpg; File:Maloka - Cine domo (168089631).jpg; File:Maloka in Bogotá Colombia.jpg; File:HUERTA UAQUE MALOKA - BOGOTÁ.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Maloka.jpg; File:Domo de Maloka.jpg; File:Maloka (168089261).jpg; File:Maloka - Cine domo (168089631).jpg; File:Maloka in Bogotá Colombia.jpg; File:HUERTA UAQUE MALOKA - BOGOTÁ.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.1095,

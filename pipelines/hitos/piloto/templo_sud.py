@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro, barra, revolucion
 PROCEDENCIA = ('MEDIDO: planta del templo y del pórtico, Catastro Bogotá (UAECD, CC BY 4.0); altura total de 37,8 m hasta la estatua (churchofjesuschristtemples.org). '
                'DEDUCIDO: cuerpos, cornisas, cinco arcos del pórtico, torre y estatua por proporción en «Templo Sud de Bogotá jul 2018 - 1», con el ancho de Catastro como escala (error cercano a 0,5 m); costado norte en «Iglesia SUD en Bogotá». '
                'SUPUESTO: costado sur y fondo iguales al norte y a los extremos visibles; dibujo de los vitrales simplificado. No se modelan la reja ni los edificios vecinos del conjunto.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 37.8, 'altura_tipo': 'medida', 'altura_que': 'la estatua de la torre, cifra publicada'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 37.8, 'altura_tipo': 'citada', 'altura_fuente': 'churchofjesuschristtemples.org'}
 HUELLAS = [243161, 243162, 243163]
 FOTOS = ['File:Templo Sud de Bogotá jul 2018 - 1.jpg', 'File:Iglesia SUD en Bogotá.jpg', 'File:Templo 2 Bogotá jul 2018.jpeg']
 ORIGEN = (-74.05622, 4.7078)

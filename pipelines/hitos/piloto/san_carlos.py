@@ -9,7 +9,7 @@ PROCEDENCIA = ('MEDIDO: planta, patio, cuerpo de cuatro pisos y frente de 36,9 m
                'SUPUESTO: alturas y cubiertas de los cuerpos de atrás, muros del patio y costados, que no se ven desde la calle; el lugar exacto de cada sillar de otro color.')
 HUELLAS = [606866, 606867]
 FOTOS = ['File:El palacio de San Carlos.jpg', 'File:PalacioSanCarlos3.JPG']
-ORIGEN = (-74.07524, 4.59622)
+ORIGEN = (-74.07464, 4.59639)
 DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 15.6, 'altura_tipo': 'deducida'}
 COLORES = {'piedra': ((222, 192, 142), .9, 0), 'piedra-clara': ((232, 209, 168), .9, 0), 'piedra-ocre': ((210, 172, 114), .9, 0), 'cal': ((238, 234, 224), .95, 0), 'teja': ((164, 92, 64), .95, 0),
            'vidrio': ((52, 58, 62), .25, 0), 'madera': ((30, 48, 44), .7, 0), 'amarillo': ((246, 206, 50), .7, 0), 'azul': ((44, 78, 160), .7, 0), 'rojo': ((204, 44, 44), .7, 0)}

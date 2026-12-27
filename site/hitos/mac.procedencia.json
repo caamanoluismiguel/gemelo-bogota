@@ -48,7 +48,7 @@
   "Deducido de fotos: alturas, inclinación de los muros, dintel sobre la entrada, puerta, mural y plataforma de ladrillo por proporción con el muro del mural (7,1 m en Catastro) en la foto de fachada de Commons; centro del cuerpo cónico y borde de la plataforma en la imagen satelital World Imagery (Esri).",
   "Supuesto: curva exacta de los muros, cubiertas y caras de atrás, que no salen en la foto. No se modelan el letrero ni las hojas pegadas a la torre."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Museo de Arte Contemporáneo de Bogotá con instalación de Abel Azcona.jpg; File:Museo de arte contemporáneo, Engativá.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Museo de Arte Contemporáneo de Bogotá con instalación de Abel Azcona.jpg; File:Museo de arte contemporáneo, Engativá.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0905,

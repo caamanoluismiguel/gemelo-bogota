@@ -45,7 +45,7 @@
   "Deducido de fotos: alturas, torre del reloj, espadaña, portada y vanos por proporción con la fachada de 17,1 m en «Catedral Santiago Apóstol Fontibón.jpg»; cubierta de teja, nave lateral y presbiterio más alto en la imagen satelital World Imagery (Esri).",
   "Supuesto: fondo de las dos torres, muros laterales y testero, que no salen en la foto. No se modelan el pendón de la fachada ni el claustro vecino (Catastro 1464880)."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Catedral Santiago Apóstol Fontibón.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Catedral Santiago Apóstol Fontibón.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.144,
@@ -54,7 +54,7 @@
  },
  "triangulos": 1881,
  "vertices": 2844,
- "bytes": 27128,
+ "bytes": 27113,
  "triangulos_cerca": 9317,
- "bytes_cerca": 112772
+ "bytes_cerca": 112756
 }

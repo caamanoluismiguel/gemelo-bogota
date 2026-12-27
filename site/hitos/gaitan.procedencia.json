@@ -13,11 +13,11 @@
  "arquitectura": {
   "arquitectos": [
    "Richard Aeck",
-   "Herrera Carroza y Nieto"
+   "Herrera Carroza y Nieto Cano"
   ],
   "inicio": null,
   "fin": 1940,
-  "estilo": "Art Decó (transición)",
+  "estilo": "Art déco (transición)",
   "materiales": [
    "estructura metálica y pórticos",
    "muros de concreto, ladrillo y bloque",
@@ -27,7 +27,7 @@
   ],
   "uso_original": "Teatro (Teatro Colombia)",
   "uso_actual": "Teatro Municipal Jorge Eliécer Gaitán, administrado por Idartes",
-  "texto": "Richard Aeck, Herrera Carroza y Nieto. 1940",
+  "texto": "Richard Aeck, Herrera Carroza y Nieto Cano. 1940",
   "estado": "confirmado",
   "fuentes": [
    "https://es.wikipedia.org/wiki/Teatro_Jorge_Eli%C3%A9cer_Gait%C3%A1n",
@@ -57,7 +57,7 @@
   "Deducido de fotos: alturas, cuatro aletas, cinco calles de relieves, ventanas y marquesina, por proporción con el frente de 39 m en el alzado de esa ficha; alto de la sala, de su corte longitudinal.",
   "Supuesto: los bajorrelieves de Bernardo Vieco van como textura rugosa, sin copiar las figuras; muros laterales y cubierta lisos; vuelo de la marquesina."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Ficha de inventario IDPC 003102009020 (referencia, no Commons)",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De otras páginas: Ficha de inventario IDPC 003102009020.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.07077,
@@ -66,7 +66,7 @@
  },
  "triangulos": 2357,
  "vertices": 3602,
- "bytes": 32205,
+ "bytes": 32208,
  "triangulos_cerca": 13644,
- "bytes_cerca": 169254
+ "bytes_cerca": 169255
 }

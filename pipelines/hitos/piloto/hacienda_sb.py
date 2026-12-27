@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro as MuroP, barra as barraP, revolucion
 PROCEDENCIA = ('MEDIDO: planta de las casas, Catastro Bogotá (UAECD, CC BY 4.0); cumbreras, aleros, patios y cubiertas de vidrio en la ortoimagen 2025 de Catastro (CC BY 4.0). '
                'DEDUCIDO: portada de piedra, casa de dos pisos con carpintería roja, arco del patio y galería de madera con fuente por proporción en «Bog. Hacienda Santa Bárbara», «Hacienda Santa Barbara, Bogota», «Contrastes, Hacienda Santa Bárbara» y «Hacienda Santa Bárbara» (error cercano a 0,5 m); la portada se ubicó donde Catastro pasa de dos pisos a uno. '
                'SUPUESTO: número de ejes de ventanas de la calle y alzados de las casas interiores. El patio principal se muestra abierto, como en las fotos; la ortoimagen de 2025 lo muestra con una cubierta liviana. No se modelan los edificios modernos del centro comercial.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 8.8, 'altura_tipo': 'deducida', 'altura_que': 'cumbrera de la casa de dos pisos'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 8.8, 'altura_tipo': 'deducida'}
 HUELLAS = [129134, 129136, 129137]
 FOTOS = ['File:Bog. Hacienda Santa Bárbara.JPG', 'File:Hacienda Santa Barbara, Bogota.jpg', 'File:Contrastes, Hacienda Santa Bárbara, Bogotá.JPG', 'File:Hacienda Santa Bárbara.jpg', 'File:Lascar Hacienda Santa Barbara (4585251795).jpg']
 ORIGEN = (-74.03245, 4.6929)

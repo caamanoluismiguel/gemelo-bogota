@@ -1663,9 +1663,9 @@
     "materiales": null,
     "uso_original": "Casa del arcediano Francisco Porras Mejía",
     "uso_actual": "Sede de la Cancillería (desde 1980)",
-    "texto": "1585",
+    "texto": "Finales del siglo XVI",
     "estado": "fuente secundaria",
-    "conflictos": "inicio: la página da 1585 como año de construcción (c. 1580 terminado), no de inicio",
+    "conflictos": "inicio: la página da 1585 como año de construcción (c. 1580 terminado), no de inicio; Wikipedia en español dice hacia 1580: se muestra «finales del siglo XVI»",
     "fuentes": [
      "https://en.wikipedia.org/wiki/San_Carlos_Palace",
      "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
@@ -1717,9 +1717,7 @@
    "id": "la-candelaria",
    "nombre": "Iglesia de La Candelaria",
    "obra": {
-    "arquitectos": [
-     "Diego Sánchez de Montemayor"
-    ],
+    "arquitectos": null,
     "inicio": 1686,
     "fin": 1703,
     "estilo": null,
@@ -1730,9 +1728,9 @@
     ],
     "uso_original": "Iglesia y convento de agustinos recoletos",
     "uso_actual": "Iglesia y convento",
-    "texto": "Diego Sánchez de Montemayor. 1686 a 1703",
+    "texto": "1686 a 1703",
     "estado": "fuente secundaria",
-    "conflictos": "estilo: neoclásico no aparece (Wikipedia dice colonial); conflicto: la ficha IDPC dice diseñador no documentado y da 1635 (hospicio) como inicio",
+    "conflictos": "estilo: neoclásico no aparece (Wikipedia dice colonial); conflicto: la ficha IDPC dice diseñador no documentado y da 1635 (hospicio) como inicio; arquitectos: Wikipedia dice Diego Sánchez de Montemayor y la ficha del IDPC dice que no está documentado, por eso va vacío",
     "fuentes": [
      "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
      "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110032001.pdf",
@@ -2093,11 +2091,11 @@
    "obra": {
     "arquitectos": [
      "Richard Aeck",
-     "Herrera Carroza y Nieto"
+     "Herrera Carroza y Nieto Cano"
     ],
     "inicio": null,
     "fin": 1940,
-    "estilo": "Art Decó (transición)",
+    "estilo": "Art déco (transición)",
     "materiales": [
      "estructura metálica y pórticos",
      "muros de concreto, ladrillo y bloque",
@@ -2107,7 +2105,7 @@
     ],
     "uso_original": "Teatro (Teatro Colombia)",
     "uso_actual": "Teatro Municipal Jorge Eliécer Gaitán, administrado por Idartes",
-    "texto": "Richard Aeck, Herrera Carroza y Nieto. 1940",
+    "texto": "Richard Aeck, Herrera Carroza y Nieto Cano. 1940",
     "estado": "confirmado",
     "conflictos": "inicio: 1938 es el comienzo del diseño, no de la obra; conflicto: la ficha de datos de Wikipedia da como arquitecto a Bernardo Vieco (escultor de los relieves) e inauguración 1938; se descarta",
     "fuentes": [
@@ -2369,7 +2367,7 @@
    "nombre": "Antigua Escuela de Medicina",
    "obra": {
     "arquitectos": [
-     "Gaston Lelarge",
+     "Gastón Lelarge",
      "Alberto Manrique Martín",
      "Pablo de la Cruz",
      "Herrera Carrizosa",
@@ -2381,7 +2379,7 @@
     "materiales": null,
     "uso_original": "Escuela de Medicina (Universidad Nacional)",
     "uso_actual": "Dirección de Reclutamiento del Ejército (según estudio oficial)",
-    "texto": "Gaston Lelarge, Alberto Manrique Martín, Pablo de la Cruz, Herrera Carrizosa, Casanovas & Mannheim. 1916 a 1936",
+    "texto": "Gastón Lelarge, Alberto Manrique Martín, Pablo de la Cruz, Herrera Carrizosa, Casanovas & Mannheim. 1916 a 1936",
     "estado": "confirmado",
     "conflictos": "arquitectos: Farrington propuso cambios que fueron rechazados; uso_actual: la conversión a Centro de Talento Creativo (Cambio) no abrió (403)",
     "fuentes": [
@@ -2404,8 +2402,7 @@
    "nombre": "Obelisco de los Mártires",
    "obra": {
     "arquitectos": [
-     "Thomas Reed",
-     "Mario Lambardi"
+     "Thomas Reed"
     ],
     "inicio": null,
     "fin": 1880,
@@ -2415,7 +2412,7 @@
     ],
     "uso_original": "Monumento conmemorativo",
     "uso_actual": "Monumento conmemorativo",
-    "texto": "Thomas Reed, Mario Lambardi. 1880",
+    "texto": "Thomas Reed. 1880",
     "estado": "fuente secundaria",
     "conflictos": "inicio: 1872 sale de restar 8 años; ninguna página abierta lo dice",
     "fuentes": [
@@ -2514,9 +2511,7 @@
     "fin": 1943,
     "estilo": "Republicano, lenguaje neogótico",
     "materiales": [
-     "concreto",
-     "tres naves",
-     "dos torres con chapitel"
+     "concreto"
     ],
     "uso_original": "Iglesia",
     "uso_actual": "Iglesia parroquial",
@@ -2669,8 +2664,7 @@
     "fin": 1999,
     "estilo": "Moderno clásico, aguja única",
     "materiales": [
-     "granito brasileño Asa Branca",
-     "estatua de Moroni"
+     "granito brasileño Asa Branca"
     ],
     "uso_original": "Templo",
     "uso_actual": "Templo",
@@ -2724,14 +2718,14 @@
    "obra": {
     "arquitectos": null,
     "inicio": 1933,
-    "fin": 1941,
+    "fin": null,
     "estilo": "Ecléctico-modernista",
     "materiales": null,
     "uso_original": "Iglesia de los carmelitas",
     "uso_actual": "Iglesia",
-    "texto": "1933 a 1941",
+    "texto": "Desde 1933",
     "estado": "fuente secundaria",
-    "conflictos": "arquitectos: no figuran",
+    "conflictos": "arquitectos: no figuran; fin: 1941 es la erección como parroquia, no el fin de la obra",
     "fuentes": [
      "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf"
     ]
@@ -2998,20 +2992,20 @@
   },
   {
    "id": "engativa",
-   "nombre": "Catedral de Engativá",
+   "nombre": "Catedral de San Juan Bautista de la Estrada, Engativá",
    "obra": {
     "arquitectos": null,
     "inicio": null,
-    "fin": 1960,
+    "fin": null,
     "estilo": null,
     "materiales": null,
-    "uso_original": "Iglesia del pueblo de Engativá",
-    "uso_actual": "Iglesia / santuario",
-    "texto": "1960",
+    "uso_original": "Iglesia parroquial",
+    "uso_actual": "Catedral de la Diócesis de Engativá, desde 2003",
+    "texto": null,
     "estado": "fuente secundaria",
-    "conflictos": "uso_actual: \"catedral\" no aparece en la página; arquitectos: no figuran",
+    "conflictos": "fin: la reconstrucción de 1960 es del santuario del pueblo de Engativá, otra iglesia; ninguna página abierta da el año de esta",
     "fuentes": [
-     "https://en.wikipedia.org/wiki/Engativ%C3%A1"
+     "https://es.wikipedia.org/wiki/Catedral_de_San_Juan_Bautista_de_la_Estrada"
     ]
    },
    "patrimonio": {
@@ -3171,7 +3165,7 @@
     "estilo": null,
     "materiales": null,
     "uso_original": "Estación de cable aéreo",
-    "uso_actual": "estación de cable aéreo",
+    "uso_actual": "Estación de cable aéreo",
     "texto": "2018",
     "estado": "fuente secundaria",
     "conflictos": null,

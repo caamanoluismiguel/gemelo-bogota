@@ -53,7 +53,7 @@
   "Deducido de fotos: cubierta de los bloques altos a 36,6 m por ajuste de cámara sobre la foto de El Tiempo «Centro Antonio Nariño cumple 60 años» (error cercano a 2 m; J. S. Rivera y D. P. Ramírez, Universidad La Gran Colombia, repository.ugc.edu.co, dan 39 m aproximados); planta libre y corredores abiertos en los pisos 3, 6, 9 y 12, puntos fijos en piedra con celosía de concreto y composición de los bloques de 4 pisos, según esas fotos y ese trabajo de grado, que también da los tipos A, B y C.",
   "Supuesto: reparto exacto de balcones y ventanas del costado contrario a los puntos fijos, que es igual en todos los bloques; alzado posterior de los bloques bajos; alturas de los edificios comunes y ubicación de la fachada del teatro. No se modela la parroquia."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. https://www.eltiempo.com/bogota/centro-antonio-narino-cumple-60-anos-274704; https://repository.ugc.edu.co/bitstreams/28942a64-bfa8-435d-b554-08b78b20f431/download",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De otras páginas: https://www.eltiempo.com/bogota/centro-antonio-narino-cumple-60-anos-274704; https://repository.ugc.edu.co/bitstreams/28942a64-bfa8-435d-b554-08b78b20f431/download.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.08851,
@@ -62,7 +62,7 @@
  },
  "triangulos": 6000,
  "vertices": 11438,
- "bytes": 77193,
+ "bytes": 77170,
  "triangulos_cerca": 30000,
- "bytes_cerca": 367466
+ "bytes_cerca": 367453
 }

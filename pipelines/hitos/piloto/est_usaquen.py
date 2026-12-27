@@ -125,7 +125,7 @@ def hacer(cerca=True):
     W = muro((-5.05, V1), (-5.05, V0)); esquina(W, Z - .2, 3.6); vano(W, 3.25, 5.0, 6.85)
     W = muro((5.95, V0), (5.95, V1)); zocalo(W); esquina(W, Z - .2); vano(W, 3.25, 5.0, 6.85); vano(W, 3.25, 1.0, 2.6)
     for a, b in ((.6, 2.4), (4.1, 5.9)): W.bloque('cal-verde', a, b, 1.75, 1.95, .05)
-    M.prisma('piedra-anden', m.rect(-13.2, 7.6, V0 - 2.6, V1 + 2.6), -3, .05)
+    M.prisma('piedra-anden', m.rect(-13.2, 7.6, V0 - 2.6, V1 + 2.6), -3, .3)
     # Casetas del norte
     for u0, u1, v0, v1, z, h in ((14.35, 18.05, -2.25, 2.75, 2.35, .95), (9.1, 11.5, -1.2, .6, 2.1, .5)):
         cuerpo(u0, u1, v0, v1, z, h, 'v'); c = (u0 + u1) / 2; r = (u1 - u0) / 2; k = h / r

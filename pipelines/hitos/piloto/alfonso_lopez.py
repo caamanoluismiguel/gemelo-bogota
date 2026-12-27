@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro, barra, area
 PROCEDENCIA = ('MEDIDO: óvalo y edificio anexo, Catastro Bogotá (UAECD, CC BY 4.0); pista, cancha, tribuna cubierta, viga por viga, portada norte y cuerpos salientes en la ortoimagen 2025 de Catastro (CC BY 4.0). '
                'DEDUCIDO: siete filas de grada, muro blanco posterior a 6,8 m y dos torres de la portada norte a unos 18 m por proporción con personas y arcos en «Bogota-Academia» y «EstadioLopesPumarejoUNAL» (error cercano a 1 m en el muro y 2 m en las torres); voladizo con vigas a la vista en la segunda foto. '
                'SUPUESTO: alto de la cubierta de la tribuna (12 m) y del anexo, su espalda oriental, puerta sur y cuerpos salientes, simplificados: ninguna foto usada los muestra por fuera.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 18.0, 'altura_tipo': 'deducida', 'altura_que': 'las dos torres de la portada norte; las graderías llegan a 6,8 m'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 18.0, 'altura_tipo': 'deducida'}
 HUELLAS = [639986, 639983]
 FOTOS = ['File:EstadioLopesPumarejoUNAL.JPG', 'File:Bogota-Academia.JPG']
 ORIGEN = (-74.08646, 4.64036)

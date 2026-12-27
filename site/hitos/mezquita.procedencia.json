@@ -46,7 +46,7 @@
   "Deducido de fotos: alturas, ventanas ojivales, portada, cornisa, cúpula, minarete y reja por proporción con el ancho de la fachada en «2017 Bogotá mezquita Central Abou Bakr Alsiddiq - calle 80 con carrera 30.jpg»; quiebre de la esquina, centro y radio de la cúpula, lugar del minarete y tres ventanas de la calle 80 en la imagen satelital World Imagery (Esri).",
   "Supuesto: alto exacto del minarete, fachadas norte y oriente sin detalle porque no salen en la foto, y recorrido de la reja."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2017 Bogotá mezquita Central Abou Bakr Alsiddiq - calle 80 con carrera 30.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:2017 Bogotá mezquita Central Abou Bakr Alsiddiq - calle 80 con carrera 30.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.06738,

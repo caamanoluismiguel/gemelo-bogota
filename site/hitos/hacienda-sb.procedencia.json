@@ -49,7 +49,7 @@
   "Deducido de fotos: portada de piedra, casa de dos pisos con carpintería roja, arco del patio y galería de madera con fuente por proporción en «Bog. Hacienda Santa Bárbara», «Hacienda Santa Barbara, Bogota», «Contrastes, Hacienda Santa Bárbara» y «Hacienda Santa Bárbara» (error cercano a 0,5 m); la portada se ubicó donde Catastro pasa de dos pisos a uno.",
   "Supuesto: número de ejes de ventanas de la calle y alzados de las casas interiores. El patio principal se muestra abierto, como en las fotos; la ortoimagen de 2025 lo muestra con una cubierta liviana. No se modelan los edificios modernos del centro comercial."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bog. Hacienda Santa Bárbara.JPG; File:Hacienda Santa Barbara, Bogota.jpg; File:Contrastes, Hacienda Santa Bárbara, Bogotá.JPG; File:Hacienda Santa Bárbara.jpg; File:Lascar Hacienda Santa Barbara (4585251795).jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bog. Hacienda Santa Bárbara.JPG; File:Hacienda Santa Barbara, Bogota.jpg; File:Contrastes, Hacienda Santa Bárbara, Bogotá.JPG; File:Hacienda Santa Bárbara.jpg; File:Lascar Hacienda Santa Barbara (4585251795).jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0326834,
@@ -58,7 +58,7 @@
  },
  "triangulos": 2830,
  "vertices": 4455,
- "bytes": 39784,
+ "bytes": 39770,
  "triangulos_cerca": 14000,
- "bytes_cerca": 193128
+ "bytes_cerca": 193118
 }

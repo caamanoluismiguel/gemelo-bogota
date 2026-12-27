@@ -45,7 +45,7 @@
   "Deducido de fotos: cancha, tribunas norte y oriental, borde de las cubiertas y lugar de las cuatro torres de luz, calcados de la imagen satelital World Imagery (Esri) y corridos 3 m para casar con Catastro; silletería, escaleras amarillas, letras IDRD, bancos de suplentes, barandas y cubierta plegada en las fotos de Commons.",
   "Supuesto: alto de graderías, cubiertas y torres, número de filas y fachadas de atrás, que no salen en las fotos."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá FC vs Atlético FC Primera B 2023.jpg; File:Fortaleza CEIF vs Bogotá FC - Estadio de Techo.jpg; File:La Equidad vs Santa Fe Primera A Colombia 2023.jpg; File:Estadio Metropolitano de Techo.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bogotá FC vs Atlético FC Primera B 2023.jpg; File:Fortaleza CEIF vs Bogotá FC - Estadio de Techo.jpg; File:La Equidad vs Santa Fe Primera A Colombia 2023.jpg; File:Estadio Metropolitano de Techo.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.13561,
@@ -54,7 +54,7 @@
  },
  "triangulos": 3000,
  "vertices": 5064,
- "bytes": 41229,
+ "bytes": 41211,
  "triangulos_cerca": 9984,
- "bytes_cerca": 116268
+ "bytes_cerca": 116239
 }

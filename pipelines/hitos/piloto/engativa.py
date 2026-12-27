@@ -5,7 +5,7 @@ from piezas import Malla, Marco, Muro
 PROCEDENCIA = ('MEDIDO: planta de la nave con sus muros en diente de sierra y cuadro del campanario, Catastro Bogotá (UAECD, CC BY 4.0). '
                'DEDUCIDO: alturas, nicho central, vitrales, parteluces, puertas y campanario por proporción con la fachada de 22 m en las fotos «Catedral San Juan Bautista de la Estrada» y «CampanarioSJB»; dos aguas en teja gris y aleros en la imagen satelital World Imagery (Esri). '
                'SUPUESTO: reparto de ladrillo y vidrio en los dientes laterales, según el modelo volumétrico publicado en Commons («Catedral San Juan Bautista.png»), y fachada de atrás ciega. No se modelan la reja ni las figuras de los vitrales.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 15.9, 'altura_tipo': 'deducida', 'altura_que': 'campanario'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 15.9, 'altura_tipo': 'deducida'}
 COLORES = {'ladrillo': ((166, 94, 66), .9, 0), 'concreto': ((186, 176, 158), .9, 0), 'cal': ((224, 204, 172), .9, 0), 'teja-fibrocemento': ((124, 126, 118), .95, 0), 'metal': ((158, 156, 148), .6, .2),
            'vidrio-vitral': ((38, 50, 92), .2, .2), 'vidrio-ambar': ((206, 150, 60), .3, .1), 'vidrio-verde': ((70, 130, 120), .3, .1), 'sombra': ((44, 40, 40), .95, 0), 'metal-blanco': ((222, 220, 214), .6, .1)}
 ORIGEN = (-74.09276, 4.67922)

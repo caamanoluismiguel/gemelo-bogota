@@ -44,7 +44,7 @@
   "Deducido de fotos: alturas, techos, puertas, ventanas, marquesinas y esquinas dentadas por proporción en «Ferrocarril de la Sabana, Estación Usaquén 03» (costado de la vía) y «Usaquen station» (culata sur), con el largo de Catastro como escala (error cercano a 0,3 m).",
   "Supuesto: vanos bajo la marquesina de los andenes, iguales a los de la calle; caseta menor simplificada."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 03.JPG; File:Usaquen station.JPG; File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 06.JPG; File:FF. Usaquén, vista sur.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 03.JPG; File:Usaquen station.JPG; File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 06.JPG; File:FF. Usaquén, vista sur.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.03781,
@@ -53,7 +53,7 @@
  },
  "triangulos": 896,
  "vertices": 1621,
- "bytes": 15998,
+ "bytes": 16065,
  "triangulos_cerca": 6000,
- "bytes_cerca": 84473
+ "bytes_cerca": 84519
 }

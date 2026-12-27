@@ -18,7 +18,7 @@
   "materiales": null,
   "uso_original": "Casa del arcediano Francisco Porras Mejía",
   "uso_actual": "Sede de la Cancillería (desde 1980)",
-  "texto": "1585",
+  "texto": "Finales del siglo XVI",
   "estado": "fuente secundaria",
   "fuentes": [
    "https://en.wikipedia.org/wiki/San_Carlos_Palace",
@@ -47,16 +47,16 @@
   "Deducido de fotos: once ejes (cinco, portada, cinco) y tres filas de ventanas, contados en \"El palacio de San Carlos.jpg\"; alturas (sardinel de piedra 5,2 m, cornisa 10,4 m, alero 13,1 m) por ajuste de cámara de \"PalacioSanCarlos3.JPG\" con los ejes a 3,2 m.",
   "Supuesto: alturas y cubiertas de los cuerpos de atrás, muros del patio y costados, que no se ven desde la calle; el lugar exacto de cada sillar de otro color."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:El palacio de San Carlos.jpg; File:PalacioSanCarlos3.JPG",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:El palacio de San Carlos.jpg; File:PalacioSanCarlos3.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
-  "lon": -74.07524,
-  "lat": 4.59622,
+  "lon": -74.07464,
+  "lat": 4.59639,
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
  },
  "triangulos": 3000,
  "vertices": 5525,
- "bytes": 42699,
+ "bytes": 42714,
  "triangulos_cerca": 10890,
- "bytes_cerca": 129462
+ "bytes_cerca": 129475
 }

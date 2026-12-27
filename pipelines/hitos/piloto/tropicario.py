@@ -6,11 +6,11 @@ PROCEDENCIA = ('MEDIDO: contorno de las seis cúpulas, calcado sobre la ortoimag
                'Alturas de diseño, no de lo construido: 20,00 m, 12,35 m y 7,45 m en las secciones de DARP publicadas por Metalocus (metalocus.es, Instrumento para el conocimiento). '
                'DEDUCIDO: quiebres del vidrio, zócalo inclinado, cuellos, esclusas, pasarela, humedal y graderías, de esas secciones y de la planta 0,00, ajustada a los seis contornos; ritmo de perfiles y color, de las fotos del mismo artículo. '
                'SUPUESTO: número exacto de perfiles. La plazoleta y la gradería hundidas, a unos 4 m de profundidad, se muestran a nivel del jardín porque el relieve del visor las taparía; el interior no se modela.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 20.0, 'altura_tipo': 'medida', 'altura_que': 'la cubierta de las dos cúpulas de bosque húmedo, según los planos de diseño'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 20.0, 'altura_tipo': 'citada', 'altura_fuente': 'altura de diseño, secciones de DARP en Metalocus'}
 HUELLAS = [1090241]
 FOTOS = ['Metalocus, Tropicario por DARP, fotos 07, 08, 09, 18, 22 y 24']
 ORIGEN = (-74.09999, 4.66767)
-COLORES = {'vidrio-fachada': ((112, 128, 126), .18, .1), 'vidrio-oscuro': ((82, 96, 92), .15, .1), 'vidrio-faldon': ((146, 170, 184), .15, .1), 'vidrio-techo': ((184, 196, 202), .25, .1),
+COLORES = {'vidrio-fachada': ((176, 196, 194), .3, 0), 'vidrio-oscuro': ((146, 168, 162), .3, 0), 'vidrio-faldon': ((188, 208, 216), .3, 0), 'vidrio-techo': ((212, 222, 226), .25, .1),
            'acero-gris': ((58, 64, 68), .5, .4), 'concreto': ((176, 166, 146), .9, 0), 'acero-corten': ((88, 62, 52), .85, .1),
            'piedra-pizarra': ((84, 78, 76), .95, 0), 'agua': ((70, 80, 52), .12, 0), 'piedra-losa': ((198, 186, 170), .95, 0)}
 H = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tropicario-huella.json')))

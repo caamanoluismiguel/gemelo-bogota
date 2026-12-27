@@ -5,7 +5,7 @@ from piezas import Malla, Muro, Marco, revolucion
 PROCEDENCIA = ('MEDIDO: nada del monumento; Catastro no lo dibuja. '
                'DEDUCIDO: todas las proporciones por la altura citada de 17 m (es.wikipedia.org, fuente secundaria) en «2018 Bogotá - Obelisco de la Plaza de Los Mártires.jpg»: dado de 4,5 m, cuatro gradas, pedestal y aguja; ménsulas de esquina, águilas, urnas y lápidas en «BOG Mártires zócalo óbelisco.JPG» y «Los Mártires Obelisco.JPG». '
                'SUPUESTO: giro de la base, igual al de las manzanas vecinas de Catastro. Las águilas son un volumen simple y las lápidas van sin texto.')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 17.0, 'altura_tipo': 'citada'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 17.0, 'altura_tipo': 'citada', 'altura_fuente': 'es.wikipedia.org, Monumento a los Mártires (Bogotá)'}
 HUELLAS = []
 FOTOS = ['File:BOG Mártires zócalo óbelisco.JPG', 'File:2018 Bogotá - Obelisco de la Plaza de Los Mártires.jpg', 'File:Los Mártires Obelisco.JPG', 'File:Bogotá, obelisco de Los Mártires.JPG']
 ORIGEN = (-74.08173, 4.60184)

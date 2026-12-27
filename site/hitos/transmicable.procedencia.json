@@ -17,7 +17,7 @@
   "estilo": null,
   "materiales": null,
   "uso_original": "Estación de cable aéreo",
-  "uso_actual": "estación de cable aéreo",
+  "uso_actual": "Estación de cable aéreo",
   "texto": "2018",
   "estado": "fuente secundaria",
   "fuentes": [
@@ -45,7 +45,7 @@
   "Deducido de fotos: altura de 14,2 m por la proporción de la fachada occidental en la foto «Manitas TransMiCable» contra su ancho medido (OpenStreetMap, ODbL, anota 15 m y 3 pisos); franja oscura con letrero, persianas blancas, base de concreto y boca roja de la misma foto; cubierta verde, lugar de las dos bocas, soporte de la salida occidental y pilona nororiental de la imagen satelital World Imagery (Esri), corregida por la inclinación de la toma; rumbo de la línea y pilona occidental de OpenStreetMap; pilona y cabinas en las fotos «TransMiCable P1140573» y «TransMiCable P1140725».",
   "Supuesto: detalle de las fachadas sur, suroriental y nororiental, que no salen en las fotos y repiten la occidental; persianas donde en 2018 había un aviso azul temporal; altura de las pilonas y terreno plano: en la realidad la ladera sube al occidente."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Manitas TransMiCable.jpg; File:TransMiCable P1140573 (46440071102).jpg; File:TransMiCable P1140725.jpg",
+ "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Manitas TransMiCable.jpg; File:TransMiCable P1140573 (46440071102).jpg; File:TransMiCable P1140725.jpg.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.15057,
@@ -54,7 +54,7 @@
  },
  "triangulos": 2310,
  "vertices": 3489,
- "bytes": 30254,
+ "bytes": 30234,
  "triangulos_cerca": 13361,
- "bytes_cerca": 145143
+ "bytes_cerca": 145124
 }

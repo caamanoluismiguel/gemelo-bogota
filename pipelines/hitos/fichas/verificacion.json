@@ -2011,11 +2011,11 @@
  "gaitan": {
   "arquitectos": [
    "Richard Aeck",
-   "Herrera Carroza y Nieto"
+   "Herrera Carroza y Nieto Cano"
   ],
   "inicio": null,
   "fin": 1940,
-  "estilo": "Art Decó (transición)",
+  "estilo": "Art déco (transición)",
   "materiales": [
    "estructura metálica y pórticos",
    "muros de concreto, ladrillo y bloque",
@@ -2113,7 +2113,7 @@
  },
  "medicina": {
   "arquitectos": [
-   "Gaston Lelarge",
+   "Gastón Lelarge",
    "Alberto Manrique Martín",
    "Pablo de la Cruz",
    "Herrera Carrizosa",
@@ -2253,9 +2253,7 @@
   "fin": 1943,
   "estilo": "Republicano, lenguaje neogótico",
   "materiales": [
-   "concreto",
-   "tres naves",
-   "dos torres con chapitel"
+   "concreto"
   ],
   "uso_original": "Iglesia",
   "uso_actual": "Iglesia parroquial",
@@ -2298,8 +2296,7 @@
   "fin": 1999,
   "estilo": "Moderno clásico, aguja única",
   "materiales": [
-   "granito brasileño Asa Branca",
-   "estatua de Moroni"
+   "granito brasileño Asa Branca"
   ],
   "uso_original": "Templo",
   "uso_actual": "Templo",
@@ -2343,7 +2340,8 @@
     "dice": "Brazilian granite, Asa Branca",
     "abierta": true
    }
-  ]
+  ],
+  "altura_m": 37.8
  },
  "tropicario": {
   "arquitectos": [
@@ -2394,8 +2392,7 @@
  },
  "martires": {
   "arquitectos": [
-   "Thomas Reed",
-   "Mario Lambardi"
+   "Thomas Reed"
   ],
   "inicio": null,
   "fin": 1880,
@@ -2433,7 +2430,8 @@
     "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
     "abierta": true
    }
-  ]
+  ],
+  "altura_m": 17
  },
  "mezquita": {
   "arquitectos": null,
@@ -2545,7 +2543,7 @@
   "uso_actual": "Sede de la Cancillería (desde 1980)",
   "declaratoria": "Nacional: Decreto 1584 de 1975",
   "estado": "fuente secundaria",
-  "conflictos": "inicio: la página da 1585 como año de construcción (c. 1580 terminado), no de inicio",
+  "conflictos": "inicio: la página da 1585 como año de construcción (c. 1580 terminado), no de inicio; Wikipedia en español dice hacia 1580: se muestra «finales del siglo XVI»",
   "fuentes": [
    {
     "campo": "fin",
@@ -2565,7 +2563,8 @@
     "dice": "Nacional: Decreto 1584 de 1975 (lista nacional BICN)",
     "abierta": true
    }
-  ]
+  ],
+  "fechas": "finales del siglo XVI"
  },
  "casa-moneda": {
   "arquitectos": [
@@ -2614,9 +2613,7 @@
   ]
  },
  "la-candelaria": {
-  "arquitectos": [
-   "Diego Sánchez de Montemayor"
-  ],
+  "arquitectos": null,
   "inicio": 1686,
   "fin": 1703,
   "estilo": null,
@@ -2629,7 +2626,7 @@
   "uso_actual": "Iglesia y convento",
   "declaratoria": "Nacional: Decreto 1584 de 1975",
   "estado": "fuente secundaria",
-  "conflictos": "estilo: neoclásico no aparece (Wikipedia dice colonial); conflicto: la ficha IDPC dice diseñador no documentado y da 1635 (hospicio) como inicio",
+  "conflictos": "estilo: neoclásico no aparece (Wikipedia dice colonial); conflicto: la ficha IDPC dice diseñador no documentado y da 1635 (hospicio) como inicio; arquitectos: Wikipedia dice Diego Sánchez de Montemayor y la ficha del IDPC dice que no está documentado, por eso va vacío",
   "fuentes": [
    {
     "campo": "arquitectos",
@@ -3365,14 +3362,14 @@
  "santa-teresita": {
   "arquitectos": null,
   "inicio": 1933,
-  "fin": 1941,
+  "fin": null,
   "estilo": "Ecléctico-modernista",
   "materiales": null,
   "uso_original": "Iglesia de los carmelitas",
   "uso_actual": "Iglesia",
   "declaratoria": null,
   "estado": "fuente secundaria",
-  "conflictos": "arquitectos: no figuran",
+  "conflictos": "arquitectos: no figuran; fin: 1941 es la erección como parroquia, no el fin de la obra",
   "fuentes": [
    {
     "campo": "inicio",
@@ -3498,19 +3495,19 @@
  "engativa": {
   "arquitectos": null,
   "inicio": null,
-  "fin": 1960,
+  "fin": null,
   "estilo": null,
   "materiales": null,
-  "uso_original": "Iglesia del pueblo de Engativá",
-  "uso_actual": "Iglesia / santuario",
+  "uso_original": "Iglesia parroquial",
+  "uso_actual": "Catedral de la Diócesis de Engativá, desde 2003",
   "declaratoria": null,
   "estado": "fuente secundaria",
-  "conflictos": "uso_actual: \"catedral\" no aparece en la página; arquitectos: no figuran",
+  "conflictos": "fin: la reconstrucción de 1960 es del santuario del pueblo de Engativá, otra iglesia; ninguna página abierta da el año de esta",
   "fuentes": [
    {
-    "campo": "fin",
-    "url": "https://en.wikipedia.org/wiki/Engativ%C3%A1",
-    "dice": "The church was destroyed by earthquakes, but was rebuilt in 1960",
+    "campo": "uso_actual",
+    "url": "https://es.wikipedia.org/wiki/Catedral_de_San_Juan_Bautista_de_la_Estrada",
+    "dice": "catedral de la Diócesis de Engativá desde 2003",
     "abierta": true
    }
   ]
@@ -3688,7 +3685,7 @@
   "estilo": null,
   "materiales": null,
   "uso_original": "Estación de cable aéreo",
-  "uso_actual": "estación de cable aéreo",
+  "uso_actual": "Estación de cable aéreo",
   "declaratoria": null,
   "estado": "fuente secundaria",
   "conflictos": null,

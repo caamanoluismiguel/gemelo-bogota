@@ -5,7 +5,7 @@ from piezas import Malla, Muro, barra, revolucion, cupula
 PROCEDENCIA = ('MEDIDO: planta de la iglesia, Catastro Bogotá (UAECD, CC BY 4.0). '
                'DEDUCIDO: alturas, torre del reloj, espadaña, portada y vanos por proporción con la fachada de 17,1 m en «Catedral Santiago Apóstol Fontibón.jpg»; cubierta de teja, nave lateral y presbiterio más alto en la imagen satelital World Imagery (Esri). '
                'SUPUESTO: fondo de las dos torres, muros laterales y testero, que no salen en la foto. No se modelan el pendón de la fachada ni el claustro vecino (Catastro 1464880).')
-DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 19.0, 'altura_tipo': 'deducida', 'altura_que': 'cruz de la torre del reloj'}
+DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 19.0, 'altura_tipo': 'deducida'}
 COLORES = {'cal': ((238, 236, 228), .9, 0), 'piedra': ((190, 152, 92), .9, 0), 'piedra-oscura': ((112, 92, 66), .95, 0), 'teja': ((164, 88, 60), .95, 0), 'madera': ((98, 44, 32), .75, 0),
            'sombra': ((40, 36, 36), .95, 0), 'hierro': ((38, 36, 38), .6, .4), 'metal': ((168, 176, 172), .6, .2), 'metal-bronce': ((92, 82, 58), .5, .6)}
 ORIGEN = (-74.144, 4.6732)
