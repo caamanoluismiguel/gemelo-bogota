@@ -221,6 +221,13 @@
   // (una fuente nueva cargando) y esperar otro 'load' lo dejaba colgado para siempre.
   let mapaCargado = false;
   mapa.once('load', () => { mapaCargado = true; });
+  // MapLibre no avisa 'load' hasta que llega la última tesela: si una se queda colgada, el mapa se
+  // quedaba en 2D. A los 9 s, con el estilo ya listo, se sigue con lo que haya.
+  setTimeout(() => {
+    if (mapaCargado || !mapa.style || !mapa.style._loaded) return;
+    mapa._loaded = true;
+    mapa.fire('load');
+  }, 9000);
   const trasCarga = (fn) => { if (mapaCargado || mapa.loaded()) fn(); else mapa.once('load', fn); };
   // Estaciones de TransMilenio y del Metro justo debajo de los rótulos: el 3D, los árboles y
   // las capas que llegan después se ponen antes de 'rotulos' y taparían los puntos.
