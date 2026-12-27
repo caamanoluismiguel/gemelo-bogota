@@ -214,14 +214,15 @@
   // Dónde poner la ventana para que no tape el hito: debajo de su silueta en pantalla si cabe,
   // si no encima, y si no cabe en ninguno, del lado con más espacio y se corre el mapa lo que
   // falte. sil: polígono en píxeles; ancho y alto de la pantalla; tam: alto de la ventana.
+  // techo: píxeles de arriba que ocupa la barra de lugares.
   // Devuelve { x, y, anchor ('top' o 'bottom'), correr (px para mapa.panBy en y) }.
-  function lugarVentana(sil, ancho, alto, tam, margen) {
+  function lugarVentana(sil, ancho, alto, tam, margen, techo) {
     const m = margen == null ? 8 : margen;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const [x, y] of sil || []) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (!Number.isFinite(x0)) return null;
     const cx = Math.min(ancho - m, Math.max(m, (x0 + x1) / 2));
-    const abajo = alto - m - Math.min(alto, y1 + m), arriba = Math.max(0, y0 - m) - m;
+    const abajo = alto - m - Math.min(alto, y1 + m), arriba = Math.max(0, y0 - m) - Math.max(m, techo || 0);
     if (abajo >= tam) return { x: cx, y: y1 + m, anchor: 'top', correr: 0 };
     if (arriba >= tam) return { x: cx, y: y0 - m, anchor: 'bottom', correr: 0 };
     if (abajo >= arriba) {
