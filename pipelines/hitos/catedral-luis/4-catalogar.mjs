@@ -140,7 +140,7 @@ for (const [id, h] of Object.entries(H)) {
   fs.writeFileSync(path.join(SALIDA, id + '.procedencia.json'), JSON.stringify({
     hito: h.nombre, archivo: id + '.glb', archivo_cerca: id + '-cerca.glb.gz', fecha: FECHA, autor: CREDITO, licencia: LICENCIA,
     atribucion: 'Modelo 3D de ' + CREDITO + (osm[id] ? '. La planta del edificio sale de © colaboradores de OpenStreetMap (ODbL)' : ''),
-    tipo: 'modelado a mano en Blender por su autor (supuesto ilustrativo, no medido)',
+    tipo: 'hecho en Blender por su autor (supuesto ilustrativo, no medido)',
     fuentes: [{ que: 'Modelo 3D de la catedral y la Plaza de Bolívar', de: CREDITO + ', archivo Catedral_Bogota_Photo_Angles.blend, 2026' },
       { que: 'Ubicación y giro, ajustados a la huella', de: 'UAECD, Catastro Bogotá, construcciones', licencia: 'CC BY 4.0', url: 'https://datosabiertos.bogota.gov.co/' },
       ...(osm[id] ? [{ que: 'Planta del volumen del edificio, dentro del modelo', de: '© colaboradores de OpenStreetMap', licencia: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' }] : []),
