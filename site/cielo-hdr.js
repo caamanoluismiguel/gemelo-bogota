@@ -69,7 +69,7 @@
 
   // Nubes: parte del cielo tapada (0 a 1). «Ahora» sale del reporte del aeropuerto; a otra hora no hay
   // dato y va un cielo con pocas nubes (supuesto).
-  const COBERTURA = { despejado: 0.2, nubes: 0.55, cubierto: 0.97, sinDato: 0.38 };
+  const COBERTURA = { despejado: 0.28, nubes: 0.6, cubierto: 1, sinDato: 0.45 };
   const cobertura = (clave, ahora) => (ahora && clave in COBERTURA ? COBERTURA[clave] : COBERTURA.sinDato);
 
   // ── Ruido que se repite sin costura (procedural), una sola textura para todo ─────
@@ -175,39 +175,99 @@ vec3 radiancia(vec3 D, vec3 S, float mie) {
   }
   return L * ${f(FUERZA)};
 }`;
-  // Nubes: una capa a 1,6 km sobre la ciudad (supuesto), con la sombra que se hacen ellas mismas.
-  const NUBES_GLSL = `
+  // ── Nubes con volumen ───────────────────────────────────────────────
+  // Entre 1,3 y 2,5 km sobre la ciudad (supuesto). Cada mirada recorre esa capa y suma cuánta agua
+  // encuentra y cuánta luz del sol le llega a través del resto de la nube: por eso tienen panza oscura
+  // y borde encendido. Es caro, así que no se hace en cada cuadro: se guarda una sola vez en un mapa
+  // de todo el cielo, por franjas, y mirar alrededor solo lo lee.
+  // En el mapa: R luz del sol que sale de la nube, G luz del cielo, B aire de por medio, A cuánto tapa.
+  const RUIDO3_F = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 color;
+uniform float u_w;
+vec3 azar(vec3 p, float f) { p = mod(p, f); uvec3 q = uvec3(p) * uvec3(1597334673U, 3812015801U, 2798796415U); q = (q.x ^ q.y ^ q.z) * uvec3(1597334673U, 3812015801U, 2798796415U); q ^= q >> 15U; return vec3(q & 65535U) / 65535.0; }
+float ondas(vec3 p, float f) {
+  p *= f; vec3 i = floor(p), g = fract(p), u = g * g * g * (g * (g * 6.0 - 15.0) + 10.0); float r = 0.0;
+  for (int k = 0; k < 8; k++) { vec3 o = vec3(k & 1, (k >> 1) & 1, k >> 2), w = mix(1.0 - u, u, o); r += w.x * w.y * w.z * dot(azar(i + o, f) * 2.0 - 1.0, g - o); }
+  return r;
+}
+float celdas(vec3 p, float f) {
+  p *= f; vec3 i = floor(p), g = fract(p); float d = 1.0;
+  for (int k = 0; k < 27; k++) { vec3 o = vec3(k % 3, (k / 3) % 3, k / 9) - 1.0, q = o + azar(i + o, f) - g; d = min(d, dot(q, q)); }
+  return 1.0 - sqrt(d);
+}
+void main() {
+  vec3 p = vec3(v_uv, u_w);
+  float o = 0.5 + 0.75 * (ondas(p, 4.0) + 0.5 * ondas(p, 8.0) + 0.25 * ondas(p, 16.0));
+  float c = 0.6 * celdas(p, 4.0) + 0.27 * celdas(p, 8.0) + 0.13 * celdas(p, 16.0);
+  float d = 0.6 * celdas(p, 8.0) + 0.27 * celdas(p, 16.0) + 0.13 * celdas(p, 24.0);
+  color = vec4(clamp(mix(o, c, 0.6) * 1.35 - 0.18, 0.0, 1.0), clamp(d, 0.0, 1.0), o, 1.0);
+}`;
+  const NUBES_F = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec2 v_uv;
+out vec4 color;
 uniform sampler2D u_ruido;
+uniform sampler3D u_ruido3;
 uniform float u_cobertura;
 uniform vec2 u_corre;        // km que las ha corrido el viento
+uniform vec3 u_S;
+const float RK = 6373.6, H0 = 1.3, H1 = 2.5;
+float agua(vec3 p, float h, float lod) {
+  vec2 q = p.xy + u_corre;
+  float w = textureLod(u_ruido, q / 47.0, 0.0).r, b = textureLod(u_ruido, q / 21.0 + 0.3 * w, 0.0).g;
+  float c = clamp((0.5 * b + 0.62 * w - 0.95 + 0.72 * u_cobertura) / 0.3, 0.0, 1.0);
+  if (c <= 0.0) return 0.0;
+  // Panza plana y copete redondo; donde hay más nube, más alta.
+  float d = c * 1.15 - 0.95 * pow(h, 1.25), panza = smoothstep(0.0, 0.09, h);
+  if (d <= 0.0) return 0.0;
+  vec3 v = vec3(q, p.z);
+  d -= (1.0 - textureLod(u_ruido3, v / 3.4, lod).r) * 0.62;
+  if (d <= 0.0) return 0.0;
+  d -= (1.0 - textureLod(u_ruido3, v / 0.95 + 0.13, lod + 1.8).g) * 0.2 * (1.0 - d);
+  return clamp(d * 3.2, 0.0, 1.0) * panza;
+}
+void main() {
+  float a = v_uv.x * 6.2831853, e = v_uv.y * v_uv.y * 1.5707963;
+  vec3 D = vec3(sin(a) * cos(e), -cos(a) * cos(e), sin(e));
+  float b = RK * D.z, t0 = -b + sqrt(b * b + 2.0 * RK * H0 + H0 * H0), t1 = -b + sqrt(b * b + 2.0 * RK * H1 + H1 * H1);
+  t1 = min(t1, t0 + 26.0);
+  const int N = 44;
+  float dt = (t1 - t0) / float(N), T = 1.0, sol = 0.0, cielo = 0.0, aire = 0.0;
+  float t = t0 + dt * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  vec3 S = normalize(vec3(u_S.xy, max(u_S.z, 0.12)));
+  for (int i = 0; i < N; i++, t += dt) {
+    vec3 p = D * t;
+    float alt = p.z + dot(p.xy, p.xy) / (2.0 * RK), h = (alt - H0) / (H1 - H0), lod = max(0.0, log2(t / 26.0));
+    if (h < 0.0 || h > 1.0) continue;
+    float d = agua(vec3(p.xy, alt), h, lod);
+    if (d <= 0.002) continue;
+    // Cuánta nube hay entre este punto y el sol.
+    float od = 0.0, ds = 0.05, s = 0.0;
+    for (int k = 0; k < 6; k++) { vec3 q = vec3(p.xy, alt) + S * (s + ds * 0.5); float hq = (q.z - H0) / (H1 - H0); if (hq < 1.0) od += agua(q, clamp(hq, 0.0, 1.0), lod + 0.3 * float(k)) * ds; s += ds; ds *= 1.75; }
+    float luz = 0.62 * exp(-od * 11.0) + 0.27 * exp(-od * 3.2) + 0.11 * exp(-od * 0.9);
+    luz *= 1.0 - 0.45 * exp(-d * 5.0 - h);              // el borde fino dispersa menos hacia acá
+    float pasa = exp(-d * dt * 13.0), pesa = T * (1.0 - pasa);
+    sol += pesa * luz; cielo += pesa * (0.35 + 0.65 * h); aire += pesa * exp(-t / 48.0);
+    T *= pasa;
+    if (T < 0.01) break;
+  }
+  color = vec4(sqrt(sol), sqrt(cielo), aire, 1.0 - T);
+}`;
+  const NUBES_GLSL = `
+uniform sampler2D u_nubes;
 uniform vec3 u_solNube;
 uniform vec3 u_ambiente;
 uniform float u_expo;
 uniform float u_noche;
-float densNube(vec2 p, float lod) {
-  float w = textureLod(u_ruido, p / 41.0, lod - 2.0).r;
-  float b = textureLod(u_ruido, p / 17.0 + vec2(0.35 * w, 0.2), lod - 1.0).r;
-  float g = textureLod(u_ruido, p / 11.0 + vec2(0.12 * b, 0.1 * w), lod).g;
-  float q = textureLod(u_ruido, p / 3.1 + vec2(0.1 * g, 0.37), lod + 1.8).g, h = textureLod(u_ruido, p / 1.3, lod + 3.0).r;
-  float n = 0.4 * b + 0.4 * g + 0.14 * q + 0.06 * h + 0.18 * (w - 0.5);
-  return clamp((n - 0.8 + 0.5 * u_cobertura) / 0.16, 0.0, 1.0);
-}
-// Devuelve el color de la nube (sin exponer) y cuánto tapa.
+// Color de la nube (sin exponer, ya pesado por lo que tapa) y cuánto tapa.
 vec4 nubes(vec3 D, vec3 S, float lod) {
-  if (D.z < 0.005) return vec4(0.0);
-  const float RK = 6373.6, ALTO = 1.6;
-  float t = -RK * D.z + sqrt(RK * RK * D.z * D.z + 2.0 * RK * ALTO + ALTO * ALTO);
-  vec2 p = D.xy * t + u_corre;
-  lod += log2(1.0 + t / 14.0);
-  float d = densNube(p, lod);
-  if (d <= 0.0) return vec4(0.0);
-  vec2 sh = normalize(S.xy + vec2(1e-4)) * 0.42 / max(S.z, 0.25);
-  float d1 = densNube(p + sh * 0.25, lod), d2 = densNube(p + sh * 0.8, lod + 1.0);
-  float nu = dot(D, S), hg = 0.16 / pow(1.36 - 1.2 * nu, 1.5) + 0.55;
-  float luz = exp(-0.75 * (1.1 * d + 1.6 * d1 + 1.4 * d2)) * hg * (1.0 - 0.35 * exp(-d * 5.0)) + 0.12 * step(0.0, S.z + 0.1);
-  vec3 c = luz * u_solNube * 1.05 + u_ambiente * (1.1 - 0.35 * d);
-  float a = (1.0 - exp(-d * 3.2)) * exp(-t / 55.0);
-  return vec4(c, a);
+  if (D.z <= 0.0) return vec4(0.0);
+  vec4 n = textureLod(u_nubes, vec2(atan(D.x, -D.y) / 6.2831853, sqrt(asin(min(D.z, 1.0)) / 1.5707963)), lod);
+  float nu = dot(D, S), fase = 0.13 / pow(1.42 - 1.3 * nu, 1.5) + 0.5 + 0.12 * nu * nu, lejos = n.b / max(n.a, 1e-3);
+  return vec4((n.r * n.r * fase * u_solNube * 1.5 + n.g * n.g * u_ambiente * 1.05) * lejos, n.a * lejos);
 }
 // De noche las nubes reciben desde abajo la luz de la ciudad, y el horizonte brilla (supuesto).
 vec3 resplandor(vec3 D) { float z = max(D.z, 0.0); return vec3(0.011, 0.016, 0.03) + vec3(0.115, 0.07, 0.036) * exp(-z * 8.0) + vec3(0.03, 0.022, 0.018) * exp(-z * 2.2); }
@@ -238,8 +298,8 @@ void main() {
   float a = v_uv.x * 6.2831853, q = v_uv.y * 2.0 - 1.0, e = sign(q) * q * q * 1.5707963;
   vec3 D = vec3(sin(a) * cos(e), -cos(a) * cos(e), sin(e));
   vec3 c = textureLod(u_atm, vec2(v_uv.x, max(v_uv.y, 0.505)), 0.0).rgb;
-  vec4 n = nubes(D, u_S, 1.5);
-  c = mix(c, n.rgb * u_expo, n.a) + resplandor(D) * u_noche * (1.0 + 0.8 * n.a);
+  vec4 n = nubes(D, u_S, 3.0);
+  c = c * (1.0 - n.a) + n.rgb * u_expo + resplandor(D) * u_noche * (1.0 + 0.8 * n.a);
   if (D.z < 0.0) c = mix(c, (u_ambiente * 0.2 + u_solSuelo * max(u_S.z, 0.0) * 0.16) * u_expo + vec3(0.02, 0.014, 0.01) * u_noche, smoothstep(0.0, 0.12, -D.z));
   color = vec4(c, 1.0);
 }`;
@@ -263,13 +323,12 @@ void main() {
   vec2 q = v_uv * 2.0 - 1.0 + u_centro;
   vec3 D = normalize(u_ejeF + u_ejeX * q.x + u_ejeY * q.y);
   vec3 c = textureLod(u_atm, vec2(envUV(vec3(D.xy, max(D.z, 0.0))).x, max(envUV(D).y, 0.505)), 0.0).rgb;
-  float lod = -1.0;
-  vec4 n = nubes(D, u_S, lod);
+  vec4 n = nubes(D, u_S, 0.0);
   // El disco del sol mide medio grado, como el de verdad, con el velo que le pone el aire.
   float ang = acos(clamp(dot(D, u_S), -1.0, 1.0));
   vec3 sol = u_solSuelo * u_expo * (90.0 * (1.0 - smoothstep(0.0042, 0.0054, ang)) + 1.6 * exp(-ang * 55.0) + 0.35 * exp(-ang * 11.0));
   c += sol * (1.0 - n.a) * (1.0 - n.a);
-  c = mix(c, n.rgb * u_expo + sol * 0.06 * exp(-n.a * 2.0), n.a);
+  c = c * (1.0 - n.a) + n.rgb * u_expo + sol * 0.06 * n.a * exp(-n.a * 2.0);
   c += resplandor(D) * u_noche * (1.0 + 0.8 * n.a);
   vec3 p = aPantalla(c);
   p = mix(p, u_bruma, 0.75 * (1.0 - smoothstep(-0.004, 0.045, D.z)) * (1.0 - 0.5 * u_noche));
@@ -307,13 +366,14 @@ void main() {
 
   const ANCHO = 256, ALTO = 128;
   // Uno por mapa.
-  function crear(mapa, gl) {
+  function crear(mapa, gl, op) {
+    const fino = !(op && op.fino === false), FRANJAS = 16;
     const est = { listo: false, error: null, veces: 0, ms: 0, cobertura: 0 };
-    let pr = null, vao = null, atm = null, env = null, tRuido = null, clave = '', H = null, G = null;
-    function textura(niveles) {
+    let pr = null, vao = null, atm = null, env = null, nub = null, otra = null, franja = -1, claveNub = '', tRuido = null, tRuido3 = null, clave = '', H = null, G = null;
+    function textura(niveles, formato, w, h) {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texStorage2D(gl.TEXTURE_2D, niveles, gl.RGBA16F, ANCHO, ALTO);
+      gl.texStorage2D(gl.TEXTURE_2D, niveles, formato || gl.RGBA16F, w || ANCHO, h || ALTO);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, niveles > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -326,11 +386,38 @@ void main() {
       if (!bien) throw new Error('sin texturas de punto flotante');
       return { t, b };
     }
+    // Ruido en tres dimensiones para las nubes: lo dibuja la GPU, tajada por tajada.
+    function ruido3() {
+      const n = 64, t = gl.createTexture(), b = gl.createFramebuffer(), q = programa(gl, RUIDO3_F);
+      gl.bindTexture(gl.TEXTURE_3D, t);
+      gl.texStorage3D(gl.TEXTURE_3D, 7, gl.RGBA8, n, n, n);
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, e, gl.REPEAT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b);
+      gl.useProgram(q.p); gl.viewport(0, 0, n, n);
+      for (let i = 0; i < n; i++) {
+        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, i);
+        gl.uniform1f(q.u.u_w, (i + 0.5) / n);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.generateMipmap(gl.TEXTURE_3D);
+      gl.bindTexture(gl.TEXTURE_3D, null);
+      gl.deleteFramebuffer(b); gl.deleteProgram(q.p);
+      return t;
+    }
     function iniciar() {
       if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('sin texturas de punto flotante');
-      pr = { atm: programa(gl, ATM_F), env: programa(gl, ENV_F), ver: programa(gl, VER_F) };
+      pr = { atm: programa(gl, ATM_F), env: programa(gl, ENV_F), nub: programa(gl, NUBES_F), ver: programa(gl, VER_F) };
       vao = gl.createVertexArray();
       atm = textura(1); env = textura(8);
+      // En el celular, un mapa de nubes más chico.
+      const w = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), fino ? 4096 : 2048), h = w / 4;
+      nub = Object.assign(textura(6, gl.RGBA8, w, h), { w, h }); otra = Object.assign(textura(6, gl.RGBA8, w, h), { w, h });
+      gl.clearColor(0, 0, 0, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, nub.b); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindTexture(gl.TEXTURE_2D, nub.t); gl.generateMipmap(gl.TEXTURE_2D);
       tRuido = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tRuido);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
@@ -341,22 +428,49 @@ void main() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.bindTexture(gl.TEXTURE_2D, null);
+      tRuido3 = ruido3();
     }
     function soltar() {
       if (pr) for (const k in pr) gl.deleteProgram(pr[k].p);
       if (vao) gl.deleteVertexArray(vao);
-      for (const x of [atm, env]) if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.b); }
+      for (const x of [atm, env, nub, otra]) if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.b); }
       if (tRuido) gl.deleteTexture(tRuido);
-      pr = null; vao = null; atm = null; env = null; tRuido = null; clave = ''; est.listo = false;
+      if (tRuido3) gl.deleteTexture(tRuido3);
+      pr = null; vao = null; atm = null; env = null; nub = null; otra = null; franja = -1; claveNub = ''; tRuido = null; tRuido3 = null; clave = ''; est.listo = false;
     }
     const un = (u, n, v) => { if (u[n] === undefined) return; if (typeof v === 'number') gl.uniform1f(u[n], v); else gl['uniform' + v.length + 'fv'](u[n], v); };
     function comunes(u) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atm.t);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tRuido);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, nub.t);
       if (u.u_atm) gl.uniform1i(u.u_atm, 0);
-      gl.uniform1i(u.u_ruido, 1);
-      un(u, 'u_S', H.S); un(u, 'u_cobertura', G.cob); un(u, 'u_corre', G.corre); un(u, 'u_expo', H.exposicion); un(u, 'u_noche', H.noche);
+      gl.uniform1i(u.u_nubes, 1);
+      un(u, 'u_S', H.S); un(u, 'u_expo', H.exposicion); un(u, 'u_noche', H.noche);
       un(u, 'u_solNube', H.solNube); un(u, 'u_ambiente', H.amb); un(u, 'u_solSuelo', H.sol);
+    }
+    // Las nubes de la hora, una franja del cielo por cuadro; las de antes se siguen viendo hasta que
+    // las nuevas están completas. Devuelve true en el cuadro en que quedan listas.
+    function nubesPorFranjas(cob, corre) {
+      const S = H.S, k = [Math.round(Math.max(H.S[2], 0.12) * 25), Math.round(Math.atan2(S[0], -S[1]) * 14), cob, Math.round(corre[0] * 5), Math.round(corre[1] * 5)].join('|');
+      if (H.S[2] < -0.12 && claveNub.endsWith(k.split('|').slice(2).join('|'))) { franja = -1; return false; }
+      if (k !== claveNub) { claveNub = k; franja = 0; }
+      if (franja < 0) return false;
+      const y = Math.round(otra.h * franja / FRANJAS), y1 = Math.round(otra.h * (franja + 1) / FRANJAS), u = pr.nub.u;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, otra.b);
+      gl.viewport(0, 0, otra.w, otra.h);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y, otra.w, y1 - y);
+      gl.useProgram(pr.nub.p);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, tRuido3);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tRuido);
+      gl.uniform1i(u.u_ruido, 0); gl.uniform1i(u.u_ruido3, 1);
+      un(u, 'u_S', S); un(u, 'u_cobertura', cob); un(u, 'u_corre', corre);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, null);
+      gl.activeTexture(gl.TEXTURE0);
+      if (++franja < FRANJAS) { mapa.triggerRepaint(); gl.bindTexture(gl.TEXTURE_2D, null); return false; }
+      gl.bindTexture(gl.TEXTURE_2D, otra.t); gl.generateMipmap(gl.TEXTURE_2D); gl.bindTexture(gl.TEXTURE_2D, null);
+      const x = nub; nub = otra; otra = x; franja = -1;
+      return true;
     }
     // Antes del cuadro, fuera de la pantalla. s: { altura, azimut, aire, clave, ahora, corre: [km, km] }.
     function componer(s) {
@@ -364,14 +478,17 @@ void main() {
       const cob = cobertura(s.clave, s.ahora), corre = s.corre || [3.1, 7.7];
       const c = [Math.round(s.altura * 5), Math.round(s.azimut * 2), Math.round((s.aire || 0) * 10), cob, Math.round(corre[0] * 5), Math.round(corre[1] * 5)].join('|');
       G = { cob, corre };
-      if (c === clave) return;
+      if (c === clave && franja < 0) return;
       const t0 = performance.now();
       try {
         if (!pr) iniciar();
-        H = hora(s.altura, s.azimut, s.aire);
+        const cambia = c !== clave;
+        if (cambia) H = hora(s.altura, s.azimut, s.aire);
         gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
         gl.depthMask(false); gl.colorMask(true, true, true, true);
         gl.bindVertexArray(vao);
+        const termino = nubesPorFranjas(cob, corre);
+        if (cambia || termino) {
         gl.viewport(0, 0, ANCHO, ALTO);
         gl.bindFramebuffer(gl.FRAMEBUFFER, atm.b);
         gl.useProgram(pr.atm.p);
@@ -385,6 +502,7 @@ void main() {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, env.t);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.bindTexture(gl.TEXTURE_2D, null);
+        }
         clave = c; est.listo = true; est.veces++; est.cobertura = cob;
       } catch (e) { est.error = String(e && e.message || e); est.listo = false; }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

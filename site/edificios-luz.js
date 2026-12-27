@@ -977,7 +977,7 @@ void main() {
             if (!op.relevo) tapado.sumar(op.id, op.capaML, op.fuente);
           }
           if (CIELO_HDR && CIELO_HDR.crear) {
-            if (!mapa._bogotwinCielo) mapa._bogotwinCielo = CIELO_HDR.crear(mapa, gl);
+            if (!mapa._bogotwinCielo) mapa._bogotwinCielo = CIELO_HDR.crear(mapa, gl, { fino: !matchMedia('(pointer: coarse)').matches });
             cielo = mapa._bogotwinCielo;
           }
           est.activa = true;
