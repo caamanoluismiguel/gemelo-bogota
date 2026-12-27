@@ -281,6 +281,8 @@ for (const h of cat.hitos) {
   revisar('mapa.js baja cajas-ocultas.js y hitos.js solo en la vista de calle', /bajarUno\('cajas-ocultas\.js'\)/.test(mapa) && /bajarUno\('hitos\.js'\)/.test(mapa) && /alHitos\(e\.detail\.on\)/.test(mapa));
   revisar('el toque mira el hito antes de queryRenderedFeatures', mapa.indexOf('B.hitosCapa().tocar(e)') > 0 && mapa.indexOf('B.hitosCapa().tocar(e)') < mapa.indexOf('mapa.queryRenderedFeatures(caja'));
   const src = fs.readFileSync(path.join(SITE, 'hitos.js'), 'utf8');
+  // Con la red lenta el modelo se quedaba en caja: la foto aérea ocupaba la fila de imágenes y el relieve no llegaba.
+  revisar('el relieve no hace fila detrás de la foto aérea', /setMaxParallelImageRequests\((6[4-9]|[7-9]\d|\d{3})\)/.test(fs.readFileSync(path.join(__dirname, '../site/mapa.js'), 'utf8')));
   revisar('hitos.js usa el relieve con queryTerrainElevation', /queryTerrainElevation/.test(src));
   revisar('hitos.js da la sombra de los hitos que se dibujan y avisa', /sombras, estado/.test(src) && /bogotwin:hitos-sombra/.test(src));
   const sol = fs.readFileSync(path.join(SITE, 'sol-barra.js'), 'utf8');

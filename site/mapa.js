@@ -24,6 +24,9 @@
   // siempre, así el mapa nunca queda quieto. Va un pixel transparente en su lugar.
   const PIXEL_VACIO = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), (c) => c.charCodeAt(0));
   const RE_FOTO = /\.(webp|png|jpe?g)$/;
+  // MapLibre pide 16 imágenes a la vez, y la foto aérea y el relieve comparten esa fila. Con la foto lenta el relieve
+  // no llegaba, y sin relieve los hitos 3D no tienen piso donde ponerse.
+  if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(64);
   maplibregl.addProtocol('pmtiles', async (params, abort) => {
     // La urbana va en franjas: la tesela se pide a su archivo; fuera de la foto, transparente.
     const dir = B.red.rutaUrbana(params.url);
