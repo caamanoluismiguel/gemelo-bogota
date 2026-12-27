@@ -234,7 +234,7 @@ void main() {
   vec3 D = vec3(sin(a) * cos(e), -cos(a) * cos(e), sin(e));
   float b = RK * D.z, t0 = -b + sqrt(b * b + 2.0 * RK * H0 + H0 * H0), t1 = -b + sqrt(b * b + 2.0 * RK * H1 + H1 * H1);
   t1 = min(t1, t0 + 26.0);
-  const int N = 44;
+  const int N = 96;
   float dt = (t1 - t0) / float(N), T = 1.0, sol = 0.0, cielo = 0.0, aire = 0.0;
   float t = t0 + dt * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   vec3 S = normalize(vec3(u_S.xy, max(u_S.z, 0.12)));
@@ -267,7 +267,7 @@ vec4 nubes(vec3 D, vec3 S, float lod) {
   if (D.z <= 0.0) return vec4(0.0);
   vec4 n = textureLod(u_nubes, vec2(atan(D.x, -D.y) / 6.2831853, sqrt(asin(min(D.z, 1.0)) / 1.5707963)), lod);
   float nu = dot(D, S), fase = 0.13 / pow(1.42 - 1.3 * nu, 1.5) + 0.5 + 0.12 * nu * nu, lejos = n.b / max(n.a, 1e-3);
-  return vec4((n.r * n.r * fase * u_solNube * 1.5 + n.g * n.g * u_ambiente * 1.05) * lejos, n.a * lejos);
+  return vec4((n.r * n.r * fase * u_solNube * 2.2 + n.g * n.g * u_ambiente * 1.05) * lejos, n.a * lejos);
 }
 // De noche las nubes reciben desde abajo la luz de la ciudad, y el horizonte brilla (supuesto).
 vec3 resplandor(vec3 D) { float z = max(D.z, 0.0); return vec3(0.011, 0.016, 0.03) + vec3(0.115, 0.07, 0.036) * exp(-z * 8.0) + vec3(0.03, 0.022, 0.018) * exp(-z * 2.2); }
@@ -367,7 +367,7 @@ void main() {
   const ANCHO = 256, ALTO = 128;
   // Uno por mapa.
   function crear(mapa, gl, op) {
-    const fino = !(op && op.fino === false), FRANJAS = 16;
+    const fino = !(op && op.fino === false), FRANJAS = 24;
     const est = { listo: false, error: null, veces: 0, ms: 0, cobertura: 0 };
     let pr = null, vao = null, atm = null, env = null, nub = null, otra = null, franja = -1, claveNub = '', tRuido = null, tRuido3 = null, clave = '', H = null, G = null;
     function textura(niveles, formato, w, h) {

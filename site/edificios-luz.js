@@ -822,7 +822,7 @@ void main() {
   function crear(opciones) {
     const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true, relevo: null, muros: true }, opciones);
     const celdas = new Map();       // celda de z14 → { v: peso de la ciudad lejana, t }
-    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null, cielo = null;
+    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null, cielo = null, acabado = null;
     const est = { activa: false, sinWebGL2: false, error: null, teselas: 0, segmentos: 0, ms: 0, foto: 'sin foto', fotoTeselas: 0, fotoMs: 0, fotoVeces: 0 };
     const m32 = new Float32Array(16);
     const paletaGL = new Float32Array(24 * 4);
@@ -1368,7 +1368,7 @@ void main() {
       const m = mapa;
       if (!m || !m.getLayer(IDT)) return;
       const ids = m.getLayersOrder(), fin = ids.findIndex((x) => x === 'troncal' || x === 'metro-estaciones' || x === 'rotulos');
-      const van = [IDT, 'cielo-hdr'].filter((x) => m.getLayer(x)), corte = fin < 0 ? ids.length : fin;
+      const van = [IDT, 'cielo-hdr', 'acabado'].filter((x) => m.getLayer(x)), corte = fin < 0 ? ids.length : fin;
       if (ids.slice(corte - van.length, corte).join() === van.join()) return;
       for (const x of van) m.moveLayer(x, fin < 0 ? undefined : ids[fin]);
     }
@@ -1377,6 +1377,7 @@ void main() {
       capa,
       capaTinte,
       estado: est,
+      acabado: () => acabado,
       // Pone la capa sobre construcciones-3d. Devuelve false si no se pudo.
       prender(m) {
         if (m.getLayer(op.id) || !m.getLayer(op.capaML)) return !!m.getLayer(op.id);
@@ -1394,6 +1395,11 @@ void main() {
           const antes = m.getLayer('rotulos') ? 'rotulos' : undefined;
           if (!m.getLayer(IDT)) m.addLayer(capaTinte, antes);
           if (cielo && !m.getLayer(cielo.capa.id)) m.addLayer(cielo.capa, antes);
+          const A = raiz.Bogotwin && raiz.Bogotwin.acabado;
+          if (cielo && A && !m.getLayer('acabado')) {
+            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora });
+            m.addLayer(acabado.capa, antes);
+          }
           ordenar();
           m.off('idle', ordenar); m.on('idle', ordenar);
         }
@@ -1402,7 +1408,7 @@ void main() {
       apagar(m) {
         if (op.tinte) m.off('idle', ordenar);
         if (m.getLayer(IDT)) m.removeLayer(IDT);
-        if (op.tinte && m.getLayer('cielo-hdr')) m.removeLayer('cielo-hdr');
+        for (const x of ['acabado', 'cielo-hdr']) if (op.tinte && m.getLayer(x)) m.removeLayer(x);
         if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
         if (op.tinte && m.getLayer('agua-espejo')) m.removeLayer('agua-espejo');
         if (m.getLayer(op.id)) m.removeLayer(op.id);

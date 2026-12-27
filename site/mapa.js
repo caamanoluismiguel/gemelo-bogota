@@ -799,6 +799,7 @@
     });
     // Primero lo que tapan los vecinos (cielo-tapado.js): si no llega, la luz funciona sin él.
     const bajarLuz = () => bajando || (bajando = Promise.all(['cielo-tapado.js', 'cielo-hdr.js'].map((f) => traerJs(f).catch(() => {})))
+      .then(() => traerJs('acabado.js').catch(() => {}))
       .then(() => traerJs('edificios-luz.js')).catch((e) => { bajando = null; throw e; }));
     // Una segunda luz para los edificios de OSM (sin tinte: el de la primera ya cubre la escena).
     let luzPartes = null;
