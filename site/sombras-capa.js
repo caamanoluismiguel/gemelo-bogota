@@ -43,15 +43,21 @@ void main() {
   v_uv = p;
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
+  // Al pegarla se ablanda el borde, como la penumbra del sol: ocho lecturas en un disco de unos 45 cm
+  // en el suelo, más ancho abajo en la pantalla, que es lo cercano.
   const PEGAR_F = `#version 300 es
 precision mediump float;
 uniform sampler2D u_tex;
 uniform vec3 u_rgb;
 uniform float u_intensidad;
+uniform vec3 u_suave;      // un píxel (x, y) y radio en píxeles en la mitad de la pantalla
 in vec2 v_uv;
 out vec4 color;
 void main() {
-  float a = texture(u_tex, v_uv).r * u_intensidad;
+  float s = texture(u_tex, v_uv).r * 2.0;
+  vec2 r = u_suave.xy * clamp(u_suave.z * (2.0 - 1.6 * v_uv.y), 0.6, 7.0);
+  for (int i = 0; i < 8; i++) { float g = float(i) * 0.7854 + 0.4; s += texture(u_tex, v_uv + vec2(cos(g), 0.6 * sin(g)) * r * (i % 2 == 0 ? 1.0 : 0.5)).r; }
+  float a = min(s * 0.1 * u_intensidad, 0.6);
   color = vec4(u_rgb * a, a);
 }`;
 
@@ -105,7 +111,7 @@ void main() {
   //   piezas en metros este y norte desde lon/lat, las de los hitos 3D) }
   function crear(opciones) {
     const op = Object.assign({ id: 'sombras', capaFuente: 'construcciones', margen: 1, maxTeselas: 64, dedup: true, zoomTerreno: 16,
-      alzarProfundidad: 3, desfase: [-8, -16], nucleo: 2.5, borde: 4.0, color: '#3b3a36', alfaNucleo: 0.28, alfaBorde: 0.12,
+      alzarProfundidad: 3, desfase: [-8, -16], nucleo: 2.5, borde: 4.0, color: '#3b3a36', alfaNucleo: 0.28, alfaBorde: 0.12, colorCalle: '#262a38', masCalle: 1.5,
       desvanecer: [260, 620] }, opciones);
     let mapa = null, gl = null, prog = null, loc = null;
     let sombra = null;            // [m al oriente, m al norte] por m de alto, o null (sol bajo)
@@ -363,7 +369,7 @@ void main() {
         gl.attachShader(fb.prog, compilar(gl, gl.FRAGMENT_SHADER, PEGAR_F));
         gl.linkProgram(fb.prog);
         if (!gl.getProgramParameter(fb.prog, gl.LINK_STATUS)) throw new Error('programa pegar: ' + gl.getProgramInfoLog(fb.prog));
-        fb.loc = { u_tex: gl.getUniformLocation(fb.prog, 'u_tex'), u_rgb: gl.getUniformLocation(fb.prog, 'u_rgb'), u_intensidad: gl.getUniformLocation(fb.prog, 'u_intensidad') };
+        fb.loc = { u_tex: gl.getUniformLocation(fb.prog, 'u_tex'), u_rgb: gl.getUniformLocation(fb.prog, 'u_rgb'), u_intensidad: gl.getUniformLocation(fb.prog, 'u_intensidad'), u_suave: gl.getUniformLocation(fb.prog, 'u_suave') };
         fb.vao = gl.createVertexArray();
         mapa.on('idle', alQuedarQuieto);
         mapa.on('moveend', alQuedarQuieto);
@@ -456,8 +462,8 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, fb.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.bindRenderbuffer(gl.RENDERBUFFER, fb.prof);
@@ -520,9 +526,11 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, fb.tex);
       gl.uniform1i(fb.loc.u_tex, 0);
-      const n = parseInt(op.color.slice(1), 16);
+      // En la vista de calle la sombra va más marcada y algo azul: le queda solo la luz del cielo.
+      const n = parseInt(op.colorCalle.slice(1), 16), t = mapa.transform;
       gl.uniform3f(fb.loc.u_rgb, ((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-      gl.uniform1f(fb.loc.u_intensidad, intensidad);
+      gl.uniform1f(fb.loc.u_intensidad, intensidad * op.masCalle);
+      gl.uniform3f(fb.loc.u_suave, 1 / w, 1 / h, 0.45 * (t && t.pixelsPerMeter || 1) * h / (t && t.height || h));
       gl.bindVertexArray(fb.vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);

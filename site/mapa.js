@@ -798,7 +798,8 @@
       document.head.append(s);
     });
     // Primero lo que tapan los vecinos (cielo-tapado.js): si no llega, la luz funciona sin él.
-    const bajarLuz = () => bajando || (bajando = traerJs('cielo-tapado.js').catch(() => {})
+    const bajarLuz = () => bajando || (bajando = Promise.all(['cielo-tapado.js', 'cielo-hdr.js', 'materiales.js', 'particulas.js'].map((f) => traerJs(f).catch(() => {})))
+      .then(() => traerJs('acabado.js').catch(() => {}))
       .then(() => traerJs('edificios-luz.js')).catch((e) => { bajando = null; throw e; }));
     // Una segunda luz para los edificios de OSM (sin tinte: el de la primera ya cubre la escena).
     let luzPartes = null;
@@ -823,6 +824,7 @@
         }
       }).catch(() => {});
     };
+    B.esperaLuz = bajarLuz;
     B.luzEdificios3d = () => luz;
     B.luzLejos3d = () => luzLejos;
     if (vistaCalle) alVistaCalle(true);
@@ -841,7 +843,8 @@
       .then(() => bajarJs('arboles.js')).catch((e) => { bajandoArb = null; throw e; }));
     const alArboles = (si) => {
       if (!si) { if (arboles) arboles.apagar(mapa); return; }
-      bajarArboles().then(() => {
+      // Después de la luz: las hojas usan el mismo cielo.
+      Promise.all([bajarArboles(), B.esperaLuz ? B.esperaLuz().catch(() => {}) : null]).then(() => {
         if (!vistaCalle) return;
         if (!arboles) arboles = B.arboles.crear({ url: B.mapaApi.teselaUrl('arboles-bogota.pmtiles'), alFallar: (m) => console.warn('Árboles apagados:', m) });
         arboles.prender(mapa);

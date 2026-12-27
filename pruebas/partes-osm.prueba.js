@@ -76,7 +76,7 @@ const P = require(path.join(SITE, 'partes-osm.js'));
   const L = leer('edificios-luz.js');
   revisar('el sombreador lee a_base', /in float a_base;/.test(L) && /a_base: 5/.test(L));
   revisar('sin búfer de base, base 0', /vertexAttrib1f\(LUGAR\.a_base, 0\)/.test(L));
-  revisar('opción tinte, encendida por defecto', /tinte: true, relevo: null/.test(L) && /if \(op\.tinte && !m\.getLayer\(IDT\)\)/.test(L));
+  revisar('opción tinte, encendida por defecto', /tinte: true, relevo: null/.test(L) && /if \(op\.tinte\) \{\s+const antes[^\n]+\s+if \(!m\.getLayer\(IDT\)\)/.test(L));
   const M = leer('mapa.js');
   revisar('la luz de las partes va sin tinte', /capaML: B\.partesOsm\.CAPA[^}]*tinte: false/.test(M));
   revisar('las partes siguen la lente y el 3D', /CONSTRUCCIONES_3D = \[[^\]]*'partes-osm-3d'/.test(M));

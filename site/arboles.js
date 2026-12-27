@@ -180,7 +180,9 @@ out vec3 v_normal;
 out vec3 v_color;
 out float v_alto;     // 0 abajo de la copa, 1 arriba (oscurece por dentro)
 out float v_ao;       // 1 por fuera; menos en la cara del lóbulo que mira hacia dentro de la copa
-out vec3 v_q;         // punto del lóbulo, para las manchas de sombra entre hojas
+out vec3 v_q;         // punto del lóbulo, para el ruido de las hojas
+out vec3 v_ojo;
+uniform float u_camara_alto;
 void main() {
   float forma = i_otro.z;
   float lejos = length(i_pos.xy - u_camara) / u_unidades_m;
@@ -254,10 +256,14 @@ void main() {
   // el borde cortado de un círculo ni el polvo de un tramado.
   lp *= 1.0 - smoothstep(u_desvanecer.x, u_desvanecer.y, lejos);
   vec2 p = i_pos.xy + vec2(lp.x, -lp.y) * u_unidades_m;
+  v_ojo = vec3((p - u_camara) / u_unidades_m * vec2(1.0, -1.0), i_pos.z + lp.z - u_camara_alto);
   gl_Position = lejos > u_desvanecer.y ? vec4(0.0, 0.0, 2.0, 1.0) : u_matriz * vec4(p, i_pos.z + lp.z, 1.0);
 }`;
 
-  const ARBOL_F = `#version 300 es
+  // Las hojas: grumos de ruido procedural que hacen relieve (mueven la normal), rompen el borde de la
+  // copa y dejan huecos oscuros. La hoja es delgada: a contraluz el sol la atraviesa y se ve verde
+  // amarilla (dispersión bajo la superficie). La luz del cielo sale del cielo calculado, si está.
+  const arbolF = (cieloGlsl) => `#version 300 es
 precision highp float;
 uniform vec3 u_sol;          // hacia el sol: este, norte, arriba
 uniform vec3 u_luz;          // directa, cielo, noche (0 a 1)
@@ -266,24 +272,47 @@ in vec3 v_color;
 in float v_alto;
 in float v_ao;
 in vec3 v_q;
+in vec3 v_ojo;               // de la cámara al punto, en m: este, norte, arriba
 out vec4 color;
+${cieloGlsl}
+float azar3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float grumos(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(azar3(i), azar3(i + vec3(1, 0, 0)), f.x), mix(azar3(i + vec3(0, 1, 0)), azar3(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(azar3(i + vec3(0, 0, 1)), azar3(i + vec3(1, 0, 1)), f.x), mix(azar3(i + vec3(0, 1, 1)), azar3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 void main() {
-  vec3 n = normalize(v_normal);
-  float dif = max(dot(n, u_sol), 0.0) * u_luz.x;
-  float cielo = u_luz.y * (0.75 + 0.25 * n.z);
-  float dentro = mix(0.72, 1.0, v_alto);
-  vec3 c = v_color * (cielo + dif) * dentro * v_ao;
-  // Huecos entre ramas: manchas oscuras fijas en cada lóbulo. Se van cuando un píxel cubre
-  // media mancha (de lejos serían polvo). En el tronco v_q es 0 y no hay manchas.
-  // Senos torcidos unos por otros: manchas de borde irregular, no lunares redondos. En la cara
-  // al sol hay menos (las hojas de afuera tapan), en la de sombra más.
-  float m = sin(v_q.x * 4.3 + 1.7 * sin(v_q.y * 3.1)) * sin(v_q.y * 3.9 + 1.9 * sin(v_q.z * 2.7)) + 0.6 * sin(v_q.z * 7.3 + 2.3 * v_q.x);
-  float cerca = 1.0 - smoothstep(0.35, 0.9, fwidth(v_q.x) + fwidth(v_q.y));
-  float alSol = smoothstep(0.2, 0.8, dif / max(u_luz.x, 0.01));
-  c *= 1.0 - 0.32 * smoothstep(0.35, 0.85, m) * cerca * (1.0 - 0.5 * alSol);
+  vec3 n = normalize(v_normal), V = normalize(v_ojo);
+  // En el tronco v_q es 0 y no hay hojas. Se van cuando un píxel cubre medio grumo (de lejos serían polvo).
+  float copa = step(0.001, dot(v_q, v_q)), ancho = max(length(dFdx(v_q)), length(dFdy(v_q)));
+  float cerca = copa * (1.0 - smoothstep(0.05, 0.14, ancho)), medio = copa * (1.0 - smoothstep(0.12, 0.4, ancho));
+  float g = 0.5, hoja = 0.5;
+  if (medio > 0.0) {
+    g = grumos(v_q * 4.7 + 1.3);
+    if (cerca > 0.0) hoja = mix(0.5, grumos(v_q * 13.0), cerca);
+    float h = (0.5 + (g - 0.5) * medio) * 0.75 + hoja * 0.32;
+    vec3 dx = dFdx(v_ojo), dy = dFdy(v_ojo), r1 = cross(dy, n), r2 = cross(n, dx);
+    float det = dot(dx, r1);
+    vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+    n = normalize(abs(det) * n - 0.75 * grad);
+    // Borde de hojas, no de bola.
+    if (abs(dot(normalize(v_normal), V)) < 0.42 * (0.35 * (1.0 - g) + 0.65 * (1.0 - hoja)) * cerca) discard;
+  }
+  float ns = dot(n, u_sol), dif = max((ns + 0.25) / 1.25, 0.0) * u_luz.x;
+  vec3 cielo = vec3(u_luz.y * (0.72 + 0.28 * n.z));
+  if (u_con_env > 0.5) {
+    vec3 e = cieloEnv(normalize(vec3(n.x, -n.y, max(n.z, 0.0) + 0.35)), 0.8), todo = cieloEnv(vec3(0.0, 0.0, 1.0), 1.0);
+    cielo *= mix(vec3(1.0), clamp(e / max(dot(todo, vec3(0.333)), 1e-3), vec3(0.5), vec3(1.6)), 0.35 * (1.0 - u_luz.z));
+  }
+  float dentro = mix(0.72, 1.0, v_alto), hueco = mix(1.0, smoothstep(0.12, 0.6, g * 0.6 + hoja * 0.4), 0.42 * medio);
+  vec3 base = v_color * 1.12 * (1.0 + 0.3 * (hoja - 0.5) + 0.25 * (g - 0.5) * medio);
+  vec3 c = base * (cielo + dif) * dentro * v_ao * hueco;
+  float contra = pow(max(dot(V, u_sol), 0.0), 3.0), fina = 0.35 + 0.65 * (1.0 - abs(dot(normalize(v_normal), V)));
+  c += copa * v_color * vec3(1.45, 1.4, 0.55) * u_luz.x * (0.72 * contra * fina + 0.16 * max(-ns, 0.0)) * mix(0.6, 1.15, hoja) * v_ao;
   // La misma idea de la curva de cámara de edificios-luz.js: de día abre lo oscuro de la copa.
   c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
-  c = mix(c, c * vec3(0.32, 0.36, 0.48), u_luz.z);
+  // De noche les llega algo de la luz de la calle, desde abajo (supuesto).
+  c = mix(c, c * vec3(0.8, 0.88, 1.05) + v_color * vec3(1.0, 0.7, 0.36) * 0.3 * (1.0 - 0.75 * v_alto) * hueco, u_luz.z);
   color = vec4(c, 1.0);
 }`;
 
@@ -400,12 +429,15 @@ void main() {
   vec3 e = vec3(q * 0.9, sqrt(max(1.0 - 0.81 * r * r, 0.0)));
   vec3 n = normalize(u_der * e.x + u_arr * e.y + u_ojo * e.z);
   float dif = max(dot(n, u_sol), 0.0) * u_luz.x;
-  vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.66, 0.96, 0.5 * q.y + 0.5);
+  vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.5, 0.86, 0.5 * q.y + 0.5);
+  // Grumos de hojas, mientras la copa mida unos píxeles.
+  c *= 1.0 + 0.28 * smoothstep(6.0, 16.0, v_px) * sin(q.x * 7.3 + 2.0 * sin(q.y * 5.1 + v_giro)) * sin(q.y * 8.1 + 1.7 * sin(q.x * 4.3 - v_giro));
   c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
-  c = mix(c, c * vec3(0.32, 0.36, 0.48), u_luz.z);
+  c = mix(c, c * vec3(0.8, 0.88, 1.05), u_luz.z);
   c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_luz.z), u_bruma.a * (1.0 - exp(-max(length(v_mirada) - u_lejos_m.x, 0.0) / u_lejos_m.y)));
   color = vec4(c, 1.0);
 }`;
+  const CIELO_VACIO = 'const float u_con_env = 0.0; vec3 cieloEnv(vec3 d, float r) { return vec3(0.0); }';
   const BRUMA_SIMPLE = 'vec3 brumaHacia(vec3 bruma, vec2 mirada, vec2 sol, float noche) { return bruma; }';
 
   function compilar(gl, tipo, src) {
@@ -666,7 +698,7 @@ void main() {
         gl = contexto;
         try {
           if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) throw new Error('sin WebGL2');
-          pa = programa(gl, ARBOL_V, ARBOL_F, ['a_v', 'i_pos', 'i_dim', 'i_otro']);
+          pa = programa(gl, ARBOL_V, arbolF(B.cieloHdr ? B.cieloHdr.GLSL : CIELO_VACIO), ['a_v', 'i_pos', 'i_dim', 'i_otro']);
           ps = programa(gl, SOMBRA_V, SOMBRA_F, ['a_v', 'i_pos', 'i_dim', 'i_otro']);
           // Las copas lejanas son un agregado: si no compilan, quedan los árboles de cerca.
           try { pl = programa(gl, LEJOS_V, lejosF((B.luzEdificios && B.luzEdificios.LUZ_GLSL) || BRUMA_SIMPLE), ['i_pos', 'i_dim', 'i_otro']); } catch (e) { pl = null; console.warn('Copas lejanas apagadas:', e.message); }
@@ -712,7 +744,7 @@ void main() {
       const k = sol.intensidad == null ? 1 : sol.intensidad;
       const L = haciaSol(Math.max(sol.altura, 2), sol.azimut);
       const directa = 0.62 * arriba * (k < 0.75 ? 0.35 : 1) * (1 - noche);
-      const cielo = (0.55 + (k < 0.75 ? 0.15 : 0)) * (1 - 0.6 * noche);
+      const cielo = (0.55 + (k < 0.75 ? 0.15 : 0)) * (1 - 0.35 * noche);
       const visibles = [];
       const lejos = [];
       const ladoM = 1 / (n2 * (1 / (CIRC * Math.cos(latitudTesela(Math.floor(c.y * n2)) * RAD))));   // m por tesela
@@ -751,6 +783,8 @@ void main() {
       gl.uniform3f(pa.u.u_sol, L[0], L[1], L[2]);
       gl.uniform3f(pa.u.u_luz, directa, cielo, noche);
       gl.uniform2f(pa.u.u_desvanecer, op.desvanecer[0], op.desvanecer[1]);
+      if (pa.u.u_camara_alto) gl.uniform1f(pa.u.u_camara_alto, mapa.transform.getCameraAltitude ? mapa.transform.getCameraAltitude() : 300);
+      if (pa.u.u_env && mapa._bogotwinCielo) mapa._bogotwinCielo.usar(pa.u); else if (pa.u.u_env) { gl.uniform1i(pa.u.u_env, 10); gl.uniform1f(pa.u.u_con_env, 0); }
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
       gl.disable(gl.BLEND);

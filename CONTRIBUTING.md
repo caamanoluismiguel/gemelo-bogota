@@ -5,6 +5,10 @@
 - `site/`: el visor. JavaScript sin compilar, un archivo por tema. `mapa.js` arma el mapa; los demás se bajan cuando hacen falta.
 - `site/edificios-luz.js`: luz, fachadas, techos y ventanas de los edificios.
 - `site/cielo-tapado.js`: sombras entre edificios, calles angostas, agua y aspecto mojado. Todo sale de un mapa de alturas visto desde arriba.
+- `site/cielo-hdr.js`: el cielo calculado de cada hora, las nubes, la luna y las estrellas, y el mapa que reflejan vidrios y agua.
+- `site/materiales.js`: relieve y aspereza de los muros, generados por código.
+- `site/acabado.js`: lo último que le pasa a la imagen: rincones, luz en el aire, reflejos, resplandor, color y bordes. `site/calidad.js` decide cuánto se usa en cada equipo.
+- `site/particulas.js`: gotas donde se midió lluvia y polvo a contraluz.
 - `site/arboles.js`, `site/hitos.js`, `site/buses-vivo.js`: árboles del censo, hitos modelados y buses.
 - `pipelines/` y `mapa-base/`: los guiones que preparan los datos.
 - `worker/`: el servicio de buses y preguntas en Cloudflare.

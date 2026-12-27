@@ -324,6 +324,31 @@ vec3 vecinoEn(vec2 m) { return vec3(0.0); }
 float numeroColor(vec3 c) { return 0.0; }
 `;
 
+  // El cielo calculado (cielo-hdr.js): lo que reflejan los vidrios y el color de la bruma según hacia
+  // dónde se mira. Sin ese archivo, el degradado de siempre.
+  const CIELO_HDR = (raiz.Bogotwin && raiz.Bogotwin.cieloHdr) || (typeof module === 'object' && module.exports ? require('./cielo-hdr.js') : null);
+  const CIELO_GLSL = CIELO_HDR ? CIELO_HDR.GLSL : `
+const float u_con_env = 0.0;
+const vec3 u_sol3 = vec3(0.0, 0.0, 1.0);
+const vec3 u_solc = vec3(0.0);
+vec3 cieloEnv(vec3 d, float rugoso) { return vec3(0.0); }
+vec3 aPantalla(vec3 x) { return x; }
+`;
+  // Relieve y aspereza de los muros (materiales.js). Sin ese archivo, solo el dibujo de material().
+  const MATERIALES = (raiz.Bogotwin && raiz.Bogotwin.materiales) || (typeof module === 'object' && module.exports ? require('./materiales.js') : null);
+  const MAT_GLSL = MATERIALES ? MATERIALES.GLSL : 'const float u_con_mat = 0.0; vec4 leerMat(vec2 p, float capa) { return vec4(0.0, 0.0, 1.0, 0.0); }';
+  // Bruma del lado hacia donde se mira: la del cielo calculado, justo encima del horizonte.
+  const BRUMA_GLSL = `
+vec3 brumaCielo(vec3 bruma, vec2 mirada, vec2 sol, float noche) {
+  vec3 b = brumaHacia(bruma, mirada, sol, noche);
+  if (u_con_env < 0.5) return b;
+  vec3 c = aPantalla(cieloEnv(normalize(vec3(mirada, 0.05 * length(mirada) + 1e-3)), 0.3));
+  // El brillo sigue siendo el de la bruma de la hora, para no perder la ciudad en un velo.
+  float lb = dot(b, vec3(0.299, 0.587, 0.114)), lc = max(dot(c, vec3(0.299, 0.587, 0.114)), 1e-3);
+  return mix(b, c * mix(1.0, lb / lc, 0.85), 0.8);
+}
+`;
+
   const VERTICE = `#version 300 es
 precision highp float;${TIPO_GLSL}in vec2 a_pos;
 in vec4 a_normal_ed;
@@ -473,7 +498,7 @@ uniform vec2 u_foto_alto;     // la foto va entera hasta x m de alto y se va del
 uniform vec2 u_solh;          // hacia el sol, en planta
 uniform float u_noche;
 uniform vec3 u_cielo;         // el cielo alto, para el reflejo de los vidrios
-out vec4 color;` + LUZ_GLSL + TAPADO_GLSL + `
+out vec4 color;` + LUZ_GLSL + TAPADO_GLSL + CIELO_GLSL + BRUMA_GLSL + MAT_GLSL + `
 float azar(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 // 1 dentro de [a, b] con borde suavizado de un píxel (aa en metros).
 float caja(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
@@ -520,8 +545,17 @@ void main() {
   // Un muro solo puede ver medio cielo: esa mitad cuenta como todo.
   float cieloV = v_techo > 0.5 ? (v_alto < 8.0 ? tap.g : v_alto < 24.0 ? tap.b : 1.0) : clamp(cieloEn(tap, v_h) * 1.9, 0.0, 1.0);
   float tapaSol = sombraEn(tap, v_techo > 0.5 ? v_alto + 0.8 : max(v_h, 0.0));
-  vec3 luz = v_techo > 0.5 ? mix(u_frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z) * (1.0 - tapaSol * (1.0 - u_noche))) * mix(0.7, 1.0, cieloV)
-    : luzCaraTapada(nMuro, L, u_frio, u_calido, u_noche, cieloV, tapaSol);
+  // La luz que no viene del sol llega teñida por la parte del cielo que ve esa cara: al atardecer, la
+  // que mira al occidente sale dorada y la que mira al oriente, azul.
+  vec3 frio = u_frio;
+  if (u_con_env > 0.5) {
+    vec3 ve = cieloEnv(normalize(vec3(v_techo > 0.5 ? vec2(0.0) : afuera, 0.7)), 0.82), todo = cieloEnv(vec3(0.0, 0.0, 1.0), 1.0);
+    float lt = max(dot(todo, vec3(0.333)), 1e-3);
+    vec3 k = clamp(ve / lt, vec3(0.45), vec3(1.7));
+    frio *= mix(vec3(1.0), mix(vec3(dot(k, vec3(0.333))), k, 0.75), 0.6 * (1.0 - u_noche));
+  }
+  vec3 luz = v_techo > 0.5 ? mix(frio, u_calido * (0.88 + 0.14 * L.z), smoothstep(0.03, 0.3, L.z) * (1.0 - tapaSol * (1.0 - u_noche))) * mix(0.7, 1.0, cieloV)
+    : luzCaraTapada(nMuro, L, frio, u_calido, u_noche, cieloV, tapaSol);
   // El color de fachada (ladrillo, pañete o concreto) se queda; la luz lo calienta o lo enfría.
   // La cubierta va un poco más oscura y menos saturada que los muros.
   float gris = dot(v_base, vec3(0.299, 0.587, 0.114));
@@ -609,11 +643,20 @@ void main() {
     float luzMedia = dot(luz, vec3(0.333));
     float subida = V.z / max(length(V.xy), 0.05);
     float llega = v_h + 28.0 * subida + 5.0 * (r1 - 0.5) * celda;
-    vec3 aire = mix(u_bruma.rgb, u_cielo, 0.4 + 0.5 * smoothstep(0.0, 0.5, subida));
+    vec3 aire = mix(u_bruma.rgb, u_cielo, 0.4 + 0.5 * smoothstep(0.0, 0.5, subida)), chispa = vec3(0.0);
+    if (u_con_env > 0.5 && !porton) {
+      // Cada vidrio queda montado un poco distinto: el reflejo del cielo y el del sol cambian de uno a otro.
+      vec3 nv = normalize(vec3(nO + T * (r1 - 0.5) * 0.05 * celda, (r2 - 0.5) * 0.04 * celda));
+      vec3 R = reflect(V, nv);
+      aire = aPantalla(cieloEnv(normalize(vec3(R.xy, abs(R.z) + 0.02)), mix(0.3, 0.12, torre)));
+      float b = max(dot(R, u_sol3), 0.0);
+      chispa = u_solc * (18.0 * pow(b, 1400.0) + 1.1 * pow(b, 90.0)) * (1.0 - tapaSol) * step(0.0, u_sol3.z);
+    }
     vec3 ciudad = vec3(0.34, 0.3, 0.27) * luzMedia;
     vec3 reflejo = mix(ciudad, aire * 0.86, smoothstep(3.0, 26.0, llega));
     float fres = 0.05 + 0.95 * pow(1.0 - frente, 5.0);
     vec3 vidrio = mix(mix(base * 0.3, vec3(0.09, 0.1, 0.115), 0.5) * luzMedia, reflejo, mix(mix(0.22, 0.45, torre), 0.85, fres));
+    vidrio += aPantalla(chispa * (0.12 + 0.88 * fres));
     // Tinte propio del vidrio de cada torre (neutro, azul, verde o bronce, unos ±6 %).
     if (torre > 0.5) vidrio *= hD < 0.25 ? vec3(1.0) : hD < 0.5 ? vec3(0.95, 0.99, 1.06) : hD < 0.75 ? vec3(0.96, 1.04, 0.99) : vec3(1.06, 1.0, 0.93);
     // El portón de una bodega no es vidrio: lámina con canales, gris o de color apagado.
@@ -623,7 +666,30 @@ void main() {
 
     // El muro: un tono propio por edificio y lo que trae cada tipo de fachada.
     vec3 muro = c * (0.95 + 0.1 * hB);
-    muro *= material(v_u, v_h, fract(v_semilla * 0.137) * 40.0, w, step(0.3, (max(v_base.r, max(v_base.g, v_base.b)) - min(v_base.r, min(v_base.g, v_base.b))) / max(v_base.r, 0.01)) * (1.0 - u_noche));
+    float esLadrillo = step(0.3, (max(v_base.r, max(v_base.g, v_base.b)) - min(v_base.r, min(v_base.g, v_base.b))) / max(v_base.r, 0.01)) * (1.0 - u_noche), sm = fract(v_semilla * 0.137) * 40.0;
+    muro *= material(v_u, v_h, sm, w, esLadrillo);
+    // Relieve: la luz sobre cada pieza según hacia dónde se inclina, y el brillo según su aspereza. Se
+    // va cuando un píxel cubre más de lo que mide: de ahí en adelante solo queda el promedio.
+    float px = max(w.x, w.y), relieve = u_con_mat * (1.0 - smoothstep(0.3, 0.8, px)), fino = 1.0 - smoothstep(0.05, 0.2, px);
+    if (relieve > 0.01) {
+      float capa = esLadrillo > 0.5 ? 0.0 : hC < 0.6 ? 1.0 : 2.0;
+      vec2 pm = vec2(v_u, v_h);
+      if (capa < 0.5) pm.x += 0.06 * azar(vec3(sm, 3.0, 5.0)); else pm += sm;
+      // Dos escalas: la pieza (hiladas, poros) y, cuatro veces más grande, lo disparejo del muro entero.
+      vec4 m = leerMat(pm, capa) * vec4(fino, fino, 1.0, fino), g = leerMat(pm / 4.0 + 0.3, 1.0);
+      m.xy += g.xy * 1.6; m.z = clamp(m.z + (g.z - 0.87) * 1.5, 0.3, 1.0);
+      vec3 N0 = vec3(nO, 0.0), N = normalize(vec3(nO + T * m.x, m.y));
+      float d0 = dot(N0, u_sol3), dn = dot(N, u_sol3), sol = u_con_env * step(0.01, u_sol3.z) * (1.0 - tapaSol) * smoothstep(0.0, 0.08, d0);
+      float parte = 0.62 * sol, rel = clamp(max(dn, 0.0) / max(d0, 0.12), 0.35, 1.9);
+      muro *= mix(1.0, (1.0 - parte) * (1.0 + 0.35 * N.z) + parte * rel, relieve) * (1.0 - 0.28 * m.a * relieve);
+      // Brillo del sol y del cielo sobre lo menos áspero (GGX con la rugosidad del mapa).
+      float a = max(0.09, m.z * m.z * mix(1.0, 0.35, moja)), nv = max(dot(N, -V), 0.05);
+      vec3 H = normalize(u_sol3 - V);
+      float nh = max(dot(N, H), 0.0), q = nh * nh * (a * a - 1.0) + 1.0, f = 0.04 + 0.96 * pow(1.0 - max(dot(H, -V), 0.0), 5.0);
+      vec3 brillo = u_solc * sol * f * a * a / (3.1416 * q * q) * 0.25 * max(dn, 0.0) / (max(dn, 0.0) * nv + 0.12);
+      if (u_con_env > 0.5) { vec3 R = reflect(V, N); brillo += cieloEnv(normalize(vec3(R.xy, abs(R.z) + 0.05)), m.z) * (0.02 + 0.3 * pow(1.0 - nv, 5.0)) * (1.0 - 0.6 * m.z) * cieloV; }
+      muro += min(brillo, vec3(1.0)) * relieve * (1.0 - u_noche);
+    }
     // La culata va sin acabado: pañete gris en unos, ladrillo tolete más apagado en otros.
     muro = mix(muro, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))) * vec3(1.03, 1.0, 0.95), c, hC < 0.45 ? 0.25 : 0.75) * (hC < 0.45 ? 1.12 : 0.9), culata);
     if (tienda) {
@@ -699,7 +765,7 @@ void main() {
   }
   if (v_techo > 0.5 && moja > 0.01) c += moja * (0.04 + 0.34 * pow(1.0 - clamp(-normalize(v_vista).z, 0.0, 1.0), 3.0)) * mix(u_bruma.rgb, u_cielo, 0.4) * mix(1.0, 0.35, u_noche);
   // Bruma que crece con la distancia: la cuadra de enfrente limpia, los cerros a 8 km velados.
-  c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
+  c = mix(c, brumaCielo(u_bruma.rgb, v_mirada, u_solh, u_noche), u_bruma.a * (1.0 - exp(-max(v_lejos - u_lejos_m.x, 0.0) / u_lejos_m.y)));
   color = vec4(min(c, vec3(1.0)), 1.0);
 }`;
 
@@ -782,7 +848,7 @@ void main() {
   function crear(opciones) {
     const op = Object.assign({ capaML: 'construcciones-3d', fuente: 'catastro', id: 'luz-edificios', lejos: [250, 5000], fotos: ['orto', 'orto-cerca'], tinte: true, relevo: null, muros: true }, opciones);
     const celdas = new Map();       // celda de z14 → { v: peso de la ciudad lejana, t }
-    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null;
+    let mapa = null, gl = null, prog = null, vao = null, loc = {}, caida = false, tapado = null, cielo = null, acabado = null, material = null;
     const est = { activa: false, sinWebGL2: false, error: null, teselas: 0, segmentos: 0, ms: 0, foto: 'sin foto', fotoTeselas: 0, fotoMs: 0, fotoVeces: 0 };
     const m32 = new Float32Array(16);
     const paletaGL = new Float32Array(24 * 4);
@@ -807,6 +873,14 @@ void main() {
       if (sab === lluviaDe && t - lluviaT < 60000) return;
       lluviaT = t; lluviaDe = sab;
       tapado.lluvia = TAPADO.mojadas(sab, Date.now()).map((e) => { const c = raiz.maplibregl.MercatorCoordinate.fromLngLat(e); return { x: c.x, y: c.y, f: e.f }; });
+    }
+
+    // El cielo de esta hora: las nubes de «Ahora» son las del aeropuerto; a otra hora, unas pocas.
+    function componerCielo() {
+      const sol = solActual(), B = raiz.Bogotwin || {}, S = B.solBarra && B.solBarra.estado;
+      const t = sol.activo ? tinte(sol.altura, sol.azimut, sol.intensidad) : [1, 1, 1];
+      cielo.bruma = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM).bruma.slice(0, 3).map((v, i) => v * t[i]);
+      cielo.componer({ ms: S && S.activo ? Date.UTC(S.anio, S.mes - 1, S.dia, 5, S.min) : 0, altura: sol.altura, azimut: sol.azimut, aire: sol.aire, ahora: !!(S && S.activo && S.ahora), clave: S && S.cielo ? S.cielo.clave : 'sinDato' });
     }
 
     // La luz de MapLibre, como la usa su sombreador de extrusiones (ancla «viewport» gira con el mapa).
@@ -915,7 +989,7 @@ void main() {
           prog = programa(gl, op.relevo ? VERTICE_RELEVO : VERTICE, op.relevo ? FRAGMENTO_RELEVO : FRAGMENTO, LUGAR);
           for (const u of ['u_matriz', 'u_con_terreno', 'u_terrain', 'u_terrain_dim', 'u_terrain_matrix', 'u_terrain_unpack', 'u_terrain_exaggeration',
             'u_camara', 'u_unidades_m', 'u_luz', 'u_calido', 'u_frio', 'u_techo', 'u_ao', 'u_contacto', 'u_bruma', 'u_lejos_m', 'u_encendidas',
-            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros', 'u_moja', 'u_nmoja']) loc[u] = gl.getUniformLocation(prog, u);
+            'u_paleta', 'u_npaleta', 'u_noche_mat', 'u_uvC', 'u_uvL', 'u_fotoC', 'u_fotoL', 'u_foto', 'u_orto_ajuste', 'u_foto_alto', 'u_solh', 'u_noche', 'u_cielo', 'u_camara_alto', 'u_lugar', 'u_tap', 'u_tapC', 'u_tapL', 'u_tapUC', 'u_tapUL', 'u_tapA', 'u_celdas', 'u_relevo', 'u_muros', 'u_moja', 'u_nmoja', 'u_env', 'u_con_env', 'u_sol3', 'u_solc', 'u_mat', 'u_con_mat']) loc[u] = gl.getUniformLocation(prog, u);
           vao = gl.createVertexArray();
           const pal = (raiz.Bogotwin && raiz.Bogotwin.PALETA_FACHADA) || [];
           nPaleta = Math.min(24, pal.length);
@@ -928,6 +1002,14 @@ void main() {
             tapado = mapa._bogotwinTapado;
             tapado.camara = caminoCamara;
             if (!op.relevo) tapado.sumar(op.id, op.capaML, op.fuente);
+          }
+          if (CIELO_HDR && CIELO_HDR.crear) {
+            if (!mapa._bogotwinCielo) mapa._bogotwinCielo = CIELO_HDR.crear(mapa, gl, { fino: !matchMedia('(pointer: coarse)').matches, estrellas: () => fetch('estrellas.json').then((q) => { if (!q.ok) throw new Error('estrellas'); return q.json(); }) });
+            cielo = mapa._bogotwinCielo;
+            if (MATERIALES && MATERIALES.crear) {
+              if (!mapa._bogotwinMateriales) mapa._bogotwinMateriales = MATERIALES.crear(gl, CIELO_HDR);
+              material = mapa._bogotwinMateriales;
+            }
           }
           est.activa = true;
           mapa.setPaintProperty(op.capaML, 'fill-extrusion-opacity', 0);
@@ -943,6 +1025,9 @@ void main() {
         prog = null; vao = null;
         if (gl) soltarFoto();
         if (tapado) { tapado.quitar(op.id); tapado = null; }
+        if (cielo && op.tinte) { cielo.soltar(); delete mapa._bogotwinCielo; }
+        if (material && op.tinte) { material.soltar(); delete mapa._bogotwinMateriales; }
+        cielo = null; material = null;
         if (mapa) soltarCapa(mapa);
         est.activa = false;
         mapa = null; gl = null;
@@ -951,9 +1036,11 @@ void main() {
       prerender() {
         if (caida || !prog || !mapa) return;
         if (F.prog) try { componerFoto(); } catch (e) { apagarFoto(e); }
+        if (cielo && op.tinte) componerCielo();
         if (tapado && op.tinte) {
           const sol = solActual(), p = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM);
           tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto; tapado.cielo.brillo = sol.intensidad < 0.75 ? 0 : 1;
+          tapado.sombraLejos = mapa.getLayer('sombras') ? 0.36 : 0;
           ponerLluvia();
           tapado.componer(caminoCamara(), sol);
         }
@@ -1145,6 +1232,8 @@ void main() {
       gl.uniform4fv(loc.u_orto_ajuste, F.ajuste);
       gl.uniform2f(loc.u_foto_alto, FOTO_ALTO[0], FOTO_ALTO[1]);
       if (tapado) tapado.usar(loc, cam);
+      if (cielo) cielo.usar(loc, sol.intensidad < 0.75 ? 0 : 1);
+      if (material) material.usar(loc);
       gl.uniform1i(loc.u_fotoC, 4);
       gl.uniform1i(loc.u_fotoL, 5);
       if (F.mos.length === 2) {
@@ -1306,10 +1395,23 @@ void main() {
       }
     };
 
+    // El tinte y el cielo van después de todo lo sólido (la ciudad lejana y los árboles llegan más
+    // tarde y quedaban encima) y antes de las troncales y los rótulos. El cielo no se tiñe: su color
+    // ya es el de la hora.
+    function ordenar() {
+      const m = mapa;
+      if (!m || !m.getLayer(IDT)) return;
+      const ids = m.getLayersOrder(), fin = ids.findIndex((x) => x === 'troncal' || x === 'metro-estaciones' || x === 'rotulos');
+      const van = [IDT, 'cielo-hdr', 'particulas', 'acabado'].filter((x) => m.getLayer(x)), corte = fin < 0 ? ids.length : fin;
+      if (ids.slice(corte - van.length, corte).join() === van.join()) return;
+      for (const x of van) m.moveLayer(x, fin < 0 ? undefined : ids[fin]);
+    }
+
     return {
       capa,
       capaTinte,
       estado: est,
+      acabado: () => acabado,
       // Pone la capa sobre construcciones-3d. Devuelve false si no se pudo.
       prender(m) {
         if (m.getLayer(op.id) || !m.getLayer(op.capaML)) return !!m.getLayer(op.id);
@@ -1323,11 +1425,27 @@ void main() {
           if (m.getSource('osm') && !m.getLayer(tapado.AGUA)) m.addLayer({ id: tapado.AGUA, type: 'fill', source: 'osm', 'source-layer': 'agua', minzoom: 14,
             filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['get', 'clase'], 'cuerpo']], paint: { 'fill-opacity': 0 } }, IDP);
         }
-        if (op.tinte && !m.getLayer(IDT)) m.addLayer(capaTinte, m.getLayer('rotulos') ? 'rotulos' : undefined);
+        if (op.tinte) {
+          const antes = m.getLayer('rotulos') ? 'rotulos' : undefined;
+          if (!m.getLayer(IDT)) m.addLayer(capaTinte, antes);
+          if (cielo && !m.getLayer(cielo.capa.id)) m.addLayer(cielo.capa, antes);
+          const A = raiz.Bogotwin && raiz.Bogotwin.acabado;
+          const PA = raiz.Bogotwin && raiz.Bogotwin.particulas, C = raiz.Bogotwin && raiz.Bogotwin.calidad;
+          if (cielo && PA && !m.getLayer('particulas')) m.addLayer(PA.crear(m, gl, { camara: caminoCamara, sol: solActual, hora: cielo.hora, lluvia: () => (tapado ? tapado.lluvia : []), alcance: TAPADO ? TAPADO.ALCANCE : [1200, 2800],
+            nivel: () => (C && C.efectos ? C.efectos() : 2) }).capa, antes);
+          if (cielo && A && !m.getLayer('acabado')) {
+            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora, cielo, bruma: () => cielo.bruma, lluvia: (c) => (PA && tapado ? PA.lluviaAqui(tapado.lluvia, c, TAPADO.ALCANCE) : 0) });
+            m.addLayer(acabado.capa, antes);
+          }
+          ordenar();
+          m.off('idle', ordenar); m.on('idle', ordenar);
+        }
         return est.activa;
       },
       apagar(m) {
+        if (op.tinte) m.off('idle', ordenar);
         if (m.getLayer(IDT)) m.removeLayer(IDT);
+        for (const x of ['acabado', 'particulas', 'cielo-hdr']) if (op.tinte && m.getLayer(x)) m.removeLayer(x);
         if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
         if (op.tinte && m.getLayer('agua-espejo')) m.removeLayer('agua-espejo');
         if (m.getLayer(op.id)) m.removeLayer(op.id);
@@ -1339,7 +1457,7 @@ void main() {
   const luzEdificios = { crear, paleta, tinte, deNoche, brumaHora, brumaHex, brumaAireHex, encendidas,
     pesoFoto, FOTO_ALTO, factorSaturacion, factorContraste, CASCADAS, origenCascada,
     indicePaleta, gruposPaleta, semilla, fachada, TIPOS_FACHADA, NOCHE_MATERIAL, hexRgb,
-    LUZ_GLSL, celdasCubiertas, curvaCamara, haciaSol, semillaLugar, cubre };
+    LUZ_GLSL, BRUMA_GLSL, celdasCubiertas, curvaCamara, haciaSol, semillaLugar, cubre };
   if (typeof module === 'object' && module.exports) module.exports = luzEdificios;
   if (raiz && typeof raiz === 'object' && typeof raiz.document !== 'undefined') {
     raiz.Bogotwin = raiz.Bogotwin || {};
