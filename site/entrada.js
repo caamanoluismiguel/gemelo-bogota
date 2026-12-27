@@ -20,7 +20,7 @@
     // La catedral de tres cuartos con la plaza delante; Monserrate detrás.
     { id: 'plaza', nombre: 'Plaza de Bolívar',
       ancha: { centro: [-74.0723, 4.59961], zoom: 17.12, pitch: 85, bearing: 66, suelo: 2610 },
-      alta: { centro: [-74.07267, 4.59791], zoom: 17.27, pitch: 85, bearing: 87, suelo: 2615 } },
+      alta: { centro: [-74.07304, 4.59791], zoom: 17.08, pitch: 85, bearing: 85.5, suelo: 2613 } },
     // La Colpatria contra el boquerón entre Monserrate y Guadalupe; el BD Bacatá equilibra a la derecha.
     { id: 'centro', nombre: 'Centro Internacional',
       ancha: { centro: [-74.06769, 4.60913], zoom: 16.42, pitch: 85, bearing: 132, suelo: 2617 },
@@ -28,7 +28,7 @@
     // La biblioteca abajo, el parque que lleva la mirada y los Cerros Orientales de lado a lado.
     { id: 'barco', nombre: 'Virgilio Barco',
       ancha: { centro: [-74.08578, 4.65542], zoom: 17.25, pitch: 84, bearing: 126, suelo: 2551 },
-      alta: { centro: [-74.08549, 4.65425], zoom: 16.78, pitch: 84, bearing: 133, suelo: 2550 } },
+      alta: { centro: [-74.08587, 4.65461], zoom: 16.78, pitch: 84.5, bearing: 133, suelo: 2551 } },
     // La avenida como línea que entra hasta el pie de los cerros.
     { id: 'chapinero', nombre: 'Calle 72',
       ancha: { centro: [-74.05506, 4.6562], zoom: 16.78, pitch: 85, bearing: 112, suelo: 2584 },
@@ -47,7 +47,13 @@
   let horaMia = false;
   function luz() {
     const sb = B.solBarra, s = sb && sb.estado;
-    if (!s || !s.activo || !sb.ponerHora) return;
+    if (!s) {
+      // La barra del sol todavía no ha llegado (enlace sin sombras, o primer segundo de la visita).
+      // Si la persona ya la quitó, no se vuelve a prender.
+      if (B.prenderSombras) B.prenderSombras().then(() => { if (B.solBarra) { B.solBarra.prender(); luz(); } }).catch(() => {});
+      return;
+    }
+    if (!s.activo) return;
     if (s.ahora || (horaMia && s.min === HORA_FOTO)) { sb.ponerHora(HORA_FOTO); horaMia = true; } else horaMia = false;
   }
 
