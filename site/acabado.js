@@ -180,7 +180,7 @@ vec3 reflejar(vec3 c, float d) {
   vec3 P = rayo(v_uv) * z;
   if (u_tap < 0.5 || z > 1600.0) return c;
   vec2 uc = P.xy * u_tapUC.x + u_tapUC.yz, ul = P.xy * u_tapUL.x + u_tapUL.yz;
-  float agua = mix(textureLod(u_tapB, ul, 0.0).b * tapDentro(ul), textureLod(u_tapA, uc, 0.0).b, tapDentro(uc)), moja = u_nmoja > 0.5 ? 0.55 * mojado(P.xy) : 0.0, cuanto = max(agua, moja);
+  float agua = mix(textureLod(u_tapB, ul, 0.0).b * tapDentro(ul), textureLod(u_tapA, uc, 0.0).b, tapDentro(uc)), moja = u_nmoja > 0.5 ? 0.13 * mojado(P.xy) : 0.0, cuanto = max(agua, moja);
   if (cuanto < 0.02) return c;
   vec3 px = rayo(v_uv + vec2(u_px.x, 0.0)) * lejosM(texture(u_prof, v_uv + vec2(u_px.x, 0.0)).r) - P, py = rayo(v_uv + vec2(0.0, u_px.y)) * lejosM(texture(u_prof, v_uv + vec2(0.0, u_px.y)).r) - P;
   if (abs(normalize(cross(px, py)).z) < 0.9) return c;
