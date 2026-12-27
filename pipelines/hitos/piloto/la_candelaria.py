@@ -5,10 +5,10 @@ from palacio_san_francisco import pared
 from casa_moneda import techo, reticula, cobijas
 
 PROCEDENCIA = ('MEDIDO: planta y frente de 22 m sobre la calle 11, Catastro Bogotá (607211, 607210, 607206). '
-               'DEDUCIDO: dos torres de tres cuerpos con remate de ocho lados, arco ciego, portadas y frontón, contados en fotos de es-academic.com (Iglesia de La Candelaria) y dragontravelmag.blogspot.com (febrero de 2025), sin foto libre de la fachada en Commons; alturas (cornisa 11,3 m, torre 14,4 m, frontón 14,9 m) por ajuste de cámara a la foto de es-academic con el frente de Catastro. '
+               'DEDUCIDO: dos torres de tres cuerpos con remate de ocho lados, arco ciego, portadas y frontón, contados en fotos de es-academic.com (Iglesia de La Candelaria) y dragontravelmag.blogspot.com (febrero de 2025); la forma se cotejó después con la foto de Commons, que tiene el color anterior; alturas (cornisa 11,3 m, torre 14,4 m, frontón 14,9 m) por ajuste de cámara a la foto de es-academic con el frente de Catastro. '
                'SUPUESTO: torre oriental igual a la occidental, presbiterio, cubiertas y costado oriental; el escudo del frontón va simplificado.')
 HUELLAS = [607211, 607210, 607206]
-FOTOS = []
+FOTOS = ['File:Iglesia de la Candelaria-Bogota.JPG']
 ORIGEN = (-74.07248, 4.59658)
 DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 22.4, 'altura_tipo': 'deducida'}
 COLORES = {'cal': ((243, 226, 178), .95, 0), 'cal-ocre': ((226, 182, 92), .95, 0), 'cal-blanca': ((240, 238, 230), .9, 0), 'teja': ((150, 88, 62), .95, 0), 'madera': ((84, 50, 32), .75, 0),

@@ -8,7 +8,7 @@ PROCEDENCIA = ('MEDIDO: planta, frente de 14,3 m y costado de 38,4 m, Catastro B
                'DEDUCIDO: vanos, portada, hornacina, espadaña y alturas (alero 9,9 m, espadaña 14,6 m) por proporción con el frente en la fotografía rectificada de la ficha 003106032001 del IDPC (2016-2017); balcón curvo, puerta, ventanas y bajantes de la calle 9 por perspectiva en la foto 05 de Commons. '
                'SUPUESTO: últimas dos ventanas de la calle 9, cubierta, muros sur y oriente, y la profundidad de la espadaña.')
 HUELLAS = [590200]
-FOTOS = []                                   # los insumos llegaron sin título de Commons (fotos.json dice «ver fotos»)
+FOTOS = ['File:Camarín del Carmen 2 - Bogotá.jpg']
 ORIGEN = (-74.0745, 4.59522)
 DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 14.6, 'altura_tipo': 'deducida'}
 COLORES = {'mamposteria': ((186, 160, 124), .95, 0), 'ladrillo': ((156, 90, 64), .95, 0), 'sillar': ((208, 192, 158), .9, 0), 'sillar-ocre': ((206, 172, 116), .9, 0), 'sillar-gris': ((150, 140, 122), .95, 0),

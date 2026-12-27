@@ -8,7 +8,7 @@ PROCEDENCIA = ('MEDIDO: planta de la capilla, claustro y patio de 24 m, Catastro
                'DEDUCIDO: fachada de la capilla (portada de columnas pareadas, tímpano, óculo, tres ventanas, dos hornacinas) contada en las fotos 00 y 01 de Commons y sus alturas (piñón 14,9 m, alero de la torre 17 m) por ajuste de cámara a la 01 con el ancho de Catastro; ocho arcos por lado del patio y pisos del claustro por la foto 07 y por la foto de urosario.edu.co (El Claustro). '
                'SUPUESTO: linterna de la torre, fachadas del claustro hacia la calle 14 y el poniente, muro sur; las esculturas van como bultos sencillos, sin retrato.')
 HUELLAS = [607444, 607443]
-FOTOS = []                                   # los insumos llegaron sin título de Commons (fotos.json dice «ver fotos»)
+FOTOS = ['File:Capilla La Bordadita (Bogotá) 01.JPG']
 ORIGEN = (-74.0735, 4.60012)
 DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 22.2, 'altura_tipo': 'deducida'}
 COLORES = {'sillar': ((222, 200, 156), .9, 0), 'sillar-ocre': ((213, 182, 130), .9, 0), 'sillar-claro': ((230, 214, 182), .9, 0), 'piedra-gris': ((138, 130, 116), .95, 0), 'mamposteria': ((158, 136, 106), .95, 0),
