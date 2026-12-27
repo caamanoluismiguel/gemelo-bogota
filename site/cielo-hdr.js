@@ -1,0 +1,436 @@
+'use strict';
+// El cielo de la vista 3D «Cómo se ve»: calculado con el sol de cada hora y en alto rango (HDR).
+//
+// En vez de un degradado de dos colores, aquí se suma lo que el aire dispersa a lo largo de cada
+// mirada (dispersión de Rayleigh, de Mie y ozono, con la Tierra redonda y el ojo a 2.620 m, la altura
+// de Bogotá). El azul del mediodía, el naranja del ocaso y la franja del crepúsculo salen de esa
+// cuenta con la posición real del sol. No es una foto.
+//   Calculado: el color del aire. De fuente: cuántas nubes hay, si se mira «Ahora» y el aeropuerto
+//   reporta. Supuesto: la forma y el lugar de cada nube, el resplandor de la ciudad de noche.
+//
+// Se guarda en un mapa chico de 256 × 128 (cielo entero, valores mayores que 1) que además alumbra:
+// los vidrios, el agua y el piso mojado reflejan ese mismo cielo, más borroso mientras más áspera es
+// la superficie (niveles del mapa). Se rehace solo cuando cambia el sol o las nubes; en los demás
+// cuadros solo se lee. Las nubes que se ven se dibujan con todo el detalle en la pantalla.
+//
+// Si el equipo no puede con texturas de punto flotante o algo falla, queda el cielo de MapLibre.
+(function (raiz) {
+  const RAD = Math.PI / 180;
+  // ── La atmósfera (metros). La misma cuenta está abajo en el sombreador ──
+  const RT = 6371e3, RA = 6451e3, OJO = 2620;
+  const BR = [5.802e-6, 13.558e-6, 33.1e-6], BM = 3.996e-6, BMA = 4.4e-6, BO = [0.65e-6, 1.881e-6, 0.085e-6];
+  const FUERZA = 20;
+  const densidad = (h) => [Math.exp(-h / 8500), Math.exp(-h / 1200), Math.max(0, 1 - Math.abs(h - 25e3) / 15e3)];
+  const salida = (r, mu, R) => -r * mu + Math.sqrt(Math.max(0, r * r * (mu * mu - 1) + R * R));
+  // Cuánta luz del sol llega a un punto a radio r (tres colores). mu: coseno entre el cenit y el sol.
+  function luzSolar(r, mu, mie) {
+    const t = salida(r, mu, RA), od = [0, 0, 0], N = 8;
+    for (let i = 0; i < N; i++) {
+      const s = t * ((i + 0.5) / N) ** 2, ds = t * (((i + 1) / N) ** 2 - (i / N) ** 2);
+      const d = densidad(Math.max(0, Math.sqrt(r * r + s * s + 2 * r * s * mu) - RT));
+      for (let k = 0; k < 3; k++) od[k] += (d[0] * BR[k] + d[1] * BMA * mie + d[2] * BO[k]) * ds;
+    }
+    const tapa = Math.min(1, Math.max(0, (mu + Math.sqrt(Math.max(0, 1 - (RT / r) ** 2))) * 60 + 0.5));
+    return od.map((v) => Math.exp(-v) * tapa);
+  }
+  const haciaSol = (altura, azimut) => { const h = altura * RAD, a = azimut * RAD; return [Math.sin(a) * Math.cos(h), -Math.cos(a) * Math.cos(h), Math.sin(h)]; };
+  // Luz del aire en una dirección (x al este, y al sur, z arriba).
+  function radiancia(D, S, mie) {
+    const z = Math.max(0, D[2]), r0 = RT + OJO, t = salida(r0, z, RA), N = 16, nu = D[0] * S[0] + D[1] * S[1] + D[2] * S[2], g = 0.76;
+    const fR = 3 / (16 * Math.PI) * (1 + nu * nu);
+    const fM = 3 / (8 * Math.PI) * (1 - g * g) * (1 + nu * nu) / ((2 + g * g) * Math.max(1e-4, 1 + g * g - 2 * g * nu) ** 1.5);
+    const L = [0, 0, 0], od = [0, 0, 0], varias = 0.085 * Math.min(1, Math.max(0, (S[2] + 0.2) / 0.5)) ** 1.3;
+    for (let i = 0; i < N; i++) {
+      const s = t * ((i + 0.5) / N) ** 2, ds = t * (((i + 1) / N) ** 2 - (i / N) ** 2);
+      const r = Math.sqrt(r0 * r0 + s * s + 2 * r0 * s * z), d = densidad(r - RT), T = luzSolar(r, (r0 * S[2] + s * nu) / r, mie);
+      for (let k = 0; k < 3; k++) {
+        const e = d[0] * BR[k] + d[1] * BMA * mie + d[2] * BO[k], pasa = Math.exp(-od[k] - e * ds * 0.5);
+        L[k] += pasa * (d[0] * BR[k] * (fR * T[k] + varias * (0.3 + 0.7 * T[k])) + d[1] * BM * mie * (fM * T[k] + varias * (0.3 + 0.7 * T[k]))) * ds;
+        od[k] += e * ds;
+      }
+    }
+    return L.map((v) => v * FUERZA);
+  }
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const escalon = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Lo que depende solo de la hora: color del sol, luz media del cielo y exposición (el ojo se
+  // acostumbra a la penumbra, pero no del todo: el crepúsculo se ve más oscuro que el día).
+  function hora(altura, azimut, aire) {
+    const mie = 1 + 2.5 * Math.min(1, Math.max(0, Number(aire) || 0));
+    const S = haciaSol(altura, azimut), dirs = [[0, 0, 1], [0.9, 0, 0.43], [-0.9, 0, 0.43], [0, 0.9, 0.43], [0, -0.9, 0.43]];
+    const amb = [0, 0, 0];
+    for (const d of dirs) radiancia(d, S, mie).forEach((v, k) => { amb[k] += v / dirs.length; });
+    const sol = luzSolar(RT + OJO, S[2], mie).map((v) => v * 1.5), solNube = luzSolar(RT + OJO + 1600, S[2], mie).map((v) => v * 1.5);
+    const k = 0.05 + 0.13 * escalon(-7, 12, altura);
+    return { S, mie, amb, sol, solNube, exposicion: k / (Math.max(0, lum(amb)) ** 0.78 + 0.004), noche: 1 - escalon(-13, -4, altura) };
+  }
+  // De luz a color de pantalla: curva de película (más contraste en lo oscuro, lo claro no se corta).
+  const curva = (x) => Math.min(1, Math.max(0, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14))) ** (1 / 2.2);
+
+  // Nubes: parte del cielo tapada (0 a 1). «Ahora» sale del reporte del aeropuerto; a otra hora no hay
+  // dato y va un cielo con pocas nubes (supuesto).
+  const COBERTURA = { despejado: 0.2, nubes: 0.55, cubierto: 0.97, sinDato: 0.38 };
+  const cobertura = (clave, ahora) => (ahora && clave in COBERTURA ? COBERTURA[clave] : COBERTURA.sinDato);
+
+  // ── Ruido que se repite sin costura (procedural), una sola textura para todo ─────
+  // R: ondas suaves en varias escalas; G: grumos (celdas); B: grano fino; A: azar puro.
+  const LADO_RUIDO = 256;
+  function ruido(n) {
+    let s = 20261227;
+    const azar = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
+    const suaviza = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    function ondas(f) {
+      const gx = new Float32Array(f * f), gy = new Float32Array(f * f), r = new Float32Array(n * n);
+      for (let i = 0; i < f * f; i++) { const a = azar() * 6.2831853; gx[i] = Math.cos(a); gy[i] = Math.sin(a); }
+      for (let y = 0; y < n; y++) {
+        const v = y / n * f, j = Math.floor(v), dv = v - j, sv = suaviza(dv), j0 = (j % f) * f, j1 = ((j + 1) % f) * f;
+        for (let x = 0; x < n; x++) {
+          const u = x / n * f, i = Math.floor(u), du = u - i, su = suaviza(du), i0 = i % f, i1 = (i + 1) % f;
+          const a = gx[j0 + i0] * du + gy[j0 + i0] * dv, b = gx[j0 + i1] * (du - 1) + gy[j0 + i1] * dv;
+          const c = gx[j1 + i0] * du + gy[j1 + i0] * (dv - 1), d = gx[j1 + i1] * (du - 1) + gy[j1 + i1] * (dv - 1);
+          r[y * n + x] = (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
+        }
+      }
+      return r;
+    }
+    function celdas(f) {
+      const p = new Float32Array(f * f * 2), r = new Float32Array(n * n);
+      for (let i = 0; i < p.length; i++) p[i] = azar();
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const u = x / n * f, v = y / n * f, i = Math.floor(u), j = Math.floor(v);
+        let d = 9;
+        for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) {
+          const q = (((j + b + f) % f) * f + (i + a + f) % f) * 2, dx = i + a + p[q] - u, dy = j + b + p[q + 1] - v, e = dx * dx + dy * dy;
+          if (e < d) d = e;
+        }
+        r[y * n + x] = Math.max(0, 1 - Math.sqrt(d));
+      }
+      return r;
+    }
+    function suma(capas) {
+      const r = new Float32Array(n * n);
+      for (const [c, w] of capas) for (let i = 0; i < r.length; i++) r[i] += c[i] * w;
+      let a = Infinity, b = -Infinity;
+      for (const v of r) { if (v < a) a = v; if (v > b) b = v; }
+      for (let i = 0; i < r.length; i++) r[i] = (r[i] - a) / (b - a);
+      return r;
+    }
+    const R = suma([[ondas(4), 1], [ondas(8), 0.5], [ondas(16), 0.25], [ondas(32), 0.125], [ondas(64), 0.06]]);
+    const G = suma([[celdas(8), 0.62], [celdas(16), 0.25], [celdas(32), 0.13]]);
+    const F = suma([[ondas(32), 1], [ondas(64), 0.7], [celdas(64), 0.5]]);
+    const px = new Uint8Array(n * n * 4);
+    for (let i = 0; i < n * n; i++) { px[i * 4] = R[i] * 255; px[i * 4 + 1] = G[i] * 255; px[i * 4 + 2] = F[i] * 255; px[i * 4 + 3] = azar() * 255; }
+    return px;
+  }
+
+  // ── Lo que incluyen los sombreadores que leen el cielo ──────────────────
+  const GLSL = `
+uniform sampler2D u_env;     // el cielo entero, ya expuesto (puede pasar de 1)
+uniform float u_con_env;     // 0: no hay cielo calculado
+uniform vec3 u_sol3;         // hacia el sol: x al este, y al sur, z arriba
+uniform vec3 u_solc;         // color del sol ya expuesto; negro de noche o con el cielo cubierto
+vec2 envUV(vec3 d) { float e = asin(clamp(d.z, -1.0, 1.0)) / 1.5707963; return vec2(atan(d.x, -d.y) / 6.2831853, 0.5 + 0.5 * sign(e) * sqrt(abs(e))); }
+vec3 cieloEnv(vec3 d, float rugoso) { return textureLod(u_env, envUV(d), rugoso * 6.0).rgb; }
+vec3 aPantalla(vec3 x) { return pow(clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0), vec3(1.0 / 2.2)); }
+`;
+  const VACIO = `
+const float u_con_env = 0.0;
+const vec3 u_sol3 = vec3(0.0, 0.0, 1.0);
+const vec3 u_solc = vec3(0.0);
+vec3 cieloEnv(vec3 d, float rugoso) { return vec3(0.0); }
+vec3 aPantalla(vec3 x) { return x; }
+`;
+
+  const TODO_V = `#version 300 es
+out vec2 v_uv;
+uniform float u_z;
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, u_z, 1.0); }`;
+  const f = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
+  const ATM_GLSL = `
+const float RT = ${f(RT)}, RA = ${f(RA)};
+const vec3 BR = vec3(5.802e-6, 13.558e-6, 33.1e-6), BO = vec3(0.65e-6, 1.881e-6, 0.085e-6);
+const float BM = 3.996e-6, BMA = 4.4e-6;
+vec3 densidad(float h) { return vec3(exp(-h / 8500.0), exp(-h / 1200.0), max(0.0, 1.0 - abs(h - 25e3) / 15e3)); }
+float salida(float r, float mu, float R) { return -r * mu + sqrt(max(0.0, r * r * (mu * mu - 1.0) + R * R)); }
+vec3 luzSolar(float r, float mu, float mie) {
+  float t = salida(r, mu, RA); vec3 od = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float a = (float(i) + 0.5) / 8.0, s = t * a * a, ds = t * (2.0 * float(i) + 1.0) / 64.0;
+    vec3 d = densidad(max(0.0, sqrt(r * r + s * s + 2.0 * r * s * mu) - RT));
+    od += (d.x * BR + d.y * BMA * mie + d.z * BO) * ds;
+  }
+  return exp(-od) * clamp((mu + sqrt(max(0.0, 1.0 - (RT / r) * (RT / r)))) * 60.0 + 0.5, 0.0, 1.0);
+}
+vec3 radiancia(vec3 D, vec3 S, float mie) {
+  float z = max(D.z, 0.0), r0 = RT + ${f(OJO)}, t = salida(r0, z, RA), nu = dot(D, S), g = 0.76;
+  float fR = 0.0596831 * (1.0 + nu * nu), fM = 0.1193662 * (1.0 - g * g) * (1.0 + nu * nu) / ((2.0 + g * g) * pow(max(1e-4, 1.0 + g * g - 2.0 * g * nu), 1.5));
+  vec3 L = vec3(0.0), od = vec3(0.0);
+  float varias = 0.085 * pow(clamp((S.z + 0.2) / 0.5, 0.0, 1.0), 1.3);
+  for (int i = 0; i < 16; i++) {
+    float a = (float(i) + 0.5) / 16.0, s = t * a * a, ds = t * (2.0 * float(i) + 1.0) / 256.0;
+    float r = sqrt(r0 * r0 + s * s + 2.0 * r0 * s * z);
+    vec3 d = densidad(r - RT), T = luzSolar(r, (r0 * S.z + s * nu) / r, mie), e = d.x * BR + d.y * BMA * mie + d.z * BO, v = varias * (0.3 + 0.7 * T);
+    L += exp(-od - e * ds * 0.5) * (d.x * BR * (fR * T + v) + d.y * BM * mie * (fM * T + v)) * ds;
+    od += e * ds;
+  }
+  return L * ${f(FUERZA)};
+}`;
+  // Nubes: una capa a 1,6 km sobre la ciudad (supuesto), con la sombra que se hacen ellas mismas.
+  const NUBES_GLSL = `
+uniform sampler2D u_ruido;
+uniform float u_cobertura;
+uniform vec2 u_corre;        // km que las ha corrido el viento
+uniform vec3 u_solNube;
+uniform vec3 u_ambiente;
+uniform float u_expo;
+uniform float u_noche;
+float densNube(vec2 p, float lod) {
+  float w = textureLod(u_ruido, p / 41.0, lod - 2.0).r;
+  float b = textureLod(u_ruido, p / 17.0 + vec2(0.35 * w, 0.2), lod - 1.0).r;
+  float g = textureLod(u_ruido, p / 11.0 + vec2(0.12 * b, 0.1 * w), lod).g;
+  float q = textureLod(u_ruido, p / 3.1 + vec2(0.1 * g, 0.37), lod + 1.8).g, h = textureLod(u_ruido, p / 1.3, lod + 3.0).r;
+  float n = 0.4 * b + 0.4 * g + 0.14 * q + 0.06 * h + 0.18 * (w - 0.5);
+  return clamp((n - 0.8 + 0.5 * u_cobertura) / 0.16, 0.0, 1.0);
+}
+// Devuelve el color de la nube (sin exponer) y cuánto tapa.
+vec4 nubes(vec3 D, vec3 S, float lod) {
+  if (D.z < 0.005) return vec4(0.0);
+  const float RK = 6373.6, ALTO = 1.6;
+  float t = -RK * D.z + sqrt(RK * RK * D.z * D.z + 2.0 * RK * ALTO + ALTO * ALTO);
+  vec2 p = D.xy * t + u_corre;
+  lod += log2(1.0 + t / 14.0);
+  float d = densNube(p, lod);
+  if (d <= 0.0) return vec4(0.0);
+  vec2 sh = normalize(S.xy + vec2(1e-4)) * 0.42 / max(S.z, 0.25);
+  float d1 = densNube(p + sh * 0.25, lod), d2 = densNube(p + sh * 0.8, lod + 1.0);
+  float nu = dot(D, S), hg = 0.16 / pow(1.36 - 1.2 * nu, 1.5) + 0.55;
+  float luz = exp(-0.75 * (1.1 * d + 1.6 * d1 + 1.4 * d2)) * hg * (1.0 - 0.35 * exp(-d * 5.0)) + 0.12 * step(0.0, S.z + 0.1);
+  vec3 c = luz * u_solNube * 1.05 + u_ambiente * (1.1 - 0.35 * d);
+  float a = (1.0 - exp(-d * 3.2)) * exp(-t / 55.0);
+  return vec4(c, a);
+}
+// De noche las nubes reciben desde abajo la luz de la ciudad, y el horizonte brilla (supuesto).
+vec3 resplandor(vec3 D) { float z = max(D.z, 0.0); return vec3(0.011, 0.016, 0.03) + vec3(0.115, 0.07, 0.036) * exp(-z * 8.0) + vec3(0.03, 0.022, 0.018) * exp(-z * 2.2); }
+`;
+  const ATM_F = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 color;
+uniform vec3 u_S;
+uniform float u_mie;
+uniform float u_expo;
+${ATM_GLSL}
+void main() {
+  float a = v_uv.x * 6.2831853, q = v_uv.y * 2.0 - 1.0, e = sign(q) * q * q * 1.5707963;
+  vec3 D = vec3(sin(a) * cos(e), -cos(a) * cos(e), sin(e));
+  color = vec4(min(radiancia(normalize(vec3(D.xy, max(D.z, 0.0))), u_S, u_mie) * u_expo, vec3(60.0)), 1.0);
+}`;
+  // El mapa que alumbra: aire, nubes, el sol como una mancha y el suelo de la ciudad por debajo.
+  const ENV_F = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 color;
+uniform sampler2D u_atm;
+uniform vec3 u_S;
+uniform vec3 u_solSuelo;
+${NUBES_GLSL}
+void main() {
+  float a = v_uv.x * 6.2831853, q = v_uv.y * 2.0 - 1.0, e = sign(q) * q * q * 1.5707963;
+  vec3 D = vec3(sin(a) * cos(e), -cos(a) * cos(e), sin(e));
+  vec3 c = textureLod(u_atm, vec2(v_uv.x, max(v_uv.y, 0.505)), 0.0).rgb;
+  vec4 n = nubes(D, u_S, 1.5);
+  c = mix(c, n.rgb * u_expo, n.a) + resplandor(D) * u_noche * (1.0 + 0.8 * n.a);
+  if (D.z < 0.0) c = mix(c, (u_ambiente * 0.2 + u_solSuelo * max(u_S.z, 0.0) * 0.16) * u_expo + vec3(0.02, 0.014, 0.01) * u_noche, smoothstep(0.0, 0.12, -D.z));
+  color = vec4(c, 1.0);
+}`;
+  // Lo que se ve: el aire del mapa y las nubes con todo el detalle, solo donde no hay nada delante.
+  const VER_F = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 color;
+uniform sampler2D u_atm;
+uniform vec3 u_S;
+uniform vec3 u_solSuelo;
+uniform vec3 u_ejeF;
+uniform vec3 u_ejeX;
+uniform vec3 u_ejeY;
+uniform vec2 u_centro;
+uniform vec3 u_bruma;        // la bruma de los edificios lejanos: el horizonte se funde con ella
+uniform vec4 u_luna;         // hacia la luna y su parte alumbrada
+${NUBES_GLSL}
+${GLSL.replace(/uniform[^\n]*\n/g, '')}
+void main() {
+  vec2 q = v_uv * 2.0 - 1.0 + u_centro;
+  vec3 D = normalize(u_ejeF + u_ejeX * q.x + u_ejeY * q.y);
+  vec3 c = textureLod(u_atm, vec2(envUV(vec3(D.xy, max(D.z, 0.0))).x, max(envUV(D).y, 0.505)), 0.0).rgb;
+  float lod = -1.0;
+  vec4 n = nubes(D, u_S, lod);
+  // El disco del sol mide medio grado, como el de verdad, con el velo que le pone el aire.
+  float ang = acos(clamp(dot(D, u_S), -1.0, 1.0));
+  vec3 sol = u_solSuelo * u_expo * (90.0 * (1.0 - smoothstep(0.0042, 0.0054, ang)) + 1.6 * exp(-ang * 55.0) + 0.35 * exp(-ang * 11.0));
+  c += sol * (1.0 - n.a) * (1.0 - n.a);
+  c = mix(c, n.rgb * u_expo + sol * 0.06 * exp(-n.a * 2.0), n.a);
+  c += resplandor(D) * u_noche * (1.0 + 0.8 * n.a);
+  vec3 p = aPantalla(c);
+  p = mix(p, u_bruma, 0.75 * (1.0 - smoothstep(-0.004, 0.045, D.z)) * (1.0 - 0.5 * u_noche));
+  color = vec4(p + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 1.0);
+}`;
+
+  function compilar(gl, tipo, src) {
+    const s = gl.createShader(tipo);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('sombreador del cielo: ' + gl.getShaderInfoLog(s));
+    return s;
+  }
+  function programa(gl, frag) {
+    const p = gl.createProgram(), u = {};
+    gl.attachShader(p, compilar(gl, gl.VERTEX_SHADER, TODO_V));
+    gl.attachShader(p, compilar(gl, gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('programa del cielo: ' + gl.getProgramInfoLog(p));
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    return { p, u };
+  }
+
+  // Ejes de la cámara para sacar la mirada de cada píxel (los mismos signos que v_vista).
+  function ejes(t) {
+    const P = t.pitch * RAD, B = t.bearing * RAD, ty = Math.tan(t.fov * RAD / 2), tx = ty * t.width / t.height, o = t.centerOffset || { x: 0, y: 0 };
+    return {
+      F: [Math.sin(B) * Math.sin(P), -Math.cos(B) * Math.sin(P), -Math.cos(P)],
+      X: [Math.cos(B) * tx, Math.sin(B) * tx, 0],
+      Y: [Math.sin(B) * Math.cos(P) * ty, -Math.cos(B) * Math.cos(P) * ty, Math.sin(P) * ty],
+      centro: [-2 * o.x / t.width, 2 * o.y / t.height]
+    };
+  }
+  // ¿Se ve algo por encima del horizonte? Con la cámara mirando hacia abajo no hay nada que pintar.
+  const seVe = (t) => t.pitch + t.fov / 2 + Math.atan(2 * Math.abs((t.centerOffset || { y: 0 }).y) / t.height * Math.tan(t.fov * RAD / 2)) / RAD > 88.5;
+
+  const ANCHO = 256, ALTO = 128;
+  // Uno por mapa.
+  function crear(mapa, gl) {
+    const est = { listo: false, error: null, veces: 0, ms: 0, cobertura: 0 };
+    let pr = null, vao = null, atm = null, env = null, tRuido = null, clave = '', H = null, G = null;
+    function textura(niveles) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, niveles, gl.RGBA16F, ANCHO, ALTO);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, niveles > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const b = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      const bien = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!bien) throw new Error('sin texturas de punto flotante');
+      return { t, b };
+    }
+    function iniciar() {
+      if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('sin texturas de punto flotante');
+      pr = { atm: programa(gl, ATM_F), env: programa(gl, ENV_F), ver: programa(gl, VER_F) };
+      vao = gl.createVertexArray();
+      atm = textura(1); env = textura(8);
+      tRuido = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tRuido);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LADO_RUIDO, LADO_RUIDO, 0, gl.RGBA, gl.UNSIGNED_BYTE, ruido(LADO_RUIDO));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    }
+    function soltar() {
+      if (pr) for (const k in pr) gl.deleteProgram(pr[k].p);
+      if (vao) gl.deleteVertexArray(vao);
+      for (const x of [atm, env]) if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.b); }
+      if (tRuido) gl.deleteTexture(tRuido);
+      pr = null; vao = null; atm = null; env = null; tRuido = null; clave = ''; est.listo = false;
+    }
+    const un = (u, n, v) => { if (u[n] === undefined) return; if (typeof v === 'number') gl.uniform1f(u[n], v); else gl['uniform' + v.length + 'fv'](u[n], v); };
+    function comunes(u) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atm.t);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tRuido);
+      if (u.u_atm) gl.uniform1i(u.u_atm, 0);
+      gl.uniform1i(u.u_ruido, 1);
+      un(u, 'u_S', H.S); un(u, 'u_cobertura', G.cob); un(u, 'u_corre', G.corre); un(u, 'u_expo', H.exposicion); un(u, 'u_noche', H.noche);
+      un(u, 'u_solNube', H.solNube); un(u, 'u_ambiente', H.amb); un(u, 'u_solSuelo', H.sol);
+    }
+    // Antes del cuadro, fuera de la pantalla. s: { altura, azimut, aire, clave, ahora, corre: [km, km] }.
+    function componer(s) {
+      if (est.error) return;
+      const cob = cobertura(s.clave, s.ahora), corre = s.corre || [3.1, 7.7];
+      const c = [Math.round(s.altura * 5), Math.round(s.azimut * 2), Math.round((s.aire || 0) * 10), cob, Math.round(corre[0] * 5), Math.round(corre[1] * 5)].join('|');
+      G = { cob, corre };
+      if (c === clave) return;
+      const t0 = performance.now();
+      try {
+        if (!pr) iniciar();
+        H = hora(s.altura, s.azimut, s.aire);
+        gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+        gl.depthMask(false); gl.colorMask(true, true, true, true);
+        gl.bindVertexArray(vao);
+        gl.viewport(0, 0, ANCHO, ALTO);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, atm.b);
+        gl.useProgram(pr.atm.p);
+        un(pr.atm.u, 'u_S', H.S); un(pr.atm.u, 'u_mie', H.mie); un(pr.atm.u, 'u_expo', H.exposicion);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, env.b);
+        gl.useProgram(pr.env.p);
+        comunes(pr.env.u);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, env.t);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        clave = c; est.listo = true; est.veces++; est.cobertura = cob;
+      } catch (e) { est.error = String(e && e.message || e); est.listo = false; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindVertexArray(null);
+      est.ms = performance.now() - t0;
+    }
+    // Pone los uniformes de GLSL en el programa en uso (unidad 10).
+    function usar(u, directo) {
+      const si = est.listo && !est.error;
+      gl.uniform1i(u.u_env, 10);
+      gl.uniform1f(u.u_con_env, si ? 1 : 0);
+      if (!si) return;
+      gl.uniform3fv(u.u_sol3, H.S);
+      const k = H.exposicion * (directo == null ? 1 : directo);
+      gl.uniform3f(u.u_solc, H.sol[0] * k, H.sol[1] * k, H.sol[2] * k);
+      gl.activeTexture(gl.TEXTURE10);
+      gl.bindTexture(gl.TEXTURE_2D, env.t);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    // El cielo que se ve. Va después de todo lo sólido: con la profundidad al fondo solo pinta donde no
+    // hay nada, y así cada píxel de cielo se calcula una vez.
+    const capa = {
+      id: 'cielo-hdr', type: 'custom', renderingMode: '3d',
+      render() {
+        if (!est.listo || est.error || !seVe(mapa.transform)) return;
+        const t = mapa.transform, e = ejes(t), u = pr.ver.u, r = mapa.painter && mapa.painter.depthRangeFor3D;
+        gl.useProgram(pr.ver.p);
+        comunes(u);
+        un(u, 'u_ejeF', e.F); un(u, 'u_ejeX', e.X); un(u, 'u_ejeY', e.Y); un(u, 'u_centro', e.centro); un(u, 'u_bruma', api.bruma); un(u, 'u_z', 1);
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.depthRange(0, 1);
+        gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindVertexArray(null);
+        gl.enable(gl.BLEND);
+        if (r) gl.depthRange(r[0], r[1]);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+      }
+    };
+    const api = { estado: est, componer, usar, capa, soltar, bruma: [0.78, 0.84, 0.9], ruido: () => tRuido, hora: () => H };
+    return api;
+  }
+
+  const puro = { GLSL, VACIO, TODO_V, crear, hora, radiancia, luzSolar, haciaSol, curva, cobertura, COBERTURA, ruido, ejes, seVe, compilar };
+  if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
+  raiz.Bogotwin = raiz.Bogotwin || {};
+  raiz.Bogotwin.cieloHdr = puro;
+})(typeof window !== 'undefined' ? window : globalThis);
