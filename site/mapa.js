@@ -1088,9 +1088,9 @@
     const pop = new maplibregl.Popup({ maxWidth: '270px', anchor: 'top' }).setLngLat(e.lngLat).setDOMContent(caja).addTo(mapa);
     const lienzo = mapa.getCanvas(), W = lienzo.clientWidth, H = lienzo.clientHeight;
     const tapa = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-panel')) || 0;
-    const tam = pop.getElement().getBoundingClientRect().height + 12;
+    const marco = pop.getElement().getBoundingClientRect(), tam = marco.height + 12, panelR = document.getElementById('panel');
     const barra = document.getElementById('entrada'), techo = barra ? barra.getBoundingClientRect().bottom : 0;
-    const l = B.hitos3d.lugarVentana(hito.silueta, W, Math.max(tam, H - tapa), tam, undefined, techo);
+    const l = B.hitos3d.lugarVentana(hito.silueta, W, Math.max(tam, H - tapa), tam, undefined, techo, marco.width + 12, panelR ? panelR.getBoundingClientRect().right : 0);
     if (!l) return;
     if (l.correr) mapa.panBy([0, l.correr], { duration: 0 });
     pop.options.anchor = l.anchor;
