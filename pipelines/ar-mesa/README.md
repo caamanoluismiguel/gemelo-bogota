@@ -38,7 +38,7 @@ actualiza las huellas de `publicadas.json` si se van a subir.
 | Terreno | MDT 2025 de IDECA, SDP y UAECD (10 m) | CC BY 4.0 |
 | Foto del piso | Ortoimagen 2025 de IDECA, SDP y UAECD | CC BY 4.0 |
 | Sombra de los cerros | Horizonte de Bogotwin con el MDT 2025 (`horizonte-bogota.hzn.gz`) | CC BY 4.0 |
-| Hitos (Colpatria, Catedral Primada, Capitolio, Santamaría) | Bogotwin, sobre la huella de Catastro | CC BY 4.0 |
+| Hitos del Centro (39, lista en `zonas.json`) | Modelos de Bogotwin (`site/hitos/`), sin los que usan planos de OpenStreetMap; el Capitolio es la versión anterior, sobre la huella de Catastro (`hitos/propios.json`) | CC BY 4.0 |
 | Foto de Bogotá entera | Vista lejana publicada de la ortoimagen 2025 (`orto-lejos-bogota.pmtiles`, z14) | CC BY 4.0 |
 | Relieve de Bogotá entera | Mosaico de 30 m: MDT 2025 en el Distrito; fuera del Distrito, Copernicus DEM GLO-30 | CC BY 4.0 y licencia de Copernicus (aviso en el modelo) |
 | Rótulo | Noto Sans Medium | OFL 1.1 |
@@ -64,7 +64,17 @@ Nada de OpenStreetMap (ODbL) ni de TransMilenio (CC BY-SA): `generar.mjs` no abr
 - Medianeras: el muro pegado a otra construcción solo se dibuja por encima del techo de la vecina. Muros siempre
   verticales.
 - Topes (para S25+ y iPhone de gama alta): GLB ≤ 5 MB, USDZ ≤ 8 MB, 300.000 triángulos, textura de 2048 px.
+  El Centro tiene su propio tope de USDZ, 9 MB (`usdz_bytes` de su zona), porque lleva los 39 hitos.
   Localidades: `topes_localidades` de `zonas.json`.
+
+## Los hitos del Centro
+
+Cada hito reemplaza las cajas de Catastro de su predio con su modelo, aligerado para la mesa (`hitos.mjs`): se
+simplifica hasta `hitos_error_mm` (0,25 mm en la mesa, 1,25 m reales), con lo vertical pesando el triple para que una
+cubierta plana no se incline. Los colores salen del modelo, reducidos a una paleta de 32 que va en la tira de papel
+del atlas: así todo el Centro sigue con un solo material de textura. Quedan por fuera los que tienen
+planos de OpenStreetMap (Capilla del Sagrario, Palacio Liévano, Palacio de Justicia, Casa del Florero) y los que
+corta el borde de la maqueta (Torres del Parque, Casa de Nariño, Tequendama y otros cinco): siguen como cajas.
 
 ## Bogotá entera
 

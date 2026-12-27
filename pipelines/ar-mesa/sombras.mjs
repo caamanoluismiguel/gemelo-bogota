@@ -66,6 +66,8 @@ export function momento({ zona, piezas, sol, consultarEn, aPx, pasoCerros }) {
   const poligonos = [];
   if (v) {
     for (const p of piezas) {
+      // Un hito con su forma (caras: triángulos [x, n, alto sobre el suelo]): se proyecta cada cara.
+      if (p.caras) { for (const c of p.caras) poligonos.push(c.flatMap(([x, n, h]) => aPx(x + v[0] * h, n + v[1] * h))); continue; }
       const dx = v[0] * p.alto, dn = v[1] * p.alto;
       for (const r of p.anillos) {
         poligonos.push(r.flatMap(([x, n]) => aPx(x, n)));

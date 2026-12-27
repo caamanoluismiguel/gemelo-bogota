@@ -347,6 +347,11 @@ def atlas(carpeta):
         im.paste(pi, (0, 0))
         franja, tam = dibujar_franja(t, ancho, alto_franja, trabajo["rotulo"])
         im.paste(franja, (0, alto_piso))
+        # Colores de los hitos: una fila de casillas en la tira de papel (la del medio es el papel).
+        if t.get("paleta"):
+            d = ImageDraw.Draw(im)
+            for i, c in enumerate(t["paleta"]):
+                d.rectangle([round(i * ancho / len(t["paleta"])), alto_piso + alto_franja, round((i + 1) * ancho / len(t["paleta"])), alto_total], fill=tuple(c))
         if trabajo["salida"].endswith(".webp"):
             im.save(carpeta / trabajo["salida"], "WEBP", quality=t.get("calidad_webp", 80), method=6)
         else:

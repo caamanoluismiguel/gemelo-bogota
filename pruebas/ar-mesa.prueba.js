@@ -227,7 +227,7 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
     revisar(`6. ${z.id}: el rótulo de procedencia.json es el que se dibujó`, pzU.every((u) => u.rotulo === atlas[`atlas-${u.momento}.jpg`].rotulo_dibujado.join(' · '))
       && pz.rotulo_vivo === atlas['atlas-vivo.jpg'].rotulo_dibujado.join(' · ') && pzU.every((u) => /Catastro Bogotá \(UAECD\)/.test(u.rotulo) && /independiente/.test(u.rotulo)));
     // 7. pesos y topes
-    const T = ZONAS.topes;
+    const T = { ...ZONAS.topes, ...(z.usdz_bytes ? { usdz_bytes: z.usdz_bytes } : {}) };   // (el Centro lleva 39 hitos)
     const mb = (b) => String(b / 1e6).replace('.', ',');
     revisar(`7. ${z.id}: GLB ≤ ${mb(T.glb_bytes)} MB`, g.bytes <= T.glb_bytes, `${(g.bytes / 1e6).toFixed(2)} MB`);
     const tri = Object.values(g.mallas).reduce((a, m) => a + m.I.length / 3, 0);

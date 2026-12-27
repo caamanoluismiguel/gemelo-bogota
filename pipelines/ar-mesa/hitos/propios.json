@@ -1,0 +1,91 @@
+{
+ "_nota": "El Capitolio de la primera tanda de hitos, sobre la huella de Catastro. El de ahora en el visor usa plantas de OpenStreetMap (ODbL), que estas maquetas no llevan.",
+ "capitolio": {
+  "id": "capitolio",
+  "nombre": "Capitolio Nacional",
+  "lon": -74.0765356,
+  "lat": 4.5971959,
+  "glb": "pipelines/ar-mesa/hitos/capitolio-catastro.glb",
+  "bytes": 76120,
+  "triangulos": 1259,
+  "alto": 21,
+  "altoTexto": "alas a 17 m y cuerpo central a 21 m (supuesto)",
+  "tipo": "modelado",
+  "fuente": "Bogotwin, con la huella de UAECD, Catastro Bogotá",
+  "licencia": {
+   "nombre": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+  },
+  "procedencia": "hitos/capitolio.procedencia.json",
+  "contorno": [
+   [
+    -63.9,
+    -16.3
+   ],
+   [
+    -11.9,
+    -47.5
+   ],
+   [
+    15.7,
+    -63.8
+   ],
+   [
+    46.7,
+    -11.2
+   ],
+   [
+    63.9,
+    18.3
+   ],
+   [
+    36.4,
+    34.8
+   ],
+   [
+    14.1,
+    48.2
+   ],
+   [
+    -12,
+    63.8
+   ],
+   [
+    -33.6,
+    36.5
+   ],
+   [
+    -48.9,
+    12.9
+   ]
+  ],
+  "ocultar": {
+   "cerca": [
+    600688,
+    600689,
+    600690,
+    600691,
+    600692,
+    600696,
+    601407,
+    601408,
+    601409,
+    601410,
+    601429,
+    601430,
+    601431
+   ],
+   "lejos": [
+    48697,
+    48698,
+    48843
+   ],
+   "osm": []
+  },
+  "color": [
+   200,
+   180,
+   145
+  ]
+ }
+}
