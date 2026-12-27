@@ -74,6 +74,14 @@ lado largo). Alturas reales, sin exagerar: los cerros suben unos 2 cm sobre la c
 la foto. Por eso la sombra horneada solo es fiel en los cerros, y la página lo dice. Fuera del Distrito no hay foto
 de IDECA: el piso queda en papel.
 
+## Un hito suelto
+
+`/ar/?hito=<id>` pone un solo hito en la mesa. No tiene archivos propios: `site/ar/hito.js` baja el modelo de
+cerca que ya usa el visor (`site/hitos/`), lo apoya en una base redonda a una escala de número redondo (máximo
+30 cm de ancho y 38 de alto) y lo gira para que mire a la persona por el lado de su toma. En el iPhone el USDZ
+se arma en el propio teléfono (`site/ar/usdz.js`) y no se sube a ninguna parte. No lleva la sombra de los cerros
+ni la de los vecinos, y el pie lo dice. Pruebas: `pruebas/ar-hito.prueba.js` y la sección 2b de `ar-mesa-xr.mjs`.
+
 ## Pruebas
 
 - `node pruebas/ar-mesa.prueba.js` (entra en `node pruebas/correr.js`; salta lo de los modelos si no están)

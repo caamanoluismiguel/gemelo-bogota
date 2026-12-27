@@ -272,6 +272,42 @@ try {
     await c.close();
   }
 
+  // ═══ 2b. un hito suelto: Android, iPhone y lista ═══
+  {
+    const c = await nuevo('chromium', TELEFONO); const p = await c.newPage(); const v = vigilar(p);
+    const pedidos = []; p.on('request', (r) => { if (/\.(glb\.gz|glb|usdz)$/.test(r.url())) pedidos.push(r.url().split('/').pop()); });
+    await p.goto(`${URL0}/ar/?hito=colpatria&volver=${encodeURIComponent('?hito=colpatria#17/4.61/-74.07')}`); await listo(p);
+    res(pedidos.length === 0, 'hito, Android: no baja el modelo hasta abrirlo', pedidos.join(', '));
+    await p.click('#abrir-camara');
+    await p.waitForFunction(() => window.__ar.aviso?.startsWith('¿Cabe?'), null, { timeout: 20000 });
+    await p.evaluate(() => window.__xrFalso.tocar()); await espera(300);
+    const e = await p.evaluate(() => ({ fase: window.__ar.fase, theta: window.__ar.mesa.theta, m: window.__ar.medir() }));
+    const rumbo = JSON.parse(fs.readFileSync(path.join(sitio, 'hitos', 'visitas.json'), 'utf8')).zonas.flatMap((z) => z.hitos).find((h) => h.id === 'colpatria').toma.ancha.bearing;
+    res(e.fase === 'puesta' && await p.isVisible('#barra') && !(await p.isVisible('#paso-norte')), 'hito: queda puesto con un toque, sin pedir el norte');
+    res(Math.abs(Math.sin((e.theta - rumbo * RAD) / 2)) < 1e-3, 'hito: mira a la persona por el lado de su toma', `${(e.theta / RAD).toFixed(0)}° y ${rumbo}°`);
+    res(e.m.sombra.right > 0.6, 'hito: la cámara de sombra cubre la sombra que cae en la mesa', `r = ${e.m.sombra.right.toFixed(2)} m`);
+    res(pedidos.length === 1 && pedidos[0] === 'colpatria-cerca.glb.gz', 'hito: baja un solo modelo, el suyo', pedidos.join(', '));
+    await foto(p, '02b-android-hito-390.png', v);
+    await p.click('#b-salir'); await espera(200);
+    res(await p.getAttribute('#volver', 'href') === '../?hito=colpatria#17/4.61/-74.07', 'hito: se vuelve a la misma ficha del visor');
+    res(v.errores.length === 0 && (await cspDe(p)).length === 0, 'hito, Android: cero errores de consola y de CSP', [...v.errores, ...(await cspDe(p))].slice(0, 3).join(' | '));
+    await p.goto(`${URL0}/ar/?hito=no-existe`); await listo(p);
+    res(await p.isVisible('#zonas') && (await p.textContent('#bajada')).startsWith('No pudimos traer ese hito'), 'un hito que no existe lleva a la lista y lo dice');
+    await p.waitForFunction(() => window.__ar.hitos > 100, null, { timeout: 10000 });
+    await p.click('#lista-hitos summary >> nth=0');
+    const bajos = await p.$$eval('#lista-hitos summary, #lista-hitos details[open] a', (l) => l.map((e) => e.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
+    res(bajos === 0 && await p.locator('#lista-hitos details[open] a').count() > 5, 'lista de hitos: renglones de 44 px o más', `${bajos} bajos`);
+    await c.close();
+    const ci = await nuevo('webkit', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: UA_IPHONE }, false);
+    const q = await ci.newPage(); const w = vigilar(q);
+    await q.goto(`${URL0}/ar/?hito=san-francisco`);
+    await q.waitForFunction(() => window.__ar?.quicklook, null, { timeout: 20000 });
+    const ql = await q.evaluate(() => { const a = document.getElementById('quicklook'); return { rel: a.rel, href: a.href, hijos: [...a.children].map((x) => x.tagName).join(), img: a.firstElementChild.src.slice(0, 21), peso: window.__ar.usdz }; });
+    res(ql.rel === 'ar' && ql.hijos === 'IMG' && ql.href.startsWith('blob:') && ql.href.endsWith('#allowsContentScaling=0') && ql.img === 'data:image/png;base64' && ql.peso > 1e5, 'hito, iPhone: el USDZ se arma en el teléfono y queda en el enlace de Quick Look', `${(ql.peso / 1e6).toFixed(1)} MB`);
+    res(w.errores.length === 0 && (await cspDe(q)).length === 0, 'hito, iPhone: cero errores de consola y de CSP', w.errores.slice(0, 3).join(' | '));
+    await ci.close();
+  }
+
   // ═══ 3. permiso negado y teléfono sin WebXR ═══
   {
     const c = await nuevo('chromium', TELEFONO); await c.addInitScript(() => { window.__xrFalso.negar = 'NotAllowedError'; });

@@ -21,6 +21,10 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 // y solo se pide en ese modo: el modo solo no carga nada de más ni cambia de pasos.
 const RC = params.get('modo') === 'rompecabezas' ? await import('./rompecabezas.js') : null;
 estado.grupo = !!RC;
+// Un hito suelto (?hito=<id>): también en su archivo, que solo se pide aquí y en el selector.
+const HI = !RC && params.get('hito') ? await import('./hito.js') : null;
+let sinHito = false;
+async function hitoPedido() { try { return await HI.pedido(params.get('hito')); } catch (e) { console.warn(e); return null; } finally { sinHito = true; } }
 
 // ---------- zona ----------
 // ?zona=<id> abre esa maqueta. Un id que es alias solo sirve si ninguna maqueta lleva ese id: ?zona=chapinero
@@ -73,7 +77,7 @@ async function resolverZona() {
   // Usme; Sumapaz no cabe en ella y va al selector)
   return ZONAS.find((z) => z.tipo === 'ciudad' && (enCaja(z, en) || (loc && loc.numero !== 20))) || null;
 }
-let zona = RC ? RC.piezaPedida(params) : await resolverZona();
+let zona = RC ? RC.piezaPedida(params) : HI ? await hitoPedido() : await resolverZona();
 // En grupo: las piezas de los demás que esta persona marcó (?con=). Su teléfono también las pone en su lugar.
 let otras = RC && zona ? RC.otrasPedidas(params, zona) : [];
 estado.otras = otras;
@@ -92,7 +96,7 @@ else if (!zona) {
   $('modos').hidden = false;
   if (volverOk) $('a-grupo').href = '?modo=rompecabezas&volver=' + encodeURIComponent(volver);
   $('zonas').hidden = false;
-  $('bajada').textContent = hayEn
+  $('bajada').textContent = sinHito ? 'No pudimos traer ese hito. Elige otro o una maqueta.' : hayEn
     ? 'El centro del mapa no cae en ninguna maqueta. Elige una.'
     : 'Una maqueta de Bogotá a escala, con la sombra del sol y de los cerros.';
   pintarSelector();
@@ -104,6 +108,14 @@ else if (!zona) {
   $('titulo').textContent = zona.titulo;
   document.title = `${zona.titulo} · Bogotwin`;
   $('bajada').textContent = zona.bajada;
+  if (HI) {
+    $('otra-enlace').href += '#t-hitos'; $('otra-enlace').textContent = 'Elegir otro hito';
+    for (const n of document.querySelectorAll('#android button, #iphone button, #iphone .ql-pie, #escritorio button, #escritorio p, #android-sin-ar button'))
+      n.textContent = n.textContent.replace('Verla', 'Verlo').replace('ponerla', 'ponerlo');
+    $('pie-maqueta').hidden = true; $('pie-hito').hidden = false;
+    $('hito-fuente').textContent = `${zona.hito.tipo === 'fotogrametria' ? 'Modelo hecho con fotos.' : 'Modelo ilustrativo, no una medida.'} ${zona.hito.fuente}.`;
+    $('hito-licencia').textContent = zona.hito.licencia.nombre; $('hito-licencia').href = zona.hito.licencia.url;
+  }
   // De dónde venías: el visor (con ?en=) o un enlace viejo
   const loc = estado.localidad && conTilde(estado.localidad);
   if (hayEn && zona.tipo === 'localidad') $('venias').textContent = `Estabas mirando ${zona.nombre}.`;
@@ -172,6 +184,27 @@ function pintarSelector() {
     return `<li class="sin-maqueta"><strong>${l.numero} · ${l.nombre}</strong><span>Todavía sin maqueta.</span></li>`;
   }).join('');
   pintarMapa();
+  pintarHitos();
+}
+// Los hitos sueltos, plegados por zona. La lista se baja con el selector ya pintado.
+async function pintarHitos() {
+  const c = $('lista-hitos');
+  try {
+    const H = await import('./hito.js'), gs = H.grupos(await H.traer());
+    for (const g of gs) {
+      const d = document.createElement('details'), s = document.createElement('summary'), ul = document.createElement('ul'), n = document.createElement('span');
+      s.textContent = g.nombre + ' '; n.textContent = g.hitos.length; s.append(n);
+      for (const h of g.hitos) {
+        const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('strong');
+        a.href = `?hito=${encodeURIComponent(h.id)}${extra}`; b.textContent = h.nombre; a.append(b);
+        if (h.de) { const q = document.createElement('span'); q.textContent = h.de; a.append(q); }
+        li.append(a); ul.append(li);
+      }
+      d.append(s, ul); c.append(d);
+    }
+    if (location.hash === '#t-hitos') $('t-hitos').scrollIntoView();
+    estado.hitos = gs.reduce((a, g) => a + g.hitos.length, 0);
+  } catch (e) { console.warn(e); $('hitos').hidden = true; }
 }
 // Mapa de las 19 localidades (sin Sumapaz) en SVG: las que tienen maqueta se pueden tocar.
 async function pintarMapa() {
@@ -218,6 +251,7 @@ async function capacidad() {
 // ---------- iPhone: momentos y Quick Look ----------
 function prepararIphone() {
   const lista = $('lista-momentos');
+  if (HI) { prepararHitoIphone(); return; }
   if (RC) {
     // (un solo momento, el mismo para todas las piezas: no hay qué elegir)
     $('iphone-txt').textContent = `La sombra es la del ${RC.momento.texto}, la misma en todas las piezas. Abre tu pieza y ponla a ojo en su lugar, como en el dibujo.`;
@@ -238,6 +272,29 @@ function prepararIphone() {
   $('ql-escala').textContent = zona.base_cm[1] > zona.base_cm[0] ? `Mide ${zona.base_cm[1]} cm de norte a sur y ${zona.base_cm[0]} de lado a lado.` : `Mide ${zona.base_cm[0]} cm de lado a lado.`;
 }
 
+// Un hito en el iPhone: el archivo se arma aquí mismo. El enlace aparece cuando ya se puede tocar.
+async function prepararHitoIphone() {
+  const ql = $('quicklook').closest('.ql'), txt = $('iphone-txt');
+  $('lista-momentos').closest('fieldset').hidden = true; $('ql-nota').hidden = true; $('ql-escala').hidden = true; ql.hidden = true;
+  txt.textContent = 'Preparando el hito…'; txt.setAttribute('role', 'status');
+  $('sin-camara-ios').disabled = true;
+  try {
+    await cargar();
+    const img = $('ql-img');
+    E.ponerSol(B.sol.desdeBogota(S.fecha.y, S.fecha.m, S.fecha.d, Math.floor(zona.hora / 60), zona.hora % 60));
+    img.src = HI.retrato(E, zona); img.width = 240; img.height = 180; img.alt = `Vista de ${zona.nombre}`;
+    actualizar();
+    const b = await HI.usdz(zona, E.modelo);
+    estado.usdz = b.length;
+    $('quicklook').href = URL.createObjectURL(new Blob([b], { type: 'model/vnd.usdz+zip' })) + '#allowsContentScaling=0';
+    $('quicklook').download = `${zona.id}.usdz`;
+    estado.quicklook = $('quicklook').getAttribute('href');
+    txt.textContent = 'Quick Look le pone su propia luz. Para ver la sombra del sol de Bogotá, míralo sin cámara.';
+    ql.hidden = false;
+  } catch (e) { txt.textContent = ''; mostrarError(e, false); }
+  finally { $('sin-camara-ios').disabled = false; }
+}
+
 // ---------- fecha y hora ----------
 const ahora = B.sol.enBogota(Date.now());
 const S = { fecha: { y: ahora.anio, m: ahora.mes, d: ahora.dia }, min: 990, corriendo: false };
@@ -246,6 +303,8 @@ const minAhora = () => { const a = B.sol.enBogota(Date.now()); return Math.round
 {
   const m = minAhora();
   if (m >= +$('hora').min && m <= +$('hora').max) S.min = m;
+  // Un hito que se abre de noche llegaría negro a la mesa: arranca con la hora de su foto, y la barra lo dice.
+  if (HI && zona && B.sol.posicion(B.sol.desdeBogota(S.fecha.y, S.fecha.m, S.fecha.d, Math.floor(S.min / 60), S.min % 60), 4.6, -74.07).altura < 5) S.min = zona.hora;
   $('hora').value = S.min;
   $('fecha').value = `${S.fecha.y}-${dos(S.fecha.m)}-${dos(S.fecha.d)}`;
 }
@@ -309,7 +368,7 @@ function escena() {
   return E;
 }
 function cargar() {
-  cargaModelo ??= escena().cargar(`${zona.modelos}${zona.id}.glb`).then((info) => { reticula = hacerReticula(info); if (RC) { ayudas = RC.crearAyudas(THREE, E.scene, zona.id); sincronizarOtras(); } actualizar(); return info; })
+  cargaModelo ??= (HI ? HI.modelo(zona).then((g) => escena().montar(g)) : escena().cargar(`${zona.modelos}${zona.id}.glb`)).then((info) => { reticula = hacerReticula(info); if (RC) { ayudas = RC.crearAyudas(THREE, E.scene, zona.id); sincronizarOtras(); } actualizar(); return info; })
     .catch((e) => { cargaModelo = null; throw e; });
   return cargaModelo;
 }
@@ -376,8 +435,8 @@ function encuadre(nuevo) {
   camara.setViewOffset(W, H, abajo ? 0 : (W - libreW) / 2, abajo ? (H - libreH) / 2 : 0, W, H);
   camara.updateProjectionMatrix();
   const { x0: cx0, x1: cx1, z0: cz0, z1: cz1 } = E.estado.caja, alto = E.info.alto_m || 0.15;
-  const objetivo = new THREE.Vector3((cx0 + cx1) / 2, alto * 0.15, (cz0 + cz1) / 2);
-  const dir = nuevo || !orbita ? new THREE.Vector3(0, 0.95, 0.8).normalize() : camara.position.clone().sub(orbita.target).normalize();
+  const objetivo = new THREE.Vector3((cx0 + cx1) / 2, alto * (HI ? 0.45 : 0.15), (cz0 + cz1) / 2);
+  const dir = nuevo || !orbita ? (HI ? new THREE.Vector3(-Math.sin(zona.rumbo), 0.45, Math.cos(zona.rumbo)) : new THREE.Vector3(0, 0.95, 0.8)).normalize() : camara.position.clone().sub(orbita.target).normalize();
   const esquinas = [];
   for (const x of [cx0, cx1]) for (const z of [cz0, cz1]) for (const y of [0, alto]) esquinas.push(new THREE.Vector3(x, y, z));
   const m = 14, x1 = abajo ? W : libreW, y1 = abajo ? libreH : H;
@@ -412,6 +471,8 @@ const M = { sesion: null, viewer: null, fuente: null, hit: null, fwd: new THREE.
 let reticula = null, ayudas = null;
 const angXZ = (v) => Math.atan2(-v.z, v.x);   // antihorario visto desde arriba, como rotation.y
 const NORTE_MODELO = Math.PI / 2;             // el norte del modelo es -Z
+// Cómo queda al ponerla: el norte al frente o, en un hito, con la cara de su toma mirando a la persona.
+const alPoner = () => angXZ(M.fwd) - NORTE_MODELO + (HI ? zona.rumbo : 0);
 
 // Retícula: el contorno de la base a su tamaño real, la flecha N y la escala gráfica (100 m, o la de la zona).
 function hacerReticula(info) {
@@ -487,7 +548,7 @@ function cuadroMesa(frame) {
     if (M.hit) {
       const p = M.hit.getPose(ref).transform.matrix;
       reticula.position.set(p[12], p[13], p[14]);
-      reticula.rotation.set(0, angXZ(M.fwd) - NORTE_MODELO, 0);
+      reticula.rotation.set(0, alPoner(), 0);
     }
     reticula.visible = !!M.hit;
     avisar(M.hit ? '¿Cabe? Toca para ponerla aquí.' : 'Mueve el teléfono despacio sobre la mesa.');
@@ -555,12 +616,13 @@ function tocar() {
   if (estado.fase !== 'buscar' || !M.hit || !E?.estado.cargado) return;
   const p = M.hit.getPose(E.renderer.xr.getReferenceSpace()).transform.matrix;
   M.base.set(p[12], p[13], p[14]);
-  M.theta = angXZ(M.fwd) - NORTE_MODELO;     // de entrada, el norte de la maqueta mira hacia adelante
+  M.theta = alPoner();
   if (estado.anclas && typeof M.hit.createAnchor === 'function') {
     M.hit.createAnchor().then((a) => { M.ancla = a; estado.ancla = true; }).catch(() => { estado.ancla = false; });
   }
   reticula.visible = false; E.maqueta.visible = true; $('b-cerrar').hidden = true;
   E.maqueta.position.copy(M.base); E.maqueta.rotation.set(0, M.theta, 0);
+  if (HI) { estado.norte = 'mano'; ponerListo(); return; }   // un hito se mira por su mejor cara: no pide el norte
   estado.fase = 'norte';
   avisar('');
   $('norte-txt').textContent = '';
@@ -577,11 +639,14 @@ function fijarNorte(conBrujula) {
     estado.norte = 'mano';
     if (conBrujula) { $('norte-txt').textContent = 'La brújula no responde en este teléfono. Gírala tú con dos dedos.'; }
   }
-  estado.fase = 'puesta';
   $('paso-norte').hidden = conBrujula && estado.norte === 'mano' ? false : true;
   if (estado.norte === 'mano' && conBrujula) setTimeout(() => { $('paso-norte').hidden = true; }, 2500);
+  ponerListo();
+}
+function ponerListo() {
+  estado.fase = 'puesta';
   $('barra').hidden = false;
-  avisar('Arrastra con un dedo para moverla. Con dos dedos la giras.');
+  avisar(HI ? 'Arrastra con un dedo para moverlo. Con dos dedos lo giras.' : 'Arrastra con un dedo para moverla. Con dos dedos la giras.');
   setTimeout(() => { if (estado.fase === 'puesta' && estado.aviso?.startsWith('Arrastra')) avisar(''); }, 6000);
   actualizar();
 }
@@ -669,6 +734,6 @@ for (const id of ['sin-camara', 'sin-camara-ios', 'ver-aqui', 'sin-camara-2']) $
   const secciones = { mesa: 'android', quicklook: 'iphone', escritorio: 'escritorio', 'android-sin-ar': 'android-sin-ar' };
   $(secciones[estado.capacidad]).hidden = false;
   if (estado.capacidad === 'quicklook') prepararIphone();
-  if (estado.capacidad === 'escritorio') { $('qr').src = `qr/${zona.id}.svg`; $('qr').alt = `Código QR para abrir «${zona.titulo}» en el teléfono`; }
+  if (estado.capacidad === 'escritorio') { $('qr').src = HI ? await HI.qr(new URL(`?hito=${zona.id}`, location.href).href) : `qr/${zona.id}.svg`; $('qr').alt = `Código QR para abrir «${zona.titulo}» en el teléfono`; }
   estado.listo = true;
 })();

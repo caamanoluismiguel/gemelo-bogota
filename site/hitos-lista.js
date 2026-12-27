@@ -164,11 +164,14 @@
     const paso = (texto, d) => { const b = boton(texto, () => mover(d), 'secundario'); b.dataset.paso = d; return b; };
     // En el teléfono la ficha esconde la fila de arriba, donde está «Compartir»: aquí va el suyo.
     const compartir = boton('Compartir', () => B.entrada.compartir((t) => { compartir.textContent = 'Listo'; voz.textContent = t; if (/^No/.test(t)) { compartir.textContent = 'Compartir'; estado.hidden = false; estado.textContent = t; } }), 'secundario hl-compartir');
+    // A la mesa (ar/): un enlace simple; al tocarlo lleva la vista de ahora para poder volver.
+    const mesa = el('a', { clase: 'hl-mesa', href: 'ar/?hito=' + h.id, 'aria-label': 'Ponlo en tu mesa' }, el('span', { clase: 'hl-largo', texto: 'Ponlo en tu mesa' }), el('span', { clase: 'hl-corto', texto: 'En tu mesa' }));
+    mesa.addEventListener('click', () => { mesa.href = 'ar/?hito=' + h.id + '&volver=' + encodeURIComponent(location.search + hashAhora()); });
     const luz = el('p', { clase: 'nota hl-luz' });
     luz.hidden = true;
     dentro.replaceChildren(
       el('div', { clase: 'hl-cabeza' }, el('p', { clase: 'hl-donde', texto: `${h.zona}, ${n}\u00a0de\u00a0${lista.length}` }), compartir, boton('Cerrar', () => cerrar())),
-      el('div', { clase: 'hl-ficha' }, titulo, datosH, luz, estado, mas),
+      el('div', { clase: 'hl-ficha' }, titulo, datosH, luz, estado, mesa, mas),
       el('div', { clase: 'hl-botones', role: 'group', 'aria-label': 'Pasar de un hito a otro' }, boton('Lista', alaLista), paso('Anterior', -1), paso('Siguiente', 1)));
     dentro.querySelector('[data-paso="1"]').classList.remove('secundario');
     // Mientras baja el modelo se ve la caja de Catastro: se dice, y se quita al llegar.
@@ -251,7 +254,10 @@
     p.hidden = !s || !s.activo || s.ahora || s.min !== hora;
     if (p.hidden) return;
     const h12 = Math.floor(hora / 60) % 12 || 12, m = String(hora % 60).padStart(2, '0');
-    p.replaceChildren(el('span', { texto: `Luz de las ${h12}:${m}\u00a0${hora < 720 ? 'a' : 'p'}.\u00a0m. ` }), boton('Ver con la luz de ahora', () => { B.camara.soltarLuz(); p.hidden = true; }, 'hl-ahora'));
+    const ahora = boton('Ver con la luz de ahora', () => { B.camara.soltarLuz(); p.hidden = true; }, 'hl-ahora');
+    ahora.setAttribute('aria-label', 'Ver con la luz de ahora');
+    ahora.replaceChildren(el('span', { clase: 'hl-largo', texto: 'Ver con la luz de ahora' }), el('span', { clase: 'hl-corto', texto: 'Luz de ahora' }));
+    p.replaceChildren(el('span', { texto: `Luz de las ${h12}:${m}\u00a0${hora < 720 ? 'a' : 'p'}.\u00a0m. ` }), ahora);
   }
   function mover(paso) { const v = vecino(lista, actual, paso); if (v) ir(v.id, { paso }); }
   function alaLista() {

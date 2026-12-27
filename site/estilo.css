@@ -644,6 +644,8 @@ body.en-foto-hito.con-ficha-hito #sol-barra, body.en-foto-hito.con-ficha-hito .e
 .hl-estado { margin: 6px 0 0; }
 .hl-luz { margin: 4px 0 0; }
 .boton-edn.hl-ahora { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--acento); font-size: 13px; text-decoration: underline; }
+.hl-mesa { float: right; min-height: 44px; display: inline-flex; align-items: center; padding-left: 12px; color: var(--acento); font-weight: 600; }
+.hl-corto { display: none; }
 .hl-mas summary { min-height: 44px; display: flex; align-items: center; color: var(--acento); font-weight: 600; cursor: pointer; }
 .hl-mas > div { font-size: 13px; }
 .hl-botones { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; padding: 8px 14px 12px; border-top: 1px solid var(--borde); }
@@ -658,8 +660,10 @@ body.con-hitos .leyenda-mapa { display: none; }
   /* En el renglón de «Más sobre el modelo»: la ficha no crece y la foto no pierde la base. */
   .hl-ficha { position: relative; }
   .hl-luz { height: 0; margin: 0; text-align: right; }
-  .hl-luz span { display: none; }
-  .hl-luz .hl-ahora { position: relative; z-index: 1; margin: 0; }
+  .hl-luz > span, .hl-largo { display: none; }
+  .hl-corto { display: inline; }
+  .hl-mesa { font-size: 13px; padding-left: 10px; }
+  .hl-luz .hl-ahora { position: relative; z-index: 1; margin: 0 80px 0 0; }
   .hl-botones { padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
   body.con-hitos .entrada, body.con-hitos #sol-barra { display: none; }
   body:has(#panel[data-hitos="lista"]) .maplibregl-ctrl-top-right, body:has(#panel[data-hitos="lista"]) .maplibregl-ctrl-scale { visibility: hidden; }

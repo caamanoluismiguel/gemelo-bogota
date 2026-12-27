@@ -50,6 +50,13 @@ export function crearEscena(contenedor) {
   function prepararParte(mod, marco, desp) {
     const inf = mod.userData;                   // extras de la escena (generar.mjs)
     const [W, H] = inf.base_m;
+    // Un hito suelto (hito.js) trae sus colores y no lleva cerros ni velo.
+    if (!inf.cerros) {
+      mod.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.soloRecibe; o.receiveShadow = true; } });
+      const parte = { modelo: mod, info: inf, marco, desp, W, H, campo: null, construcciones: [] };
+      partes.push(parte);
+      return parte;
+    }
     const uVelo = { uVelo: { value: null }, uOscuro: { value: OSCURO_CERRO }, uBase: { value: new THREE.Vector2(W, H) }, uDeMaqueta: { value: new THREE.Matrix4() } };
     // Campo de horizonte de la zona (extras del GLB) en el formato de horizonte.armarCampo.
     const c = inf.cerros, bytes = Uint8Array.from(atob(c.datos), (ch) => ch.charCodeAt(0));
@@ -113,7 +120,7 @@ export function crearEscena(contenedor) {
     }
     estado.caja = { x0, x1, z0, z1 };
     centroSombra.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
-    const r = Math.hypot(x1 - x0, z1 - z0) / 2 * 1.08;
+    const r = Math.max(Math.hypot(x1 - x0, z1 - z0) / 2, (info.sombra_m || 0) / 2) * 1.08;
     Object.assign(sol.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.01, far: 4 * r + 1 });
     sol.shadow.camera.updateProjectionMatrix();
     sol.shadow.normalBias = 0.0006;
@@ -122,13 +129,15 @@ export function crearEscena(contenedor) {
     if (sol.shadow.mapSize.x !== lado) { sol.shadow.mapSize.set(lado, lado); sol.shadow.map?.dispose(); sol.shadow.map = null; }
   }
 
-  async function cargar(url) {
-    const gltf = await new GLTFLoader().loadAsync(url);
-    modelo = gltf.scene;
+  const cargar = async (url) => montar((await new GLTFLoader().loadAsync(url)).scene);
+  // Pone un modelo ya armado como la maqueta (el del GLB de una zona o el de un hito suelto).
+  function montar(escena) {
+    modelo = escena;
     info = modelo.userData;
     maqueta.add(modelo);
     const [W, H] = info.base_m;
     estado.base = { ancho: W, fondo: H };
+    if (info.redonda) { contacto.geometry.dispose(); contacto.geometry = new THREE.CircleGeometry(0.5, 96); }
     contacto.scale.set(W + 0.012, H + 0.012, 1);
     prepararParte(modelo, maqueta, [0, 0]);
     cubrirSombra();
@@ -181,6 +190,7 @@ export function crearEscena(contenedor) {
     // Cerros: alfa por nodo con horizonte.alfas (0 sol pleno, 255 sombra) y el multiplicador, parte por parte.
     let min = 1, bajo = 0, total = 0, r0 = null;
     for (const { campo, alfaNodos, velo, construcciones } of partes) {
+    if (!campo) continue;
     const ri = B.horizonte.alfas(campo, p, alfaNodos);
     r0 ??= ri;
     velo.image.data.set(alfaNodos); velo.needsUpdate = true;
@@ -200,14 +210,14 @@ export function crearEscena(contenedor) {
       c.attr.needsUpdate = true;
     }
     }
-    estado.sol = { ms, altura: alt, azimut: az, alturaGeometrica: p.alturaGeometrica, dir: d.toArray(), nodosEnSombra: r0.enSombra };
+    estado.sol = { ms, altura: alt, azimut: az, alturaGeometrica: p.alturaGeometrica, dir: d.toArray(), nodosEnSombra: r0?.enSombra ?? 0 };
     estado.multiplicador = { min, bajo, total };
     return estado.sol;
   }
 
   function antesDeDibujar() {
     maqueta.updateMatrixWorld(true);
-    for (const p of partes) p.uVelo.uDeMaqueta.value.copy(p.marco.matrixWorld).invert();
+    for (const p of partes) p.uVelo?.uDeMaqueta.value.copy(p.marco.matrixWorld).invert();
   }
 
   // Para las pruebas: caja de la base en el mundo, dirección del sol en el mundo, la cámara de sombra
@@ -225,5 +235,5 @@ export function crearEscena(contenedor) {
       giro: maqueta.rotation.y, posicion: maqueta.position.toArray(), multiplicador: estado.multiplicador };
   }
 
-  return { renderer, scene, maqueta, sol, cargar, agregar, quitar, ponerSol, antesDeDibujar, medir, estado, get info() { return info; } };
+  return { renderer, scene, maqueta, sol, cargar, montar, agregar, quitar, ponerSol, antesDeDibujar, medir, estado, get info() { return info; }, get modelo() { return modelo; } };
 }

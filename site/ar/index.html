@@ -70,6 +70,11 @@
     <h2 id="t-zonas">Elige qué poner en tu mesa</h2>
     <h3>De cerca y la ciudad entera</h3>
     <ul id="lista-cerca"></ul>
+    <section id="hitos">
+      <h3 id="t-hitos">Un hito</h3>
+      <p class="nota">Un edificio o monumento solo, a su propia escala.</p>
+      <div id="lista-hitos"></div>
+    </section>
     <h3>Tu localidad</h3>
     <p class="nota">Tócala en el mapa o búscala en la lista.</p>
     <div id="mapa-localidades" class="mapa-localidades"></div>
@@ -95,7 +100,7 @@
       <a id="quicklook" rel="ar" href="#"><img id="ql-img" src="vista/centro.jpg" alt="" width="240" height="160"></a>
       <p class="ql-pie">Toca la imagen para ponerla en tu mesa.</p>
     </div>
-    <p class="nota">Quick Look pone su propia luz y una sombra suave debajo. La sombra de los edificios es la del sol a esa hora, ya pintada en la maqueta.</p>
+    <p class="nota" id="ql-nota">Quick Look pone su propia luz y una sombra suave debajo. La sombra de los edificios es la del sol a esa hora, ya pintada en la maqueta.</p>
     <p class="nota" id="ql-escala"></p>
     <button type="button" id="sin-camara-ios">Verla sin cámara</button>
   </section>
@@ -116,8 +121,13 @@
   <p id="error" class="error" tabindex="-1" hidden></p>
 
   <footer class="pie">
+    <div id="pie-maqueta">
     <p class="nota">Cada piso se dibuja de 3 m. Es una aproximación, no una medida.</p>
     <p class="nota">Construcciones: Catastro Bogotá (UAECD), Datos Abiertos Bogotá; las localidades con el corte de octubre de 2026. Límites de localidades: Secretaría Distrital de Planeación (SDP). Foto y terreno: IDECA, SDP y UAECD (ortoimagen y MDT 2025). <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Sol: cálculo de la NOAA. Sombra de los cerros (horizonte de Bogotwin) y relieve de Bogotá entera: MDT 2025 y, fuera del Distrito, Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. El programa Copernicus no respalda Bogotwin. <a href="../fuentes.html">Todas las fuentes</a>.</p>
+    </div>
+    <div id="pie-hito" hidden>
+      <p class="nota"><span id="hito-fuente"></span> <a id="hito-licencia" href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Sol: cálculo de la NOAA, sin la sombra de los cerros ni de los edificios vecinos.</p>
+    </div>
     <p class="nota">Proyecto independiente. No es de la Alcaldía de Bogotá ni de sus entidades, ni el programa «Gemelo Digital de Bogotá» de la Secretaría Distrital de Planeación. Tampoco tiene aval de TransMilenio S.A. Los nombres de las entidades aparecen solo para dar crédito a sus datos; no usamos sus logos, colores ni marcas.</p>
   </footer>
 </main>

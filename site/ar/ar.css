@@ -137,3 +137,12 @@ body.con-escena #capa { display: block; }
 /* kit de prueba */
 .tabla-kit { border-collapse: collapse; width: 100%; background: var(--papel); }
 .tabla-kit th, .tabla-kit td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borde); font-size: 14px; vertical-align: top; }
+
+/* Hitos sueltos: plegados por zona */
+#t-hitos { scroll-margin-top: 12px; }
+#lista-hitos { display: grid; gap: 8px; }
+#lista-hitos details { border: 1px solid var(--borde); border-radius: 10px; background: var(--papel); }
+#lista-hitos summary { padding: 12px 14px; min-height: 44px; font-weight: 700; color: var(--acento); cursor: pointer; }
+#lista-hitos summary span { font-weight: 400; color: var(--tinta-2); }
+#lista-hitos ul { padding: 0 8px 8px; }
+@media (min-width: 700px) { #lista-hitos ul { grid-template-columns: 1fr 1fr; } }
