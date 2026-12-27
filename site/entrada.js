@@ -24,19 +24,19 @@
     // La Colpatria contra el boquerón entre Monserrate y Guadalupe; el BD Bacatá equilibra a la derecha.
     { id: 'centro', nombre: 'Centro Internacional',
       ancha: { centro: [-74.06769, 4.60913], zoom: 16.42, pitch: 85, bearing: 132, suelo: 2617 },
-      alta: { centro: [-74.06806, 4.60904], zoom: 16.32, pitch: 85, bearing: 134, suelo: 2613 } },
+      alta: { centro: [-74.06949, 4.61044], zoom: 16.47, pitch: 85, bearing: 134, suelo: 2603 } },
     // La biblioteca abajo, el parque que lleva la mirada y los Cerros Orientales de lado a lado.
     { id: 'barco', nombre: 'Virgilio Barco',
       ancha: { centro: [-74.08578, 4.65542], zoom: 17.25, pitch: 84, bearing: 126, suelo: 2551 },
-      alta: { centro: [-74.08587, 4.65461], zoom: 16.78, pitch: 84.5, bearing: 133, suelo: 2551 } },
+      alta: { centro: [-74.08696, 4.65562], zoom: 16.96, pitch: 85, bearing: 133, suelo: 2553 } },
     // La avenida como línea que entra hasta el pie de los cerros.
     { id: 'chapinero', nombre: 'Calle 72',
       ancha: { centro: [-74.05506, 4.6562], zoom: 16.78, pitch: 85, bearing: 112, suelo: 2584 },
-      alta: { centro: [-74.05455, 4.65518], zoom: 16.94, pitch: 85, bearing: 117, suelo: 2588 } },
+      alta: { centro: [-74.057, 4.65637], zoom: 16.85, pitch: 85, bearing: 120, suelo: 2575 } },
     // El barrio en primer plano, la sabana llena de ciudad y los cerros al otro lado.
     { id: 'ladera', nombre: 'Ciudad Bolívar',
       ancha: { centro: [-74.15858, 4.54869], zoom: 16.95, pitch: 79, bearing: 37, suelo: 2788 },
-      alta: { centro: [-74.1571, 4.55039], zoom: 16.53, pitch: 79, bearing: 38, suelo: 2760 } }
+      alta: { centro: [-74.15951, 4.5491], zoom: 17, pitch: 82, bearing: 28, suelo: 2830 } }
   ];
   // Las cinco de la tarde: sol bajo desde el occidente, que da de frente a los cerros y a las
   // fachadas que se ven, porque todas las fotos miran al oriente.
