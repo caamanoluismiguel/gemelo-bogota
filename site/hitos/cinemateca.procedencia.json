@@ -1,0 +1,64 @@
+{
+ "hito": "Cinemateca de Bogotá",
+ "archivo": "cinemateca.glb.gz",
+ "archivo_cerca": "cinemateca-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Colectivo 720"
+  ],
+  "inicio": null,
+  "fin": 2019,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Cinemateca distrital",
+  "uso_actual": "Cinemateca de Bogotá",
+  "texto": "Colectivo 720. 2019",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/dan-conocer-prediseno-ganador-de-la-nueva-cinemateca-de-bogota",
+   "https://www.archdaily.com/1120484/cinemateca-distrital-designed-by-colectivo-720-opens-its-doors-in-bogota",
+   "https://www.idartes.gov.co/es/noticias/cinemateca-bogota-esta-lista-solo-falta-usted"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 577546",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "costados oriental, occidental y norte, Catastro Bogotá (577546, dibujado como un solo rectángulo)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: quiebre del frente hacia la glorieta y zócalo sur (contorno de OpenStreetMap 640058487), división en dos volúmenes, separación, alto de 22 m, parales y vanos, por proporción en las fotos de la obra publicadas por ArchDaily (artículos 1120484 y 1053536) y por la Alcaldía de Bogotá.",
+  "Supuesto: fachada oriental y cubierta."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. ArchDaily 1120484, LlanoFotografia (referencia, no Commons); Alcaldía de Bogotá, vista aérea 2019 (referencia, no Commons)",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06753,
+  "lat": 4.60331,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5553,
+ "bytes": 43279,
+ "triangulos_cerca": 13451,
+ "bytes_cerca": 156262
+}

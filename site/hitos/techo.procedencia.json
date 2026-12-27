@@ -1,0 +1,60 @@
+{
+ "hito": "Estadio de Techo",
+ "archivo": "techo.glb.gz",
+ "archivo_cerca": "techo-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1959,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estadio",
+  "uso_actual": "Estadio de Techo",
+  "texto": "1959",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Estadio_Metropolitano_de_Techo"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 897680, 897678, 897676",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de las dos tribunas cubiertas del occidente, Catastro Bogotá (UAECD, CC BY 4.0). Catastro no tiene la cancha ni las tribunas norte y oriental."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: cancha, tribunas norte y oriental, borde de las cubiertas y lugar de las cuatro torres de luz, calcados de la imagen satelital World Imagery (Esri) y corridos 3 m para casar con Catastro; silletería, escaleras amarillas, letras IDRD, bancos de suplentes, barandas y cubierta plegada en las fotos de Commons.",
+  "Supuesto: alto de graderías, cubiertas y torres, número de filas y fachadas de atrás, que no salen en las fotos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá FC vs Atlético FC Primera B 2023.jpg; File:Fortaleza CEIF vs Bogotá FC - Estadio de Techo.jpg; File:La Equidad vs Santa Fe Primera A Colombia 2023.jpg; File:Estadio Metropolitano de Techo.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.13561,
+  "lat": 4.62355,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5064,
+ "bytes": 41229,
+ "triangulos_cerca": 9984,
+ "bytes_cerca": 116268
+}

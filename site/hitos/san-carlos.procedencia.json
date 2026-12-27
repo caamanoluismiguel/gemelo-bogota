@@ -1,0 +1,62 @@
+{
+ "hito": "Palacio de San Carlos",
+ "archivo": "san-carlos.glb.gz",
+ "archivo_cerca": "san-carlos-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1585,
+  "estilo": "Neoclásico",
+  "materiales": null,
+  "uso_original": "Casa del arcediano Francisco Porras Mejía",
+  "uso_actual": "Sede de la Cancillería (desde 1980)",
+  "texto": "1585",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/San_Carlos_Palace",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 280,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606866, 606867",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta, patio, cuerpo de cuatro pisos y frente de 36,9 m sobre la calle 10, Catastro Bogotá (606866, 606867)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: once ejes (cinco, portada, cinco) y tres filas de ventanas, contados en \"El palacio de San Carlos.jpg\"; alturas (sardinel de piedra 5,2 m, cornisa 10,4 m, alero 13,1 m) por ajuste de cámara de \"PalacioSanCarlos3.JPG\" con los ejes a 3,2 m.",
+  "Supuesto: alturas y cubiertas de los cuerpos de atrás, muros del patio y costados, que no se ven desde la calle; el lugar exacto de cada sillar de otro color."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:El palacio de San Carlos.jpg; File:PalacioSanCarlos3.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07524,
+  "lat": 4.59622,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5525,
+ "bytes": 42699,
+ "triangulos_cerca": 10890,
+ "bytes_cerca": 129462
+}

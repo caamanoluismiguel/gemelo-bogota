@@ -1,0 +1,66 @@
+{
+ "hito": "Teatro San Jorge",
+ "archivo": "san-jorge.glb.gz",
+ "archivo_cerca": "san-jorge-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Alberto Manrique Martín"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": "Art déco",
+  "materiales": [
+   "muros de carga (mampostería)"
+  ],
+  "uso_original": "Teatro-cine",
+  "uso_actual": "En restauración por Idartes; reapertura prevista 2027",
+  "texto": "Alberto Manrique Martín. 1938",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/cuando-se-terminara-la-restauracion-del-teatro-san-jorge-de-bogota",
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__006105008009.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 602550, 602548, 602551, 602555, 602554, 602557",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de las dos torres, del cuerpo de fachada y de la sala, y número de pisos (torre de la esquina 5, torre menor 4, cuerpo central 3), Catastro Bogotá (602550, 602548, 602551, 602555, 602554, 602557)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas y vanos por proporción con los 17,5 m del cuerpo central en «Teatro San Jorge Bogotá.JPG» y «Bogotá Teatro San Jorge.JPG»; torre de la esquina en «Barrio San Victorino, Avenida Jiménez teatro San Jorge, Bogotá.JPG» y «Bogotá, carrera 14 calle 15 teatro San Jorge.JPG».",
+  "Supuesto: alto y cubierta de la sala, sin foto. Los relieves van simplificados, sin figura; el azul se pinta entero, sin los desconchados."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá, carrera 14 calle 15 teatro San Jorge.JPG; File:Teatro San Jorge Bogotá.JPG; File:Bogotá Teatro San Jorge.JPG; File:Barrio San Victorino, Avenida Jiménez teatro San Jorge, Bogotá.JPG; File:BOG teatro San Jorge.JPG; File:Bogotá, Teatro San Jorge.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08033,
+  "lat": 4.60489,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 947,
+ "vertices": 1337,
+ "bytes": 14222,
+ "triangulos_cerca": 4160,
+ "bytes_cerca": 50899
+}

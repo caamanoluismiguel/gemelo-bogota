@@ -1,0 +1,69 @@
+{
+ "hito": "Basílica de Chiquinquirá",
+ "archivo": "chiquinquira.glb.gz",
+ "archivo_cerca": "chiquinquira-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Hugo Silvano Orjuela",
+   "Pablo Enrique Acebedo Serrano"
+  ],
+  "inicio": 1919,
+  "fin": 1959,
+  "estilo": "Neogótico (gótico tardío)",
+  "materiales": [
+   "concreto",
+   "ladrillo",
+   "revestimiento de arenisca o piedra caliza",
+   "bóvedas de crucería"
+  ],
+  "uso_original": "Templo parroquial dominico",
+  "uso_actual": "Basílica menor y parroquia (dominicos)",
+  "texto": "Hugo Silvano Orjuela, Pablo Enrique Acebedo Serrano. 1919 a 1959",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+   "https://es.wikipedia.org/wiki/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_Chiquinquir%C3%A1_(Bogot%C3%A1)"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 560892, 560894, 560856",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del templo de 29,1 m de frente, de la terraza de 7 m de fondo y del cuerpo posterior, Catastro Bogotá (560892, 560894, 560856)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: todo el frente por proporción en «Iglesia de Nra Sra de Chiquinquira-Bogota.jpg», la única foto exterior: terraza con locales, tres portadas, nicho con tres imágenes, rosetón, gabletes, contrafuertes, pináculos y calados; alto del frente comprobado con los 25 m de nave que da es.wikipedia.org; que el frente alto mida 21,4 m y el resto sean capillas bajas sale de comparar esa foto, escalada con las personas, con la planta.",
+  "Supuesto: costados, naves, cubiertas y cuerpo posterior, que ninguna foto muestra; el extremo sur del frente se repite por simetría. Las imágenes son volúmenes simples. Sin avisos comerciales."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia de Nra Sra de Chiquinquira-Bogota.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0649341,
+  "lat": 4.6384055,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3240,
+ "vertices": 5366,
+ "bytes": 47059,
+ "triangulos_cerca": 19238,
+ "bytes_cerca": 231998
+}

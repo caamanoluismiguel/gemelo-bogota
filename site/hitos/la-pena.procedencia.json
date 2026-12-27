@@ -1,0 +1,59 @@
+{
+ "hito": "Santuario de La Peña",
+ "archivo": "la-pena.glb.gz",
+ "archivo_cerca": "la-pena-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 253,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 579917, 579918, 579919, 579920",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plantas del templo, la casa cural y el seminario, Catastro Bogotá (579917 a 579920); frente del templo de 11,1 m."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: torre de 15,2 m sobre la calle, molduras, puerta, ventanas, balcón cerrado, contrafuertes y cúpula, por proporción con ese frente en la foto de Commons y en las dos de la ficha 201404016001 del IDPC (sisbic.idpc.gov.co).",
+  "Supuesto: cubiertas del seminario y de la casa cural, fachadas de atrás y escalinata de siete gradas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia de La Peña 1.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06501,
+  "lat": 4.58598,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2767,
+ "bytes": 24822,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 78065
+}

@@ -1,0 +1,60 @@
+{
+ "hito": "Iglesia de Santa Teresita",
+ "archivo": "santa-teresita.glb.gz",
+ "archivo_cerca": "santa-teresita-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1933,
+  "fin": 1941,
+  "estilo": "Ecléctico-modernista",
+  "materiales": null,
+  "uso_original": "Iglesia de los carmelitas",
+  "uso_actual": "Iglesia",
+  "texto": "1933 a 1941",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 616123, 616124",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la iglesia y de la nave, Catastro Bogotá (UAECD, CC BY 4.0); ritmo de contrafuertes, ábside, ubicación de la torre y color actual del techo en la ortoimagen 2025 de Catastro (CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: la huella se identificó porque ábside, esquina curva y torre al oriente coinciden con la foto «Iglesia Santa Teresita, barrio Santa Teresita, Bogotá»; alturas, vanos, barandas, hastiales, pináculos y torre medidos en esa foto con la cámara ubicada sobre la planta (error cercano a 1 m, 2 m en la torre).",
+  "Supuesto: fachada oriental y costado sur, que ninguna foto usada muestra: se repite el lenguaje del costado norte. El techo se ve verde en la foto y rojo en la ortoimagen de 2025; se usa el rojo. No se modela la reja."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia Santa Teresita, barrio Santa Teresita, Bogotá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0717441,
+  "lat": 4.6324314,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5792,
+ "bytes": 48868,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 197926
+}

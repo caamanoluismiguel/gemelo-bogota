@@ -128,3 +128,6 @@ def hacer(cerca=True):
             for i in range(6):
                 for j in range(2): K.rect('cal', .35 + 1.25 * i, 1.25 + 1.25 * i, 25.8 + 1.1 * j, 26.7 + 1.1 * j, .06)
     return M
+
+
+SOMBRA_EXTRA = [(x, y, 2.4, 27.6) for x, y in ((25.5, 54), (109, 18), (-16, -69), (58, -94))]   # torres de luz

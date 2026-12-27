@@ -1,0 +1,65 @@
+{
+ "hito": "Casa de Moneda y Museo Botero",
+ "archivo": "casa-moneda.glb.gz",
+ "archivo_cerca": "casa-moneda-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Tomás Sánchez Reciente"
+  ],
+  "inicio": 1753,
+  "fin": 1756,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de acuñación de moneda",
+  "uso_actual": "Museo Casa de Moneda",
+  "texto": "Tomás Sánchez Reciente. 1753 a 1756",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Museo_Casa_de_Moneda",
+   "https://ihtc.orex.es/1749.pdf",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 178,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606932, 607137",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta y patios de las dos casas, Catastro Bogotá (606932 Casa de Moneda, 607137 Museo Botero)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: Museo Botero, cinco ventanas a cada lado de una portada de piedra de 9,3 m, alturas con la puerta como regla en \"2019 Bogotá - Entrada del Museo Botero\" y \"Fachada del Museo Botero, cl 11 con kr 4\"; patio de cinco arcos por lado en \"Museo Botero, Bogota (50077504732)\"; Casa de Moneda, vanos, portada y balcón por perspectiva de la foto de la esquina en radionacional.co/cultura/20-datos-del-museo-casa-de-moneda; pendiente de la calle, cerca de 5 %, en las mismas fotos.",
+  "Supuesto: tramo oriental de la Casa de Moneda (segundo balcón y ventanas), su patio, cubiertas que no se ven, cuerpos del fondo y jardín simplificado."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2019 Bogotá - Entrada del Museo Botero.jpg; File:Fachada del Museo Botero, cl 11 con kr 4 Bogota.JPG; File:Museo Botero, Bogota (50077504732).jpg; File:Patio Museo Botero Bogota.JPG; File:Museobotero.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07337,
+  "lat": 4.59683,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5367,
+ "bytes": 44591,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 204926
+}

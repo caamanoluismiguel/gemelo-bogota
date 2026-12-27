@@ -1,0 +1,66 @@
+{
+ "hito": "Edificio Pedro A. López",
+ "archivo": "pedro-lopez.glb.gz",
+ "archivo_cerca": "pedro-lopez-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Robert M. Farrington"
+  ],
+  "inicio": 1919,
+  "fin": 1924,
+  "estilo": null,
+  "materiales": [
+   "estructura de acero atornillada revestida en concreto"
+  ],
+  "uso_original": "Edificio de oficinas de Pedro A. López",
+  "uso_actual": null,
+  "texto": "Robert M. Farrington. 1919 a 1924",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Edificio_Pedro_A._L%C3%B3pez",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 225,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606535, 606536",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta con sus dos portadas salientes (44,0 por 48,3 m) y patio, Catastro Bogotá (606535, 606536)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, ocho ejes de ventanas dobles, pilastras y columnas, por proporción con el ancho de 44 m en el alzado de la ficha de inventario 003110009001 del IDPC (sisbic.idpc.gov.co).",
+  "Supuesto: fachada sur y cubierta, que no salen en las fotos; número de ejes de los costados, aproximado."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Ficha de inventario IDPC 003110009001 (referencia, no Commons)",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0742,
+  "lat": 4.6016,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5622,
+ "bytes": 44414,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 195375
+}

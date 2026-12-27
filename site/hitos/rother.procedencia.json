@@ -1,0 +1,65 @@
+{
+ "hito": "Museo de Arquitectura Leopoldo Rother",
+ "archivo": "rother.glb.gz",
+ "archivo_cerca": "rother-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Leopoldo Rother"
+  ],
+  "inicio": null,
+  "fin": 1948,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Imprenta de la Universidad Nacional",
+  "uso_actual": "Museo de Arquitectura Leopoldo Rother",
+  "texto": "Leopoldo Rother. 1948",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://dialnet.unirioja.es/descarga/articulo/6168929.pdf",
+   "https://dspace.palermo.edu/ojs/index.php/cdc/article/download/12125/21123",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 308,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 639548, 639549",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del edificio y del corredor cubierto, Catastro Bogotá (UAECD, CC BY 4.0); bordes de las dos cubiertas, de la marquesina y su color rojo en la ortoimagen 2025 de Catastro (CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: cubierta baja a 6,9 m y alta a 9,8 m, ritmo de pilares, vidrieras, ladrillo y calados por proporción en «Edificio de La imprenta», «Museo de Arquitectura-127-a» y «Gomez J fachada Museo Leopoldo Rother 2011», con el frente de Catastro como escala (error cercano a 0,5 m).",
+  "Supuesto: costados sur y occidental y ala del sur, casi sin fotos: ladrillo y franjas de ventana sobrias."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Edificio de La imprenta, Museo de Arquitectura Leopoldo Rother. Universidad Nacional de Colombia..JPG; File:Museo de arquitectura Leopoldo Rother.jpg; File:Museo de Arquitectura-127-a.JPG; File:Gomez J fachada Museo Leopoldo Rother 2011.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08317,
+  "lat": 4.63396,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1245,
+ "vertices": 1878,
+ "bytes": 19627,
+ "triangulos_cerca": 4350,
+ "bytes_cerca": 54506
+}

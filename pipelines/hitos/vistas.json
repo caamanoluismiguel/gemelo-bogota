@@ -220,5 +220,205 @@
   "giro": 290,
   "inclinacion": 60,
   "evidencia": "fachada de la carrera 8 (santa_clara.py): de frente 301"
+ },
+ "pedro-lopez": {
+  "giro": 211,
+  "evidencia": "fachada o esquina de la foto, vista desde 31° (nota de modelado)"
+ },
+ "el-tiempo": {
+  "giro": 170,
+  "evidencia": "fachada o esquina de la foto, vista desde 350° (nota de modelado)"
+ },
+ "banco-bogota": {
+  "giro": 303,
+  "evidencia": "fachada o esquina de la foto, vista desde 123° (nota de modelado)"
+ },
+ "las-aguas": {
+  "giro": 70,
+  "evidencia": "fachada o esquina de la foto, vista desde 250° (nota de modelado)"
+ },
+ "gaitan": {
+  "giro": 286,
+  "evidencia": "fachada o esquina de la foto, vista desde 106° (nota de modelado)"
+ },
+ "cinemateca": {
+  "giro": 98,
+  "evidencia": "fachada o esquina de la foto, vista desde 278° (nota de modelado)"
+ },
+ "quinta-bolivar": {
+  "giro": 110,
+  "evidencia": "fachada o esquina de la foto, vista desde 290° (nota de modelado)"
+ },
+ "la-pena": {
+  "giro": 20,
+  "evidencia": "fachada o esquina de la foto, vista desde 200° (nota de modelado)"
+ },
+ "ecopetrol": {
+  "giro": 45,
+  "evidencia": "fachada o esquina de la foto, vista desde 225° (nota de modelado)"
+ },
+ "bavaria": {
+  "giro": 350,
+  "evidencia": "fachada o esquina de la foto, vista desde 170° (nota de modelado)"
+ },
+ "maloka": {
+  "giro": 54,
+  "evidencia": "fachada o esquina de la foto, vista desde 234° (nota de modelado)"
+ },
+ "mac": {
+  "giro": 310,
+  "evidencia": "fachada o esquina de la foto, vista desde 130° (nota de modelado)"
+ },
+ "mezquita": {
+  "giro": 25,
+  "evidencia": "fachada o esquina de la foto, vista desde 205° (nota de modelado)"
+ },
+ "engativa": {
+  "giro": 215,
+  "evidencia": "fachada o esquina de la foto, vista desde 35° (nota de modelado)"
+ },
+ "fontibon": {
+  "giro": 139,
+  "evidencia": "fachada o esquina de la foto, vista desde 319° (nota de modelado)"
+ },
+ "techo": {
+  "giro": 65,
+  "evidencia": "fachada o esquina de la foto, vista desde 245° (nota de modelado)"
+ },
+ "san-juan-dios": {
+  "giro": 293,
+  "evidencia": "fachada o esquina de la foto, vista desde 113° (nota de modelado)"
+ },
+ "cruces": {
+  "giro": 107,
+  "evidencia": "fachada o esquina de la foto, vista desde 287° (nota de modelado)"
+ },
+ "velodromo": {
+  "giro": 49,
+  "evidencia": "fachada o esquina de la foto, vista desde 229° (nota de modelado)"
+ },
+ "transmicable": {
+  "giro": 70,
+  "evidencia": "fachada o esquina de la foto, vista desde 250° (nota de modelado)"
+ },
+ "casa-moneda": {
+  "giro": 212,
+  "evidencia": "fachada o esquina de la foto, vista desde 32° (nota de modelado)"
+ },
+ "san-carlos": {
+  "giro": 211,
+  "evidencia": "fachada o esquina de la foto, vista desde 31° (nota de modelado)"
+ },
+ "la-candelaria": {
+  "giro": 33,
+  "evidencia": "fachada o esquina de la foto, vista desde 213° (nota de modelado)"
+ },
+ "la-concepcion": {
+  "giro": 350,
+  "evidencia": "fachada o esquina de la foto, vista desde 170° (nota de modelado)"
+ },
+ "camarin": {
+  "giro": 165,
+  "evidencia": "fachada o esquina de la foto, vista desde 345° (nota de modelado)"
+ },
+ "bordadita": {
+  "giro": 302,
+  "evidencia": "fachada o esquina de la foto, vista desde 122° (nota de modelado)"
+ },
+ "echeverry": {
+  "giro": 260,
+  "evidencia": "fachada o esquina de la foto, vista desde 80° (nota de modelado)"
+ },
+ "marques": {
+  "giro": 299,
+  "evidencia": "fachada o esquina de la foto, vista desde 119° (nota de modelado)"
+ },
+ "la-tercera": {
+  "giro": 301,
+  "evidencia": "fachada o esquina de la foto, vista desde 121° (nota de modelado)"
+ },
+ "la-veracruz": {
+  "giro": 242,
+  "evidencia": "fachada o esquina de la foto, vista desde 62° (nota de modelado)"
+ },
+ "chico": {
+  "giro": 31,
+  "evidencia": "fachada o esquina de la foto, vista desde 211° (nota de modelado)"
+ },
+ "hacienda-sb": {
+  "giro": 112,
+  "evidencia": "fachada o esquina de la foto, vista desde 292° (nota de modelado)"
+ },
+ "templo-sud": {
+  "giro": 280,
+  "evidencia": "fachada o esquina de la foto, vista desde 100° (nota de modelado)"
+ },
+ "est-usaquen": {
+  "giro": 330,
+  "evidencia": "fachada o esquina de la foto, vista desde 150° (nota de modelado)"
+ },
+ "santa-teresita": {
+  "giro": 145,
+  "evidencia": "fachada o esquina de la foto, vista desde 325° (nota de modelado)"
+ },
+ "movistar": {
+  "giro": 90,
+  "evidencia": "fachada o esquina de la foto, vista desde 270° (nota de modelado)"
+ },
+ "alfonso-lopez": {
+  "giro": 106,
+  "evidencia": "fachada o esquina de la foto, vista desde 286° (nota de modelado)"
+ },
+ "rother": {
+  "giro": 196,
+  "evidencia": "fachada o esquina de la foto, vista desde 16° (nota de modelado)"
+ },
+ "cuan": {
+  "giro": 237,
+  "evidencia": "fachada o esquina de la foto, vista desde 57° (nota de modelado)"
+ },
+ "tropicario": {
+  "giro": 190,
+  "evidencia": "fachada o esquina de la foto, vista desde 10° (nota de modelado)"
+ },
+ "ugi": {
+  "giro": 337,
+  "evidencia": "fachada o esquina de la foto, vista desde 157° (nota de modelado)"
+ },
+ "tecnico-central": {
+  "giro": 126,
+  "evidencia": "fachada o esquina de la foto, vista desde 306° (nota de modelado)"
+ },
+ "san-jose": {
+  "giro": 213,
+  "evidencia": "fachada o esquina de la foto, vista desde 33° (nota de modelado)"
+ },
+ "medicina": {
+  "giro": 167,
+  "evidencia": "fachada o esquina de la foto, vista desde 347° (nota de modelado)"
+ },
+ "martires": {
+  "giro": 13,
+  "evidencia": "fachada o esquina de la foto, vista desde 193° (nota de modelado)"
+ },
+ "san-jorge": {
+  "giro": 305,
+  "evidencia": "fachada o esquina de la foto, vista desde 125° (nota de modelado)"
+ },
+ "chiquinquira": {
+  "giro": 100,
+  "evidencia": "fachada o esquina de la foto, vista desde 280° (nota de modelado)"
+ },
+ "porciuncula": {
+  "giro": 20,
+  "evidencia": "fachada o esquina de la foto, vista desde 200° (nota de modelado)"
+ },
+ "gimnasio": {
+  "giro": 304,
+  "evidencia": "fachada o esquina de la foto, vista desde 124° (nota de modelado)"
+ },
+ "seminario": {
+  "giro": 139,
+  "evidencia": "fachada o esquina de la foto, vista desde 319° (nota de modelado)"
  }
 }

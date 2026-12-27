@@ -1,0 +1,64 @@
+{
+ "hito": "Estadio Alfonso López",
+ "archivo": "alfonso-lopez.glb.gz",
+ "archivo_cerca": "alfonso-lopez-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Leopoldo Rother"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estadio",
+  "uso_actual": "Estadio Alfonso López (Universidad Nacional)",
+  "texto": "Leopoldo Rother. 1938",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://radionacional.co/actualidad/deportes/estadio-alfonso-lopez-un-simbolo-de-bogota",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 310,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 596 de 1996 y Decreto 1418 de 1996"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 639986, 639983",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "óvalo y edificio anexo, Catastro Bogotá (UAECD, CC BY 4.0); pista, cancha, tribuna cubierta, viga por viga, portada norte y cuerpos salientes en la ortoimagen 2025 de Catastro (CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: siete filas de grada, muro blanco posterior a 6,8 m y dos torres de la portada norte a unos 18 m por proporción con personas y arcos en «Bogota-Academia» y «EstadioLopesPumarejoUNAL» (error cercano a 1 m en el muro y 2 m en las torres); voladizo con vigas a la vista en la segunda foto.",
+  "Supuesto: alto de la cubierta de la tribuna (12 m) y del anexo, su espalda oriental, puerta sur y cuerpos salientes, simplificados: ninguna foto usada los muestra por fuera."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:EstadioLopesPumarejoUNAL.JPG; File:Bogota-Academia.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08646,
+  "lat": 4.64036,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2010,
+ "vertices": 2688,
+ "bytes": 27058,
+ "triangulos_cerca": 12458,
+ "bytes_cerca": 137116
+}

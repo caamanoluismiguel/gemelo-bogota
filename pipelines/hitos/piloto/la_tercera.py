@@ -116,3 +116,6 @@ def hacer(cerca=True):
     torre(M, S, cerca)
     if cerca: M.v.pop('_', 0), M.c.pop('_', 0)
     return M
+
+
+SOMBRA_EXTRA = [(*F0.l.p(L + TW / 2, DT / 2), 1.9, 20.5)]   # campanario

@@ -1,0 +1,72 @@
+{
+ "hito": "Teatro Jorge Eliécer Gaitán",
+ "archivo": "gaitan.glb.gz",
+ "archivo_cerca": "gaitan-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Richard Aeck",
+   "Herrera Carroza y Nieto"
+  ],
+  "inicio": null,
+  "fin": 1940,
+  "estilo": "Art Decó (transición)",
+  "materiales": [
+   "estructura metálica y pórticos",
+   "muros de concreto, ladrillo y bloque",
+   "fachada en piedra",
+   "cubierta con cerchas",
+   "madera"
+  ],
+  "uso_original": "Teatro (Teatro Colombia)",
+  "uso_actual": "Teatro Municipal Jorge Eliécer Gaitán, administrado por Idartes",
+  "texto": "Richard Aeck, Herrera Carroza y Nieto. 1940",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Teatro_Jorge_Eli%C3%A9cer_Gait%C3%A1n",
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102009020.pdf",
+   "https://visitbogota.co/en/what-to-do-in-bogota/culture/jorge-eliecer-gaitan-municipal-theater"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 609722, 609728, 609715, 609730",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del teatro, con la curva del vestíbulo, Catastro Bogotá (609715, 609722, 609728, 609730); frente de 39 m, ficha 003102009020 del IDPC (sisbic.idpc.gov.co)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, cuatro aletas, cinco calles de relieves, ventanas y marquesina, por proporción con el frente de 39 m en el alzado de esa ficha; alto de la sala, de su corte longitudinal.",
+  "Supuesto: los bajorrelieves de Bernardo Vieco van como textura rugosa, sin copiar las figuras; muros laterales y cubierta lisos; vuelo de la marquesina."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Ficha de inventario IDPC 003102009020 (referencia, no Commons)",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07077,
+  "lat": 4.60872,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2357,
+ "vertices": 3602,
+ "bytes": 32205,
+ "triangulos_cerca": 13644,
+ "bytes_cerca": 169254
+}

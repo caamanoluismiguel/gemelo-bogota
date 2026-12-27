@@ -1,0 +1,62 @@
+{
+ "hito": "Iglesia de La Veracruz",
+ "archivo": "la-veracruz.glb.gz",
+ "archivo_cerca": "la-veracruz-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1631,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Iglesia de cofradía",
+  "uso_actual": "Iglesia",
+  "texto": "Desde 1631",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.eltiempo.com/bogota/cuales-son-los-edificios-mas-antiguos-de-bogota-632665",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 255,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607524, 607526",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la nave, 36,7 m sobre la carrera 7, y recinto de la torre, Catastro Bogotá (607524, 607526)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: fachada de la calle 16 (portada, hornacina, ventana, escudo), torre y todas las alturas (alero 11 m, caballete 15 m, chapitel 24,3 m) por ajuste de cámara a \"BOG Iglesia de la Veracruz\" con el largo de Catastro; frente de 14,2 m estimado en esa foto y en \"IglesiaVeracruz\"; ventanas y portada lateral en \"Iglesi de veracruz\" (Commons).",
+  "Supuesto: dos ventanas laterales que tapa el árbol, costado occidental y cuerpos bajos de atrás. No se modelan placas, reja del jardín ni árboles."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. BOG Iglesia de la Veracruz.JPG; IglesiaVeracruz.jpg; Iglesia de la Veracruz..jpg; Iglesi de veracruz.JPG; Bogotá Escultura iglesia La Veracru Bogotá.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07292,
+  "lat": 4.60236,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2768,
+ "bytes": 24898,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 100129
+}

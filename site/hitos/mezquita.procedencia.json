@@ -1,0 +1,61 @@
+{
+ "hito": "Mezquita Abou Bakr",
+ "archivo": "mezquita.glb.gz",
+ "archivo_cerca": "mezquita-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 2010,
+  "fin": 2011,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Mezquita",
+  "uso_actual": "Mezquita",
+  "texto": "2010 a 2011",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Abou_Bakr_Al-Siddiq_Mosque",
+   "https://www.aa.com.tr/en/americas/muslims-in-colombia-shape-a-uniquely-andean-ramadan/3837961"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 489567, 489568, 489564, 489696",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del templo, bloque saliente y cubierta liviana del oriente, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, ventanas ojivales, portada, cornisa, cúpula, minarete y reja por proporción con el ancho de la fachada en «2017 Bogotá mezquita Central Abou Bakr Alsiddiq - calle 80 con carrera 30.jpg»; quiebre de la esquina, centro y radio de la cúpula, lugar del minarete y tres ventanas de la calle 80 en la imagen satelital World Imagery (Esri).",
+  "Supuesto: alto exacto del minarete, fachadas norte y oriente sin detalle porque no salen en la foto, y recorrido de la reja."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2017 Bogotá mezquita Central Abou Bakr Alsiddiq - calle 80 con carrera 30.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06738,
+  "lat": 4.67453,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2272,
+ "vertices": 3740,
+ "bytes": 32078,
+ "triangulos_cerca": 12013,
+ "bytes_cerca": 137915
+}

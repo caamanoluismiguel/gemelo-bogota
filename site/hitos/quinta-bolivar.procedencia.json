@@ -1,0 +1,59 @@
+{
+ "hito": "Quinta de Bolívar",
+ "archivo": "quinta-bolivar.glb.gz",
+ "archivo_cerca": "quinta-bolivar-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 291,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975; Resolución 1705 de 2010"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 576203, 576204, 576205, 576206, 576207",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plantas de la casa (28 por 16 m, corredor incluido), de su ala trasera y de las dependencias, Catastro Bogotá (576203 a 576207), todas de un piso."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: nueve tramos de corredor de 3,1 m, plataforma de 1 m con seis gradas, vanos, baranda, cubierta a cuatro aguas y altura de 7,8 m a la cumbrera, por proporción con ese módulo en la foto antigua de Commons y en las actuales de visitbogota.co, eltiempo.com y pulzo.com.",
+  "Supuesto: fachadas traseras, dependencias, pendientes de sus tejados y largo del sendero; el terreno se dejó plano."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogota, residence of Bolivar.jpg; File:Cañon antiguo en la casa-museo Quinta de Bolívar..JPG; File:Camino de ingreso a la quinta de Bolívar con vertebras de animales.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06278,
+  "lat": 4.60267,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2734,
+ "bytes": 22270,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 79543
+}

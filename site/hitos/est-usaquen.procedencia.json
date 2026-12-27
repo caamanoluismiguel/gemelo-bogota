@@ -1,0 +1,59 @@
+{
+ "hito": "Estación de Usaquén",
+ "archivo": "est-usaquen.glb.gz",
+ "archivo_cerca": "est-usaquen-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 241,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 746 de 1996"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 122737, 122738, 122739, 122740",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la estación y de las dos casetas vecinas, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, techos, puertas, ventanas, marquesinas y esquinas dentadas por proporción en «Ferrocarril de la Sabana, Estación Usaquén 03» (costado de la vía) y «Usaquen station» (culata sur), con el largo de Catastro como escala (error cercano a 0,3 m).",
+  "Supuesto: vanos bajo la marquesina de los andenes, iguales a los de la calle; caseta menor simplificada."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 03.JPG; File:Usaquen station.JPG; File:Ferrocarril de la Sabana, Estación Usaquén, Bogotá, Colombia 06.JPG; File:FF. Usaquén, vista sur.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.03781,
+  "lat": 4.69076,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 896,
+ "vertices": 1621,
+ "bytes": 15998,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 84473
+}

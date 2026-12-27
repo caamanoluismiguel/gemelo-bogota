@@ -1,0 +1,63 @@
+{
+ "hito": "El Corazón de Bogotá Arena (antes Movistar Arena)",
+ "archivo": "movistar.glb.gz",
+ "archivo_cerca": "movistar-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1971,
+  "fin": 1973,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Coliseo Cubierto El Campín",
+  "uso_actual": "Arena de conciertos y eventos; nombre provisional \"El Corazón de Bogotá Arena\" desde el 1 de noviembre de 2026",
+  "texto": "1971 a 1973",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/internacional/2026-11/antiguo-movistar-arena-bogota-busca-un-nuevo-nombre-para-2027",
+   "https://en.wikipedia.org/wiki/Movistar_Arena_(Bogot%C3%A1)",
+   "https://www.larepublica.co/empresas/movistar-arena-cambia-oficialmente-de-nombre-a-el-corazon-de-bogota-arena-4517547",
+   "https://www.wsp.com/es-la/proyectos/ed-co-movistar-arena-wspcolombia"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 436016, 436017, 436018, 436019",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "círculo de la fachada (radio 59,5 m), cubierta blanca, cuerpo central, cerchas, plataforma de parqueo oriental y rampa, leídos sobre la ortoimagen 2025 de Catastro Bogotá (UAECD, CC BY 4.0). La huella vectorial de Catastro conserva el contorno del coliseo anterior a la obra y no coincide con el cilindro actual."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: siete hiladas de paneles, cerca de 54 por vuelta, y borde superior a 25,5 m por proporción en «Ma2 Bog agt 2019» y «Movistar-Arena-Bogota-2» (error cercano a 2 m); WSP publica 30 m para el edificio sin decir hasta dónde los mide.",
+  "Supuesto: altura de la cubierta interior, de la plataforma oriental y de los dos anexos; posición exacta de la pantalla en el costado occidental, mostrada apagada y sin marca."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Ma2 Bog agt 2019.jpg; File:Movistar-Arena-Bogota-2.jpg; File:Coliseo 3 Btá may 2018 Col.jpg; File:Movistar Arena, lugar de conciertos y eventos de todo tipo, en Bogotá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07735,
+  "lat": 4.64922,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5297,
+ "bytes": 38341,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 181230
+}

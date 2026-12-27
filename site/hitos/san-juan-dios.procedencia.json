@@ -1,0 +1,59 @@
+{
+ "hito": "Hospital San Juan de Dios",
+ "archivo": "san-juan-dios.glb.gz",
+ "archivo_cerca": "san-juan-dios-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 249,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Ley 735 de 2002"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 659422, 659426, 659425, 659421, 659419, 659440, 659437, 659433, 659436, 659441, 659657, 659658",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plantas y número de pisos del bloque central (9), la torre (13), el bloque de la carrera Décima (4), los basamentos y tres pabellones, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas a 3,3 m por piso; franjas de ladrillo y vidrio, pilastras, culata con letrero, bloque bajo y pabellones blancos de teja en las fotos «Bogotá, Hospital San Juan de Dios, carrera Décima», «Hospital San Juan de Dios. Visión desde Instituto Materno Infantil» y «Bogotá, av carrera Décima Hospital San Juan de Dios»; cubiertas en la imagen satelital World Imagery (Esri).",
+  "Supuesto: fachada suroccidental del bloque central, caras de la torre y vanos de los pabellones 659441 y 659657, repetidos del que sale en la foto. El complejo tiene muchos más edificios: aquí solo están el central y sus vecinos más reconocibles."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá, Hospital San Juan de Dios, carrera Décima.JPG; File:Hospital San Juan de Dios. Visión desde Instituto Materno Infantil.jpg; File:Bogotá, av carrera Décima Hospital San Juan de Dios.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0862321,
+  "lat": 4.5889107,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5375,
+ "bytes": 44408,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 196430
+}

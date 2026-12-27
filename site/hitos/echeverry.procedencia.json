@@ -1,0 +1,64 @@
+{
+ "hito": "Palacio Echeverry",
+ "archivo": "echeverry.glb.gz",
+ "archivo_cerca": "echeverry-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gastón Lelarge"
+  ],
+  "inicio": null,
+  "fin": 1904,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Conjunto de cuatro casas (Palacio Echeverri)",
+  "uso_actual": null,
+  "texto": "Gastón Lelarge. 1904",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://archivobogota.secretariageneral.gov.co/sites/default/files/fondo_documental/Gui%CC%81a-GastonLelarge-25-oct-2023.pdf",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 281,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601439, 601440, 601441, 601442, 601444, 601460",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta, patios y largo de 50,9 m sobre la carrera 8, Catastro Bogotá (601439, 601440, 601441, 601442, 601444, 601460)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: composición de la fachada oriental (dos torres de esquina en chaflán, dos cuerpos con arco y doce ventanas), su reparto por perspectiva y sus alturas (cornisa 10,4 m, linterna 18,4 m, remate 20 m) en \"Palacio Echeverry 1\" (Commons).",
+  "Supuesto: chaflán y torre del sur iguales a los del norte, vanos del primer piso que tapan los árboles, fachada de la calle 8, cuerpos y cubiertas de atrás; la reja de la calle no se modela."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Palacio Echeverry 1.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07783,
+  "lat": 4.59648,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5527,
+ "bytes": 47814,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 211276
+}

@@ -1,0 +1,60 @@
+{
+ "hito": "Catedral de Engativá",
+ "archivo": "engativa.glb.gz",
+ "archivo_cerca": "engativa-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1960,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Iglesia del pueblo de Engativá",
+  "uso_actual": "Iglesia / santuario",
+  "texto": "1960",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Engativ%C3%A1"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 407167, 407098",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la nave con sus muros en diente de sierra y cuadro del campanario, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, nicho central, vitrales, parteluces, puertas y campanario por proporción con la fachada de 22 m en las fotos «Catedral San Juan Bautista de la Estrada» y «CampanarioSJB»; dos aguas en teja gris y aleros en la imagen satelital World Imagery (Esri).",
+  "Supuesto: reparto de ladrillo y vidrio en los dientes laterales, según el modelo volumétrico publicado en Commons («Catedral San Juan Bautista.png»), y fachada de atrás ciega. No se modelan la reja ni las figuras de los vitrales."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Catedral San Juan Bautista de la Estrada.jpg; File:CampanarioSJB.JPG; File:Fachada2SJB.JPG; File:Catedral San Juan Bautista.png",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.09276,
+  "lat": 4.67922,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2549,
+ "bytes": 22310,
+ "triangulos_cerca": 3639,
+ "bytes_cerca": 44377
+}

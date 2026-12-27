@@ -1,0 +1,64 @@
+{
+ "hito": "Gimnasio Moderno",
+ "archivo": "gimnasio.glb.gz",
+ "archivo_cerca": "gimnasio-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Robert M. Farrington"
+  ],
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Colegio",
+  "uso_actual": "Colegio Gimnasio Moderno",
+  "texto": "Robert M. Farrington",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Gimnasio_Moderno",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 245,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1133 de 1985"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 536271",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta en T con frente de 38,5 m, pórtico de 11,5 por 2,1 m y cuerpo posterior de 32 m, dos pisos, Catastro Bogotá (536271); es la única planta del colegio que calza con ese pórtico al final del eje de entrada."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, ejes de ventanas, arcos, balcón, frontón con reloj, buhardillas y mirador, por proporción con el ancho del pórtico en «Gimnasio moderno, Bogotá.JPG» y «Gimnasio Moderno, Bogotá.JPG».",
+  "Supuesto: costados, cuerpo posterior y la forma de su cubierta, sin foto; la enredadera se simplifica en manchas y no va el busto del jardín."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Gimnasio moderno, Bogotá.JPG; File:Gimnasio Moderno, Bogotá.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0566779,
+  "lat": 4.6593851,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1593,
+ "vertices": 2559,
+ "bytes": 24694,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 202846
+}

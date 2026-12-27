@@ -1,0 +1,67 @@
+{
+ "hito": "Iglesia de La Porciúncula",
+ "archivo": "porciuncula.glb.gz",
+ "archivo_cerca": "porciuncula-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Juan Bautista Arnaud"
+  ],
+  "inicio": 1919,
+  "fin": 1943,
+  "estilo": "Republicano, lenguaje neogótico",
+  "materiales": [
+   "concreto",
+   "tres naves",
+   "dos torres con chapitel"
+  ],
+  "uso_original": "Iglesia",
+  "uso_actual": "Iglesia parroquial",
+  "texto": "Juan Bautista Arnaud. 1919 a 1943",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://designblog.uniandes.edu.co/blogs/dise2619/files/2025/11/Pasaporte.pdf",
+   "https://sisbic.idpc.gov.co/Fichas_606_ant/0083061702.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 535254, 535260, 535259, 535261",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta con frente de 19,1 m, dos torres de 5 por 7 m, nave de 32 m y ábside redondo, Catastro Bogotá (535254, 535259, 535260, 535261)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, portadas, rosetón, frisos, contrafuertes, campanarios, agujas y los cinco tramos del costado, por proporción con ese frente y con las personas en «La Porciuncula Bogota.JPG», la única foto.",
+  "Supuesto: el costado noroccidental repite al suroriental y el ábside sigue sus mismas alturas y ventanas; retiro de la nave alta sobre las laterales. El escudo del frontón va como un relieve liso."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:La Porciuncula Bogota.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.05826,
+  "lat": 4.65731,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3924,
+ "vertices": 6322,
+ "bytes": 57882,
+ "triangulos_cerca": 20768,
+ "bytes_cerca": 253803
+}

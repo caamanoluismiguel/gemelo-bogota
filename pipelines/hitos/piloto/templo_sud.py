@@ -129,3 +129,6 @@ def hacer(cerca=True):
         for s in (2.76, 3.79): W.anillo('metal-emplomado', s, 1.7, .22, .05, .1, 0, 2 * math.pi); W.rect('metal-emplomado', s - .3, s - .25, .5, 2.5, .1); W.rect('metal-emplomado', s + .25, s + .3, .5, 2.5, .1)
         W.rect('metal-emplomado', 3.25, 3.3, .15, 2.75, .1)
     return M
+
+
+SOMBRA_EXTRA = [(*m(14.0, EJE), .9, 37.5)]           # aguja y estatua

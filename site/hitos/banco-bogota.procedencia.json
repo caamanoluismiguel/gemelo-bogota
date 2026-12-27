@@ -1,0 +1,71 @@
+{
+ "hito": "Edificio Banco de Bogotá",
+ "archivo": "banco-bogota.glb.gz",
+ "archivo_cerca": "banco-bogota-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Skidmore, Owings & Merrill",
+   "Martínez Cárdenas y Cía. Ltda."
+  ],
+  "inicio": null,
+  "fin": 1959,
+  "estilo": "Estilo internacional (movimiento moderno)",
+  "materiales": [
+   "pórticos de acero",
+   "vidrio con perfiles de aluminio",
+   "enchapes de mármol",
+   "recubrimiento en piedra",
+   "cortasoles de concreto"
+  ],
+  "uso_original": "Servicios (oficinas financieras)",
+  "uso_actual": "Uso dotacional administrativo",
+  "texto": "Skidmore, Owings & Merrill, Martínez Cárdenas y Cía. Ltda. 1959",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Anexo:Edificios_m%C3%A1s_altos_de_Bogot%C3%A1",
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003108021001.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601151, 600960, 600956, 601153",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la torre (40 por 23 m), de la base y del cuerpo de la calle 14, y 22 pisos, Catastro Bogotá (601151, 600960, 600956, 601153)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alto de pisos, base de 17,8 m, piso de transición y remate de persianas, del corte longitudinal y el alzado oriental de la ficha 003108021001 del IDPC (sisbic.idpc.gov.co); 33 módulos en la torre y 41 en la base, contados en ese alzado. El alto total de 87 m es el citado en publicaciones y cuadra con el corte.",
+  "Supuesto: tono de cada vidrio, cara occidental igual a la oriental, terraza de la base, cubierta y número de módulos de los costados."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Ficha de inventario IDPC 003108021001 (referencia, no Commons)",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07661,
+  "lat": 4.60303,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2520,
+ "vertices": 4187,
+ "bytes": 33053,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 160367
+}

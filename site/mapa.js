@@ -1256,17 +1256,17 @@
     if (b) { e.preventDefault(); b.click(); }
   });
 
-  // Los 50 hitos en 3D: la lista (hitos-lista.js y sus datos, unos 10 KB comprimidos) baja al
+  // Los 100 hitos en 3D: la lista (hitos-lista.js y sus datos, unos 10 KB comprimidos) baja al
   // abrirla o con un enlace ?hito=<id>. Si el enlace trae su vista (#…), se respeta.
   const puertas = [document.getElementById('entrada-hitos'), document.getElementById('ir-hitos')];
   let bajandoHitos = null;
   const cargarHitos = () => bajandoHitos || (bajandoHitos = (B.hitosLista ? Promise.resolve() : bajarScript('hitos-lista.js')).catch((e) => { bajandoHitos = null; throw e; }));
-  const sinHitos = () => puertas.forEach((b) => { b.textContent = '50 hitos: intentar de nuevo'; });
+  const sinHitos = () => puertas.forEach((b) => { b.textContent = '100 hitos: intentar de nuevo'; });
   B.irAHito = (id, o) => cargarHitos().then(() => B.hitosLista.ir(id, o)).catch(sinHitos);
   for (const b of puertas) {
     if (!conWebGL2) { b.hidden = true; continue; }
     b.hidden = false;
-    b.addEventListener('click', () => cargarHitos().then(() => { b.textContent = '50 hitos en 3D'; B.hitosLista.abrir(); }).catch(sinHitos));
+    b.addEventListener('click', () => cargarHitos().then(() => { b.textContent = '100 hitos en 3D'; B.hitosLista.abrir(); }).catch(sinHitos));
   }
   const hito0 = q0.get('hito');
   if (hito0 && conWebGL2) trasCarga(() => B.irAHito(hito0, { inicio: true, quieto: conVista, sinVuelo: true }));

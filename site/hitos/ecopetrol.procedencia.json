@@ -1,0 +1,68 @@
+{
+ "hito": "Edificio Ecopetrol",
+ "archivo": "ecopetrol.glb.gz",
+ "archivo_cerca": "ecopetrol-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Cuéllar Serrano Gómez"
+  ],
+  "inicio": 1957,
+  "fin": 1958,
+  "estilo": "Arquitectura moderna",
+  "materiales": [
+   "estructuras nervadas prefabricadas",
+   "antepechos macizos de color",
+   "primer piso sobre pilotes exentos"
+  ],
+  "uso_original": "Oficinas (sede de Ecopetrol), cafetería en el último piso",
+  "uso_actual": "Oficinas",
+  "texto": "Cuéllar Serrano Gómez. 1957 a 1958",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=16648",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 221,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1802 de 1995; Resolución 0466 de 2020"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 563829, 563830, 563831, 563832, 563833, 563834, 563837",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del bloque (39,8 por 16,3 m), de la torre de ascensores y de los anexos, Catastro Bogotá (563829 a 563834 y 563837), con 12 y 13 pisos declarados."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: módulo de 1,8 m (21 vanos al sur, 8 al occidente), once pisos sobre pilotes, volumen vidriado del remate, torre estriada y altura de 42 m, por proporción con ese módulo en las fotos de Commons.",
+  "Supuesto: fachada oriental, vestíbulo, anexos de un piso y tamaño de la antena."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Av 13 calle 36 edificio Ecopetrol Bogotá.JPG; File:Edi 7 Bog oct 2019.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06746,
+  "lat": 4.62419,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5195,
+ "bytes": 41571,
+ "triangulos_cerca": 12974,
+ "bytes_cerca": 154352
+}

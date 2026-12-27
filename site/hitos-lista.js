@@ -1,5 +1,5 @@
 'use strict';
-// Los 50 hitos en 3D: la lista por zonas y la ficha corta con «Anterior» y «Siguiente». Baja la
+// Los 100 hitos en 3D: la lista por zonas y la ficha corta con «Anterior» y «Siguiente». Baja la
 // primera vez que alguien la abre (o con ?hito=<id>). Vive dentro de #panel y tapa lo demás mientras
 // está abierta. La cámara la pone entrada.js (B.camara); los datos, hitos/visitas.json.
 (function (raiz) {
@@ -59,7 +59,7 @@
 
   const B = raiz.Bogotwin, api = B.mapaApi, mapa = api.mapa, el = B.el;
   const panel = document.getElementById('panel');
-  const caja = el('section', { id: 'hitos-panel', 'aria-label': '50 hitos en 3D' });
+  const caja = el('section', { id: 'hitos-panel', 'aria-label': '100 hitos en 3D' });
   caja.hidden = true;
   const voz = el('p', { clase: 'oculto', role: 'status' });
   caja.append(voz);
@@ -114,7 +114,7 @@
     verLista();
   }
   function verLista(callado) {
-    const [t, arriba] = cabeza('50 hitos en 3D');
+    const [t, arriba] = cabeza('100 hitos en 3D');
     const cuerpo = el('div', { clase: 'hl-cuerpo' });
     dentro.replaceChildren(arriba, cuerpo);
     poner('lista');
@@ -137,7 +137,7 @@
         ul.append(el('li', null, b));
       }
       if (z.plaza) {
-        const b = el('button', { type: 'button', clase: 'hl-renglon' }, el('b', { texto: 'Plaza de Bolívar' }), el('span', { texto: 'Aparte de los 50: la plaza y lo que la rodea, 9 piezas' }));
+        const b = el('button', { type: 'button', clase: 'hl-renglon' }, el('b', { texto: 'Plaza de Bolívar' }), el('span', { texto: 'Aparte de los 100: la plaza y lo que la rodea, 9 piezas' }));
         b.addEventListener('click', () => { cerrar(); B.camara.lugar('plaza'); });
         ul.append(el('li', null, b));
       }

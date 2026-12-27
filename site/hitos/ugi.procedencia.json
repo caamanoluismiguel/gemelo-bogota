@@ -1,0 +1,67 @@
+{
+ "hito": "Edificio UGI",
+ "archivo": "ugi.glb.gz",
+ "archivo_cerca": "ugi-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Hernando Vargas Rubiano"
+  ],
+  "inicio": 1973,
+  "fin": 1974,
+  "estilo": null,
+  "materiales": [
+   "núcleo central deslizado de concreto",
+   "pisos colgados con cables",
+   "revestimiento en piedra clara"
+  ],
+  "uso_original": "Oficinas y comercio",
+  "uso_actual": "Oficinas y comercio",
+  "texto": "Hernando Vargas Rubiano. 1973 a 1974",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Edificio_UGI",
+   "https://www.pulzo.com/nacion/bogota-historia-edificio-que-construyeron-reves-PP2311381A"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 563554, 563555, 563556",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la torre con sus dos entrantes, de la plataforma y del cuerpo de la punta sur, y 20 pisos, Catastro Bogotá (563554, 563555, 563556)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 19 franjas de antepecho contadas en «Edificio UGI.jpg», corona de aletas en dos filas, hueco bajo los pisos y plataforma con remate inclinado por proporción en esa foto y en «2018 Bogotá edificio UGI.jpg».",
+  "Supuesto: alto total de 75 m, que Wikipedia da sin referencia y que cuadra con 19 pisos de 3,25 m; medida del núcleo en planta y cubierta. No se modela el letrero."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Edificio UGI.jpg; File:2018 Bogotá edificio UGI.jpg; File:Edificio UGI (torre).jpg; File:Edificio UGI (Esquina Carrera 13 con Calle 39).jpg; File:Edificio UGI construccion.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06733,
+  "lat": 4.62761,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 4759,
+ "bytes": 36174,
+ "triangulos_cerca": 13325,
+ "bytes_cerca": 138748
+}

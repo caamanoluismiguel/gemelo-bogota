@@ -1,0 +1,64 @@
+{
+ "hito": "Hospital San José",
+ "archivo": "san-jose.glb.gz",
+ "archivo_cerca": "san-jose-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Pietro Cantini"
+  ],
+  "inicio": null,
+  "fin": 1925,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Hospital",
+  "uso_actual": "Hospital de San José",
+  "texto": "Pietro Cantini. 1925",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/salud/hospital-san-jose-cumple-120-anos-de-servicio-en-bogota-sec-de-salud",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 248,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 655887, 655886, 655884",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los pabellones en peine, del cuerpo de entrada de 16,7 m de frente y del ala suroriental, y número de pisos, Catastro Bogotá (655887, 655886, 655884)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, tres ejes de vanos, balcón y portada del cuerpo de entrada por proporción con esos 16,7 m en «Bogotá Hospital de San José.JPG»; costado, galería y techos en «Bogotá - Hospital de San José Los Mártires.JPG» y «Hospital San José.JPG»; ala de tres pisos con 14 ejes en «2019 Bogotá - Fachada oriental del Hospital de San José».",
+  "Supuesto: ritmo de ventanas de los costados internos, cuerpo posterior y sus cubiertas, sin foto. No se modelan los anexos bajos del suroccidente."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá Hospital de San José.JPG; File:Bogotá - Hospital de San José Los Mártires.JPG; File:Hospital San José.JPG; File:2019 Bogotá - Fachada oriental del Hospital de San Joséen el barrio San Bernardo - Carrera 13 con calle 3.jpg; File:Hospital de S.José.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08639,
+  "lat": 4.60334,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5822,
+ "bytes": 45148,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 189834
+}

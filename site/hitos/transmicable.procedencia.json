@@ -1,0 +1,60 @@
+{
+ "hito": "TransMiCable, estación Manitas",
+ "archivo": "transmicable.glb.gz",
+ "archivo_cerca": "transmicable-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 2018,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Estación de cable aéreo",
+  "uso_actual": "estación de cable aéreo",
+  "texto": "2018",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.Wikipedia.com/wiki/TransMiCable"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1946499, 1946511, 1946512, 1946513, 1946514, 1946515, 1946516, 1946517, 1946518, 1946519, 1946521, 1946522, 1946523, 1946524, 1946525, 1946526, 1946529, 1946530, 1946531, 1946551, 1946552, 1946553, 1946554, 1946555",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno de la estación, unión de 24 construcciones de Catastro Bogotá (UAECD, CC BY 4.0), que la tiene partida por los lotes viejos; se dejan en pie el CADE vecino y las casas."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: altura de 14,2 m por la proporción de la fachada occidental en la foto «Manitas TransMiCable» contra su ancho medido (OpenStreetMap, ODbL, anota 15 m y 3 pisos); franja oscura con letrero, persianas blancas, base de concreto y boca roja de la misma foto; cubierta verde, lugar de las dos bocas, soporte de la salida occidental y pilona nororiental de la imagen satelital World Imagery (Esri), corregida por la inclinación de la toma; rumbo de la línea y pilona occidental de OpenStreetMap; pilona y cabinas en las fotos «TransMiCable P1140573» y «TransMiCable P1140725».",
+  "Supuesto: detalle de las fachadas sur, suroriental y nororiental, que no salen en las fotos y repiten la occidental; persianas donde en 2018 había un aviso azul temporal; altura de las pilonas y terreno plano: en la realidad la ladera sube al occidente."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Manitas TransMiCable.jpg; File:TransMiCable P1140573 (46440071102).jpg; File:TransMiCable P1140725.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.15057,
+  "lat": 4.55028,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2310,
+ "vertices": 3489,
+ "bytes": 30254,
+ "triangulos_cerca": 13361,
+ "bytes_cerca": 145143
+}

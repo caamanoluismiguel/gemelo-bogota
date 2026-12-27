@@ -1,0 +1,68 @@
+{
+ "hito": "Templo de Bogotá, Iglesia de Jesucristo SUD",
+ "archivo": "templo-sud.glb.gz",
+ "archivo_cerca": "templo-sud-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Cuéllar Serrano Gómez",
+   "Church Architectural and Engineering Services"
+  ],
+  "inicio": 1993,
+  "fin": 1999,
+  "estilo": "Moderno clásico, aguja única",
+  "materiales": [
+   "granito brasileño Asa Branca",
+   "estatua de Moroni"
+  ],
+  "uso_original": "Templo",
+  "uso_actual": "Templo",
+  "texto": "Cuéllar Serrano Gómez, Church Architectural and Engineering Services. 1993 a 1999",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://churchofjesuschristtemples.org/bogota-colombia-temple",
+   "https://www.deseret.com/1999/5/1/20774858/bogota-colombia-temple-facts/",
+   "https://www.thechurchnews.com/2010/2/22/23228803/bogota-colombia-temple/"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 243161, 243162, 243163",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del templo y del pórtico, Catastro Bogotá (UAECD, CC BY 4.0); altura total de 37,8 m hasta la estatua (churchofjesuschristtemples.org)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: cuerpos, cornisas, cinco arcos del pórtico, torre y estatua por proporción en «Templo Sud de Bogotá jul 2018 - 1», con el ancho de Catastro como escala (error cercano a 0,5 m); costado norte en «Iglesia SUD en Bogotá».",
+  "Supuesto: costado sur y fondo iguales al norte y a los extremos visibles; dibujo de los vitrales simplificado. No se modelan la reja ni los edificios vecinos del conjunto."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Templo Sud de Bogotá jul 2018 - 1.jpg; File:Iglesia SUD en Bogotá.jpg; File:Templo 2 Bogotá jul 2018.jpeg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.05622,
+  "lat": 4.7078,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 4913,
+ "bytes": 43844,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 183430
+}

@@ -1,0 +1,63 @@
+{
+ "hito": "Museo de Arte Contemporáneo",
+ "archivo": "mac.glb.gz",
+ "archivo_cerca": "mac-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Eduardo del Valle",
+   "Jairo López"
+  ],
+  "inicio": null,
+  "fin": 1970,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Museo de Arte Contemporáneo",
+  "uso_actual": "Museo de Arte Contemporáneo",
+  "texto": "Eduardo del Valle, Jairo López. 1970",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://radionacional.co/cultura/museo-de-arte-contemporaneo-un-tesoro-oculto-en-bogota"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 383128, 383129, 383130",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los tres cuerpos, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, inclinación de los muros, dintel sobre la entrada, puerta, mural y plataforma de ladrillo por proporción con el muro del mural (7,1 m en Catastro) en la foto de fachada de Commons; centro del cuerpo cónico y borde de la plataforma en la imagen satelital World Imagery (Esri).",
+  "Supuesto: curva exacta de los muros, cubiertas y caras de atrás, que no salen en la foto. No se modelan el letrero ni las hojas pegadas a la torre."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Museo de Arte Contemporáneo de Bogotá con instalación de Abel Azcona.jpg; File:Museo de arte contemporáneo, Engativá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0905,
+  "lat": 4.6987,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 769,
+ "vertices": 1233,
+ "bytes": 12857,
+ "triangulos_cerca": 3063,
+ "bytes_cerca": 37658
+}

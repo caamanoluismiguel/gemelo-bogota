@@ -165,3 +165,6 @@ def hacer(cerca=True):
         a = E(u, v); revolucion(M, 'metal-verde', *a, [(.32, -3), (.16, 19.5), (0, 19.5)], 6 if cerca else 4)
         F = Marco(*a, -41); M.prisma('concreto-claro', F.rect(-1.5, 1.5, -.25, .25), 18.6, 20, base=True)
     return M
+
+
+SOMBRA_EXTRA = [(*E(u, v), 1.2, 19.8) for u, v in ((-44, 56), (44, 56), (-44, -56), (44, -56))]   # torres de luz

@@ -1,0 +1,69 @@
+{
+ "hito": "Iglesia de La Candelaria",
+ "archivo": "la-candelaria.glb.gz",
+ "archivo_cerca": "la-candelaria-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Diego Sánchez de Montemayor"
+  ],
+  "inicio": 1686,
+  "fin": 1703,
+  "estilo": null,
+  "materiales": [
+   "ladrillo pañetado en muros de carga",
+   "madera",
+   "teja de barro"
+  ],
+  "uso_original": "Iglesia y convento de agustinos recoletos",
+  "uso_actual": "Iglesia y convento",
+  "texto": "Diego Sánchez de Montemayor. 1686 a 1703",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Candelaria_%28Bogot%C3%A1%29",
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110032001.pdf",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 264,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607211, 607210, 607206",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta y frente de 22 m sobre la calle 11, Catastro Bogotá (607211, 607210, 607206)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: dos torres de tres cuerpos con remate de ocho lados, arco ciego, portadas y frontón, contados en fotos de es-academic.com (Iglesia de La Candelaria) y dragontravelmag.blogspot.com (febrero de 2025); la forma se cotejó después con la foto de Commons, que tiene el color anterior; alturas (cornisa 11,3 m, torre 14,4 m, frontón 14,9 m) por ajuste de cámara a la foto de es-academic con el frente de Catastro.",
+  "Supuesto: torre oriental igual a la occidental, presbiterio, cubiertas y costado oriental; el escudo del frontón va simplificado."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia de la Candelaria-Bogota.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07248,
+  "lat": 4.59658,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5408,
+ "bytes": 45340,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 189418
+}

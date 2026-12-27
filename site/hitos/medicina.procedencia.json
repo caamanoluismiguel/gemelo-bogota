@@ -1,0 +1,68 @@
+{
+ "hito": "Antigua Escuela de Medicina",
+ "archivo": "medicina.glb.gz",
+ "archivo_cerca": "medicina-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gaston Lelarge",
+   "Alberto Manrique Martín",
+   "Pablo de la Cruz",
+   "Herrera Carrizosa",
+   "Casanovas & Mannheim"
+  ],
+  "inicio": 1916,
+  "fin": 1936,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Escuela de Medicina (Universidad Nacional)",
+  "uso_actual": "Dirección de Reclutamiento del Ejército (según estudio oficial)",
+  "texto": "Gaston Lelarge, Alberto Manrique Martín, Pablo de la Cruz, Herrera Carrizosa, Casanovas & Mannheim. 1916 a 1936",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.sdp.gov.co/sites/default/files/valoracion_patrimonial_direccion_de_reclutamiento.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 232,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 657383, 657384",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta con patios, resaltos de las esquinas y largo de las fachadas, y 2 pisos, Catastro Bogotá (657383, 657384); 2 pisos también en la valoración patrimonial de la SDP (sdp.gov.co)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 8 ejes entre pabellones en la fachada nororiental y 9 en la suroccidental, contados en «Antigua Facultad de Medicina Bogotá Parque Los Mártires.JPG» y «Antigua facultad de Medicina - Bogotá.JPG»; balcones, frontones, pórtico de cuatro pares de columnas con escalinata y alturas por proporción con esos ejes en las mismas fotos, «Bogotá, antigua Facultad de Medicina.JPG» y «Arquitectura 2.jpg».",
+  "Supuesto: que el pórtico quede al centro de la fachada noroccidental y los 7 ejes a cada lado; cubiertas, patios y fachada posterior, sin foto."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá, antigua Facultad de Medicina.JPG; File:Antigua Facultad de Medicina Bogotá Parque Los Mártires.JPG; File:Arquitectura 2.jpg; File:Antigua facultad de Medicina - Bogotá.JPG; File:Postal Facultad de Medicina - Bogota.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0825082,
+  "lat": 4.6008955,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5007,
+ "bytes": 44391,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 202498
+}

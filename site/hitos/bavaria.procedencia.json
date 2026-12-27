@@ -1,0 +1,62 @@
+{
+ "hito": "Conjunto Bavaria",
+ "archivo": "bavaria.glb.gz",
+ "archivo_cerca": "bavaria-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1889,
+  "fin": 1891,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Fábrica de cerveza Bavaria",
+  "uso_actual": "Parque Central Bavaria",
+  "texto": "1889 a 1891",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/30d974a6-b20e-4a56-b5dc-0d46ed55a9c6/content",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 206,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 618 de 2002"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610362, 610364",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plantas de los dos edificios, Catastro Bogotá (610362 Falcas, 610364 Cavas), ubicados por la placa «Cavas, carrera 13 n.º 28A-81» de una de las fotos."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas (17,6 m a los pretiles, 21,9 m a la buhardilla), arcos, ventanas, reloj, piñones con óculo y almenas, por proporción con los frentes en las fotos de Commons.",
+  "Supuesto: fachadas de atrás y costados nororientales, que repiten lo visible; cubierta de Cavas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Parque Central Bavaria frente Carrera 13.jpg; File:Antigua fábrica Bavaria Bogotá.JPG; File:2019 Bogotá - Ventana de las antiguas cavas de Bavaria - Avenida Carrera 13 con calle 28 A.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.069357,
+  "lat": 4.616451,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 4975,
+ "bytes": 42714,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 197793
+}

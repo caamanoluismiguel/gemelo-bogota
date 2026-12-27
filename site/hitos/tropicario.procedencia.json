@@ -1,0 +1,71 @@
+{
+ "hito": "Tropicario del Jardín Botánico",
+ "archivo": "tropicario.glb.gz",
+ "archivo_cerca": "tropicario-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "DARP - De Arquitectura y Paisaje",
+   "Jorge Emilio Buitrago",
+   "Jaime Eduardo Cabal"
+  ],
+  "inicio": 2017,
+  "fin": 2021,
+  "estilo": "Contemporáneo (invernadero de seis módulos irregulares de vidrio)",
+  "materiales": [
+   "vidrio de distintos espesores y filtros",
+   "pilares metálicos",
+   "muros de concreto armado",
+   "pilotes de concreto"
+  ],
+  "uso_original": "Invernadero de colecciones (tropicario)",
+  "uso_actual": "Invernadero de colecciones (tropicario)",
+  "texto": "DARP - De Arquitectura y Paisaje, Jorge Emilio Buitrago, Jaime Eduardo Cabal. 2017 a 2021",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://www.mchap.co/es/mchap-2022-projects/tropicario.-bogota-botanical-garden",
+   "https://www.metalocus.es/es/noticias/instrumento-para-el-conocimiento-tropicario-del-jardin-botanico-de-bogota-por-darp",
+   "https://www.vozdeamerica.com/a/tropicario-jardin-botanico-bogota-pulmon-verde-conservacion-/7665708.html"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1090241",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno de las seis cúpulas, calcado sobre la ortoimagen urbana 2025 (SDP, SIGLA S.A.S., IDECA, CC BY 4.0; error cercano a 0,5 m); la huella de Catastro 1090241 no dibuja las cúpulas. Alturas de diseño, no de lo construido: 20,00 m, 12,35 m y 7,45 m en las secciones de DARP publicadas por Metalocus (metalocus.es, Instrumento para el conocimiento)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: quiebres del vidrio, zócalo inclinado, cuellos, esclusas, pasarela, humedal y graderías, de esas secciones y de la planta 0,00, ajustada a los seis contornos; ritmo de perfiles y color, de las fotos del mismo artículo.",
+  "Supuesto: número exacto de perfiles. La plazoleta y la gradería hundidas, a unos 4 m de profundidad, se muestran a nivel del jardín porque el relieve del visor las taparía; el interior no se modela."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Metalocus, Tropicario por DARP, fotos 07, 08, 09, 18, 22 y 24",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.09999,
+  "lat": 4.66767,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 4365,
+ "vertices": 7219,
+ "bytes": 67546,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 352231
+}

@@ -1,0 +1,60 @@
+{
+ "hito": "Catedral de Fontibón",
+ "archivo": "fontibon.glb.gz",
+ "archivo_cerca": "fontibon-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1621,
+  "fin": 1632,
+  "estilo": "Colonial español",
+  "materiales": null,
+  "uso_original": "Iglesia del pueblo de Fontibón",
+  "uso_actual": "Catedral de Santiago Apóstol (sede de diócesis desde 2003)",
+  "texto": "1621 a 1632",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/St._James_the_Apostle_Cathedral,_Fontib%C3%B3n"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": null
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1464872",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la iglesia, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, torre del reloj, espadaña, portada y vanos por proporción con la fachada de 17,1 m en «Catedral Santiago Apóstol Fontibón.jpg»; cubierta de teja, nave lateral y presbiterio más alto en la imagen satelital World Imagery (Esri).",
+  "Supuesto: fondo de las dos torres, muros laterales y testero, que no salen en la foto. No se modelan el pendón de la fachada ni el claustro vecino (Catastro 1464880)."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Catedral Santiago Apóstol Fontibón.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.144,
+  "lat": 4.6732,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1881,
+ "vertices": 2844,
+ "bytes": 27128,
+ "triangulos_cerca": 9317,
+ "bytes_cerca": 112772
+}

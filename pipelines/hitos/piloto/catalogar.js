@@ -18,12 +18,15 @@ for (const f of fs.readdirSync(exp).filter((x) => x.endsWith('.info.json')).sort
   for (const a of [id + '.glb.gz', ...(cerca ? [id + '-cerca.glb.gz'] : [])]) fs.copyFileSync(path.join(exp, a), path.join(SITIO, a));
   const huella = n.anillos.map((r) => [r.map(([x, y]) => [lon0 + x / kx, lat0 + y / K])]);
   const ocultar = { cerca: idsBajo(pisos, 16, huella, 'centro').ids, lejos: [...new Set([14, 15].flatMap((z) => idsBajo(pisos, z, huella, 'cubre', 0.7).ids))].sort((a, b) => a - b), osm: idsBajo(osm, 16, huella, 'centro', null, 'partes', 'id_osm').ids };
+  // Las construcciones propias del hito se esconden siempre, aunque su centro caiga fuera de ellas (plantas en media luna).
+  ocultar.cerca = [...new Set([...ocultar.cerca, ...n.huellas])].sort((a, b) => a - b);
   ocultar.osm = [...new Set([...ocultar.osm, ...(n.ocultar_osm || [])])].sort();
   // Sin huella en Catastro, la planta es de OpenStreetMap: cambia el crédito y su licencia.
   const deOsm = !n.huellas.length && /OpenStreetMap/.test(d.procedencia || '');
   if (!deOsm && !/Catastro/.test(d.procedencia || '')) throw new Error(id + ': la procedencia no dice de dónde sale la planta');
   const planta = deOsm ? '© colaboradores de OpenStreetMap (planta, ODbL 1.0)' : 'UAECD, Catastro Bogotá';
-  const cont = envolvente(n.anillos.flat().map(([x, y]) => [r1(x), r1(y)]));
+  // Un piso plano (cancha, pista) es parte del hito aunque Catastro solo dibuje las tribunas.
+  const cont = envolvente([...n.anillos.flat(), ...(n.suelo || []).filter((q) => q.length < 3).map(([x, y]) => [x * 1.05, y * 1.05])].map(([x, y]) => [r1(x), r1(y)]));
   d.arquitectura = publica(d.arquitectura);
   const pr = d.procedencia || '', parte = (a, b) => (pr.split(a + ':')[1] || '').split(b + ':')[0].trim().replace(/[;,]\s*$/, '');
   const medida = ['medida', 'citada'].includes(d.altura_tipo), sup = [parte('DEDUCIDO', 'SUPUESTO'), parte('SUPUESTO', '\u0000')].filter(Boolean);

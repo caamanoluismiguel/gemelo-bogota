@@ -1,0 +1,64 @@
+{
+ "hito": "Hacienda Santa Bárbara",
+ "archivo": "hacienda-sb.glb.gz",
+ "archivo_cerca": "hacienda-sb-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": 1989,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Casa de hacienda (s. XIX)",
+  "uso_actual": "Centro comercial",
+  "texto": "1989",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.pulzo.com/economia/hacienda-santa-barbara-como-se-veia-hace-anos-antes-ser-centro-comercial-PP2979328A",
+   "https://www.pulzo.com/nacion/bogota/que-era-hacienda-santa-barbara-centro-comercial-bogota-que-tuvo-dueno-famoso-PP4358773",
+   "https://www.semana.com/especiales/articulo/construccion-vivienda-decoracion/13456-3/"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 175,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 467 de 2005"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 129134, 129136, 129137",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de las casas, Catastro Bogotá (UAECD, CC BY 4.0); cumbreras, aleros, patios y cubiertas de vidrio en la ortoimagen 2025 de Catastro (CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: portada de piedra, casa de dos pisos con carpintería roja, arco del patio y galería de madera con fuente por proporción en «Bog. Hacienda Santa Bárbara», «Hacienda Santa Barbara, Bogota», «Contrastes, Hacienda Santa Bárbara» y «Hacienda Santa Bárbara» (error cercano a 0,5 m); la portada se ubicó donde Catastro pasa de dos pisos a uno.",
+  "Supuesto: número de ejes de ventanas de la calle y alzados de las casas interiores. El patio principal se muestra abierto, como en las fotos; la ortoimagen de 2025 lo muestra con una cubierta liviana. No se modelan los edificios modernos del centro comercial."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bog. Hacienda Santa Bárbara.JPG; File:Hacienda Santa Barbara, Bogota.jpg; File:Contrastes, Hacienda Santa Bárbara, Bogotá.JPG; File:Hacienda Santa Bárbara.jpg; File:Lascar Hacienda Santa Barbara (4585251795).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0326834,
+  "lat": 4.6935549,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2830,
+ "vertices": 4455,
+ "bytes": 39784,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 193128
+}

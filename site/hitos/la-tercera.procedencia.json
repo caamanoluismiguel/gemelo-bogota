@@ -1,0 +1,67 @@
+{
+ "hito": "Iglesia de La Tercera",
+ "archivo": "la-tercera.glb.gz",
+ "archivo_cerca": "la-tercera-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Isidro Díaz de Acuña",
+   "Esteban Lozano"
+  ],
+  "inicio": 1761,
+  "fin": 1782,
+  "estilo": null,
+  "materiales": [
+   "piedra (fachada)"
+  ],
+  "uso_original": "Iglesia de la Tercera Orden franciscana",
+  "uso_actual": "Iglesia",
+  "texto": "Isidro Díaz de Acuña, Esteban Lozano. 1761 a 1782",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/el-idpc-inicia-recuperacion-de-la-fachada-de-la-iglesia-orden-tercera",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 254,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607522, 607525",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la nave y frente de 11,3 m, Catastro Bogotá (607522) y ficha IDPC 003109014001."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: fachada (portada de arco, ventana, lápida), torre de 4,4 m y todas las alturas (muro 11,2 m, cúpula 20,7 m) por ajuste de cámara a \"BOG Iglesia de la Tercera\" e \"IglesiaTercera\" (Commons) con ese frente; la torre va al norte de la fachada, como en las fotos, y no delante de ella como dibuja Catastro la pieza 607525; saeteras de la torre en la foto de la ficha IDPC.",
+  "Supuesto: costado de la calle 16 más allá de la primera ventana, cuerpos de atrás y cumbrera."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. BOG Iglesia de la Tercera.JPG; IglesiaTercera.jpg; Iglesia de la Orden Tercera..jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0730181,
+  "lat": 4.6028518,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2656,
+ "bytes": 24145,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 91874
+}

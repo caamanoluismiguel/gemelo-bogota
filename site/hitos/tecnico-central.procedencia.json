@@ -1,0 +1,59 @@
+{
+ "hito": "Instituto Técnico Central",
+ "archivo": "tecnico-central.glb.gz",
+ "archivo_cerca": "tecnico-central-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 228,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2859 de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 656629, 656627, 656628, 656626, 656641, 656642, 602642, 602643",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del ala occidental con su pabellón saliente de 24,3 m, de las dos alas del patio y de la base de la torre, y número de pisos, Catastro Bogotá (656629, 656627, 656628, 656626, 656641, 656642, 602642, 602643)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: tres pares de ventanas por piso, fajas de ladrillo, balaustres, cornisa con canes, mansarda y alturas del pabellón por proporción con ese frente en «Bogotá Instituto Técnico Central.JPG»; galerías y número de niveles en «TCI 2008.JPG» y «ET-ITC.Patio Central.jpg»; torre octogonal por proporción con las galerías y «ITC Torre banderas.jpg».",
+  "Supuesto: paño entrante, cuerpo central y tramo norte de la carrera 17, tomados del dibujo «Fachada ITC 1915.JPG» y del pabellón, sin foto de hoy; caras hacia los predios vecinos. El claustro oriental no se modela."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá Instituto Técnico Central.JPG; File:ET-ITC.Patio Central.jpg; File:TCI 2008.JPG; File:ITC Torre banderas.jpg; File:Entrada ITC.jpg; File:Fachada ITC 1915.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08132,
+  "lat": 4.60645,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 10023,
+ "bytes": 82227,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 413114
+}

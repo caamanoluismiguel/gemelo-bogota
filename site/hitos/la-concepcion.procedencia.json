@@ -1,0 +1,64 @@
+{
+ "hito": "Iglesia de La Concepción",
+ "archivo": "la-concepcion.glb.gz",
+ "archivo_cerca": "la-concepcion-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1583,
+  "fin": 1595,
+  "estilo": "Techumbre mudéjar",
+  "materiales": [
+   "madera (artesonado mudéjar)"
+  ],
+  "uso_original": "Iglesia del convento de monjas concepcionistas",
+  "uso_actual": "Iglesia",
+  "texto": "1583 a 1595",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://es.wikipedia.org/wiki/Iglesia_de_la_Concepci%C3%B3n_%28Bogot%C3%A1%29",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 252,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975; Ley 36 de 1971"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601360",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta y frente de 41,7 m sobre la calle 10, Catastro Bogotá (601360)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: vanos, portadas, zócalo y alturas (alero 9,3 m, cuerpo oriental 9,9 m) por proporción con el frente en la fotografía rectificada de la ficha 003106001026 del IDPC (2016-2017); arco ciego de la carrera 9, cornisas y escalón de la cubierta por \"Iglesia de la Concepción (Bogotá) 02.JPG\".",
+  "Supuesto: pendiente de la cubierta y muro norte, contra las casas vecinas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia de la Concepción (Bogotá) 02.JPG; File:Iglesia de la Concepcion.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07772,
+  "lat": 4.5986667,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1423,
+ "vertices": 2063,
+ "bytes": 20446,
+ "triangulos_cerca": 4556,
+ "bytes_cerca": 56772
+}

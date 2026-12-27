@@ -1,0 +1,64 @@
+{
+ "hito": "Iglesia de Las Aguas",
+ "archivo": "las-aguas.glb.gz",
+ "archivo_cerca": "las-aguas-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1640,
+  "fin": 1690,
+  "estilo": null,
+  "materiales": [
+   "teja de barro"
+  ],
+  "uso_original": "Iglesia y convento de dominicos recoletos",
+  "uso_actual": "Iglesia; el claustro es sede de Artesanías de Colombia",
+  "texto": "1640 a 1690",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003103015009.pdf",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 265,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 577972, 577983, 577984",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plantas de la iglesia y del convento, Catastro Bogotá (577972, 577983, 577984)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: frente de 16,3 m (el ancho del predio en la ficha), espadaña de 14,7 m más la cruz, puertas, nicho y vanos de campanas, por proporción en las fotos de las fichas 003103015001 y 003103015008 del IDPC (sisbic.idpc.gov.co).",
+  "Supuesto: alto y pendiente de los tejados, cuerpo bajo detrás de la puerta norte, ventanas del convento y su número; la imagen del nicho es un bulto sin detalle."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Fichas de inventario IDPC 003103015001 y 003103015008 (referencia, no Commons)",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06694,
+  "lat": 4.6021,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2751,
+ "bytes": 24455,
+ "triangulos_cerca": 5484,
+ "bytes_cerca": 67140
+}

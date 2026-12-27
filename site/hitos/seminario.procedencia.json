@@ -1,0 +1,66 @@
+{
+ "hito": "Seminario Mayor",
+ "archivo": "seminario.glb.gz",
+ "archivo_cerca": "seminario-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "José María Montoya Valenzuela"
+  ],
+  "inicio": 1943,
+  "fin": 1946,
+  "estilo": "Románico (neorrománico)",
+  "materiales": [
+   "ladrillo rojo a la vista"
+  ],
+  "uso_original": "Seminario mayor",
+  "uso_actual": "Seminario mayor",
+  "texto": "José María Montoya Valenzuela. 1943 a 1946",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Major_Seminary_of_Bogot%C3%A1",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 295,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 0137 de 2005"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 118862, 118870, 118871, 118872, 118869, 118861, 118860, 118947, 118946, 118863",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta con frente de 57 m entre dos alas, pabellón de 8,4 m, ala occidental de 83 m y capilla de tres lóbulos, Catastro Bogotá (118860 a 118863, 118869 a 118872, 118946, 118947)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, siete ejes de ventanas a cada lado del pabellón, hastial, roseta, arquillos, cornisas y las cuatro filas del ala occidental, por proporción con el ancho del pabellón en «2018 Bogotá El Chicó - Carrera 7 con calle 94 - Seminario Mayor.jpg» y «Seminario Mayor de San José (Seminario Mayor de Bogotá).jpg»; torre y cimborrio, por esas fotos y su sitio en la planta.",
+  "Supuesto: puertas del primer piso del pabellón, tapadas por árboles; ala nororiental, muros de la capilla y todas las fachadas posteriores, sin foto; terreno plano."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2018 Bogotá El Chicó - Carrera 7 con calle 94 - Seminario Mayor.jpg; File:Seminario Mayor de San José (Seminario Mayor de Bogotá).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0418,
+  "lat": 4.6732,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 10461,
+ "bytes": 89769,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 419546
+}

@@ -1,0 +1,59 @@
+{
+ "hito": "Camarín del Carmen",
+ "archivo": "camarin.glb.gz",
+ "archivo_cerca": "camarin-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 164,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 590200",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta, frente de 14,3 m y costado de 38,4 m, Catastro Bogotá (590200)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: vanos, portada, hornacina, espadaña y alturas (alero 9,9 m, espadaña 14,6 m) por proporción con el frente en la fotografía rectificada de la ficha 003106032001 del IDPC (2016-2017); balcón curvo, puerta, ventanas y bajantes de la calle 9 por perspectiva en la foto 05 de Commons.",
+  "Supuesto: últimas dos ventanas de la calle 9, cubierta, muros sur y oriente, y la profundidad de la espadaña."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Camarín del Carmen 2 - Bogotá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0745,
+  "lat": 4.59522,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2729,
+ "bytes": 24226,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 88625
+}

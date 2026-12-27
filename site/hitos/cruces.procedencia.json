@@ -1,0 +1,62 @@
+{
+ "hito": "Plaza de mercado Las Cruces",
+ "archivo": "cruces.glb.gz",
+ "archivo_cerca": "cruces-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1924,
+  "fin": 1928,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "Plaza de mercado",
+  "uso_actual": "Plaza distrital de mercado",
+  "texto": "1924 a 1928",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/la-plaza-de-mercado-las-cruces-el-corazon-gastronomico-de-bogota",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 217,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1941 de 1989"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 598218",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta en H con esquinas ochavadas, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: zócalo de ladrillo, vanos con reja, fajas crema, cornisa, portal en arco y ochavas por proporción con los tramos de 4 m en las fotos «Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2» y «2018 Bogotá plaza de mercado de Las Cruces»; cubiertas rojas y claras con lucernario en la imagen satelital World Imagery (Esri).",
+  "Supuesto: alto de las cubiertas y fachadas a los dos patios y al oriente, repetidas de la principal; el escudo de piedra del portal es un volumen simple."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Edificio de la Plaza Galería del Mercado del barrio Las Cruces 2.jpg; File:2018 Bogotá plaza de mercado de Las Cruces.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07816,
+  "lat": 4.58752,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2828,
+ "bytes": 26096,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 89065
+}
