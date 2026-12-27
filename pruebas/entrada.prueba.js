@@ -52,8 +52,9 @@ revisar('en pantallas altas acerca lo justo para que la foto sea la misma, sin p
 const hora = (estado) => { const e = Object.assign({ activo: true }, estado); const x = abrir({ sol: { estado: e, ponerHora: (q) => { e.ahora = false; e.min = q; } } }); return { e, tocar: (n) => { x.ids['entrada-lugares'].hijos[n].click(); x.terminar(1); } }; };
 const h1 = hora({ ahora: true, min: 520 });
 h1.tocar(0);
-revisar('con el sol en «Ahora», la foto pone las 5 de la tarde', h1.e.ahora === false && h1.e.min === 1020);
-h1.tocar(1); h1.e.min = 700; h1.tocar(2);
+revisar('con el sol en «Ahora», la foto pone su hora', h1.e.ahora === false && h1.e.min === L[0].hora);
+h1.tocar(1);
+revisar('de un lugar a otro, la hora de la foto cambia', h1.e.min === 1020); h1.e.min = 700; h1.tocar(2);
 revisar('una hora puesta a mano se respeta', h1.e.min === 700);
 const p = abrir({ es3d: false });
 p.ids['entrada-lugares'].hijos[0].click();

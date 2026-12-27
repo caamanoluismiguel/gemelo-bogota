@@ -1,0 +1,279 @@
+{
+ "_nota": "Colores de los materiales del modelo, rehechos a ojo (los de Blender eran de nodos y no pasan a la web). clase: qué detalle dibuja hitos.js: 1 sillar, 2 ladrillo, 3 mampostería, 4 teja, 5 vidrio, 6 pañete, 7 pizarra, 8 madera.",
+ "materiales": {
+  "0": {
+   "nombre": "Sandstone | ochre ashlar / fine joints",
+   "color": [
+    205,
+    178,
+    138
+   ],
+   "clase": 1
+  },
+  "1": {
+   "nombre": "Old dark glazing",
+   "color": [
+    46,
+    54,
+    62
+   ],
+   "clase": 5
+  },
+  "2": {
+   "nombre": "Site | pale limestone dressings",
+   "color": [
+    214,
+    204,
+    184
+   ]
+  },
+  "3": {
+   "nombre": "Oxidized wrought iron",
+   "color": [
+    48,
+    46,
+    44
+   ]
+  },
+  "4": {
+   "nombre": "Carved pale sandstone",
+   "color": [
+    218,
+    196,
+    160
+   ]
+  },
+  "5": {
+   "nombre": "Site | triplanar sandstone",
+   "color": [
+    206,
+    180,
+    144
+   ],
+   "clase": 1
+  },
+  "6": {
+   "nombre": "Unlit recess",
+   "color": [
+    30,
+    28,
+    27
+   ]
+  },
+  "7": {
+   "nombre": "Andesite plaza paving",
+   "color": [
+    128,
+    124,
+    118
+   ]
+  },
+  "8": {
+   "nombre": "Bell bronze | dark patina",
+   "color": [
+    70,
+    74,
+    62
+   ]
+  },
+  "9": {
+   "nombre": "Monument | sandstone slabs",
+   "color": [
+    190,
+    176,
+    150
+   ],
+   "clase": 1
+  },
+  "10": {
+   "nombre": "Fired clay tile 2",
+   "color": [
+    158,
+    92,
+    64
+   ],
+   "clase": 4
+  },
+  "11": {
+   "nombre": "Fired clay tile 3",
+   "color": [
+    170,
+    104,
+    74
+   ],
+   "clase": 4
+  },
+  "12": {
+   "nombre": "Fired clay tile 1",
+   "color": [
+    146,
+    82,
+    58
+   ],
+   "clase": 4
+  },
+  "13": {
+   "nombre": "Fired clay tile 0",
+   "color": [
+    164,
+    96,
+    66
+   ],
+   "clase": 4
+  },
+  "15": {
+   "nombre": "Mapped landmarks | weathered roof concrete",
+   "color": [
+    150,
+    146,
+    138
+   ]
+  },
+  "17": {
+   "nombre": "Site | triplanar sandstone",
+   "color": [
+    206,
+    180,
+    144
+   ],
+   "clase": 1
+  },
+  "19": {
+   "nombre": "Site | limewash and soft soot",
+   "color": [
+    226,
+    220,
+    206
+   ],
+   "clase": 6
+  },
+  "20": {
+   "nombre": "Weathered cornice coping",
+   "color": [
+    142,
+    134,
+    120
+   ]
+  },
+  "24": {
+   "nombre": "Lime plaster | aged warm ivory",
+   "color": [
+    226,
+    212,
+    184
+   ],
+   "clase": 6
+  },
+  "25": {
+   "nombre": "Sculpture | weathered carved grey limestone",
+   "color": [
+    176,
+    170,
+    156
+   ]
+  },
+  "26": {
+   "nombre": "Old walnut doors",
+   "color": [
+    82,
+    54,
+    36
+   ],
+   "clase": 8
+  },
+  "27": {
+   "nombre": "North wall | clay brick",
+   "color": [
+    158,
+    100,
+    74
+   ],
+   "clase": 3
+  },
+  "29": {
+   "nombre": "Florero | weathered green painted timber",
+   "color": [
+    58,
+    84,
+    62
+   ]
+  },
+  "38": {
+   "nombre": "Niche | aged grey sandstone backing",
+   "color": [
+    120,
+    112,
+    98
+   ]
+  },
+  "39": {
+   "nombre": "Sculpture | aged halo metal",
+   "color": [
+    170,
+    140,
+    70
+   ]
+  },
+  "40": {
+   "nombre": "Lighting | warm luminous lantern glass",
+   "color": [
+    240,
+    214,
+    160
+   ],
+   "brilla": true
+  },
+  "41": {
+   "nombre": "Liévano | yellow ochre render",
+   "color": [
+    224,
+    186,
+    112
+   ],
+   "clase": 6
+  },
+  "42": {
+   "nombre": "Liévano | red brick recessed panels",
+   "color": [
+    156,
+    78,
+    56
+   ],
+   "clase": 2
+  },
+  "43": {
+   "nombre": "Liévano | slate mansards",
+   "color": [
+    84,
+    90,
+    98
+   ],
+   "clase": 7
+  },
+  "44": {
+   "nombre": "Sculpture | exposed stone ridges",
+   "color": [
+    204,
+    194,
+    172
+   ]
+  },
+  "45": {
+   "nombre": "Clock enamel",
+   "color": [
+    235,
+    232,
+    222
+   ]
+  },
+  "47": {
+   "nombre": "Inset walnut panels",
+   "color": [
+    96,
+    64,
+    44
+   ],
+   "clase": 8
+  }
+ }
+}

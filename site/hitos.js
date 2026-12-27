@@ -1,13 +1,16 @@
 'use strict';
-// Hitos 3D en la vista «Cómo se ve»: la Torre Colpatria, la Catedral Primada, el Capitolio y la
-// Plaza de toros La Santamaría con su forma, en vez de la caja de Catastro, y la Biblioteca
-// Virgilio Barco.
+// Hitos 3D en la vista «Cómo se ve»: la Torre Colpatria, la Plaza de toros La Santamaría, la
+// Biblioteca Virgilio Barco y la Plaza de Bolívar con lo que la rodea (la Catedral Primada, la
+// Capilla del Sagrario, el Palacio Arzobispal, el Capitolio, el Palacio Liévano, el de Justicia, la
+// Casa del Florero y el monumento a Bolívar), con su forma, en vez de la caja de Catastro.
 //
-// Qué es cada modelo lo dice hitos/catalogo.json y el archivo de procedencia de cada uno. Los
-// cuatro primeros están modelados en código a partir de la huella de Catastro y de un alto con
-// fuente pública (pipelines/hitos/modelar.js): son un supuesto ilustrativo, no una medida. La
-// Virgilio Barco es una fotogrametría CC BY 4.0 de arielbustamanteg (GLB con textura), recortada
-// y ubicada por pipelines/hitos/fotogrametria.js.
+// Qué es cada modelo lo dice hitos/catalogo.json y el archivo de procedencia de cada uno. Los dos
+// primeros están modelados en código a partir de la huella de Catastro y de un alto con fuente
+// pública (pipelines/hitos/modelar.js): son un supuesto ilustrativo, no una medida. La Virgilio
+// Barco es una fotogrametría CC BY 4.0 de arielbustamanteg (GLB con textura), recortada y ubicada
+// por pipelines/hitos/fotogrametria.js. La plaza y sus edificios son el modelo 3D de Luis Miguel
+// Caamaño, aligerado por pipelines/hitos/catedral-luis: cada uno en dos versiones, una liviana y
+// otra completa que solo baja cuando la cámara está a menos de 420 m (200 m en el teléfono).
 //
 // Cómo trabaja: una capa propia de MapLibre en 3D (comparte la profundidad con los edificios).
 // Solo baja el modelo de un hito cuando la cámara está a menos de 2 km y el zoom es 14 o más.
@@ -17,8 +20,7 @@
 // Mientras el modelo se dibuja, la caja de Catastro de ese edificio se esconde
 // (cajas-ocultas.js); si el modelo se va, la caja vuelve.
 //
-// No echa sombra propia: las sombras del mapa (sombras-capa.js) salen de las teselas de
-// Catastro, así que bajo el hito sigue la sombra de la caja (más corta en la Colpatria).
+// Su sombra en el suelo la dibuja sombras-capa.js con las piezas «sombra» del catálogo.
 //
 // Si no hay WebGL2, si falta el catálogo o algo falla al dibujar, la capa se quita sola, las
 // cajas vuelven y el visor queda como antes.
@@ -82,12 +84,20 @@
       const v = vista(im.bufferView);
       return { bytes: new Uint8Array(ab, v.off, v.largo), mime: im.mimeType || 'image/jpeg' };
     }
+    // Posiciones en 16 bits (KHR_mesh_quantization): el nodo trae la escala y el centro.
+    function aMetros(pos, iMalla) {
+      if (!pos || pos.n !== 3 || pos.tipo !== 5122 || !pos.normalizado) return pos;
+      const n = (json.nodes || []).find((x) => x.mesh === iMalla) || {}, e = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0];
+      const d = new Float32Array(pos.datos.length);
+      for (let i = 0; i < d.length; i++) d[i] = pos.datos[i] / 32767 * e[i % 3] + t[i % 3];
+      return { datos: d, n: 3, tipo: 5126 };
+    }
     const partes = [];
-    for (const malla of json.meshes || []) {
+    for (const [iMalla, malla] of (json.meshes || []).entries()) {
       for (const pr of malla.primitives) {
         if (pr.mode !== undefined && pr.mode !== 4) continue;
         const at = pr.attributes;
-        const pos = accesor(at.POSITION);
+        const pos = aMetros(accesor(at.POSITION), iMalla);
         if (!pos || pos.n !== 3 || pos.tipo !== 5126) throw new Error('posiciones que no son float32');
         let idx = accesor(pr.indices);
         if (!idx) { const d = new Uint32Array(pos.datos.length / 3); for (let i = 0; i < d.length; i++) d[i] = i; idx = { datos: d, n: 1, tipo: 5125 }; }
@@ -147,6 +157,10 @@
   // Metros por unidad Mercator a esa latitud, al revés: unidades Mercator por metro.
   const mercPorMetro = (lat) => 1 / (CIRC * Math.cos(lat * RAD));
 
+  // MapLibre mide las alturas con una Tierra de 6.371.008,8 m de radio y las distancias, como todos,
+  // con la de Web Mercator (6.378.137 m). A 2.600 m de altura son 2,9 m: sin esto el hito se hunde.
+  const ALTURA_ML = CIRC / (2 * Math.PI * 6371008.8);
+
   // Punto del modelo a píxeles de pantalla (o null si queda detrás de la cámara).
   function aPantalla(F, x, y, z, ancho, alto) {
     const cx = F[0] * x + F[4] * y + F[8] * z + F[12];
@@ -187,9 +201,9 @@
   // Filas de la ventana: [rótulo, valor, tipo], con tipo «de_fuente», «medido» o «supuesto»
   // (B.marca) o null. Cada alto dice de dónde sale: «altos» del catálogo, uno por parte.
   function ficha(h) {
-    const medido = h.tipo === 'fotogrametria';
+    const medido = h.tipo === 'fotogrametria', deAutor = h.tipo === 'autor';
     const filas = [['Hito', h.nombre, null],
-      ['Modelo', medido ? 'fotogrametría' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
+      ['Modelo', medido ? 'fotogrametría' : deAutor ? 'hecho a mano por su autor, ilustrativo' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
     const altos = Array.isArray(h.altos) && h.altos.length ? h.altos
       : [{ que: 'Alto', valor: h.altoTexto || (h.alto ? h.alto + ' m' : null), tipo: 'supuesto' }];
     for (const a of altos) if (a && a.valor) filas.push([a.que || 'Alto', a.de ? a.valor + ' (' + a.de + ')' : a.valor, a.tipo || 'supuesto']);
@@ -218,7 +232,7 @@
     return { x: cx, y: y0 - m + falta, anchor: 'bottom', correr: -falta };
   }
 
-  const puro = { leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
+  const puro = { leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   const B = raiz.Bogotwin = raiz.Bogotwin || {};
@@ -232,6 +246,7 @@ uniform mat4 u_matriz;
 uniform vec3 u_camara;     // suelo bajo la cámara, en metros del modelo
 out vec3 v_pos;
 out vec3 v_base;
+out float v_clase;
 out vec3 v_n;
 out float v_h;
 out float v_lejos;
@@ -245,6 +260,7 @@ void main() {
   v_mirada = a_pos.xz - u_camara.xz;
   v_lejos = length(v_mirada);
   v_base = a_col.rgb;
+  v_clase = floor((1.0 - a_col.a) * 31.875 + 0.5);   // de qué es: ver detalle()
   v_uv = a_uv;
   gl_Position = u_matriz * vec4(a_pos, 1.0);
 }`;
@@ -267,6 +283,7 @@ float sombraEn(vec4 t, float z) { return 0.0; }
 precision highp float;
 in vec3 v_pos;
 in vec3 v_base;
+in float v_clase;
 in vec3 v_n;
 in float v_h;
 in float v_lejos;
@@ -287,9 +304,48 @@ uniform float u_noche;
 uniform vec2 u_solh;
 uniform float u_ventanas;    // 1 en las torres: ventanas prendidas de noche
 uniform float u_encendidas;
+uniform float u_autor;       // 1 en los modelos hechos a mano: traen su color, y su material en el alfa
 out vec4 color;
 float azarH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${luzGlsl}
+float mancha(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azarH(i), azarH(i + vec2(1.0, 0.0)), f.x), mix(azarH(i + vec2(0.0, 1.0)), azarH(i + vec2(1.0, 1.0)), f.x), f.y); }
+// Piezas trabadas de t metros con su junta: x, tono de la pieza; y, cuánto es junta. Se apaga cuando
+// la pieza ya no se distingue, para que de lejos no titile.
+vec2 piezas(vec2 p, vec2 t, float junta) {
+  vec2 q = p / t; q.x += 0.5 * mod(floor(q.y), 2.0);
+  vec2 w = fwidth(q), e = min(fract(q), 1.0 - fract(q)) * t, an = max(fwidth(p), vec2(1e-3));
+  float ver = 1.0 - smoothstep(0.2, 0.6, max(w.x, w.y));
+  vec2 j = (1.0 - smoothstep(vec2(junta), vec2(junta) + an, e)) * min(vec2(1.0), junta * 2.0 / an);
+  return vec2(azarH(floor(q)) - 0.5, max(j.x, j.y)) * ver;
+}
+// Lo que en Blender eran materiales de nodos, rehecho aquí (supuesto): 1 sillar, 2 ladrillo,
+// 3 mampostería, 4 teja, 5 vidrio, 6 pañete, 7 pizarra, 8 madera.
+vec3 detalle(vec3 b, float clase, vec3 nn, bool techo) {
+  vec2 h = normalize(nn.xy + vec2(1e-6)), p = vec2(dot(v_pos.xz, vec2(-h.y, h.x)), techo ? dot(v_pos.xz, h) : v_pos.y);
+  if (clase < 0.5) return b;
+  if (clase < 1.5 || (clase > 5.5 && clase < 6.5)) {
+    float s = mancha(p * vec2(0.9, 0.22)) * 0.6 + mancha(p * vec2(3.1, 0.9)) * 0.4;     // lluvia que escurre
+    b *= 0.9 + 0.2 * s;
+    if (clase < 1.5 && !techo) { vec2 z = piezas(p, vec2(0.95, 0.48), 0.012); b *= (1.0 + 0.13 * z.x) * (1.0 - 0.3 * z.y); }
+    return b;
+  }
+  if (clase < 2.5) { vec2 z = piezas(p, vec2(0.25, 0.085), 0.006); return b * (1.0 + 0.3 * z.x) * (1.0 - 0.25 * z.y) * (0.93 + 0.14 * mancha(p * 0.7)); }
+  if (clase < 3.5) {
+    vec2 z = piezas(p + 0.12 * vec2(mancha(p * 2.3), mancha(p * 2.3 + 9.0)), vec2(0.62, 0.34), 0.02);
+    float piedra = smoothstep(0.42, 0.62, mancha(p * 0.9));
+    return mix(b, vec3(0.6, 0.55, 0.47), piedra * 0.8) * (1.0 + 0.35 * z.x) * (1.0 - 0.3 * z.y);
+  }
+  if (clase < 4.5) {
+    vec2 q = vec2(p.x / 0.24, p.y / 0.36), w = fwidth(q);
+    float ver = 1.0 - smoothstep(0.25, 0.7, max(w.x, w.y)), canal = abs(fract(q.x) - 0.5) * 2.0;
+    b *= 0.88 + 0.24 * mancha(p * 0.35 + 3.0);
+    return b * mix(1.0, (1.14 - 0.5 * canal * canal) * (0.9 + 0.2 * azarH(floor(q))) * (1.0 - 0.25 * smoothstep(0.8, 1.0, fract(q.y))), ver);
+  }
+  if (clase < 5.5) return mix(b, u_bruma.rgb * 0.62, 0.3 + 0.25 * mancha(p * 0.5));      // el cielo en el vidrio
+  if (clase < 7.5) { vec2 z = piezas(p, vec2(0.3, 0.22), 0.008); return b * (1.0 + 0.3 * z.x) * (1.0 - 0.3 * z.y); }
+  float v = fract(p.x / 0.16), aw = fwidth(p.x / 0.16);
+  return b * (1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.08 + aw, min(v, 1.0 - v))) * (1.0 - smoothstep(0.2, 0.6, aw)));
+}
 void main() {
   vec3 L = normalize(u_luz);
   vec3 nn = normalize(v_n);
@@ -310,12 +366,14 @@ void main() {
   }
   vec3 b = v_base;
   if (u_con_tex > 0.5) b = texture(u_tex, v_uv).rgb;
+  else if (u_autor > 0.5) b = detalle(b, v_clase, nn, techo);
+  bool deAutor = u_autor > 0.5;
   float gris = dot(b, vec3(0.299, 0.587, 0.114));
-  vec3 base = u_con_tex > 0.5 ? b : (techo ? mix(vec3(gris), b, 0.55) * 0.86 : mix(vec3(gris), b, 0.92));
+  vec3 base = u_con_tex > 0.5 ? b : (techo && !deAutor ? mix(vec3(gris), b, 0.55) * 0.86 : mix(vec3(gris), b, 0.92));
   // De noche el material va hacia el gris de noche de mapa.js, como el de las cajas.
   base = mix(base, u_noche_mat, 0.85 * u_noche);
   vec3 c = base * luz;
-  if (techo) c *= u_techo;
+  if (techo) c *= deAutor ? mix(1.0, u_techo, 0.5) : u_techo;
   else {
     float hs = max(v_h, 0.0);
     float pie = mix(u_ao, 1.0, sqrt(clamp(hs / 9.0, 0.0, 1.0)));
@@ -371,7 +429,7 @@ void main() {
   // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
   function crear(opciones) {
     const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 3500,
-      lejos: [250, 5000], credito: 'Hitos 3D: Bogotwin, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
+      lejos: [250, 5000], cerca: 420, cercaMovil: 200, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
     const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
     const est = { activa: false, error: null, cargados: 0, dibujados: 0, ms: 0, triangulos: 0, bytes: 0, ocultos: [] };
@@ -429,16 +487,82 @@ void main() {
       return r;
     }
 
-    function bajar(h) {
-      const x = { h, estado: 'bajando', partes: null, suelo: null, intentos: 0, F: null };
-      hitos.set(h.id, x);
-      fetch(new URL(h.glb, base).href).then((r) => {
-        if (!r.ok) throw new Error(h.glb + ': ' + r.status);
+    // Un GLB, comprimido o no. Un servidor puede entregar el .gz ya abierto: lo dicen sus dos primeros bytes.
+    function traer(ruta) {
+      return fetch(new URL(ruta, base).href).then((r) => {
+        if (!r.ok) throw new Error(ruta + ': ' + r.status);
         return r.arrayBuffer();
       }).then((ab) => {
+        const u = new Uint8Array(ab, 0, 2);
+        if (u[0] !== 0x1f || u[1] !== 0x8b) return ab;
+        if (typeof raiz.DecompressionStream !== 'function') throw new Error('este navegador no abre gzip');
+        return new Response(new Blob([ab]).stream().pipeThrough(new raiz.DecompressionStream('gzip'))).arrayBuffer();
+      });
+    }
+
+    // El piso de la plaza sigue el relieve: cada vértice sube lo que sube el suelo en ese punto.
+    function seguirSuelo(h, partes) {
+      if (!mapa.terrain) return true;
+      const k = R_TIERRA * RAD, kx = k * Math.cos(h.lat * RAD), s0 = suelo(h);
+      if (s0 === null) return false;
+      const ya = new Map(), nuevas = [];
+      for (const p of partes) {
+        const o = p.pos.datos, d = new Float32Array(o);
+        for (let i = 0; i < d.length; i += 3) {
+          const cl = Math.round(o[i] * 2) + ',' + Math.round(o[i + 2] * 2);
+          let v = ya.get(cl);
+          if (v === undefined) {
+            v = mapa.queryTerrainElevation([h.lon + o[i] / kx, h.lat - o[i + 2] / k]);
+            if (v == null || !Number.isFinite(v) || v === 0) return false;
+            ya.set(cl, v);
+          }
+          d[i + 1] += v - s0 + h.sigueElSuelo;
+        }
+        nuevas.push(d);
+      }
+      partes.forEach((p, i) => { p.yaEnSuelo = nuevas[i]; });
+      return true;
+    }
+    function subirTodas(h, partes) {
+      return partes.map((p) => subir(p.yaEnSuelo ? Object.assign({}, p, { pos: { datos: p.yaEnSuelo, n: 3, tipo: 5126 } }) : p));
+    }
+    function borrar(partes) {
+      if (gl && partes) for (const p of partes) {
+        gl.deleteVertexArray(p.vao);
+        for (const b of p.bufs) gl.deleteBuffer(b);
+        if (p.tex) gl.deleteTexture(p.tex);
+      }
+    }
+
+    // El modelo completo, solo mientras la cámara está cerca. El liviano se queda: sirve de relevo y
+    // para el mapa de alturas de cielo-tapado.js.
+    function bajarCerca(x) {
+      x.cerca = 'bajando';
+      traer(x.h.cerca.glb).then((ab) => {
+        if (!mapa || caida || hitos.get(x.h.id) !== x || x.cerca !== 'bajando') return;
+        const g = leerGlb(ab);
+        if (x.h.sigueElSuelo && !seguirSuelo(x.h, g.partes)) { x.cerca = null; return; }
+        x.partesCerca = subirTodas(x.h, g.partes);
+        x.triCerca = triangulos(g);
+        x.cerca = 'listo';
+        contar();
+        mapa.triggerRepaint();
+      }).catch((e) => { console.warn('Hito 3D sin su modelo de cerca:', x.h.id, e && e.message); x.cerca = 'falla'; });
+    }
+    function soltarCerca(x) {
+      borrar(x.partesCerca);
+      x.partesCerca = null; x.triCerca = 0;
+      if (x.cerca !== 'falla') x.cerca = null;
+    }
+
+    function bajar(h) {
+      const x = { h, estado: 'bajando', partes: null, suelo: null, intentos: 0, F: null, cerca: null, partesCerca: null, triCerca: 0 };
+      hitos.set(h.id, x);
+      traer(h.glb).then((ab) => {
         if (!mapa || caida || hitos.get(h.id) !== x) return;
         const g = leerGlb(ab);
-        x.partes = g.partes.map(subir);
+        x.piezas = h.sigueElSuelo ? g.partes : null;   // el piso se rehace si cambia el relieve
+        x.partes = subirTodas(h, g.partes);
         x.triangulos = triangulos(g);
         x.bytes = ab.byteLength;
         x.estado = 'listo';
@@ -454,11 +578,12 @@ void main() {
 
     function ponerSuelo(x) {
       const s = suelo(x.h);
-      if (s === null) { x.intentos++; return; }
+      if (s === null || (x.piezas && !seguirSuelo(x.h, x.piezas))) { x.intentos++; return; }
+      if (x.piezas) { borrar(x.partes); x.partes = subirTodas(x.h, x.piezas); soltarCerca(x); }
       x.suelo = s;
       x.conTerreno = !!mapa.terrain;
       // Desde aquí el modelo se dibuja: la caja de Catastro se esconde y su sombra entra.
-      if (B.cajasOcultas && x.h.ocultar) B.cajasOcultas.agregar(origen(x.h), x.h.ocultar);
+      if (B.cajasOcultas && x.h.ocultar && !x.h.sinCaja) B.cajasOcultas.agregar(origen(x.h), x.h.ocultar);
       if (!x.conSombra) { x.conSombra = true; avisarSombra(); }
     }
 
@@ -517,11 +642,8 @@ void main() {
     function soltar(id) {
       const x = hitos.get(id);
       if (!x) return;
-      if (gl && x.partes) for (const p of x.partes) {
-        gl.deleteVertexArray(p.vao);
-        for (const b of p.bufs) gl.deleteBuffer(b);
-        if (p.tex) gl.deleteTexture(p.tex);
-      }
+      borrar(x.partes); borrar(x.partesCerca);
+      x.cerca = null;
       if (B.cajasOcultas) B.cajasOcultas.quitar(origen(x.h));
       hitos.delete(id);
       if (x.conSombra) avisarSombra();
@@ -529,7 +651,7 @@ void main() {
 
     function contar() {
       est.cargados = 0; est.triangulos = 0; est.bytes = 0;
-      for (const x of hitos.values()) if (x.estado === 'listo') { est.cargados++; est.triangulos += x.triangulos; est.bytes += x.bytes; }
+      for (const x of hitos.values()) if (x.estado === 'listo') { est.cargados++; est.triangulos += x.partesCerca ? x.triCerca : x.triangulos; est.bytes += x.bytes; }
       est.ocultos = B.cajasOcultas ? B.cajasOcultas.origenes().filter((o) => o.startsWith('hitos:')) : [];
     }
 
@@ -549,6 +671,12 @@ void main() {
         if (!zoomOk || d > radioDe(x.h) + op.soltar - op.radio) { soltar(id); continue; }
         // El relieve pudo llegar o cambiar (3D prendido o apagado): se vuelve a medir el suelo.
         if (x.estado === 'listo' && (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain)) ponerSuelo(x);
+        if (!x.h.cerca || x.estado !== 'listo' || x.suelo === null) continue;
+        // De cerca manda la cámara, no el centro de la pantalla.
+        const dc = distanciaM(c.lng, c.lat, x.h.lon, x.h.lat);
+        const radio = raiz.matchMedia && raiz.matchMedia('(max-width: 600px)').matches ? op.cercaMovil : op.cerca;
+        if (dc <= radio && !x.cerca) bajarCerca(x);
+        else if (dc > radio * 1.6 && x.partesCerca) soltarCerca(x);
       }
       contar();
     }
@@ -633,12 +761,13 @@ void main() {
         const h = x.h;
         const mc = raiz.maplibregl.MercatorCoordinate.fromLngLat([h.lon, h.lat]);
         const s = mercPorMetro(h.lat);
-        x.F = matrizModelo(M, mc.x, mc.y, x.suelo, s, x.F);
+        x.F = matrizModelo(M, mc.x, mc.y, x.suelo * ALTURA_ML, s, x.F);
         m32.set(x.F);
         gl.uniformMatrix4fv(u.u_matriz, false, m32);
         gl.uniform1f(u.u_ventanas, h.alto >= op.torre ? 1 : 0);
         gl.uniform3f(u.u_camara, (cam.x - mc.x) / s, 0, (cam.y - mc.y) / s);
-        for (const q of x.partes) {
+        gl.uniform1f(u.u_autor, h.tipo === 'autor' ? 1 : 0);
+        for (const q of x.partesCerca || x.partes) {
           gl.uniform1f(u.u_con_tex, q.tex ? 1 : 0);
           gl.bindTexture(gl.TEXTURE_2D, q.tex);
           gl.bindVertexArray(q.vao);
@@ -660,7 +789,7 @@ void main() {
       let mejor = null;
       for (const x of hitos.values()) {
         if (!x.F || x.estado !== 'listo' || x.suelo === null) continue;
-        const sil = silueta(x.F, x.h.contorno || [[0, 0]], x.h.alto || 10, W, H);
+        const sil = silueta(x.F, x.h.contorno || [[0, 0]], x.h.sigueElSuelo ? 0.5 : x.h.alto || 10, W, H);
         if (!sil || !dentro([e.point.x, e.point.y], sil)) continue;
         const w = x.F[15];   // distancia del pie del hito a la cámara (w del origen)
         if (!mejor || w < mejor.w) mejor = { x, w, sil };
