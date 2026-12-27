@@ -258,7 +258,7 @@ uniform vec2 u_centro;
 uniform vec3 u_bruma;        // la bruma de los edificios lejanos: el horizonte se funde con ella
 uniform vec4 u_luna;         // hacia la luna y su parte alumbrada
 ${NUBES_GLSL}
-${GLSL.replace(/uniform[^\n]*\n/g, '')}
+${GLSL}
 void main() {
   vec2 q = v_uv * 2.0 - 1.0 + u_centro;
   vec3 D = normalize(u_ejeF + u_ejeX * q.x + u_ejeY * q.y);

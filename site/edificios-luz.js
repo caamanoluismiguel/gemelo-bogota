@@ -1361,6 +1361,18 @@ void main() {
       }
     };
 
+    // El tinte y el cielo van después de todo lo sólido (la ciudad lejana y los árboles llegan más
+    // tarde y quedaban encima) y antes de las troncales y los rótulos. El cielo no se tiñe: su color
+    // ya es el de la hora.
+    function ordenar() {
+      const m = mapa;
+      if (!m || !m.getLayer(IDT)) return;
+      const ids = m.getLayersOrder(), fin = ids.findIndex((x) => x === 'troncal' || x === 'metro-estaciones' || x === 'rotulos');
+      const van = [IDT, 'cielo-hdr'].filter((x) => m.getLayer(x)), corte = fin < 0 ? ids.length : fin;
+      if (ids.slice(corte - van.length, corte).join() === van.join()) return;
+      for (const x of van) m.moveLayer(x, fin < 0 ? undefined : ids[fin]);
+    }
+
     return {
       capa,
       capaTinte,
@@ -1378,11 +1390,17 @@ void main() {
           if (m.getSource('osm') && !m.getLayer(tapado.AGUA)) m.addLayer({ id: tapado.AGUA, type: 'fill', source: 'osm', 'source-layer': 'agua', minzoom: 14,
             filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['get', 'clase'], 'cuerpo']], paint: { 'fill-opacity': 0 } }, IDP);
         }
-        if (op.tinte && cielo && !m.getLayer(cielo.capa.id)) m.addLayer(cielo.capa, m.getLayer('rotulos') ? 'rotulos' : undefined);
-        if (op.tinte && !m.getLayer(IDT)) m.addLayer(capaTinte, m.getLayer('rotulos') ? 'rotulos' : undefined);
+        if (op.tinte) {
+          const antes = m.getLayer('rotulos') ? 'rotulos' : undefined;
+          if (!m.getLayer(IDT)) m.addLayer(capaTinte, antes);
+          if (cielo && !m.getLayer(cielo.capa.id)) m.addLayer(cielo.capa, antes);
+          ordenar();
+          m.off('idle', ordenar); m.on('idle', ordenar);
+        }
         return est.activa;
       },
       apagar(m) {
+        if (op.tinte) m.off('idle', ordenar);
         if (m.getLayer(IDT)) m.removeLayer(IDT);
         if (op.tinte && m.getLayer('cielo-hdr')) m.removeLayer('cielo-hdr');
         if (op.tinte && m.getLayer(IDP)) m.removeLayer(IDP);
