@@ -13,26 +13,48 @@ function nodo() {
     dispatchEvent(e) { n.oyentes[e.type] && n.oyentes[e.type](e); }, classList: { toggle: (c, si) => (si ? n.clases.add(c) : n.clases.delete(c)), contains: (c) => n.clases.has(c) } };
   return n;
 }
-function abrir({ es3d = true, movil = false, conMapa = true } = {}) {
+function abrir({ es3d = true, movil = false, conMapa = true, ancho = 1440, alto = 800, sol = null } = {}) {
   const ids = {}, vuelos = [], ventana = { oyentes: {} };
   const $ = (id) => ids[id] || (ids[id] = nodo());
-  const mapa = { flyTo: (o) => vuelos.push(o) };
+  const saltos = [], alLlegar = [], suelto = [];
+  // Mapa de mentira: guarda el vuelo; terminar(k) lo lleva hasta el paso k y avisa la llegada.
+  const mapa = { flyTo: (o) => vuelos.push(o), jumpTo: (o) => saltos.push(o), stop() {}, getCenterElevation: () => 2550, getContainer: () => ({ clientWidth: ancho, clientHeight: alto }),
+    once: (t, f) => { if (t === 'moveend') alLlegar.push(f); }, transformCameraUpdate: null };
+  const terminar = (t) => { vuelos[vuelos.length - 1].easing(t); const e = mapa.transformCameraUpdate && mapa.transformCameraUpdate().elevation; alLlegar.splice(0).forEach((f) => f()); return e; };
   const caja = { URL, setTimeout: () => 0, clearTimeout() {}, Event: function (t) { this.type = t; }, CustomEvent: function (t) { this.type = t; }, navigator: {}, console,
     location: { href: 'https://x.co/?3d=1&p=ciudad&q=hola&sombras=1#17/4.6/-74/15/79' }, document: { getElementById: $, body: nodo(), querySelector: () => null },
     addEventListener: (t, f) => { ventana.oyentes[t] = f; } };
-  caja.window = { Bogotwin: { el: (t, p) => Object.assign(nodo(), { textContent: p && p.texto }), mapaApi: conMapa ? { mapa, es3d: () => es3d, movil: { matches: movil } } : undefined }, dispatchEvent() {} };
+  caja.window = { Bogotwin: { el: (t, p) => Object.assign(nodo(), { textContent: p && p.texto }), solBarra: sol || undefined, mapaApi: conMapa ? { mapa, soltarPitch: (si) => suelto.push(si), es3d: () => es3d, movil: { matches: movil } } : undefined }, dispatchEvent() {} };
   vm.runInNewContext(codigo, caja);
-  return { B: caja.window.Bogotwin, ids, vuelos, ventana, cuerpo: caja.document.body };
+  return { B: caja.window.Bogotwin, mapa, saltos, suelto, terminar, ids, vuelos, ventana, cuerpo: caja.document.body };
 }
 const a = abrir();
 const L = a.B.entrada.LUGARES;
 revisar('son cinco lugares con su botón', L.length === 5 && a.ids['entrada-lugares'].hijos.length === 5);
-revisar('todos caen en Bogotá y a la altura de la ciudad', L.every((l) => l.centro[0] > -74.25 && l.centro[0] < -74.0 && l.centro[1] > 4.45 && l.centro[1] < 4.84 && l.zoom >= 15 && l.zoom <= 18 && l.pitch <= 80));
+const V = L.flatMap((l) => [l.ancha, l.alta]);
+revisar('todos caen en Bogotá y a la altura de la ciudad', V.every((v) => v.centro[0] > -74.25 && v.centro[0] < -74.0 && v.centro[1] > 4.45 && v.centro[1] < 4.84 && v.zoom >= 16 && v.zoom <= 17.5));
+// El horizonte queda (90 − inclinación) grados sobre el centro; el campo de visión es de 36,87°.
+const cielo = (v) => 0.5 - Math.tan((90 - v.pitch) * Math.PI / 180) / (2 * Math.tan(18.435 * Math.PI / 180));
+revisar('en todos entra el cielo: el horizonte deja arriba de una quinta a dos quintas partes', V.every((v) => cielo(v) > 0.2 && cielo(v) < 0.4));
+revisar('todos miran al oriente, donde están los cerros', V.every((v) => v.bearing > 20 && v.bearing < 140));
 a.ids['entrada-lugares'].hijos[0].click();
-revisar('un toque lleva al lugar', a.vuelos.length === 1 && a.vuelos[0].center === L[0].centro);
-const m = abrir({ movil: true });
+revisar('un toque lleva al lugar', a.vuelos.length === 1 && a.vuelos[0].center === L[0].ancha.centro && a.vuelos[0].zoom === L[0].ancha.zoom);
+revisar('mientras vuela, la inclinación queda libre', a.suelto.join() === 'true');
+revisar('al llegar, la altura es la del lugar y la vista queda clavada', a.terminar(1) === L[0].ancha.suelo && a.saltos.length === 1 && a.saltos[0].center === L[0].ancha.centro && a.mapa.transformCameraUpdate === null && a.suelto.join() === 'true,false');
+a.ids['entrada-lugares'].hijos[1].click();
+a.terminar(0.4);
+revisar('si alguien frena el vuelo, la cámara se queda donde la dejó', a.saltos.length === 1 && a.mapa.transformCameraUpdate === null);
+const m = abrir({ movil: true, ancho: 412, alto: 800 });
 m.ids['entrada-lugares'].hijos[0].click();
-revisar('en el teléfono, medio paso más lejos', m.vuelos[0].zoom === L[0].zoom - 0.5);
+revisar('en el teléfono parado, el encuadre alto', m.vuelos[0].center.join() === L[0].alta.centro.join());
+const g = abrir({ ancho: 2560, alto: 1600 });
+revisar('en pantallas altas acerca lo justo para que la foto sea la misma, sin pasar de 17,5', L.every((l) => g.B.entrada.encuadre(l).vista.zoom === Math.min(17.5, l.ancha.zoom + 1)));
+const hora = (estado) => { const e = Object.assign({ activo: true }, estado); const x = abrir({ sol: { estado: e, ponerHora: (q) => { e.ahora = false; e.min = q; } } }); return { e, tocar: (n) => { x.ids['entrada-lugares'].hijos[n].click(); x.terminar(1); } }; };
+const h1 = hora({ ahora: true, min: 520 });
+h1.tocar(0);
+revisar('con el sol en «Ahora», la foto pone las 5 de la tarde', h1.e.ahora === false && h1.e.min === 1020);
+h1.tocar(1); h1.e.min = 700; h1.tocar(2);
+revisar('una hora puesta a mano se respeta', h1.e.min === 700);
 const p = abrir({ es3d: false });
 p.ids['entrada-lugares'].hijos[0].click();
 revisar('desde el 2D prende el 3D y vuela después', p.ids['ver-3d'].checked === true && p.vuelos.length === 0);

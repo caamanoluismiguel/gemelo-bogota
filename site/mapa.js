@@ -211,12 +211,17 @@
   // Muy cerca y muy inclinada, la cámara se mete en los edificios. Hasta z17,5 deja 85° (la
   // vista de arranque usa 79-80 a z17-17,3); de ahí baja suave hasta 72° en z18.
   const pitchMax = (z) => z <= 17.5 ? 85 : z >= 18 ? 72 : 85 - (z - 17.5) * 26;
+  // Durante el vuelo de los encuadres (entrada.js) no se toca: cambiar el tope a mitad de camino
+  // frena el vuelo.
+  let pitchSuelto = false;
   const ajustarPitchMax = () => {
+    if (pitchSuelto) return;
     const m = Math.round(pitchMax(mapa.getZoom()) * 10) / 10;
     if (m !== mapa.getMaxPitch()) mapa.setMaxPitch(m);
   };
   mapa.on('zoom', ajustarPitchMax);
   ajustarPitchMax();
+  const soltarPitch = (si) => { pitchSuelto = si; if (si) mapa.setMaxPitch(85); else ajustarPitchMax(); };
   // 'load' sale una sola vez. Si algo llega después, isStyleLoaded() puede dar falso un rato
   // (una fuente nueva cargando) y esperar otro 'load' lo dejaba colgado para siempre.
   let mapaCargado = false;
@@ -793,7 +798,7 @@
     mapa.once('load', () => poner3d('arranque'));
     vigilar3d();
   } else mapa.on('error', sinOrto);
-  B.mapaApi = { mapa, movil, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA, noche: () => noche };
+  B.mapaApi = { mapa, movil, soltarPitch, plegar, fijarAlto, pmCat, panel, teselaUrl: (f) => new URL(f, base).href, es3d: () => caja3d.checked, fijarNoche, panelAbierto: () => (movil.matches ? ui.estado.hoja === 'completa' : ui.abierto()), cieloDia: CIELO_DIA, noche: () => noche };
   // Luz propia de los edificios en la vista de calle (edificios-luz.js): cara al sol cálida,
   // cara a la sombra fría y el pie de las fachadas un poco más oscuro. Se baja solo al entrar a
   // la vista de calle y solo con WebGL2; si no carga o falla, queda la luz de MapLibre.
