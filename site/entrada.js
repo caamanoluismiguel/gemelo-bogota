@@ -17,18 +17,19 @@
   // inclinación, giro y suelo (metros sobre el mar en ese punto, leídos del mismo relieve del mapa).
   // El punto cae detrás del motivo, no encima: así la cámara queda baja y entra el cielo.
   const LUGARES = [
-    // La catedral de tres cuartos con la plaza delante; Monserrate detrás.
-    { id: 'plaza', nombre: 'Plaza de Bolívar',
-      ancha: { centro: [-74.0723, 4.59961], zoom: 17.12, pitch: 85, bearing: 66, suelo: 2610 },
-      alta: { centro: [-74.07304, 4.59791], zoom: 17.08, pitch: 85, bearing: 85.5, suelo: 2613 } },
+    // La catedral de tres cuartos, con la plaza delante y el corte entre Monserrate y Guadalupe detrás.
+    // En el teléfono la mirada entra por la esquina entre el Palacio Liévano y el Capitolio.
+    { id: 'plaza', nombre: 'Plaza de Bolívar', hora: 16.5 * 60,
+      ancha: { centro: [-74.07245, 4.59832], zoom: 17.41, pitch: 85, bearing: 87.5, suelo: 2614 },
+      alta: { centro: [-74.07443, 4.59813], zoom: 17.5, pitch: 83.5, bearing: 82.7, suelo: 2611 } },
     // La Colpatria contra el boquerón entre Monserrate y Guadalupe; el BD Bacatá equilibra a la derecha.
     { id: 'centro', nombre: 'Centro Internacional',
       ancha: { centro: [-74.06769, 4.60913], zoom: 16.42, pitch: 85, bearing: 132, suelo: 2617 },
       alta: { centro: [-74.06949, 4.61044], zoom: 16.47, pitch: 85, bearing: 134, suelo: 2603 } },
     // La biblioteca abajo, el parque que lleva la mirada y los Cerros Orientales de lado a lado.
-    { id: 'barco', nombre: 'Virgilio Barco',
+    { id: 'barco', nombre: 'Virgilio Barco', hora: 16.25 * 60,
       ancha: { centro: [-74.08578, 4.65542], zoom: 17.25, pitch: 84, bearing: 126, suelo: 2551 },
-      alta: { centro: [-74.08696, 4.65562], zoom: 16.96, pitch: 85, bearing: 133, suelo: 2553 } },
+      alta: { centro: [-74.08784, 4.65644], zoom: 17.5, pitch: 82, bearing: 133, suelo: 2551 } },
     // La avenida como línea que entra hasta el pie de los cerros.
     { id: 'chapinero', nombre: 'Calle 72',
       ancha: { centro: [-74.05506, 4.6562], zoom: 16.78, pitch: 85, bearing: 112, suelo: 2584 },
@@ -39,22 +40,23 @@
       alta: { centro: [-74.15951, 4.5491], zoom: 17, pitch: 82, bearing: 28, suelo: 2830 } }
   ];
   // Las cinco de la tarde: sol bajo desde el occidente, que da de frente a los cerros y a las
-  // fachadas que se ven, porque todas las fotos miran al oriente.
+  // fachadas que se ven, porque todas las fotos miran al oriente. Donde el motivo queda en sombra a esa hora, un poco antes («hora»).
   const HORA_FOTO = 17 * 60;
 
   // La hora de la foto se pone si el sol va en «Ahora» o si la había puesto otro de estos botones.
   // Una hora elegida a mano (o que venía en el enlace) se respeta.
-  let horaMia = false;
-  function luz() {
+  let horaMia = null;
+  function luz(l) {
+    const quiero = l.hora || HORA_FOTO;
     const sb = B.solBarra, s = sb && sb.estado;
     if (!s) {
       // La barra del sol todavía no ha llegado (enlace sin sombras, o primer segundo de la visita).
       // Si la persona ya la quitó, no se vuelve a prender.
-      if (B.prenderSombras) B.prenderSombras().then(() => { if (B.solBarra) { B.solBarra.prender(); luz(); } }).catch(() => {});
+      if (B.prenderSombras) B.prenderSombras().then(() => { if (B.solBarra) { B.solBarra.prender(); luz(l); } }).catch(() => {});
       return;
     }
     if (!s.activo) return;
-    if (s.ahora || (horaMia && s.min === HORA_FOTO)) { sb.ponerHora(HORA_FOTO); horaMia = true; } else horaMia = false;
+    if (s.ahora || s.min === horaMia) { sb.ponerHora(quiero); horaMia = s.min; } else horaMia = null;
   }
 
   // El campo de visión del mapa es fijo de arriba abajo, así que el zoom se corrige con el alto de
@@ -73,7 +75,7 @@
   function volar(l) {
     const { suelo, vista } = encuadre(l);
     mapa.stop();                       // un vuelo anterior termina aquí y suelta lo suyo
-    luz();
+    luz(l);
     const alt = mapa.getCenterElevation();
     const desde = alt > 1000 ? alt : suelo;   // recién prendido el 3D todavía no hay relieve
     let k = 0;
@@ -83,7 +85,7 @@
       mapa.transformCameraUpdate = null;
       if (k === 1) mapa.jumpTo(vista);
       api.soltarPitch(false);
-      luz();
+      luz(l);
     });
     mapa.flyTo(Object.assign({ freezeElevation: true, easing: (t) => (k = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2) }, vista));
   }

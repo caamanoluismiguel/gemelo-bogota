@@ -10,7 +10,7 @@
 // Barco es una fotogrametría CC BY 4.0 de arielbustamanteg (GLB con textura), recortada y ubicada
 // por pipelines/hitos/fotogrametria.js. La plaza y sus edificios son el modelo 3D de Luis Miguel
 // Caamaño, aligerado por pipelines/hitos/catedral-luis: cada uno en dos versiones, una liviana y
-// otra completa que solo baja cuando la cámara está a menos de 420 m.
+// otra completa que solo baja cuando la cámara está a menos de 420 m (200 m en el teléfono).
 //
 // Cómo trabaja: una capa propia de MapLibre en 3D (comparte la profundidad con los edificios).
 // Solo baja el modelo de un hito cuando la cámara está a menos de 2 km y el zoom es 14 o más.
@@ -304,8 +304,7 @@ uniform float u_noche;
 uniform vec2 u_solh;
 uniform float u_ventanas;    // 1 en las torres: ventanas prendidas de noche
 uniform float u_encendidas;
-uniform float u_autor;       // 1 en los modelos hechos a mano: sus techos traen su propio color
-uniform float u_detalle;     // 1 en el modelo de cerca: juntas, tejas y manchas
+uniform float u_autor;       // 1 en los modelos hechos a mano: traen su color, y su material en el alfa
 out vec4 color;
 float azarH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${luzGlsl}
@@ -367,7 +366,7 @@ void main() {
   }
   vec3 b = v_base;
   if (u_con_tex > 0.5) b = texture(u_tex, v_uv).rgb;
-  else if (u_detalle > 0.5) b = detalle(b, v_clase, nn, techo);
+  else if (u_autor > 0.5) b = detalle(b, v_clase, nn, techo);
   bool deAutor = u_autor > 0.5;
   float gris = dot(b, vec3(0.299, 0.587, 0.114));
   vec3 base = u_con_tex > 0.5 ? b : (techo && !deAutor ? mix(vec3(gris), b, 0.55) * 0.86 : mix(vec3(gris), b, 0.92));
@@ -430,7 +429,7 @@ void main() {
   // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
   function crear(opciones) {
     const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 3500,
-      lejos: [250, 5000], cerca: 420, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
+      lejos: [250, 5000], cerca: 420, cercaMovil: 200, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
     const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
     const est = { activa: false, error: null, cargados: 0, dibujados: 0, ms: 0, triangulos: 0, bytes: 0, ocultos: [] };
@@ -675,8 +674,9 @@ void main() {
         if (!x.h.cerca || x.estado !== 'listo' || x.suelo === null) continue;
         // De cerca manda la cámara, no el centro de la pantalla.
         const dc = distanciaM(c.lng, c.lat, x.h.lon, x.h.lat);
-        if (dc <= op.cerca && !x.cerca) bajarCerca(x);
-        else if (dc > op.cerca * 1.6 && x.partesCerca) soltarCerca(x);
+        const radio = raiz.matchMedia && raiz.matchMedia('(max-width: 600px)').matches ? op.cercaMovil : op.cerca;
+        if (dc <= radio && !x.cerca) bajarCerca(x);
+        else if (dc > radio * 1.6 && x.partesCerca) soltarCerca(x);
       }
       contar();
     }
@@ -767,7 +767,6 @@ void main() {
         gl.uniform1f(u.u_ventanas, h.alto >= op.torre ? 1 : 0);
         gl.uniform3f(u.u_camara, (cam.x - mc.x) / s, 0, (cam.y - mc.y) / s);
         gl.uniform1f(u.u_autor, h.tipo === 'autor' ? 1 : 0);
-        gl.uniform1f(u.u_detalle, x.partesCerca ? 1 : 0);
         for (const q of x.partesCerca || x.partes) {
           gl.uniform1f(u.u_con_tex, q.tex ? 1 : 0);
           gl.bindTexture(gl.TEXTURE_2D, q.tex);

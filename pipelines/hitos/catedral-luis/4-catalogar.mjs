@@ -3,7 +3,7 @@
 //   node 4-catalogar.mjs carpeta-de-trabajo piso.jpg [carpeta con las teselas publicadas]
 //
 // Ubicación: el modelo trae la plaza con su propio norte. El giro y el corrimiento de abajo salen de
-// calzar las huellas de los edificios del modelo con las de Catastro (ubicar.py): 301,75° y 1 m de margen.
+// calzar las huellas de los edificios del modelo con las de Catastro : 301,75° y cerca de 1 m de margen (LEEME.md).
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
