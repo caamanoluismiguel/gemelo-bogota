@@ -281,7 +281,7 @@ print(sum(s)/3, sum(c)/len(c), ','.join(map(str,ts)))`;
   revisar(`publicadas.json: en_bogotwin_mesa nombra los ${deLocalidades.length} modelos de las localidades y del rompecabezas, con bytes, sha256 y licencia`, JSON.stringify(Object.keys(enMesa).sort()) === JSON.stringify(deLocalidades) && Object.values(enMesa).every(bien));
   revisar('las piezas del rompecabezas se piden a bogotwin-mesa (mismo origen)', !rc || rc.modelos_base === '/bogotwin-mesa/modelos/');
   revisar('las localidades se piden a bogotwin-mesa (mismo origen) y no al sitio', deLocalidades.length === 0 || ZONAS.modelos_base_localidades === '/bogotwin-mesa/modelos/');
-  revisar('publicadas.json: release ar-mesa-2026-12-08', pub.release === 'ar-mesa-2026-12-08');
+  revisar('publicadas.json: release ar-mesa-2026-12-27', pub.release === 'ar-mesa-2026-12-27');
   revisar('publicadas.json: la prueba de variantes no va al release ni a bogotwin-mesa', !Object.keys(todos).some((f) => /variantes/.test(f)));
   if (!faltan.length && paraMesa.every((z) => fs.existsSync(path.join(SALIDA, `${z.id}.glb`)))) {
     const distintos = esperados.filter((f) => { const b = fs.readFileSync(path.join(SALIDA, f)); return !todos[f] || b.length !== todos[f].bytes || crypto.createHash('sha256').update(b).digest('hex') !== todos[f].sha256; });
