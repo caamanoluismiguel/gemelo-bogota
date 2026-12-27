@@ -1,0 +1,59 @@
+{
+ "hito": "San Bernardino de Bosa",
+ "archivo": "bosa.glb.gz",
+ "archivo_cerca": "bosa-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 302,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 1686 del 1 de diciembre de 2004"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1829593",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de nave, capillas, sacristía y casa cural, y ancho de nave de 11,5 m, Catastro Bogotá (UAECD, CC BY 4.0), construcción 1829593; el templo se ubicó con OpenStreetMap (Parroquia de San Bernardino)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: espadaña de 4 m y tres cuerpos, alero, puerta, nicho y alturas por proporción con el ancho de la nave en la foto de https://bogota.gov.co/mi-ciudad/localidades/bosa/historia-de-la-iglesia-de-san-bernardino-en-bosa y en la de la plaza de https://visitbogota.co/en/what-to-do-in-bogota/culture/foundational-square-bosa ; forma de los techos en la imagen satelital World Imagery (Esri).",
+  "Supuesto: grueso de la espadaña, alturas de capillas, sacristía y casa cural, y muros laterales y posterior sin vanos, que no se ven en las fotos."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.1843907,
+  "lat": 4.6093871,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2461,
+ "bytes": 22492,
+ "triangulos_cerca": 4768,
+ "bytes_cerca": 60494
+}

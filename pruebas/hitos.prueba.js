@@ -35,6 +35,7 @@ const cat = JSON.parse(fs.readFileSync(path.join(SITE, 'hitos', 'catalogo.json')
 
 // ── Catálogo, presupuesto y procedencia ──
 const IDS = new Set();
+const abrirGlb = (f) => (f.endsWith('.gz') ? require('zlib').gunzipSync(fs.readFileSync(f)) : fs.readFileSync(f));
 let totalBytes = 0, cercaBytes = 0, cercaTri = 0;
 for (const h of cat.hitos) {
   IDS.add(h.id);
@@ -44,7 +45,7 @@ for (const h of cat.hitos) {
   if (!ok) continue;
   const bytes = fs.statSync(f).size;
   totalBytes += bytes;
-  const g = H.leerGlb(fs.readFileSync(f));
+  const g = H.leerGlb(abrirGlb(f));
   if (h.cerca) {
     // El completo: solo baja de cerca, comprimido, y no puede pesarle a un celular.
     const fc = path.join(SITE, h.cerca.glb), bc = fs.statSync(fc).size, gc = H.leerGlb(require('zlib').gunzipSync(fs.readFileSync(fc)));
@@ -81,7 +82,8 @@ for (const h of cat.hitos) {
   revisar(`${h.id}: contorno con 3 puntos o más`, Array.isArray(h.contorno) && h.contorno.length >= 3);
   revisar(`${h.id}: dentro de Bogotá`, h.lon > -74.3 && h.lon < -73.9 && h.lat > 4.4 && h.lat < 4.9);
   if (h.sinCaja) revisar(`${h.id}: sin caja de Catastro que esconder`, h.ocultar.cerca.length === 0 && h.ocultar.lejos.length === 0);
-  else revisar(`${h.id}: esconde su caja de cerca (z16) y la de lejos (z14 y z15)`, h.ocultar && h.ocultar.cerca.length > 0 && (h.ocultar.lejos.length > 0 || h.tipo === 'autor') && Array.isArray(h.ocultar.osm));
+  // «lejos» puede ir vacío: si la manzana unida trae vecinos grandes, esa caja se queda.
+  else revisar(`${h.id}: esconde su caja de cerca (z16) y la de lejos (z14 y z15)`, h.ocultar && h.ocultar.cerca.length > 0 && Array.isArray(h.ocultar.lejos) && Array.isArray(h.ocultar.osm));
   // Sombra: piezas del propio modelo, en metros desde lon/lat, ninguna más alta que el hito.
   const sb = Array.isArray(h.sombra) ? h.sombra : [];
   revisar(`${h.id}: trae piezas de sombra de su modelo`, sb.length > 0 && sb.every((p) => p.anillo.length >= 3 && p.alto > 0 && p.alto <= h.alto + 1));
@@ -99,8 +101,38 @@ for (const h of cat.hitos) {
   const fu = fs.readFileSync(path.join(SITE, 'fuentes.html'), 'utf8');
   revisar('Virgilio Barco: crédito al autor en fuentes.html', fu.includes('arielbustamanteg') && fu.includes('sketchfab.com/3d-models/biblioteca-virgilio-barco'));
 }
-revisar('los hitos juntos pesan menos de 1,3 MB', totalBytes < 1.3 * 1024 * 1024, totalBytes + ' bytes');
-revisar('los de cerca, todos juntos: menos de 2 MB y de 100.000 triángulos', cercaBytes < 2 * 1024 * 1024 && cercaTri < 100000, cercaBytes + ' bytes, ' + cercaTri);
+// Lo que se publica no lleva apuntes de trabajo, y cada planta acredita a quien la hizo.
+for (const h of cat.hitos) {
+  const t = JSON.stringify(h) + (h.procedencia ? fs.readFileSync(path.join(SITE, h.procedencia), 'utf8') : '');
+  revisar(`${h.id}: sin apuntes de trabajo`, !/conflictos|obra\.texto|resumen de búsqueda|antes de publicar/.test(t));
+  if (h.arquitectura && h.tipo === 'modelado') revisar(`${h.id}: crédito de su planta`, /OpenStreetMap/.test(h.fuente) === ['banderas', 'ciudad-autoconstruida'].includes(h.id), h.fuente);
+}
+{
+  // Parado en la Plaza de Bolívar y a unos pasos, la Catedral se ve con detalle en el teléfono.
+  const p = cat.hitos.find((h) => h.id === 'plaza-bolivar');
+  for (const [e, n] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]]) {
+    const lon = p.lon + e / 110900, lat = p.lat + n / 111320;
+    const l = cat.hitos.filter((h) => h.cerca).map((h) => ({ h, d: H.distanciaM(lon, lat, h.lon, h.lat) })).filter((x) => x.d <= 200);
+    revisar(`teléfono: la Catedral con detalle a ${e}, ${n} m del centro de la plaza`, H.elegirCerca(l, H.CUPO_MOVIL).has('catedral-primada'));
+  }
+}
+// Lo que un teléfono baja a la vez: los livianos a menos de 2 km y los completos a menos de 420 m de un mismo punto.
+const juntos = (r, que) => Math.max(...cat.hitos.map((o) => cat.hitos.filter((h) => H.distanciaM(o.lon, o.lat, h.lon, h.lat) <= r).reduce((t, h) => t + que(h), 0)));
+const cargaL = juntos(2000, (h) => h.bytes), cargaMovil = juntos(1200, (h) => h.bytes);
+revisar('los livianos que se cargan a la vez pesan menos de 2,5 MB', cargaL < 2.5 * 1024 * 1024, cargaL + ' bytes de ' + totalBytes);
+revisar('teléfono: los livianos pesan menos de 2 MB', cargaMovil < 2 * 1024 * 1024, cargaMovil + ' bytes');
+// El visor detalla solo los más próximos hasta llenar su cupo: se prueba parado en cada hito, en computador y en teléfono.
+for (const [donde, radio, cupo] of [['computador', 420, H.CUPO], ['teléfono', 200, H.CUPO_MOVIL]]) {
+  let tri = 0, by = 0, solos = [];
+  for (const o of cat.hitos) {
+    const l = cat.hitos.filter((h) => h.cerca).map((h) => ({ h, d: H.distanciaM(o.lon, o.lat, h.lon, h.lat) })).filter((x) => x.d <= radio), van = H.elegirCerca(l, cupo);
+    const s = l.filter((x) => van.has(x.h.id)); tri = Math.max(tri, s.reduce((t, x) => t + x.h.cerca.triangulos, 0)); by = Math.max(by, s.reduce((t, x) => t + x.h.cerca.bytes, 0));
+    if (o.cerca && !van.has(o.id)) solos.push(o.id);
+  }
+  revisar(`${donde}: los modelos completos a la vez caben en el cupo`, tri <= cupo.triangulos && by <= cupo.bytes && cupo.triangulos <= 160000 && cupo.bytes <= 2.6 * 1024 * 1024, tri + ' triángulos, ' + by + ' bytes; en total ' + cercaBytes + ', ' + cercaTri);
+  revisar(`${donde}: parado en un hito, ese hito se ve completo`, solos.length === 0, solos.join(', '));
+}
+revisar('el que ya está puesto no sale por otro casi igual de cerca', (() => { const h = (id) => ({ id, cerca: { triangulos: 10, bytes: 1 } }), v = H.elegirCerca([{ h: h('a'), d: 100, puesto: true }, { h: h('b'), d: 90 }], { triangulos: 10, bytes: 9 }); return v.has('a') && !v.has('b'); })());
 revisar('la plaza trae su piso y ocho edificios y monumentos de Luis Miguel Caamaño', cat.hitos.filter((h) => h.tipo === 'autor').length === 9);
 revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
 
@@ -137,7 +169,7 @@ revisar('al menos dos hitos en el catálogo', IDS.size >= 2);
 for (const h of cat.hitos) {
   const f = H.ficha(h);
   const texto = f.filas.map((r) => r.join(' ')).join(' | ');
-  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|fotogrametría|hecho por su autor/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
+  revisar(`${h.id}: la ventana dice nombre, cómo se hizo, fuente y licencia`, texto.includes(h.nombre) && /huella y altura|huella y fotos|fotogrametría|hecho por su autor/.test(texto) && f.meta.licencia && f.meta.licencia.nombre === h.licencia.nombre && texto.includes(h.fuente));
   revisar(`${h.id}: modelado va como supuesto, fotogrametría como medido`, f.meta.tipo === (h.tipo === 'fotogrametria' ? 'medido' : 'supuesto'));
   const altos = f.filas.filter((r) => h.altos.some((a) => a.que === r[0]));
   revisar(`${h.id}: cada alto sale en la ventana con su marca`, altos.length === h.altos.length && altos.every((r) => r[2] === 'de_fuente' || r[2] === 'supuesto'));

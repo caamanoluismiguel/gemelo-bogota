@@ -1,0 +1,64 @@
+{
+ "hito": "Biblioteca Nacional",
+ "archivo": "biblioteca-nacional.glb.gz",
+ "archivo_cerca": "biblioteca-nacional-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Alberto Wills Ferro"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "biblioteca nacional",
+  "uso_actual": "biblioteca nacional",
+  "texto": "Alberto Wills Ferro. 1938",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://radionica.rocks/libros/el-edificio-de-la-biblioteca-nacional-cumple-75-anos",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 162,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 287 del 24 de febrero de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 577241, 577242, 577243, 577244, 577245, 577246, 577247, 577248, 577249, 577250, 577251, 577252, 577253, 610276",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los cuerpos, patios y terraza, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: altura de 17,7 m del cuerpo occidental sobre la terraza, por perspectiva de la foto Biblioteca Nacional 1; torre de la entrada por la aérea de ProtoplasmaKid; vanos contados en esas fotos y en la de JuanGris.",
+  "Supuesto: la fachada oriental repite la occidental, los muros de los patios van lisos, desnivel de la entrada de 1,5 m."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Biblioteca Nacional 1.jpg; File:Una historia bien contada....JPG; File:Vista aérea Bogotá - 23.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06854,
+  "lat": 4.60955,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5190,
+ "bytes": 43562,
+ "triangulos_cerca": 12756,
+ "bytes_cerca": 148900
+}

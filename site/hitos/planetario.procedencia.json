@@ -1,0 +1,68 @@
+{
+ "hito": "Planetario de Bogotá",
+ "archivo": "planetario.glb.gz",
+ "archivo_cerca": "planetario-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Pizano, Pradilla, Caro y Restrepo"
+  ],
+  "inicio": 1968,
+  "fin": 1969,
+  "estilo": "Movimiento Moderno",
+  "materiales": [
+   "concreto",
+   "metal",
+   "vidrio"
+  ],
+  "uso_original": "planetario (dotacional)",
+  "uso_actual": "Planetario de Bogotá",
+  "texto": "Pizano, Pradilla, Caro y Restrepo. 1968 a 1969",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__008107012002.pdf",
+   "https://www.eltiempo.com/bogota/el-planetario-de-bogota-celebra-sus-50-anos-359594"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610291, 564800",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno del edificio y círculo de la cúpula (radio de 13 m por fuera), Catastro Bogotá; El Tiempo cita 23 m de diámetro, que puede ser el interior."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alto de la cúpula (0,73 del radio) y de los volúmenes, por proporción con el diámetro de la cúpula y con los peldaños en fotos de Emilce Ardila y Felipe Restrepo Acosta; marquesina con 11 vigas, claraboya, terraza roja y ala volada, de las fotos aéreas.",
+  "Supuesto: profundidad del pórtico, tamaño del cuarto de máquinas y nivel del terreno en el costado oriental."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Planetario de Bogotá.JPG; File:Planetario Distrital Bogotá - panoramio.jpg; File:Planetario Distrital de Bogotá.JPG; File:Bogota Arena and Surroundings.jpg; File:Bogotá, Centro y Planetario Distrital - panoramio.jpg; File:Bogotá - planetario - panoramio.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06889,
+  "lat": 4.61222,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2990,
+ "vertices": 4903,
+ "bytes": 42180,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 164503
+}

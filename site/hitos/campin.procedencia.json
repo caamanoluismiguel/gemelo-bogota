@@ -1,0 +1,65 @@
+{
+ "hito": "Estadio El Campín",
+ "archivo": "campin.glb.gz",
+ "archivo_cerca": "campin-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Federico Leder Müller"
+  ],
+  "inicio": null,
+  "fin": 1938,
+  "estilo": null,
+  "materiales": [
+   "concreto (tribunas de ampliación)"
+  ],
+  "uso_original": "estadio",
+  "uso_actual": "estadio y escenario de eventos",
+  "texto": "Federico Leder Müller. 1938",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://idrd.gov.co/noticias/estadio-el-campin-82-anos-marcando-la-historia-del-deporte-colombiano",
+   "https://www.wikipedia.org/wiki/El_Campin"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 436022",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "borde exterior y fondo de las graderías, Catastro Bogotá (436022)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: anillo de unos 13 m y tribuna occidental de unos 17 m, por comparación con personas y puertas en fotos de Commons; módulo de pórticos de 10,4 m, puntales en V, pasarela y colores de sillas.",
+  "Supuesto: alto exacto de las torres de luz (unos 38 m), lugar de las dos torres orientales, número total de pórticos y posición de la cancha dentro del óvalo."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:BOG Estadio El Campin.jpg; File:Bogotá Estadio.JPG; File:Estadio El Campin costado suroccidental.JPG; File:Estadio El Campin vacío.jpg; File:Estadio El Campin.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0775,
+  "lat": 4.64589,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5481,
+ "bytes": 47124,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 195024
+}

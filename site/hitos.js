@@ -203,7 +203,7 @@
   function ficha(h) {
     const medido = h.tipo === 'fotogrametria', deAutor = h.tipo === 'autor';
     const filas = [['Hito', h.nombre, null],
-      ['Modelo', medido ? 'fotogrametría' : deAutor ? 'hecho por su autor, ilustrativo' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
+      ['Modelo', medido ? 'fotogrametría' : deAutor ? 'hecho por su autor, ilustrativo' : h.arquitectura ? 'modelado a partir de huella y fotos, ilustrativo' : 'modelado a partir de huella y altura, ilustrativo', medido ? 'medido' : 'supuesto']];
     const altos = Array.isArray(h.altos) && h.altos.length ? h.altos
       : [{ que: 'Alto', valor: h.altoTexto || (h.alto ? h.alto + ' m' : null), tipo: 'supuesto' }];
     for (const a of altos) if (a && a.valor) filas.push([a.que || 'Alto', a.de ? a.valor + ' (' + a.de + ')' : a.valor, a.tipo || 'supuesto']);
@@ -241,7 +241,22 @@
     return { x: cx, y: y0 - m + falta, anchor: 'bottom', correr: -falta };
   }
 
-  const puro = { leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
+  // Tamaño con que se ve de frente: raíz de su alto por su medio ancho. Un edificio alto y ancho gana sobre uno bajo y extendido.
+  const tamano = (h) => Math.sqrt(Math.max(h.alto || 0, 5) * Math.max(10, ...(h.contorno || []).map(([e, n]) => Math.hypot(e, n))));
+  // Cuáles se ven completos: los que se ven más grandes, hasta llenar el cupo de triángulos y de bytes. En el centro hay
+  // más de diez hitos en unas cuadras. El que ya está puesto cuenta un poco más cerca, para que no entre y salga.
+  function elegirCerca(lista, cupo) {
+    const van = new Set();
+    let tri = 0, bytes = 0;
+    for (const o of lista.map((o) => ({ ...o, v: o.d / tamano(o.h) * (o.puesto ? 0.8 : 1) })).sort((a, b) => a.v - b.v)) {
+      if (tri + o.h.cerca.triangulos > cupo.triangulos || bytes + o.h.cerca.bytes > cupo.bytes) continue;
+      van.add(o.h.id); tri += o.h.cerca.triangulos; bytes += o.h.cerca.bytes;
+    }
+    return van;
+  }
+  const CUPO = { triangulos: 160000, bytes: 2.6 * 1024 * 1024 }, CUPO_MOVIL = { triangulos: 90000, bytes: 1.8 * 1024 * 1024 };
+
+  const puro = { elegirCerca, CUPO, CUPO_MOVIL, leerGlb, normales, triangulos, distanciaM, cercanos, matrizModelo, mercPorMetro, ALTURA_ML, aPantalla, envolvente, dentro, silueta, ficha, lugarVentana };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   const B = raiz.Bogotwin = raiz.Bogotwin || {};
@@ -438,7 +453,7 @@ void main() {
   // opciones: { catalogo (URL de hitos/catalogo.json), radio (2000 m), zoomMin (14), alFallar }
   function crear(opciones) {
     const op = Object.assign({ id: 'hitos-3d', catalogo: 'hitos/catalogo.json', radio: 2000, soltar: 2600, zoomMin: 14, torre: 100, radioTorre: 3500,
-      lejos: [250, 5000], cerca: 420, cercaMovil: 200, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0)' }, opciones);
+      lejos: [250, 5000], cerca: 420, cercaMovil: 200, radioMovil: 1200, credito: 'Hitos 3D: Bogotwin y Luis Miguel Caamaño, con huellas de UAECD, Catastro Bogotá (CC BY 4.0) y plantas de OpenStreetMap (ODbL)' }, opciones);
     let mapa = null, gl = null, pr = null, caida = false, catalogo = null, base = null;
     const hitos = new Map();   // id → { h, estado: 'bajando'|'listo', partes, suelo, intentos, F, visto }
     const est = { activa: false, error: null, cargados: 0, dibujados: 0, ms: 0, triangulos: 0, bytes: 0, ocultos: [] };
@@ -665,7 +680,10 @@ void main() {
     }
 
     // Una torre se reconoce desde lejos: su modelo (20 KB) llega a 3,5 km (más lejos sus aletas miden menos de un píxel y titilan); los demás, a 2 km.
-    const radioDe = (h) => (h.alto >= op.torre ? op.radioTorre : op.radio);
+    // En el teléfono, a 1,2 km: en el centro caben cuarenta hitos en 2 km.
+    const esMovil = () => !!(raiz.matchMedia && raiz.matchMedia('(max-width: 600px)').matches);
+    const ahorra = () => !!(raiz.navigator && raiz.navigator.connection && raiz.navigator.connection.saveData);
+    const radioDe = (h) => (h.alto >= op.torre ? op.radioTorre : esMovil() ? op.radioMovil : op.radio);
     function alQuedarQuieto() {
       if (!mapa || caida || !catalogo) return;
       // Cerca de la cámara o del centro de la pantalla: con la vista muy inclinada la cámara
@@ -675,17 +693,17 @@ void main() {
       const zoomOk = mapa.getZoom() >= op.zoomMin;
       const cerca = zoomOk ? catalogo.hitos.filter((h) => dist(h) <= radioDe(h)) : [];
       for (const h of cerca) if (!hitos.has(h.id)) bajar(h);
+      const movil = esMovil(), radio = ahorra() ? 0 : movil ? op.cercaMovil : op.cerca;   // con ahorro de datos, solo los livianos
+      // De cerca manda la cámara, no el centro de la pantalla.
+      const dCam = (h) => distanciaM(c.lng, c.lat, h.lon, h.lat);
+      const completos = elegirCerca([...hitos.values()].filter((x) => x.h.cerca && dCam(x.h) <= radio * (x.cerca ? 1.6 : 1)).map((x) => ({ h: x.h, d: dCam(x.h), puesto: !!x.cerca })), movil ? CUPO_MOVIL : CUPO);
       for (const [id, x] of [...hitos]) {
         const d = dist(x.h);
         if (!zoomOk || d > radioDe(x.h) + op.soltar - op.radio) { soltar(id); continue; }
         // El relieve pudo llegar o cambiar (3D prendido o apagado): se vuelve a medir el suelo.
         if (x.estado === 'listo' && (x.suelo === null ? x.intentos < 20 : x.conTerreno !== !!mapa.terrain)) ponerSuelo(x);
         if (!x.h.cerca || x.estado !== 'listo' || x.suelo === null) continue;
-        // De cerca manda la cámara, no el centro de la pantalla.
-        const dc = distanciaM(c.lng, c.lat, x.h.lon, x.h.lat);
-        const radio = raiz.matchMedia && raiz.matchMedia('(max-width: 600px)').matches ? op.cercaMovil : op.cerca;
-        if (dc <= radio && !x.cerca) bajarCerca(x);
-        else if (dc > radio * 1.6 && x.partesCerca) soltarCerca(x);
+        if (completos.has(x.h.id)) { if (!x.cerca) bajarCerca(x); } else if (x.partesCerca) soltarCerca(x);
       }
       contar();
     }

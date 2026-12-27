@@ -1,0 +1,67 @@
+{
+ "hito": "Templete Eucarístico",
+ "archivo": "templete.glb.gz",
+ "archivo_cerca": "templete-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gabriel Serrano Camargo (Cuéllar Serrano Gómez)"
+  ],
+  "inicio": null,
+  "fin": 1968,
+  "estilo": "moderno racionalista",
+  "materiales": [
+   "concreto",
+   "cúpula de piezas prefabricadas"
+  ],
+  "uso_original": "templete del Congreso Eucarístico",
+  "uso_actual": "bien de interés cultural en el parque Simón Bolívar (uso actual por verificar)",
+  "texto": "Gabriel Serrano Camargo (Cuéllar Serrano Gómez). 1968",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://ant.culturarecreacionydeporte.gov.co/sites/default/files/documentos_transparencia/resolucion_352_2020.pdf",
+   "https://www.aciprensa.com/noticias/71584/colombia-arzobispo-recuerda-el-reto-que-pablo-vi-dejo-hace-50-anos-a-sacerdotes"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001; Resolución 352 de 2020 (SCRD) asigna Conservación Integral"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1089674",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "círculo de 42 m de diámetro, Catastro Bogotá (UAECD, CC BY 4.0), construcción 1089674; cúpula de 40 m de unidades prefabricadas, publicada por https://www.religiondigital.org/el_blog_de_dumar_espinosa/templete-Bogota-1968_7_2530616936.html ; doce columnas de concreto, Resolución 352 de 2020 (SCRD), https://ant.culturarecreacionydeporte.gov.co/sites/default/files/documentos_transparencia/resolucion_352_2020.pdf ; Gran Cruz de unos 19 m según https://ulianamolano.wixsite.com/artepublico-unad/post/templete-eucar%C3%ADstico ."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: columnas de 11,2 m por la separación de 10,6 m entre ellas en las fotos de esa misma página y de https://arquibogota.org.co/centro-de-informacion/articulos/historia-templete-eucaristico ; altura total de 14,5 m; flecha de la cúpula, casetones, antepecho y reja; giro de las columnas, explanada, rampa y sitio de la Gran Cruz en la imagen satelital World Imagery (Esri).",
+  "Supuesto: piso a 1,4 m sobre el prado y pendiente suave de la explanada, porque el terreno real es un montículo; altar y jardineras en posición aproximada; no se modela el salón de abajo ni la zanja de la rampa."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.09409,
+  "lat": 4.66073,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2741,
+ "bytes": 24298,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 84020
+}

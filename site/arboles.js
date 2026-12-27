@@ -108,6 +108,36 @@
     return i === v.length ? v : v.slice(0, i);
   }
 
+  // Techos de los hitos modelados: sus piezas de sombra de más de 4 m, con su caja, en grados.
+  // Un árbol del censo que cae ahí adentro atravesaría la cubierta: el dato sigue, no se dibuja.
+  function techosDe(catalogo) {
+    const out = [], K = CIRC / 360;
+    for (const h of (catalogo && catalogo.hitos) || []) for (const s of h.sombra || []) {
+      if (!(s.alto > 4)) continue;
+      const kx = K * Math.cos(h.lat * RAD), r = s.anillo.map(([e, n]) => [h.lon + e / kx, h.lat + n / K]);
+      const xs = r.map((q) => q[0]), ys = r.map((q) => q[1]);
+      out.push({ r, caja: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    }
+    return out;
+  }
+  function bajoTecho(lon, lat, techos) {
+    return techos.some(({ r, caja }) => {
+      if (lon < caja[0] || lat < caja[1] || lon > caja[2] || lat > caja[3]) return false;
+      let d = false;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > lat) !== (r[j][1] > lat) && lon < (r[j][0] - r[i][0]) * (lat - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d;
+      return d;
+    });
+  }
+  function sinTapados(objetos, x, y, ext, techos) {
+    if (!techos.length) return objetos;
+    return objetos.filter((o) => {
+      const p = o.anillos && o.anillos[0] && o.anillos[0][0];
+      if (!p) return true;
+      const n = Math.PI - 2 * Math.PI * (y + p[1] / ext) / 2 ** Z;
+      return !bajoTecho((x + p[0] / ext) / 2 ** Z * 360 - 180, Math.atan(Math.sinh(n)) / RAD, techos);
+    });
+  }
+
   // Malla de un árbol, en unidades: tronco de 6 caras (parte 0, z de 0 a 1) y LOBULOS esferas
   // chicas de 6 gajos y 4 franjas (partes 1 a LOBULOS). Cada lóbulo sale igual; el sombreador
   // los mueve, los achata y les rompe el borde según la forma y un número fijo de cada árbol,
@@ -164,7 +194,7 @@
     return [Math.sin(z) * Math.cos(a), Math.cos(z) * Math.cos(a), Math.sin(a)];
   }
 
-  const puro = { perfil, tono, teselasCerca, instancias, malla, mallaSombra, haciaSol, ZANCADA, Z, LOBULOS };
+  const puro = { techosDe, bajoTecho, sinTapados, perfil, tono, teselasCerca, instancias, malla, mallaSombra, haciaSol, ZANCADA, Z, LOBULOS };
   if (typeof module === 'object' && module.exports) { module.exports = puro; return; }
 
   // ── Capa en el navegador ────────────────────────────────────────────────
@@ -484,7 +514,7 @@ void main() {
   // Ronda 8: el desvanecer pasó de [380, 720] a [560, 960] para que la calle no quede pelada a
   // media distancia; el radio sube con él para que las teselas lleguen antes de verse.
   function crear(opciones) {
-    const op = Object.assign({ id: 'arboles', radio: 1000, desvanecer: [560, 960], maxTeselas: 150, sombras: true,
+    const op = Object.assign({ id: 'arboles', techos: [], radio: 1000, desvanecer: [560, 960], maxTeselas: 150, sombras: true,
       radioLejos: raiz.navigator && raiz.navigator.connection && raiz.navigator.connection.saveData ? 0 : raiz.matchMedia && raiz.matchMedia('(max-width: 600px), (pointer: coarse)').matches ? 1700 : 3000,
       alfaSombra: 0.26, credito: 'Árboles: JBB, censo SIGAU, Datos Abiertos Bogotá (CC BY 4.0)' }, opciones);
     let mapa = null, gl = null, pa = null, ps = null, pl = null, caida = false, pm = null;
@@ -565,7 +595,7 @@ void main() {
       try {
         const capa = bytes && bytes.length ? B.mvt.leerCapa(bytes, 'arboles', 1) : null;
         const ext = capa ? capa.extension : 4096;
-        const datos = capa ? instancias(capa.objetos) : new Float32Array(0);
+        const datos = capa ? instancias(sinTapados(capa.objetos, x, y, ext, op.techos)) : new Float32Array(0);
         const lat = latitudTesela(y);
         const t = { x, y, ext, n: datos.length / ZANCADA, datos, vb: null, vaoA: null, vaoS: null,
           zMerc: 1 / (2 * Math.PI * RADIO_ML * Math.cos(lat * RAD)), unidadesM: ext / (CIRC * Math.cos(lat * RAD) / 2 ** Z), pendiente: true, intentos: 0 };

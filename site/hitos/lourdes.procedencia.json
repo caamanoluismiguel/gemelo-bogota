@@ -1,0 +1,66 @@
+{
+ "hito": "Basílica de Lourdes",
+ "archivo": "lourdes.glb.gz",
+ "archivo_cerca": "lourdes-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Julián Lombana (proyecto inicial)",
+   "Arturo Jaramillo (reconstrucción y conclusión)"
+  ],
+  "inicio": 1875,
+  "fin": null,
+  "estilo": "neogótico (republicano)",
+  "materiales": [
+   "piedra (fachada)"
+  ],
+  "uso_original": "templo parroquial",
+  "uso_actual": "basílica menor",
+  "texto": "Julián Lombana (proyecto inicial), Arturo Jaramillo (reconstrucción y conclusión). desde 1875",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606_ant/0082141502.pdf",
+   "https://www.semana.com/historia-de-la-iglesia-nuestra-senora-de-lourdes/547930/"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 533273",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la basílica, torre de 12,6 m de frente que sale 8,4 m, frente total de 31 m, costados salientes y ábside redondo, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: vanos, arquivoltas, gabletes, pináculos y alturas de la fachada por proporción con ese frente en «Chapinero lourdes.JPG» y «2019 Bogotá - Nuestra Señora de Lourdes.jpg»; costado de la torre en «Bogotá Iglesia de Lourdes.JPG».",
+  "Supuesto: alturas y ventanas de las naves, brazos, ábside y cubiertas, que ninguna foto muestra completos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Chapinero lourdes.JPG; 2019 Bogotá - Nuestra Señora de Lourdes.jpg; Basílica de Ntra Sra de Lourdes - detalle torre.jpg; Bogotá Iglesia de Lourdes.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0625,
+  "lat": 4.64944,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 9785,
+ "bytes": 90948,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 457931
+}

@@ -1,0 +1,68 @@
+{
+ "hito": "Iglesia de San Francisco",
+ "archivo": "san-francisco.glb.gz",
+ "archivo_cerca": "san-francisco-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1557,
+  "fin": 1567,
+  "estilo": null,
+  "materiales": [
+   "piedra",
+   "ladrillo"
+  ],
+  "uso_original": "templo del convento franciscano",
+  "uso_actual": "templo católico",
+  "texto": "1557 a 1567",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/en-fotos-conservacion-de-la-iglesia-de-san-francisco-en-bogota-2026",
+   "https://bogota.gov.co/mi-ciudad/enlucimiento-de-la-fachada-de-la-iglesia-san-francisco",
+   "https://www.eltiempo.com/bogota/cual-es-la-iglesia-mas-antigua-de-bogota-592807",
+   "https://www.es.catholic.net/plugins/convertpdf/docs/articulos.php?id=2366",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 259,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607489, 607486",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la iglesia y de la torre, Catastro Bogotá (607489, 607486)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas de portada, torre y chapitel, y tamaño de vanos, por proporción con los 6,4 m de ancho de la torre en \"San francisco bogota\" y \"Iglesia de San Francisco. Bogotá\" (Commons); alero del costado oriental, en la segunda.",
+  "Supuesto: forma exacta de los tejados, costados norte y occidental, y lugar de puertas y ventanas del costado oriental lejos de la torre."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. San francisco bogota.JPG; Iglesia de San Francisco. Bogotá.jpg; Iglesia de San Francisco, Bogotá.JPG; Iglesa San Francisco - Exterior.jpg; Iglesia de San Francisco 1.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07316,
+  "lat": 4.60202,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5300,
+ "bytes": 45992,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 200744
+}

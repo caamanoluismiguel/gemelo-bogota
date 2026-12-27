@@ -1,0 +1,63 @@
+{
+ "hito": "Centro de Comercio Internacional",
+ "archivo": "cci.glb.gz",
+ "archivo_cerca": "cci-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Cuéllar Serrano Gómez y Cía."
+  ],
+  "inicio": 1974,
+  "fin": 1977,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "oficinas",
+  "uso_actual": "oficinas",
+  "texto": "Cuéllar Serrano Gómez y Cía. 1974 a 1977 (CTBUH da por terminada la torre en 1974)",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Centro_de_Comercio_Internacional",
+   "https://www.skyscrapercenter.com/building/wd/1971"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610515, 610514, 610513, 610512, 610511",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la torre y del zócalo, Catastro Bogotá (UAECD, CC BY 4.0). Techo a 190 m, dato de Wikipedia; CTBUH publica 192 m."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 3 crujías por fachada larga con 16 módulos, remate en V de 6,5 m, vestíbulo alto y volumen gris verdoso del costado occidental, de las fotos de sep. 2017 y Centro Internacional 2.",
+  "Supuesto: 46 filas de ventanas de 3,8 m (Catastro anota 43 pisos), cuarto de máquinas y altura del zócalo."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Centro comercio Int de Bogotá sep 2017.jpg; File:Bancafe CI.JPG; File:Edi Cci Btá.jpg; File:Centro Internacional 2.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07131,
+  "lat": 4.61572,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2688,
+ "vertices": 4463,
+ "bytes": 33619,
+ "triangulos_cerca": 8435,
+ "bytes_cerca": 90559
+}

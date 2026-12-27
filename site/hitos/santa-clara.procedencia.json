@@ -1,0 +1,71 @@
+{
+ "hito": "Museo Santa Clara",
+ "archivo": "santa-clara.glb.gz",
+ "archivo_cerca": "santa-clara-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Matías de Santiago"
+  ],
+  "inicio": null,
+  "fin": 1647,
+  "estilo": null,
+  "materiales": [
+   "piedra",
+   "mampostería",
+   "madera y bahareque (bóveda)"
+  ],
+  "uso_original": "iglesia del convento de clarisas",
+  "uso_actual": "museo",
+  "texto": "Matías de Santiago. concluida en 1647",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://artsandculture.google.com/partner/museo-santa-clara-bogota",
+   "https://colombia.travel/es/bogota/el-museo-santa-clara",
+   "https://es.wikipedia.org/wiki/Museo_Iglesia_de_Santa_Clara",
+   "https://revistas.javeriana.edu.co/index.php/revApuntesArq/article/download/8920/7212",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 263,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601434",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno de la nave, 55 por 12,5 m, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: con esos 55 m como escala en Bogota Stadt 28.jpg, tomada casi de frente: presbiterio más alto con alero a 12,9 m, nave con alero a 11,4 m, cumbreras, espadaña a 18,6 m sin la cruz, cuatro ventanas en nicho, seis ventanas pequeñas altas, puerta lateral y portada; portada en detalle por Portal principal iglesia de Santa Clara.jpg; costado de la calle 9 (cuatro ventanas pequeñas y dos pares de nichos) y espadaña en esquina por Museo Iglesia de Santa Clara.jpg.",
+  "Supuesto: costados sur y occidental, sin foto, van lisos; distancias entre ventanas de la calle 9; reparto de las piedras del muro, solo indicativo."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Bogota Stadt 28.jpg; Iglesia de Santa Clara - Fachada 1 - Bogotá.jpg; Iglesia de Santa Clara - Fachada 3 - Bogotá.jpg; Museo Iglesia de Santa Clara.jpg; Portal principal iglesia de Santa Clara.jpg; IMG 6125-Vista de Santa clara Completa.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0774587,
+  "lat": 4.5968554,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2752,
+ "bytes": 24932,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 88214
+}

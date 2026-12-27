@@ -1,0 +1,66 @@
+{
+ "hito": "BD Bacatá",
+ "archivo": "bd-bacata.glb.gz",
+ "archivo_cerca": "bd-bacata-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Grupo Alonso Balaguer"
+  ],
+  "inicio": 2011,
+  "fin": 2018,
+  "estilo": null,
+  "materiales": [
+   "concreto"
+  ],
+  "uso_original": "uso mixto (vivienda, oficinas, hotel, comercio)",
+  "uso_actual": "uso mixto, sin inauguración oficial completa",
+  "texto": "Grupo Alonso Balaguer. 2011 a 2018",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/BD_Bacat%C3%A1",
+   "https://www.archdaily.com/1113713/what-happened-to-bd-bacata-colombias-tallest-skyscraper",
+   "https://www.skyscrapercenter.com/building/bd-bacata-torre-sur/9026"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 609291, 609290, 609289, 609288, 609285, 609284, 609283, 609282, 609281, 609275, 609280, 609274, 609378, 609379, 609382, 609655",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta y pisos de cada escalón (torre sur 14, 23, 32, 41, 50, 58 y 67; torre norte 17, 24, 38, 46 y 55), Catastro Bogotá. Alto de 216 m de la torre alta: publicado por CTBUH, no es medida de Catastro."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alto de piso de 3,15 m (216 m menos el remate, entre 67 pisos); ranuras oscuras, vacío vertical y muro de concreto oriental, en \"Bacata18-4-16\" y \"Edificio Bacatá (20796357625)\" (Commons, 2015 y 2016).",
+  "Supuesto: fachadas de la torre norte (sin foto; se le dio el mismo vidrio), los cinco pisos bajos, las caras norte y occidental, y el remate final: las fotos son anteriores al fin de la obra."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Bacata18-4-16.JPG; Edificio Bacatá (20796357625).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0702,
+  "lat": 4.60505,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5695,
+ "bytes": 43189,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 162485
+}

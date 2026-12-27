@@ -1,0 +1,66 @@
+{
+ "hito": "Casa de Nariño",
+ "archivo": "casa-narino.glb.gz",
+ "archivo_cerca": "casa-narino-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gastón Lelarge",
+   "Julián Lombana"
+  ],
+  "inicio": 1906,
+  "fin": 1908,
+  "estilo": "neoclásico",
+  "materiales": [
+   "piedra tallada (revestimiento)"
+  ],
+  "uso_original": "sede presidencial (sobre la casa natal de Antonio Nariño)",
+  "uso_actual": "sede presidencial",
+  "texto": "Gastón Lelarge, Julián Lombana. 1906 a 1908; ampliada desde 1972 en obra dirigida por Fernando Alsina",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Casa_de_Nari%C3%B1o",
+   "https://www.semana.com/nacion/articulo/curiosidades-de-la-casa-de-narino-donde-vivira-gustavo-petro/202233/"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601432, 599422",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno, pórtico de 19,5 por 4 m y alas, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: altura, niveles, vanos, ocho columnas en cuatro pares, frontón con escudo, puerta y balcón de la fachada norte, por proporción con los 19,5 m del pórtico en dos fotos de frente de 2023 y 2024 (Presidencia, Leo Queen y Juan Diego Cano); escalinata de seis gradas, descanso y parapetos con balaustrada, de la foto elevada de Yeremi Ruiz y Emerson Rubio; largo del cuerpo saliente del lado occidental, de las fotos desde la plaza de Armas.",
+  "Supuesto: vanos de las fachadas oriental, occidental y sur, que repiten el ritmo de la norte, y lugar en planta de los volúmenes altos de la cubierta. Los patios van cubiertos y sin detalle a propósito."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. 20230628 Día LGBTIQ+ Casa de Nariño-Leo Queen5211 (53009616335).jpg; 20240627 Conmemoracion mes LGBTIQ-Juan Diego Cano05384 (53820813154).jpg; 20230628 Día LGBTIQ+ Casa de Nariño-Yeremi Ruiz-Emerson Rubio (2) (53009397314).jpg; Palacio de Nariño Presidencia.jpg; Casa de Nariño y Vigilantes.jpg; Marco Avirama Avirama.jpg; Obra Vigilantes de Edgar Negret.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0775,
+  "lat": 4.59555,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 11427,
+ "bytes": 89073,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 391339
+}

@@ -1,0 +1,67 @@
+{
+ "hito": "Centro Cultural García Márquez",
+ "archivo": "cc-garcia-marquez.glb.gz",
+ "archivo_cerca": "cc-garcia-marquez-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Rogelio Salmona",
+   "María Elvira Madriñán"
+  ],
+  "inicio": 2004,
+  "fin": 2008,
+  "estilo": "contemporáneo",
+  "materiales": [
+   "ladrillo a la vista",
+   "concreto a la vista"
+  ],
+  "uso_original": "centro cultural y librería del Fondo de Cultura Económica",
+  "uso_actual": "centro cultural",
+  "texto": "Rogelio Salmona, María Elvira Madriñán. 2004 a 2008",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110022003.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: la ficha IDPC marca BIC, Decreto 678 de 1994 y Resolución 626 del 29 de diciembre de 2017"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606976, 606980, 606979, 606975, 606969, 606968, 606972, 606973, 606970, 606971, 606974, 606977",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "plaza circular de 12 m de radio, anillo de 16,3 m, patio de la biblioteca de 6,25 m y contorno de las alas, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: niveles (galería 3,4 m, bandas a 6,2 y 7,1 m, remate a 9,6 y 10,4 m, torre de ladrillo a 12,3 m) por la puerta y las columnas en la foto de la plaza; paso alto, losa anular exterior, rampa y terrazas por foto aérea nocturna.",
+  "Supuesto: altura de la losa anular y sus columnas, pendiente de la rampa, vidriera a la calle 11 y fachadas hacia la carrera 6 y los vecinos, sin foto: muro sobrio."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Centro Cultural García Márquez - panoramio.jpg; Vista aérea Bogotá desde Plaza Bolívar - 3 - Centro Cultural Gabriel García Márquez.jpg; Vista aérea Bogotá desde Plaza Bolívar - 2.jpg; Renault Master II Ambulance PONALSAR.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07399,
+  "lat": 4.59765,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 5707,
+ "vertices": 8716,
+ "bytes": 74582,
+ "triangulos_cerca": 22302,
+ "bytes_cerca": 243776
+}

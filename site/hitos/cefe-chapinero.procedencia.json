@@ -1,0 +1,63 @@
+{
+ "hito": "Centro Felicidad Chapinero",
+ "archivo": "cefe-chapinero.glb.gz",
+ "archivo_cerca": "cefe-chapinero-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Manuel Alejandro Rogelis Terán"
+  ],
+  "inicio": null,
+  "fin": 2024,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "centro deportivo y cultural",
+  "uso_actual": "centro deportivo y cultural",
+  "texto": "Manuel Alejandro Rogelis Terán. 2024",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.infobae.com/colombia/2024/10/18/este-es-el-nuevo-parque-vertical-del-que-todo-el-mundo-habla-en-bogota-alcaldia-inauguro-nuevo-centro-felicidad/",
+   "https://www.xataka.com.co/servicios/como-inscribirse-para-conocer-centro-felicidad-chapinero-que-ofrece-este-edificio-pensado-para-bienestar-ciudadano"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 522457, 522459, 522460, 522455, 522458",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "rectángulo de 39 m por 31,6 m, Catastro Bogotá. CITADO: 45 m de altura y diez pisos (xataka.com.co)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: nivel, grueso y vuelo de cada losa en el corte del proyecto y las fotos de noticiasarquitectura.info y revistaaxxis.com.co, llevados a escala con los 45 m; recorrido de la escalera, barandas de vidrio, pisos de ladrillo y jardineras en esas fotos y en la de bogota.gov.co tomada desde la carrera 11.",
+  "Supuesto: tramos de la escalera por el costado suroccidental, visto solo en parte; ancho de los vanos en la cubierta; pisos bajos, tapados por los árboles; reparto exacto de vidrio y muro en el núcleo. No se modelan las piscinas ni el sótano."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.05284,
+  "lat": 4.66531,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2732,
+ "vertices": 3924,
+ "bytes": 36408,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 166304
+}

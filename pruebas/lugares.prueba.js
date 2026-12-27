@@ -56,6 +56,7 @@ revisar('una vía en obra se ubica entre las vecinas y lo dice', /entre la carre
 revisar('un cruce que no existe no se inventa', primero('calle 72 con carrera 200').clase === 'calle');
 revisar('una vía con nombre también cruza («Av. Jiménez con carrera 7»)', primero('Av. Jiménez con carrera 7').clase === 'esquina');
 revisar('siguen los barrios, las UPL y las localidades', primero('chapinero').clase === 'localidad' && X.buscar('restrepo').some((o) => o.clase === 'upl') && X.buscar('marichuela').length > 0);
+revisar('un hito y una estación con el mismo nombre salen los dos', X.buscar('museo nacional').some((o) => o.detalle === 'Edificio con modelo propio') && X.buscar('museo nacional').some((o) => o.clase === 'estacion'));
 revisar('las estaciones salen con su fuente', X.buscar('museo nacional').some((o) => o.clase === 'estacion' && o.fuente === 'TransMilenio S.A.'));
 revisar('todos los sitios ubicados por dirección se hallaron', L.CONOCIDOS.every((c) => X.exacto(c[0]) && X.exacto(c[0]).nombre === c[0]), L.CONOCIDOS.filter((c) => !X.exacto(c[0])).map((c) => c[0]).join());
 revisar('nunca más de 8 resultados', ['calle', 'parque', 'san', 'carrera 7'].every((q) => X.buscar(q).length <= 8));

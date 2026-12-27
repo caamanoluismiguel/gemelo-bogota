@@ -1,0 +1,65 @@
+{
+ "hito": "Santuario de Monserrate",
+ "archivo": "monserrate.glb.gz",
+ "archivo_cerca": "monserrate-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "José María González",
+   "Vicente Nasi",
+   "Arturo Jaramillo Concha (templo de 1925)"
+  ],
+  "inicio": 1949,
+  "fin": 1955,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "santuario",
+  "uso_actual": "santuario",
+  "texto": "José María González, Vicente Nasi, Arturo Jaramillo Concha (templo de 1925). 1949 a 1955",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__101405000041.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 575804",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del santuario, frente de 24,1 m, saliente de la torre y el mirador y remate curvo del norte, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas y vanos del frente en «Iglesia Moserrate.jpg» y «Church at Monserrate.JPG»; torre, arcos, mirador y cubiertas del costado occidental en «2019 Bogotá - Iglesia de Monserrate» y «2017 Bogotá Basílica del Señor Caído de Monserrate».",
+  "Supuesto: costado oriental, reparto interior de las cubiertas y pisos bajos del remate norte, que la vegetación tapa. También es supuesto el basamento de piedra que lo asienta en la ladera. No se modela la escalinata de la plaza."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Iglesia Moserrate.jpg; Church at Monserrate.JPG; 2019 Bogotá - Iglesia de Monserrate.jpg; 2017 Bogotá Basílica del Señor Caído de Monserrate.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.05542,
+  "lat": 4.60563,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2870,
+ "vertices": 4366,
+ "bytes": 41669,
+ "triangulos_cerca": 8339,
+ "bytes_cerca": 100928
+}

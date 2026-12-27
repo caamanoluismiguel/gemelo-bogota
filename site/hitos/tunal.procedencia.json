@@ -1,0 +1,65 @@
+{
+ "hito": "Biblioteca El Tunal",
+ "archivo": "tunal.glb.gz",
+ "archivo_cerca": "tunal-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Suely Vargas Nóbrega",
+   "Manuel Antonio Guerrero",
+   "Marcia Wanderley"
+  ],
+  "inicio": null,
+  "fin": 2001,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "biblioteca pública",
+  "uso_actual": "biblioteca pública",
+  "texto": "Suely Vargas Nóbrega, Manuel Antonio Guerrero, Marcia Wanderley. 2001",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/cumpleanos-de-la-biblioteca-publica-gabriel-garcia-marquez-el-tunal",
+   "https://en.wikipedia.org/wiki/Tunal_library"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 2059591, 2058764, 2059592, 2059590, 2059589",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los cinco cuerpos, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, alero y curva de la cubierta, cajas de ladrillo del acceso, cilindro, ventanales y celosías, por escala de fotos de Commons y de la maqueta del proyecto.",
+  "Supuesto: contorno exacto de la cubierta y su lucernario, número de lamas, fachada oriental y lado del estanque."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Biblioteca parque El Tuna Btá.jpeg; File:Biblioteca El Tunal.jpg; File:Biblioteca El Tunal Bogotá.JPG; File:Biblioteca Publica el Tunal.JPG; File:Charca en la entrada biblioteca el tuna Btá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.13004,
+  "lat": 4.57211,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2376,
+ "bytes": 20401,
+ "triangulos_cerca": 4433,
+ "bytes_cerca": 49741
+}

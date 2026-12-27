@@ -1,0 +1,1656 @@
+{
+ "aviso": "Punto de partida, no publicar tal cual. Obra: Wikipedia y Wikidata, 27 dic 2026. Los campos en null faltan por investigar.",
+ "hitos": [
+  {
+   "id": "san-ignacio",
+   "nombre": "Iglesia de San Ignacio",
+   "obra": {
+    "arquitectos": [
+     "Juan Bautista Coluccini"
+    ],
+    "inicio": 1610,
+    "fin": 1694,
+    "estilo": null,
+    "materiales": [
+     "mampostería",
+     "madera",
+     "bahareque"
+    ],
+    "uso_original": "templo jesuita",
+    "uso_actual": "templo y sitio cultural",
+    "texto": "Juan Bautista Coluccini. 1610 a 1694",
+    "estado": "fuente secundaria",
+    "conflictos": "Fin de obra: 1694 (proyecto arqueológico NCSU) frente a 1691 (obra.texto y Visit Bogotá, resumen de búsqueda). Coluccini murió en 1641, no pudo dirigir hasta 1691. Estilo manierista solo visto en resumen de búsqueda, sin página comprobada.",
+    "fuentes": [
+     "https://revistas.javeriana.edu.co/index.php/revApuntesArq/article/download/36420/30326/154476",
+     "https://revistas.javeriana.edu.co/index.php/revApuntesArq/article/download/8920/7212",
+     "https://sanignacio.chass.ncsu.edu",
+     "https://sanignacio.chass.ncsu.edu/present-day",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 260,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "A",
+   "ola": "Piloto: tres familias distintas"
+  },
+  {
+   "id": "torres-parque",
+   "nombre": "Torres del Parque",
+   "obra": {
+    "arquitectos": [
+     "Rogelio Salmona"
+    ],
+    "inicio": 1968,
+    "fin": 1970,
+    "estilo": null,
+    "materiales": [
+     "ladrillo"
+    ],
+    "uso_original": "vivienda multifamiliar",
+    "uso_actual": "vivienda",
+    "texto": "Rogelio Salmona. 1968 a 1970",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto dice 1965 a 1970: ese rango es de diseño y obra; ArchDaily pone el inicio de construcción en 1968 (diseño desde 1964). Nombre oficial: Residencias El Parque.",
+    "fuentes": [
+     "https://archeyes.com/torres-del-parque-by-rogelio-salmona-a-masterpiece-of-contextual-modernism/",
+     "https://www.archdaily.com/1003687/architecture-classics-torres-del-parque-rogelio-salmona",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 209,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1905 del 2 de noviembre de 1995"
+   },
+   "familia": "Ladrillo Salmona",
+   "nivel": "A",
+   "ola": "Piloto: tres familias distintas"
+  },
+  {
+   "id": "colpatria",
+   "nombre": "Torre Colpatria",
+   "obra": {
+    "arquitectos": [
+     "Obregón Valenzuela",
+     "Pizano Pradilla Caro Restrepo Ltda."
+    ],
+    "inicio": 1974,
+    "fin": 1978,
+    "estilo": "Movimiento Moderno",
+    "materiales": [
+     "concreto reforzado",
+     "ladrillo pañetado",
+     "vidrio bronce ahumado"
+    ],
+    "uso_original": "comercio y oficinas",
+    "uso_actual": "comercio, oficinas y mirador",
+    "texto": "Obregón Valenzuela, Pizano Pradilla Caro Restrepo Ltda. 1974 a 1978",
+    "estado": "confirmado",
+    "conflictos": "ArchDaily fecha el diseño en 1973 y da 50 pisos; la ficha IDPC dice obra 1974-1978 y 48 pisos. Falta en obra.texto la coautoría de Pizano Pradilla Caro Restrepo.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102007006.pdf",
+     "https://www.archdaily.com/1003686/architecture-classics-colpatria-to-obregon-y-valenzuela-and-cia-ltda"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001 (Bien de Interés Cultural)"
+   },
+   "familia": "Torre",
+   "nivel": "B",
+   "ola": "Piloto: tres familias distintas"
+  },
+  {
+   "id": "santuario-carmen",
+   "nombre": "Santuario del Carmen",
+   "obra": {
+    "arquitectos": [
+     "Giovanni Buscaglione"
+    ],
+    "inicio": 1926,
+    "fin": 1938,
+    "estilo": "gótico florentino con influencias bizantinas y moriscas",
+    "materiales": null,
+    "uso_original": "santuario (comunidad salesiana)",
+    "uso_actual": "santuario",
+    "texto": "Giovanni Buscaglione. 1926 a 1938",
+    "estado": "fuente secundaria",
+    "conflictos": "Inicio: 1926 (GPSmyCity) o 1927 (bogota.gov.co). obra.texto solo da 1938 (fin). Altura de torre 57 m vista solo en resumen de búsqueda (Lonely Planet), no comprobada.",
+    "fuentes": [
+     "https://bogota.gov.co/en/node/204984",
+     "https://www.gpsmycity.com/attractions/national-sanctuary-of-our-lady-of-carmen-31775.html",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 293,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975 y Decreto 804 del 30 de abril de 1993"
+   },
+   "familia": "Templo historicista",
+   "nivel": "A",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "santa-clara",
+   "nombre": "Museo Santa Clara",
+   "obra": {
+    "arquitectos": [
+     "Matías de Santiago"
+    ],
+    "inicio": null,
+    "fin": 1647,
+    "estilo": null,
+    "materiales": [
+     "piedra",
+     "mampostería",
+     "madera y bahareque (bóveda)"
+    ],
+    "uso_original": "iglesia del convento de clarisas",
+    "uso_actual": "museo",
+    "texto": "Matías de Santiago. concluida en 1647",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto dice 1619 a 1647; la mayoría de fuentes da 1629 (año de fundación del convento) como inicio; 1619 aparece en El Tiempo y alguna guía.",
+    "fuentes": [
+     "https://artsandculture.google.com/partner/museo-santa-clara-bogota",
+     "https://colombia.travel/es/bogota/el-museo-santa-clara",
+     "https://es.wikipedia.org/wiki/Museo_Iglesia_de_Santa_Clara",
+     "https://revistas.javeriana.edu.co/index.php/revApuntesArq/article/download/8920/7212",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 263,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "C",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "san-agustin",
+   "nombre": "Iglesia de San Agustín",
+   "obra": {
+    "arquitectos": null,
+    "inicio": 1637,
+    "fin": 1668,
+    "estilo": null,
+    "materiales": [
+     "piedra",
+     "ladrillo",
+     "adobe",
+     "tapia pisada",
+     "madera"
+    ],
+    "uso_original": "templo del convento agustino",
+    "uso_actual": "templo católico",
+    "texto": "1637 a 1668",
+    "estado": "fuente secundaria",
+    "conflictos": "No se encontró autor del templo. Consagración unos 80 años después del fin (Infobae).",
+    "fuentes": [
+     "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/d5d3f71c-85d4-4c0c-906f-044415cc42df/content",
+     "https://www.infobae.com/colombia/2025/05/09/el-papa-leon-xiv-y-la-historia-de-los-agustinos-tras-su-llegada-a-colombia-la-importancia-de-bojaca-el-municipio-de-cundinamarca-que-visito-varias-veces/",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 256,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "B",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "casa-narino",
+   "nombre": "Casa de Nariño",
+   "obra": {
+    "arquitectos": [
+     "Gastón Lelarge",
+     "Julián Lombana"
+    ],
+    "inicio": 1906,
+    "fin": 1908,
+    "estilo": "neoclásico",
+    "materiales": [
+     "piedra tallada (revestimiento)"
+    ],
+    "uso_original": "sede presidencial (sobre la casa natal de Antonio Nariño)",
+    "uso_actual": "sede presidencial",
+    "texto": "Gastón Lelarge, Julián Lombana. 1906 a 1908; ampliada desde 1972 en obra dirigida por Fernando Alsina",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto da solo 1906 (inicio). El edificio actual resulta también de la ampliación de 1972 a 1979 (Fernando Alsina), que el texto omite. Sin registro en la lista nacional BICN. Noticias de 2026 anuncian posible traslado de la Presidencia: verificar uso actual antes de publicar.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Casa_de_Nari%C3%B1o",
+     "https://www.semana.com/nacion/articulo/curiosidades-de-la-casa-de-narino-donde-vivira-gustavo-petro/202233/"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Neoclásico",
+   "nivel": "A",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "observatorio",
+   "nombre": "Observatorio Astronómico",
+   "obra": {
+    "arquitectos": [
+     "Fray Domingo de Petrés"
+    ],
+    "inicio": 1802,
+    "fin": 1803,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "observatorio astronómico",
+    "uso_actual": "patrimonio científico (Observatorio Astronómico Nacional, Universidad Nacional)",
+    "texto": "Fray Domingo de Petrés. 1802 a 1803",
+    "estado": "confirmado",
+    "conflictos": "obra.texto solo da 1803 (fin). Planta octogonal; la cúpula es posterior. Uso actual: la fuente de la Alcaldía (2012) lo sitúa dentro del complejo presidencial; verificar.",
+    "fuentes": [
+     "https://bogota.gov.co/historico-alcaldia/observatorio-astronomico-una-obra-para-el-pensamiento-y-la-ciencia",
+     "https://raccefyn.co/index.php/raccefyn/article/download/3583/5354/40237",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 279,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Neoclásico",
+   "nivel": "C",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "teatro-colon",
+   "nombre": "Teatro Colón",
+   "obra": {
+    "arquitectos": [
+     "Pietro Cantini"
+    ],
+    "inicio": 1885,
+    "fin": 1895,
+    "estilo": "neoclásico",
+    "materiales": [
+     "piedra (fachada)"
+    ],
+    "uso_original": "teatro",
+    "uso_actual": "teatro nacional",
+    "texto": "Pietro Cantini. 1885 a 1895",
+    "estado": "confirmado",
+    "conflictos": "obra.texto dice 1892: es la inauguración (12 de octubre de 1892); las obras van de 1885 a 1895.",
+    "fuentes": [
+     "https://bogota.gov.co/en/node/245794",
+     "https://teatrocolon.gov.co/historia",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 298,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Neoclásico",
+   "nivel": "B",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "cc-garcia-marquez",
+   "nombre": "Centro Cultural García Márquez",
+   "obra": {
+    "arquitectos": [
+     "Rogelio Salmona",
+     "María Elvira Madriñán"
+    ],
+    "inicio": 2004,
+    "fin": 2008,
+    "estilo": "contemporáneo",
+    "materiales": [
+     "ladrillo a la vista",
+     "concreto a la vista"
+    ],
+    "uso_original": "centro cultural y librería del Fondo de Cultura Económica",
+    "uso_actual": "centro cultural",
+    "texto": "Rogelio Salmona, María Elvira Madriñán. 2004 a 2008",
+    "estado": "confirmado",
+    "conflictos": "Coautora María Elvira Madriñán no figura en obra.texto. La declaratoria cita un decreto de 1994, anterior al edificio (posiblemente del predio o sector): revisar antes de publicarla.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003110022003.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: la ficha IDPC marca BIC, Decreto 678 de 1994 y Resolución 626 del 29 de diciembre de 2017"
+   },
+   "familia": "Ladrillo Salmona",
+   "nivel": "A",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "luis-angel-arango",
+   "nombre": "Biblioteca Luis Ángel Arango",
+   "obra": {
+    "arquitectos": [
+     "Esguerra Sáenz Urdaneta Samper",
+     "Germán Samper"
+    ],
+    "inicio": null,
+    "fin": 1958,
+    "estilo": "arquitectura moderna",
+    "materiales": [
+     "concreto",
+     "madera"
+    ],
+    "uso_original": "biblioteca del Banco de la República",
+    "uso_actual": "biblioteca y sala de conciertos",
+    "texto": "Esguerra Sáenz Urdaneta Samper, Germán Samper. 1958",
+    "estado": "confirmado",
+    "conflictos": "Edificio por etapas: apertura 1958, ampliaciones 1965-66 (sala de conciertos) y hacia 1990. La declaratoria nacional cubre solo la sala. No se halló año de inicio.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Luis_%C3%81ngel_Arango_Library",
+     "https://www.archdaily.com/1004773/architecture-classics-luis-angel-arango-library-german-samper",
+     "https://www.banrep.gov.co/es/noticias/la-luis-angel-una-sexagenaria-con-vida-y-cultura-para-rato",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 292,
+    "alcance": "solo la sala de conciertos",
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1175 del 11 de junio de 2010 (solo la sala de conciertos)"
+   },
+   "familia": "Moderno",
+   "nivel": "B",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "archivo-general",
+   "nombre": "Archivo General de la Nación",
+   "obra": {
+    "arquitectos": [
+     "Rogelio Salmona"
+    ],
+    "inicio": 1988,
+    "fin": 1994,
+    "estilo": null,
+    "materiales": [
+     "ladrillo"
+    ],
+    "uso_original": "archivo histórico nacional",
+    "uso_actual": "Archivo General de la Nación",
+    "texto": "Rogelio Salmona. 1988 a 1994",
+    "estado": "confirmado",
+    "conflictos": "obra.texto habla de premio Bienal 1994: no se halló fuente que confirme ese premio. 1992 (ArchDaily) es la entrega del cuerpo norte; la obra termina en 1994.",
+    "fuentes": [
+     "https://www.archdaily.com/959152/architecture-classics-general-archive-of-the-nation-rogelio-salmona",
+     "https://www.archivogeneral.gov.co/conozcanos/historia",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 160,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1773 del 25 de octubre de 2007"
+   },
+   "familia": "Ladrillo Salmona",
+   "nivel": "A",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "egipto",
+   "nombre": "Iglesia de Egipto",
+   "obra": {
+    "arquitectos": null,
+    "inicio": null,
+    "fin": null,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": null,
+    "uso_actual": null,
+    "texto": null,
+    "estado": "sin confirmar",
+    "conflictos": "obra.texto dice 1656 a 1775: no se halló respaldo para 1775; el inicio varía (1556 ermita, 1633-1656, 1657). La fachada actual es de 1915 (Mariano Sanz de Santamaría; otra versión atribuye a Ricardo Acevedo Bernal). Materiales y fin de obra sin dato.",
+    "fuentes": []
+   },
+   "patrimonio": {
+    "lista_nacional": 250,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "C",
+   "ola": "1. Centro histórico"
+  },
+  {
+   "id": "san-francisco",
+   "nombre": "Iglesia de San Francisco",
+   "obra": {
+    "arquitectos": null,
+    "inicio": 1557,
+    "fin": 1567,
+    "estilo": null,
+    "materiales": [
+     "piedra",
+     "ladrillo"
+    ],
+    "uso_original": "templo del convento franciscano",
+    "uso_actual": "templo católico",
+    "texto": "1557 a 1567",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto dice 1550 a 1567: otras fuentes dan inicio 1557 y fin 1566 o 1611. Reconstrucción tras el terremoto de 1785 (Esquiaqui, Petrés), terminada hacia 1791-1794. Sin autor del templo original.",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/en-fotos-conservacion-de-la-iglesia-de-san-francisco-en-bogota-2026",
+     "https://bogota.gov.co/mi-ciudad/enlucimiento-de-la-fachada-de-la-iglesia-san-francisco",
+     "https://www.eltiempo.com/bogota/cual-es-la-iglesia-mas-antigua-de-bogota-592807",
+     "https://www.es.catholic.net/plugins/convertpdf/docs/articulos.php?id=2366",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 259,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "B",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "palacio-san-francisco",
+   "nombre": "Palacio de San Francisco",
+   "obra": {
+    "arquitectos": [
+     "Gastón Lelarge",
+     "Arturo Jaramillo",
+     "Alberto Manrique"
+    ],
+    "inicio": 1917,
+    "fin": 1933,
+    "estilo": "republicano, neorrenacentista",
+    "materiales": [
+     "piedra tallada (fachada)"
+    ],
+    "uso_original": "sede de la Gobernación de Cundinamarca",
+    "uso_actual": null,
+    "texto": "Gastón Lelarge, Arturo Jaramillo, Alberto Manrique. 1917 a 1933",
+    "estado": "confirmado",
+    "conflictos": "La Gobernación dice \"inaugurado en 1917\"; la Alcaldía, obra 1917-1933. Alberto Manrique no figura en obra.texto. La ficha IDPC cita además el Decreto distrital 678 de 1994.",
+    "fuentes": [
+     "https://bogota.gov.co/en/node/265151",
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/los-palacios-mas-antiguos-de-bogota-planes-turisticos-febrero-2025",
+     "https://www.cundinamarca.gov.co/noticias/culmina-limpieza-de-fachada-del-palacio-san-francisco-edificio-iconico-de-cundinamarca-en-bogota",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 216,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984"
+   },
+   "familia": "Neoclásico",
+   "nivel": "A",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "museo-oro",
+   "nombre": "Museo del Oro",
+   "obra": {
+    "arquitectos": [
+     "Germán Samper (Esguerra Sáenz Urdaneta Samper y Cía.)"
+    ],
+    "inicio": null,
+    "fin": 1968,
+    "estilo": "Movimiento Moderno",
+    "materiales": [
+     "concreto"
+    ],
+    "uso_original": "museo (dotacional)",
+    "uso_actual": "Museo del Oro",
+    "texto": "Germán Samper (Esguerra Sáenz Urdaneta Samper y Cía.). 1968",
+    "estado": "confirmado",
+    "conflictos": "Proyecto 1961-1968; no se halló año de inicio de obra. Ampliación posterior (2004-2007 según resumen de búsqueda, no comprobada).",
+    "fuentes": [
+     "https://publicaciones.banrepcultural.org/index.php/bmo/article/download/21730/21851/42924",
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003109020013.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Moderno",
+   "nivel": "C",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "avianca",
+   "nombre": "Edificio Avianca",
+   "obra": {
+    "arquitectos": [
+     "Esguerra, Sáenz, Urdaneta, Samper y Cía.",
+     "Ricaurte Prieto Carrizosa",
+     "Doménico Parma (ingeniería)"
+    ],
+    "inicio": 1966,
+    "fin": 1969,
+    "estilo": null,
+    "materiales": [
+     "concreto"
+    ],
+    "uso_original": "oficinas (sede de Avianca)",
+    "uso_actual": null,
+    "texto": "Esguerra, Sáenz, Urdaneta, Samper y Cía., Ricaurte Prieto Carrizosa, Doménico Parma (ingeniería). 1966 a 1969",
+    "estado": "fuente secundaria",
+    "conflictos": "Wikipedia da inicio en 1963 (diseño), El Tiempo 1966; pisos: 37, 40 o 42 según la fuente; una fuente da 175 m frente a 161 m. obra.texto (1969, 161 m) coincide.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Avianca_Building",
+     "https://structurae.net/en/structures/avianca-tower",
+     "https://www.eltiempo.com/bogota/cuales-son-los-edificios-mas-antiguos-de-bogota-632665",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 214,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 3278 del 17 de octubre de 2014"
+   },
+   "familia": "Torre",
+   "nivel": "B",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "bd-bacata",
+   "nombre": "BD Bacatá",
+   "obra": {
+    "arquitectos": [
+     "Grupo Alonso Balaguer"
+    ],
+    "inicio": 2011,
+    "fin": 2018,
+    "estilo": null,
+    "materiales": [
+     "concreto"
+    ],
+    "uso_original": "uso mixto (vivienda, oficinas, hotel, comercio)",
+    "uso_actual": "uso mixto, sin inauguración oficial completa",
+    "texto": "Grupo Alonso Balaguer. 2011 a 2018",
+    "estado": "confirmado",
+    "conflictos": "216 m es la torre sur (la norte 167 m). CTBUH da terminación 2018; ArchDaily (2026) dice que no hay inauguración oficial y Wikipedia da término desconocido.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/BD_Bacat%C3%A1",
+     "https://www.archdaily.com/1113713/what-happened-to-bd-bacata-colombias-tallest-skyscraper",
+     "https://www.skyscrapercenter.com/building/bd-bacata-torre-sur/9026"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Torre",
+   "nivel": "B",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "faenza",
+   "nombre": "Teatro Faenza",
+   "obra": {
+    "arquitectos": [
+     "Ernesto González Concha (ingeniero)",
+     "Arturo Tapia (dirección de obra)"
+    ],
+    "inicio": 1922,
+    "fin": 1924,
+    "estilo": "art nouveau",
+    "materiales": [
+     "hormigón armado",
+     "yeso",
+     "ladrillo a la vista"
+    ],
+    "uso_original": "teatro y cine",
+    "uso_actual": "teatro (Universidad Central)",
+    "texto": "Ernesto González Concha (ingeniero), Arturo Tapia (dirección de obra). 1922 a 1924",
+    "estado": "fuente secundaria",
+    "conflictos": "González Concha era ingeniero, no arquitecto. 1922 es el anteproyecto; no hay fecha de inicio de obra comprobada.",
+    "fuentes": [
+     "https://revistas.utadeo.edu.co/index.php/RLT/article/download/499/487/1659",
+     "https://www.eltiempo.com/bogota/teatro-faenza-la-historia-de-deterioro-y-redencion-de-este-lugar-de-bogota-3330386",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+     "https://www.ucentral.edu.co/sites/default/files/imagenes-ucentral/vicerrectoria-administrativa/auditorios/faenza/8-8-2024-linea-tiempo-faenza.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 299,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Historicista",
+   "nivel": "C",
+   "ola": "2. Jiménez y Séptima"
+  },
+  {
+   "id": "biblioteca-nacional",
+   "nombre": "Biblioteca Nacional",
+   "obra": {
+    "arquitectos": [
+     "Alberto Wills Ferro"
+    ],
+    "inicio": null,
+    "fin": 1938,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "biblioteca nacional",
+    "uso_actual": "biblioteca nacional",
+    "texto": "Alberto Wills Ferro. 1938",
+    "estado": "fuente secundaria",
+    "conflictos": "Estilo sin consenso (art déco, moderno-neoclásico, Bauhaus, según resúmenes de búsqueda). Ampliaciones posteriores (años 50, 1977, 2008).",
+    "fuentes": [
+     "https://radionica.rocks/libros/el-edificio-de-la-biblioteca-nacional-cumple-75-anos",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 162,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 287 del 24 de febrero de 1975"
+   },
+   "familia": "Moderno",
+   "nivel": "B",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "mambo",
+   "nombre": "Museo de Arte Moderno",
+   "obra": {
+    "arquitectos": [
+     "Rogelio Salmona"
+    ],
+    "inicio": 1978,
+    "fin": 1985,
+    "estilo": "Movimiento Moderno (vertiente organicista)",
+    "materiales": [
+     "ladrillo a la vista",
+     "madera",
+     "adoquín de ladrillo"
+    ],
+    "uso_original": "museo (dotacional)",
+    "uso_actual": "Museo de Arte Moderno de Bogotá",
+    "texto": "Rogelio Salmona. 1978 a 1985",
+    "estado": "confirmado",
+    "conflictos": "Primera etapa abierta en 1979; obra completa 1985.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102016006.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Ladrillo Salmona",
+   "nivel": "B",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "planetario",
+   "nombre": "Planetario de Bogotá",
+   "obra": {
+    "arquitectos": [
+     "Pizano, Pradilla, Caro y Restrepo"
+    ],
+    "inicio": 1968,
+    "fin": 1969,
+    "estilo": "Movimiento Moderno",
+    "materiales": [
+     "concreto",
+     "metal",
+     "vidrio"
+    ],
+    "uso_original": "planetario (dotacional)",
+    "uso_actual": "Planetario de Bogotá",
+    "texto": "Pizano, Pradilla, Caro y Restrepo. 1968 a 1969",
+    "estado": "confirmado",
+    "conflictos": "",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__008107012002.pdf",
+     "https://www.eltiempo.com/bogota/el-planetario-de-bogota-celebra-sus-50-anos-359594"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Cúpula y gran luz",
+   "nivel": "B",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "santamaria",
+   "nombre": "Plaza de toros La Santamaría",
+   "obra": {
+    "arquitectos": [
+     "Adonaí Martínez (ingeniero)",
+     "Eduardo Lascano (ingeniero)",
+     "Santiago de la Mora (fachada)"
+    ],
+    "inicio": null,
+    "fin": 1931,
+    "estilo": "neomudéjar",
+    "materiales": [
+     "ladrillo (fachada)"
+    ],
+    "uso_original": "plaza de toros",
+    "uso_actual": "plaza cultural",
+    "texto": "Adonaí Martínez (ingeniero), Eduardo Lascano (ingeniero), Santiago de la Mora (fachada). 1931",
+    "estado": "fuente secundaria",
+    "conflictos": "Fecha de la fachada en conflicto: obra.texto y GPSmyCity dicen años 40 (Semana 1945); bogota.gov.co dice piel de ladrillo a mediados de 1935.",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-plaza-de-toros-de-bogota-precio-en-1928-y-mas-datos",
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-plaza-de-toros-la-santamaria-de-bogota",
+     "https://visitbogota.co/en/what-to-do-in-bogota/culture/plaza-cultural-la-santamaria",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+     "https://www.semana.com/cultura/articulo/8-de-febrero-el-dia-de-la-santamaria/202246/"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 286,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984"
+   },
+   "familia": "Historicista",
+   "nivel": "A",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "museo-nacional",
+   "nombre": "Museo Nacional",
+   "obra": {
+    "arquitectos": [
+     "Thomas Reed"
+    ],
+    "inicio": 1874,
+    "fin": null,
+    "estilo": null,
+    "materiales": [
+     "piedra",
+     "ladrillo"
+    ],
+    "uso_original": "penitenciaría (Panóptico de Cundinamarca)",
+    "uso_actual": "Museo Nacional de Colombia",
+    "texto": "Thomas Reed. en obra desde 1874",
+    "estado": "fuente secundaria",
+    "conflictos": "Sin fin de obra comprobado (1878 según título de publicación del Museo; otras fuentes dan 1905). Diseño de 1849. El museo abre allí en 1948.",
+    "fuentes": [
+     "https://radionacional.co/cultura/historia-del-museo-nacional-de-bogota",
+     "https://www.metrocuadrado.com/noticias/actualidad/museo-nacional-de-colombia-una-obra-arquitectonica-con-mucha-historia-2689",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 277,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975 (Resolución 1699 del 28 de noviembre de 2000 aclara área)"
+   },
+   "familia": "Neoclásico",
+   "nivel": "A",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "tequendama",
+   "nombre": "Hotel Tequendama",
+   "obra": {
+    "arquitectos": [
+     "Holabird & Root & Burgee (proyecto)",
+     "Cuéllar Serrano Gómez (construcción)"
+    ],
+    "inicio": 1952,
+    "fin": 1953,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "hotel",
+    "uso_actual": "hotel",
+    "texto": "Holabird & Root & Burgee (proyecto), Cuéllar Serrano Gómez (construcción). 1952 a 1953",
+    "estado": "fuente secundaria",
+    "conflictos": "La misma página de Wikipedia dice en el texto obra 1950-1951 y en la ficha 1952-1953. obra.texto \"1951 o 1953\": 17 de mayo de 1953 es la inauguración. Ampliaciones en los años 60. El Centro Internacional Tequendama (BICN n.º 194, Resolución 1582 de 2002) es declaratoria aparte.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Hotel_Tequendama",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+     "https://www.redalyc.org/pdf/3416/341630318015.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 220,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1498 del 30 de agosto de 2001"
+   },
+   "familia": "Moderno",
+   "nivel": "C",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "cci",
+   "nombre": "Centro de Comercio Internacional",
+   "obra": {
+    "arquitectos": [
+     "Cuéllar Serrano Gómez y Cía."
+    ],
+    "inicio": 1974,
+    "fin": 1977,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "oficinas",
+    "uso_actual": "oficinas",
+    "texto": "Cuéllar Serrano Gómez y Cía. 1974 a 1977 (CTBUH da por terminada la torre en 1974)",
+    "estado": "fuente secundaria",
+    "conflictos": "CTBUH da terminación 1974; Wikipedia 1974-1977 (obra.texto 1977). 192 m incluye antena (techo 190 m).",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Centro_de_Comercio_Internacional",
+     "https://www.skyscrapercenter.com/building/wd/1971"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Torre",
+   "nivel": "B",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "atrio",
+   "nombre": "Torres Atrio",
+   "obra": {
+    "arquitectos": [
+     "Rogers Stirk Harbour + Partners",
+     "El Equipo Mazzanti"
+    ],
+    "inicio": 2015,
+    "fin": 2019,
+    "estilo": null,
+    "materiales": [
+     "concreto y acero"
+    ],
+    "uso_original": "oficinas",
+    "uso_actual": "oficinas",
+    "texto": "Rogers Stirk Harbour + Partners, El Equipo Mazzanti. 2015 a 2019",
+    "estado": "confirmado",
+    "conflictos": "obra.texto dice 200 m: CTBUH da 201,6 m (otras 201 o 204). Pisos: 43 (CTBUH), 44 o 46 según fuente.",
+    "fuentes": [
+     "https://www.archdaily.com/1114723/atrios-north-tower-topped-out-in-bogota",
+     "https://www.skyscrapercenter.com/building/atrio-north-tower/18880"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Torre",
+   "nivel": "A",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "san-diego",
+   "nombre": "Iglesia de San Diego",
+   "obra": {
+    "arquitectos": null,
+    "inicio": 1606,
+    "fin": null,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "recoleta franciscana",
+    "uso_actual": "parroquia",
+    "texto": "Recoleta fundada en 1606",
+    "estado": "fuente secundaria",
+    "conflictos": "1606 es la fundación de la recoleta; una fuente fecha el convento y capilla desde 1627 (Cambio, resumen de búsqueda). 1897 y 1927 de obra.texto aparecen como etapa de capellanía, no como obras.",
+    "fuentes": [
+     "https://visitbogota.co/en/what-to-do-in-bogota/culture/san-diego-parish",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 258,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+   },
+   "familia": "Templo colonial",
+   "nivel": "C",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "centro-memoria",
+   "nombre": "Centro de Memoria, Paz y Reconciliación",
+   "obra": {
+    "arquitectos": [
+     "Juan Pablo Ortiz Arquitectos"
+    ],
+    "inicio": null,
+    "fin": 2012,
+    "estilo": null,
+    "materiales": [
+     "concreto (con apariencia de tapia pisada)"
+    ],
+    "uso_original": "centro de memoria",
+    "uso_actual": "Centro de Memoria, Paz y Reconciliación",
+    "texto": "Juan Pablo Ortiz Arquitectos. 2012",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto estaba vacío. 12 m es la torre visible; el resto es subterráneo. ArchDaily fecha el proyecto 2013.",
+    "fuentes": [
+     "https://www.archdaily.com/590840/memory-peace-and-reconciliation-center-juan-pablo-ortiz-arquitectos",
+     "https://www.goethe.de/ins/co/es/kul/kde/fot/21112745.html",
+     "https://www.redalyc.org/pdf/3416/341633874013.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Moderno",
+   "nivel": "C",
+   "ola": "3. Centro Internacional"
+  },
+  {
+   "id": "cementerio-central",
+   "nombre": "Cementerio Central",
+   "obra": {
+    "arquitectos": [
+     "Julián Lombana (portada)"
+    ],
+    "inicio": null,
+    "fin": 1836,
+    "estilo": "republicano",
+    "materiales": [
+     "ladrillo"
+    ],
+    "uso_original": "cementerio",
+    "uso_actual": "cementerio",
+    "texto": "Julián Lombana (portada). 1836",
+    "estado": "fuente secundaria",
+    "conflictos": "La fecha 1904-1905 de la portada solo aparece en fuente débil. La declaratoria cubre la parte principal.",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/intervencion-de-la-fachara-del-cementerio-central-por-el-idpc",
+     "https://ninos.kiddle.co/Cementerio_Central_de_Bogot%C3%A1",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 192,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984 (modificada por Res. 4311 de 2018 y 0905 de 2020)"
+   },
+   "familia": "Neoclásico",
+   "nivel": "B",
+   "ola": "4. Mártires, cementerio y cerros"
+  },
+  {
+   "id": "estacion-sabana",
+   "nombre": "Estación de la Sabana",
+   "obra": {
+    "arquitectos": [
+     "Mariano Sanz de Santamaría (diseño)",
+     "William Lidstone (construcción)"
+    ],
+    "inicio": 1913,
+    "fin": 1917,
+    "estilo": "neoclásico",
+    "materiales": null,
+    "uso_original": "estación de ferrocarril",
+    "uso_actual": null,
+    "texto": "Mariano Sanz de Santamaría (diseño), William Lidstone (construcción). 1913 a 1917",
+    "estado": "fuente secundaria",
+    "conflictos": "Transportation History atribuye el diseño final a Lidstone. El Tiempo dice monumento nacional 1984; la lista oficial da Decreto 746 de 1996.",
+    "fuentes": [
+     "https://colombia.travel/es/bogota/estacion-del-tren-de-la-sabana",
+     "https://repository.uamerica.edu.co/bitstream/20.500.11839/8531/1/1152585-2021-2-AR.pdf",
+     "https://www.eltiempo.com/bogota/la-incertidumbre-en-torno-al-futuro-de-la-estacion-de-la-sabana-patrimonio-del-centro-de-bogota-3336748",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 235,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 746 del 24 de abril de 1996"
+   },
+   "familia": "Neoclásico",
+   "nivel": "B",
+   "ola": "4. Mártires, cementerio y cerros"
+  },
+  {
+   "id": "voto-nacional",
+   "nombre": "Basílica del Voto Nacional",
+   "obra": {
+    "arquitectos": [
+     "Julián Lombana",
+     "Francisco Olaya",
+     "Antonio Stoute"
+    ],
+    "inicio": 1881,
+    "fin": 1938,
+    "estilo": "clásico",
+    "materiales": null,
+    "uso_original": "templo",
+    "uso_actual": "templo (basílica menor)",
+    "texto": "Julián Lombana, Francisco Olaya, Antonio Stoute. 1881 a 1938 (otras fuentes dan 1918 como final)",
+    "estado": "fuente secundaria",
+    "conflictos": "altura_m null: 55 m corresponde a la cúpula. Fuentes dan fin 1918 o 1938; inicio 1881 (desde una capilla).",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/por-que-es-importante-la-restauracion-de-la-iglesia-del-voto-nacional",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+     "https://www.semana.com/cultura/articulo/la-iglesia-del-voto-nacional-renace-bogota/556508"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 161,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1402 del 16 de junio de 2012"
+   },
+   "familia": "Templo historicista",
+   "nivel": "A",
+   "ola": "4. Mártires, cementerio y cerros"
+  },
+  {
+   "id": "monserrate",
+   "nombre": "Santuario de Monserrate",
+   "obra": {
+    "arquitectos": [
+     "José María González",
+     "Vicente Nasi",
+     "Arturo Jaramillo Concha (templo de 1925)"
+    ],
+    "inicio": 1949,
+    "fin": 1955,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "santuario",
+    "uso_actual": "santuario",
+    "texto": "José María González, Vicente Nasi, Arturo Jaramillo Concha (templo de 1925). 1949 a 1955",
+    "estado": "confirmado",
+    "conflictos": "CONTRADICE obra.texto: la iglesia actual fue reformada por completo en 1949-1955 (González y Nasi); de Jaramillo (terminada 1925) quedan las bóvedas neogóticas interiores.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__101405000041.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Templo historicista",
+   "nivel": "B",
+   "ola": "4. Mártires, cementerio y cerros"
+  },
+  {
+   "id": "guadalupe",
+   "nombre": "Santuario de Guadalupe",
+   "obra": {
+    "arquitectos": [
+     "Gustavo Arcila Uribe (escultura de la Virgen)"
+    ],
+    "inicio": null,
+    "fin": null,
+    "estilo": null,
+    "materiales": [
+     "ladrillo",
+     "teja de barro"
+    ],
+    "uso_original": "santuario",
+    "uso_actual": "santuario y turismo",
+    "texto": "Gustavo Arcila Uribe (escultura de la Virgen). conjunto de 1935 a 1945",
+    "estado": "fuente secundaria",
+    "conflictos": "Ficha IDPC: conjunto fechado 1935-1945 sin diseñador; 15 m es la escultura, no el edificio; por eso inicio, fin y altura_m null.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606/Ficha__101405000018.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Escultura",
+   "nivel": "C",
+   "ola": "4. Mártires, cementerio y cerros"
+  },
+  {
+   "id": "lourdes",
+   "nombre": "Basílica de Lourdes",
+   "obra": {
+    "arquitectos": [
+     "Julián Lombana (proyecto inicial)",
+     "Arturo Jaramillo (reconstrucción y conclusión)"
+    ],
+    "inicio": 1875,
+    "fin": null,
+    "estilo": "neogótico (republicano)",
+    "materiales": [
+     "piedra (fachada)"
+    ],
+    "uso_original": "templo parroquial",
+    "uso_actual": "basílica menor",
+    "texto": "Julián Lombana (proyecto inicial), Arturo Jaramillo (reconstrucción y conclusión). desde 1875",
+    "estado": "fuente secundaria",
+    "conflictos": "obra.texto omite a Arturo Jaramillo. Fin en conflicto (1900 ficha, 1903, 1904). Declaratoria sin número de norma publicado.",
+    "fuentes": [
+     "https://sisbic.idpc.gov.co/Fichas_606_ant/0082141502.pdf",
+     "https://www.semana.com/historia-de-la-iglesia-nuestra-senora-de-lourdes/547930/"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Templo historicista",
+   "nivel": "A",
+   "ola": "5. Norte"
+  },
+  {
+   "id": "cefe-chapinero",
+   "nombre": "Centro Felicidad Chapinero",
+   "obra": {
+    "arquitectos": [
+     "Manuel Alejandro Rogelis Terán"
+    ],
+    "inicio": null,
+    "fin": 2024,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "centro deportivo y cultural",
+    "uso_actual": "centro deportivo y cultural",
+    "texto": "Manuel Alejandro Rogelis Terán. 2024",
+    "estado": "fuente secundaria",
+    "conflictos": "",
+    "fuentes": [
+     "https://www.infobae.com/colombia/2024/10/18/este-es-el-nuevo-parque-vertical-del-que-todo-el-mundo-habla-en-bogota-alcaldia-inauguro-nuevo-centro-felicidad/",
+     "https://www.xataka.com.co/servicios/como-inscribirse-para-conocer-centro-felicidad-chapinero-que-ofrece-este-edificio-pensado-para-bienestar-ciudadano"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "B",
+   "ola": "5. Norte"
+  },
+  {
+   "id": "usaquen",
+   "nombre": "Santa Bárbara de Usaquén",
+   "obra": {
+    "arquitectos": null,
+    "inicio": null,
+    "fin": null,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": null,
+    "uso_actual": null,
+    "texto": null,
+    "estado": "sin confirmar",
+    "conflictos": "Solo hay fecha de fundación de la parroquia (1665, fuente turística). Sin ficha de declaratoria del templo. La Santa Bárbara de la lista nacional (n.º 262) es la del centro, no esta.",
+    "fuentes": []
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Templo colonial",
+   "nivel": "C",
+   "ola": "5. Norte"
+  },
+  {
+   "id": "santo-domingo",
+   "nombre": "Biblioteca y teatro Julio Mario Santo Domingo",
+   "obra": {
+    "arquitectos": [
+     "Daniel Bermúdez (Bermúdez Arquitectos)"
+    ],
+    "inicio": null,
+    "fin": 2010,
+    "estilo": null,
+    "materiales": [
+     "concreto a la vista (claro; rojizo en los teatros)"
+    ],
+    "uso_original": "biblioteca pública y teatro",
+    "uso_actual": "biblioteca pública y teatro",
+    "texto": "Daniel Bermúdez (Bermúdez Arquitectos). 2010",
+    "estado": "confirmado",
+    "conflictos": "Resuelve la fecha por verificar de obra.texto: 2010.",
+    "fuentes": [
+     "https://visitbogota.co/en/what-to-do-in-bogota/culture/julio-mario-santo-domingo-public-library",
+     "https://www.archdaily.com/1006043/architecture-classics-julio-mario-santo-domingo-cultural-center-bermudez-arquitectos"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "B",
+   "ola": "5. Norte"
+  },
+  {
+   "id": "campin",
+   "nombre": "Estadio El Campín",
+   "obra": {
+    "arquitectos": [
+     "Federico Leder Müller"
+    ],
+    "inicio": null,
+    "fin": 1938,
+    "estilo": null,
+    "materiales": [
+     "concreto (tribunas de ampliación)"
+    ],
+    "uso_original": "estadio",
+    "uso_actual": "estadio y escenario de eventos",
+    "texto": "Federico Leder Müller. 1938",
+    "estado": "fuente secundaria",
+    "conflictos": "Inauguración 10 o 15 de agosto de 1938. Muy transformado desde 1951. Hay una APP para modernizarlo (2025-2026).",
+    "fuentes": [
+     "https://idrd.gov.co/noticias/estadio-el-campin-82-anos-marcando-la-historia-del-deporte-colombiano",
+     "https://www.wikipedia.org/wiki/El_Campin"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Cúpula y gran luz",
+   "nivel": "B",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "virgilio-barco",
+   "nombre": "Biblioteca Virgilio Barco",
+   "obra": {
+    "arquitectos": [
+     "Rogelio Salmona"
+    ],
+    "inicio": 1999,
+    "fin": 2001,
+    "estilo": null,
+    "materiales": [
+     "ladrillo",
+     "concreto reforzado",
+     "agua (estanques)"
+    ],
+    "uso_original": "biblioteca pública",
+    "uso_actual": "biblioteca pública",
+    "texto": "Rogelio Salmona. 1999 a 2001",
+    "estado": "confirmado",
+    "conflictos": "Entrega 20 o 21 de diciembre de 2001.",
+    "fuentes": [
+     "https://en.wikipedia.org/wiki/Virgilio_Barco_Library",
+     "https://www.archdaily.com/1000228/architecture-classics-virgilio-barco-library-rogelio-salmona/",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 283,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1773 del 25 de octubre de 2007"
+   },
+   "familia": "Ladrillo Salmona",
+   "nivel": "A",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "templete",
+   "nombre": "Templete Eucarístico",
+   "obra": {
+    "arquitectos": [
+     "Gabriel Serrano Camargo (Cuéllar Serrano Gómez)"
+    ],
+    "inicio": null,
+    "fin": 1968,
+    "estilo": "moderno racionalista",
+    "materiales": [
+     "concreto",
+     "cúpula de piezas prefabricadas"
+    ],
+    "uso_original": "templete del Congreso Eucarístico",
+    "uso_actual": "bien de interés cultural en el parque Simón Bolívar (uso actual por verificar)",
+    "texto": "Gabriel Serrano Camargo (Cuéllar Serrano Gómez). 1968",
+    "estado": "confirmado",
+    "conflictos": "Resuelve el autor por verificar de obra.texto. No está en la lista nacional.",
+    "fuentes": [
+     "https://ant.culturarecreacionydeporte.gov.co/sites/default/files/documentos_transparencia/resolucion_352_2020.pdf",
+     "https://www.aciprensa.com/noticias/71584/colombia-arzobispo-recuerda-el-reto-que-pablo-vi-dejo-hace-50-anos-a-sacerdotes"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001; Resolución 352 de 2020 (SCRD) asigna Conservación Integral"
+   },
+   "familia": "Cúpula y gran luz",
+   "nivel": "C",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "leon-greiff",
+   "nombre": "Auditorio León de Greiff",
+   "obra": {
+    "arquitectos": [
+     "Eugenia Mantilla de Cardoso"
+    ],
+    "inicio": null,
+    "fin": 1973,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "auditorio universitario",
+    "uso_actual": "auditorio universitario",
+    "texto": "Eugenia Mantilla de Cardoso. 1973",
+    "estado": "fuente secundaria",
+    "conflictos": "Con colaboración de Luz Marina/Luz María Ramírez y otros según la fuente. Premio Nacional de Arquitectura 1974.",
+    "fuentes": [
+     "https://radionacional.co/cultura/teatro/auditorio-leon-de-greiff-celebra-50-anos-con-su-renovacion",
+     "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": 306,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Decreto 596 del 26 de marzo de 1996 (y Decreto 1418 del 13 de agosto de 1996)"
+   },
+   "familia": "Moderno",
+   "nivel": "B",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "agora",
+   "nombre": "Ágora Bogotá",
+   "obra": {
+    "arquitectos": [
+     "Juan Herreros (estudioHerreros)",
+     "Daniel Bermúdez (Bermúdez Arquitectos)"
+    ],
+    "inicio": 2011,
+    "fin": 2017,
+    "estilo": null,
+    "materiales": [
+     "acero",
+     "vidrio"
+    ],
+    "uso_original": "centro de convenciones",
+    "uso_actual": "centro de eventos y convenciones",
+    "texto": "Juan Herreros (estudioHerreros), Daniel Bermúdez (Bermúdez Arquitectos). 2011 a 2017",
+    "estado": "confirmado",
+    "conflictos": "2011 es inicio del proyecto; la obra física empezó en 2014 (El Tiempo).",
+    "fuentes": [
+     "https://arquitecturaviva.com/obras/39176",
+     "https://www.archdaily.com/887556/agora-bogota-consorcio-bermudez-arquitectos-plus-estudio-herreros",
+     "https://www.eltiempo.com/bogota/agora-bogota-ganador-de-dos-premios-de-arquitectura-280242"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "B",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "eldorado",
+   "nombre": "Aeropuerto El Dorado, terminal 1",
+   "obra": {
+    "arquitectos": [
+     "Zyscovich Architects"
+    ],
+    "inicio": null,
+    "fin": 2012,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "terminal aérea",
+    "uso_actual": "terminal aérea",
+    "texto": "Zyscovich Architects. 2012",
+    "estado": "fuente secundaria",
+    "conflictos": "La T1 actual se construyó por fases (conclusión prevista 2014) y reemplazó la terminal de 1959; 2012 es la apertura de la primera parte. No confundir con el edificio original.",
+    "fuentes": [
+     "https://www.airport-technology.com/?p=11584"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "B",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "tintal",
+   "nombre": "Biblioteca El Tintal",
+   "obra": {
+    "arquitectos": [
+     "Daniel Bermúdez (Bermúdez Arquitectos)"
+    ],
+    "inicio": null,
+    "fin": 2001,
+    "estilo": null,
+    "materiales": [
+     "concreto"
+    ],
+    "uso_original": "planta de transferencia de basuras",
+    "uso_actual": "biblioteca pública",
+    "texto": "Daniel Bermúdez (Bermúdez Arquitectos). 2001",
+    "estado": "confirmado",
+    "conflictos": "",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/la-biblioteca-el-tintal-era-una-planta-de-procesamiento-de-basuras",
+     "https://www.archdaily.com/1004774/architecture-classics-biblioteca-el-tintal-bermudez-arquitectos"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "B",
+   "ola": "6. Occidente"
+  },
+  {
+   "id": "tunal",
+   "nombre": "Biblioteca El Tunal",
+   "obra": {
+    "arquitectos": [
+     "Suely Vargas Nóbrega",
+     "Manuel Antonio Guerrero",
+     "Marcia Wanderley"
+    ],
+    "inicio": null,
+    "fin": 2001,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": "biblioteca pública",
+    "uso_actual": "biblioteca pública",
+    "texto": "Suely Vargas Nóbrega, Manuel Antonio Guerrero, Marcia Wanderley. 2001",
+    "estado": "fuente secundaria",
+    "conflictos": "",
+    "fuentes": [
+     "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/cumpleanos-de-la-biblioteca-publica-gabriel-garcia-marquez-el-tunal",
+     "https://en.wikipedia.org/wiki/Tunal_library"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "C",
+   "ola": "7. Sur y Kennedy"
+  },
+  {
+   "id": "bosa",
+   "nombre": "San Bernardino de Bosa",
+   "obra": {
+    "arquitectos": null,
+    "inicio": null,
+    "fin": null,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": null,
+    "uso_actual": null,
+    "texto": null,
+    "estado": "sin confirmar",
+    "conflictos": "Sin autor ni fecha de construcción publicados. obra.texto (\"templo doctrinero, por verificar\") es coherente.",
+    "fuentes": []
+   },
+   "patrimonio": {
+    "lista_nacional": 302,
+    "alcance": null,
+    "nota": null,
+    "declaratoria": "Nacional: Resolución 1686 del 1 de diciembre de 2004"
+   },
+   "familia": "Templo colonial",
+   "nivel": "C",
+   "ola": "7. Sur y Kennedy"
+  },
+  {
+   "id": "veinte-julio",
+   "nombre": "Santuario del Divino Niño",
+   "obra": {
+    "arquitectos": [
+     "Giovanni Buscaglione (Sociedad Salesiana)"
+    ],
+    "inicio": 1937,
+    "fin": 1942,
+    "estilo": "ecléctico",
+    "materiales": [
+     "ladrillo a la vista",
+     "cemento (decoración)"
+    ],
+    "uso_original": "templo",
+    "uso_actual": "santuario",
+    "texto": "Giovanni Buscaglione (Sociedad Salesiana). 1937 a 1942",
+    "estado": "confirmado",
+    "conflictos": "Ampliado desde 1989.",
+    "fuentes": [
+     "https://mail.culturarecreacionydeporte.gov.co/sites/default/files/2026-02/20243300349113_anexo_ficha_de_valoracion_individual-iglesia_20_de_julio.pdf"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre",
+    "declaratoria": "Distrital: Decreto 606 de 2001"
+   },
+   "familia": "Templo historicista",
+   "nivel": "B",
+   "ola": "7. Sur y Kennedy"
+  },
+  {
+   "id": "banderas",
+   "nombre": "Monumento a Banderas",
+   "obra": {
+    "arquitectos": [
+     "Alonso Neira Martínez (escultor)"
+    ],
+    "inicio": null,
+    "fin": 1948,
+    "estilo": null,
+    "materiales": [
+     "concreto"
+    ],
+    "uso_original": "monumento de la IX Conferencia Panamericana",
+    "uso_actual": "monumento",
+    "texto": "Alonso Neira Martínez (escultor). 1948",
+    "estado": "fuente secundaria",
+    "conflictos": "25 m es la altura de las astas. Otra nota de la Alcaldía menciona también a Félix María Otálora (resumen de búsqueda). Nunca se inauguró.",
+    "fuentes": [
+     "https://www.eltiempo.com/bogota/restauracion-al-monumento-a-las-banderas-369832"
+    ]
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Escultura",
+   "nivel": "B",
+   "ola": "7. Sur y Kennedy"
+  },
+  {
+   "id": "ciudad-autoconstruida",
+   "nombre": "Museo de la Ciudad Autoconstruida",
+   "obra": {
+    "arquitectos": null,
+    "inicio": null,
+    "fin": null,
+    "estilo": null,
+    "materiales": null,
+    "uso_original": null,
+    "uso_actual": null,
+    "texto": null,
+    "estado": "sin confirmar",
+    "conflictos": "No se hallaron arquitectos del edificio.",
+    "fuentes": []
+   },
+   "patrimonio": {
+    "lista_nacional": null,
+    "alcance": null,
+    "nota": "sin registro encontrado con ese nombre"
+   },
+   "familia": "Contemporáneo",
+   "nivel": "C",
+   "ola": "7. Sur y Kennedy"
+  }
+ ]
+}

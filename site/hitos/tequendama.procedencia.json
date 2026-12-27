@@ -1,0 +1,66 @@
+{
+ "hito": "Hotel Tequendama",
+ "archivo": "tequendama.glb.gz",
+ "archivo_cerca": "tequendama-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Holabird & Root & Burgee (proyecto)",
+   "Cuéllar Serrano Gómez (construcción)"
+  ],
+  "inicio": 1952,
+  "fin": 1953,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "hotel",
+  "uso_actual": "hotel",
+  "texto": "Holabird & Root & Burgee (proyecto), Cuéllar Serrano Gómez (construcción). 1952 a 1953",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Hotel_Tequendama",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.redalyc.org/pdf/3416/341630318015.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 220,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 1498 del 30 de agosto de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610568, 610569, 610552, 610573, 610570, 610571, 610560, 610572, 610567",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de las barras, del ala sur y de los cuerpos bajos, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 14 filas de ventanas contadas en foto (13 y terraza cubierta sobre la carrera Décima); 52 m hasta el antepecho, con pisos de 3,05 m, y 57 m con el tablero del aviso (Wikipedia dice 70 m, sin fuente primaria; no cuadra con los pisos contados); ejes de ventanas de las fachadas sur y oriental, de las fotos.",
+  "Supuesto: fachadas norte y occidental, repetidas con el ritmo de la sur, y detalle de los cuerpos bajos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Bogotá carrera 10 Hotel Tequendama.JPG; File:Edificio del Hotel Tequendama.jpg; File:Bogota Hotel Tequendama Crowne Plaza - panoramio.jpg; File:HT Bogotá.JPG; File:Hotel Tequendama vista aérea nocturna.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07069,
+  "lat": 4.61303,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2593,
+ "bytes": 20303,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 71141
+}

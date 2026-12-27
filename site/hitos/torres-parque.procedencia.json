@@ -1,0 +1,67 @@
+{
+ "hito": "Torres del Parque",
+ "archivo": "torres-parque.glb.gz",
+ "archivo_cerca": "torres-parque-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Rogelio Salmona"
+  ],
+  "inicio": 1968,
+  "fin": 1970,
+  "estilo": null,
+  "materiales": [
+   "ladrillo"
+  ],
+  "uso_original": "vivienda multifamiliar",
+  "uso_actual": "vivienda",
+  "texto": "Rogelio Salmona. 1968 a 1970",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://archeyes.com/torres-del-parque-by-rogelio-salmona-a-masterpiece-of-contextual-modernism/",
+   "https://www.archdaily.com/1003687/architecture-classics-torres-del-parque-rogelio-salmona",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 209,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1905 del 2 de noviembre de 1995"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2)",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta y pisos de cada escalón, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 2,7 m por piso; un escalón pasa de 28 a 18 pisos según foto aérea; ventanas y balcones de fotos de Commons.",
+  "Supuesto: reparto exacto de los balcones y remates de ascensores."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0676229,
+  "lat": 4.612856,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 11074,
+ "bytes": 71846,
+ "triangulos_cerca": 17285,
+ "bytes_cerca": 183200
+}

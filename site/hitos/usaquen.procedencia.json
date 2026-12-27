@@ -1,0 +1,58 @@
+{
+ "hito": "Santa Bárbara de Usaquén",
+ "archivo": "usaquen.glb.gz",
+ "archivo_cerca": "usaquen-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 132696",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del templo y ancho de fachada de 14,2 m, Catastro Bogotá (UAECD, CC BY 4.0), construcción 132696."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, torre de tres cuerpos, vanos, portada, culata y muro de piedra por proporción con el ancho de Catastro en las fotos de la Parroquia Santa Bárbara y de la plaza publicadas en https://visitbogota.co/en/what-to-do-in-bogota/culture/santa-barbara-de-usaquen-parish ; cubierta de teja en la imagen satelital World Imagery (Esri).",
+  "Supuesto: fondo de la torre igual a su ancho, pendiente del faldón norte y muros laterales y posterior sin vanos, que no se ven en las fotos."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0304077,
+  "lat": 4.6949599,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2639,
+ "bytes": 23347,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 75858
+}

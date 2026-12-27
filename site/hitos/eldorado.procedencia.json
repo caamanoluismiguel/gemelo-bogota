@@ -1,0 +1,62 @@
+{
+ "hito": "Aeropuerto El Dorado, terminal 1",
+ "archivo": "eldorado.glb.gz",
+ "archivo_cerca": "eldorado-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Zyscovich Architects"
+  ],
+  "inicio": null,
+  "fin": 2012,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "terminal aérea",
+  "uso_actual": "terminal aérea",
+  "texto": "Zyscovich Architects. 2012",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.airport-technology.com/?p=11584"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1002194, 1002165, 1002281, 1002254, 1002238, 1002221, 1002107, 1002203, 1002115, 1433629, 1002261, 1002282, 1433642, 1002154, 1002235, 1002122, 1002125, 1002129, 1433657, 1433660",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "ancho y largo de la terminal y de sus muelles, Catastro Bogotá (medidas tomadas de las 20 piezas citadas, con contorno simplificado)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: aleros cerca de 14 m, cubierta inclinada, vidrio, celosía y viaducto, de las fotos de Commons desde el andén público.",
+  "Supuesto: alto de los muelles y del cuerpo occidental, pendiente de sus techos, recorrido y rampas del viaducto."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Aeropuerto Internacional El Dorado 10.jpg; File:Aeropuerto el dorado5.jpg; File:Aeropuerto el dorado 4.jpg; File:Aeropuerto el dorado6.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.1415708,
+  "lat": 4.6985941,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 4831,
+ "bytes": 39349,
+ "triangulos_cerca": 13140,
+ "bytes_cerca": 142057
+}

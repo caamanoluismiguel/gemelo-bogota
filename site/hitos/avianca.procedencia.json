@@ -1,0 +1,70 @@
+{
+ "hito": "Edificio Avianca",
+ "archivo": "avianca.glb.gz",
+ "archivo_cerca": "avianca-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Esguerra, Sáenz, Urdaneta, Samper y Cía.",
+   "Ricaurte Prieto Carrizosa",
+   "Doménico Parma (ingeniería)"
+  ],
+  "inicio": 1966,
+  "fin": 1969,
+  "estilo": null,
+  "materiales": [
+   "concreto"
+  ],
+  "uso_original": "oficinas (sede de Avianca)",
+  "uso_actual": null,
+  "texto": "Esguerra, Sáenz, Urdaneta, Samper y Cía., Ricaurte Prieto Carrizosa, Doménico Parma (ingeniería). 1966 a 1969",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Avianca_Building",
+   "https://structurae.net/en/structures/avianca-tower",
+   "https://www.eltiempo.com/bogota/cuales-son-los-edificios-mas-antiguos-de-bogota-632665",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 214,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 3278 del 17 de octubre de 2014"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607536, 607563",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la torre (38 por 18 m) y de la plataforma, y 37 pisos, Catastro Bogotá (607536, 607563). Alto de 161 m: publicado en Wikipedia, no es medida de Catastro."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: ancho de los machones y ritmo de 28 parteluces en la cara larga, contados en \"Edificio de la Gobernación de Cundinamarca 2\" y \"Iglesia de San Francisco. Bogotá\" (Commons), donde la torre se ve detrás.",
+  "Supuesto: vestíbulo, plataforma baja y cubierta, que no salen en las fotos; ritmo de las caras cortas aproximado."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Edificio de la Gobernación de Cundinamarca 2.jpg; Iglesia de San Francisco. Bogotá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07239,
+  "lat": 4.60254,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1847,
+ "vertices": 2921,
+ "bytes": 24489,
+ "triangulos_cerca": 7194,
+ "bytes_cerca": 76872
+}

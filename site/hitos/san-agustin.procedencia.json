@@ -1,0 +1,69 @@
+{
+ "hito": "Iglesia de San Agustín",
+ "archivo": "san-agustin.glb.gz",
+ "archivo_cerca": "san-agustin-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1637,
+  "fin": 1668,
+  "estilo": null,
+  "materiales": [
+   "piedra",
+   "ladrillo",
+   "adobe",
+   "tapia pisada",
+   "madera"
+  ],
+  "uso_original": "templo del convento agustino",
+  "uso_actual": "templo católico",
+  "texto": "1637 a 1668",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bffrepositorio.unal.edu.co/server/api/core/bitstreams/d5d3f71c-85d4-4c0c-906f-044415cc42df/content",
+   "https://www.infobae.com/colombia/2025/05/09/el-papa-leon-xiv-y-la-historia-de-los-agustinos-tras-su-llegada-a-colombia-la-importancia-de-bojaca-el-municipio-de-cundinamarca-que-visito-varias-veces/",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 256,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 599408",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno de la iglesia y ancho de fachada de 22,7 m, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, torre, portada, vanos, frontón, pináculos y arcadas blancas del costado occidental por proporción con el ancho de fachada en fotos de Commons de 2006 y 2012.",
+  "Supuesto: vanos del costado occidental lejos de la esquina, costado oriental liso, crucero, cabecera y pendiente de las cubiertas, que no se ven en las fotos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Iglesia de San Agustín 11.JPG; Iglesia en el centro.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.078,
+  "lat": 4.59391,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2573,
+ "vertices": 4014,
+ "bytes": 36902,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 177890
+}

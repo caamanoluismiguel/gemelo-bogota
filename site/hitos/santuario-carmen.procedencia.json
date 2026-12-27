@@ -1,0 +1,65 @@
+{
+ "hito": "Santuario del Carmen",
+ "archivo": "santuario-carmen.glb.gz",
+ "archivo_cerca": "santuario-carmen-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Giovanni Buscaglione"
+  ],
+  "inicio": 1926,
+  "fin": 1938,
+  "estilo": "gótico florentino con influencias bizantinas y moriscas",
+  "materiales": null,
+  "uso_original": "santuario (comunidad salesiana)",
+  "uso_actual": "santuario",
+  "texto": "Giovanni Buscaglione. 1926 a 1938",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/en/node/204984",
+   "https://www.gpsmycity.com/attractions/national-sanctuary-of-our-lady-of-carmen-31775.html",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 293,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975 y Decreto 804 del 30 de abril de 1993"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 590202, 590213",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno del templo, ancho y saliente de la torre, retranqueos del costado sur, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, franjas, portadas, torre, reloj, pináculos y escalinata por proporción con el frente de torre de 8,2 m y con personas en las fotos de Commons; portada norte por simetría, visible en escorzo; ese frente norte se sale unos 6 m del contorno de Catastro.",
+  "Supuesto: número y forma de las capillas del costado sur lejos de la esquina, costado norte, ábside y cubiertas, que no se ven en las fotos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Exterior of the Iglesia de Nuestra Señora del Carmen, Bogotá, 2017.jpg; Iglesia de Carmen - panoramio (1).jpg; Iglesia de Carmen - panoramio.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07475,
+  "lat": 4.59447,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 11419,
+ "bytes": 93822,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 449371
+}

@@ -1,0 +1,67 @@
+{
+ "hito": "Teatro Colón",
+ "archivo": "teatro-colon.glb.gz",
+ "archivo_cerca": "teatro-colon-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Pietro Cantini"
+  ],
+  "inicio": 1885,
+  "fin": 1895,
+  "estilo": "neoclásico",
+  "materiales": [
+   "piedra (fachada)"
+  ],
+  "uso_original": "teatro",
+  "uso_actual": "teatro nacional",
+  "texto": "Pietro Cantini. 1885 a 1895",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/en/node/245794",
+   "https://teatrocolon.gov.co/historia",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 298,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606883, 606882, 606881, 606880, 606891",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de vestíbulo, sala, escenario y cuerpo posterior, y frente de 35,9 m sobre la calle 10, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: 7 ejes (2 + 3 + 2) con separación por perspectiva de Teatro Colon Bogota.jpg; alturas (primera cornisa 5,5 m, cornisa mayor 13,3 m, remate 16,7 m) suponiendo puertas de 3,6 m de alto en Teatro Cristobal Colón.JPG.",
+  "Supuesto: alto de las puertas que da la escala, y alturas y cubiertas de sala, escenario y cuerpo posterior, que no se ven desde la calle."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Teatro Cristobal Colón.JPG; Teatro Colon Bogota.jpg; Teatro Colón 1.jpg; Entrada principal, Teatro Colón.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0744,
+  "lat": 4.59667,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5527,
+ "bytes": 44979,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 179527
+}

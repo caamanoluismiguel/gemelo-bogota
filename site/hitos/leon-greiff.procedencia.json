@@ -1,0 +1,64 @@
+{
+ "hito": "Auditorio León de Greiff",
+ "archivo": "leon-greiff.glb.gz",
+ "archivo_cerca": "leon-greiff-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Eugenia Mantilla de Cardoso"
+  ],
+  "inicio": null,
+  "fin": 1973,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "auditorio universitario",
+  "uso_actual": "auditorio universitario",
+  "texto": "Eugenia Mantilla de Cardoso. 1973",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://radionacional.co/cultura/teatro/auditorio-leon-de-greiff-celebra-50-anos-con-su-renovacion",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 306,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 596 del 26 de marzo de 1996 (y Decreto 1418 del 13 de agosto de 1996)"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 639860, 639861",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno general, Catastro Bogotá (639860 y 639861)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alero a 14,4 m, cuerpo bajo a 9,5 m, 26 m de fondo del volumen alto y piso bajo de 3,1 m, por perspectiva de la foto frontal con el frente de 31 m de Catastro; siete columnas al frente; techo rojo visto desde la torre vecina.",
+  "Supuesto: alto exacto de la cumbrera y fachada oriental, que no sale en las fotos. Los murales y letreros pintados no se dibujan."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Auditorio León de Greiff. Universidad Nacional de Colombia..jpg; File:Auditorio León De Greiff.jpg; File:Auditorio León de Greiff-frente.JPG; File:Auditorio Leoón de Greiff-Universidad Nacional.JPG; File:Universidad Nacional de Colombia. Auditorio León de Greiff.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08231,
+  "lat": 4.63575,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 716,
+ "vertices": 991,
+ "bytes": 10880,
+ "triangulos_cerca": 2703,
+ "bytes_cerca": 32807
+}

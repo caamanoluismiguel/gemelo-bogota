@@ -1,0 +1,68 @@
+{
+ "hito": "Museo Nacional",
+ "archivo": "museo-nacional.glb.gz",
+ "archivo_cerca": "museo-nacional-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Thomas Reed"
+  ],
+  "inicio": 1874,
+  "fin": null,
+  "estilo": null,
+  "materiales": [
+   "piedra",
+   "ladrillo"
+  ],
+  "uso_original": "penitenciaría (Panóptico de Cundinamarca)",
+  "uso_actual": "Museo Nacional de Colombia",
+  "texto": "Thomas Reed. en obra desde 1874",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://radionacional.co/cultura/historia-del-museo-nacional-de-bogota",
+   "https://www.metrocuadrado.com/noticias/actualidad/museo-nacional-de-colombia-una-obra-arquitectonica-con-mucha-historia-2689",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 277,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975 (Resolución 1699 del 28 de noviembre de 2000 aclara área)"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 564709, 564711, 564740, 564743, 564741, 564742, 564754",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la cruz, crujía de la calle, cuerpo de entrada y número de pisos, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: semicolumnas, pilastras, portada y ático de la fachada, de una foto de prensa de El Tiempo (28 jul 2023); vanos, arcos y cornisas de los patios, contados en fotos de Commons de Ziko van Dijk (39 y 42); alturas por proporción con la luz entre semicolumnas.",
+  "Supuesto: cubiertas (el remate sobre el centro ochavado no se ve en las fotos y va con teja corrida), testeros de las naves y ventanas de los costados que no salen en las fotos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2025-06-03 Museo nacional de Colombia 39.jpg; File:2025-06-03 Museo nacional de Colombia 42.jpg; File:2025-06-03 Museo nacional de Colombia 36.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0683,
+  "lat": 4.6155,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 9483,
+ "bytes": 80569,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 399313
+}

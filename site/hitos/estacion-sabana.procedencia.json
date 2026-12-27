@@ -1,0 +1,67 @@
+{
+ "hito": "Estación de la Sabana",
+ "archivo": "estacion-sabana.glb.gz",
+ "archivo_cerca": "estacion-sabana-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Mariano Sanz de Santamaría (diseño)",
+   "William Lidstone (construcción)"
+  ],
+  "inicio": 1913,
+  "fin": 1917,
+  "estilo": "neoclásico",
+  "materiales": null,
+  "uso_original": "estación de ferrocarril",
+  "uso_actual": null,
+  "texto": "Mariano Sanz de Santamaría (diseño), William Lidstone (construcción). 1913 a 1917",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://colombia.travel/es/bogota/estacion-del-tren-de-la-sabana",
+   "https://repository.uamerica.edu.co/bitstream/20.500.11839/8531/1/1152585-2021-2-AR.pdf",
+   "https://www.eltiempo.com/bogota/la-incertidumbre-en-torno-al-futuro-de-la-estacion-de-la-sabana-patrimonio-del-centro-de-bogota-3336748",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 235,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 746 del 24 de abril de 1996"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 656491, 656492",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta, frente de 53,6 m y pabellones salientes, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas y vanos por proporción con ese frente en «Estación de la Sabana 2010 (retocada)»; costado occidental en «Estación de La Sabana.JPG»; techos rojos en la foto aérea de la Policía.",
+  "Supuesto: costado oriental igual al occidental, forma de los techos y altura del cuerpo de atrás. No se modelan las bodegas ni los andenes."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Estación de la Sabana 2010 (retocada).jpg; Estación de La Sabana.JPG; DIRECCIÓN DE TRÁNSITO Y TRANSPORTE POLICÍA NACIONAL.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08325,
+  "lat": 4.60724,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5061,
+ "bytes": 45445,
+ "triangulos_cerca": 11081,
+ "bytes_cerca": 136964
+}

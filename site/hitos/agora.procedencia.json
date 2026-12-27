@@ -1,0 +1,68 @@
+{
+ "hito": "Ágora Bogotá",
+ "archivo": "agora.glb.gz",
+ "archivo_cerca": "agora-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Juan Herreros (estudioHerreros)",
+   "Daniel Bermúdez (Bermúdez Arquitectos)"
+  ],
+  "inicio": 2011,
+  "fin": 2017,
+  "estilo": null,
+  "materiales": [
+   "acero",
+   "vidrio"
+  ],
+  "uso_original": "centro de convenciones",
+  "uso_actual": "centro de eventos y convenciones",
+  "texto": "Juan Herreros (estudioHerreros), Daniel Bermúdez (Bermúdez Arquitectos). 2011 a 2017",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://arquitecturaviva.com/obras/39176",
+   "https://www.archdaily.com/887556/agora-bogota-consorcio-bermudez-arquitectos-plus-estudio-herreros",
+   "https://www.eltiempo.com/bogota/agora-bogota-ganador-de-dos-premios-de-arquitectura-280242"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 644358, 644361, 644360, 644356, 644354",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "cuadrado de 82,4 m de lado, cuatro núcleos, plataforma y puente peatonal, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: altura de unos 47 m sobre la plataforma y alto de cada franja, por proporción con los 82,4 m del frente en las fotos y cortes publicados en archdaily.com/887556: frente nororiental (Enrique Guzmán), costado suroriental (Corferias), espalda suroccidental y costado noroccidental (Javier Callejas); el corte da unos 48 m.",
+  "Supuesto: parte baja de la espalda, que tapa el parqueadero; detalle del costado noroccidental, visto solo de noche; fondo de la terraza (12 m); alto del puente; equipos de la cubierta. El tablero de la esquina va sin texto."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.09308,
+  "lat": 4.62958,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1858,
+ "vertices": 2807,
+ "bytes": 24602,
+ "triangulos_cerca": 6498,
+ "bytes_cerca": 72023
+}

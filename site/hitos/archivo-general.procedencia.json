@@ -1,0 +1,67 @@
+{
+ "hito": "Archivo General de la Nación",
+ "archivo": "archivo-general.glb.gz",
+ "archivo_cerca": "archivo-general-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Rogelio Salmona"
+  ],
+  "inicio": 1988,
+  "fin": 1994,
+  "estilo": null,
+  "materiales": [
+   "ladrillo"
+  ],
+  "uso_original": "archivo histórico nacional",
+  "uso_actual": "Archivo General de la Nación",
+  "texto": "Rogelio Salmona. 1988 a 1994",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://www.archdaily.com/959152/architecture-classics-general-archive-of-the-nation-rogelio-salmona",
+   "https://www.archivogeneral.gov.co/conozcanos/historia",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 160,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 1773 del 25 de octubre de 2007"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 599429, 599430, 599441, 599433, 599434, 599438, 599462, 599439, 599436, 599437, 599464, 599463, 599465",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los dos edificios, patio circular de 11,4 m de radio y ochave de entrada de 4,8 m, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas del edificio norte (pasaje de 7,4 m, antepecho a 10,4 m del andén) por el ancho del pasaje y la gente en fotos de Commons; galería alta, ventanas y frisos contados en las mismas fotos.",
+  "Supuesto: fachadas noroccidental y suroccidental, y todo el edificio sur, que no sale en las fotos: volumen sobrio con 4,3 m por piso de Catastro."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Archivo General de la Nación, Bogotá.JPG; Archivo General de la Nación 1.jpg; Archivo General de la Nación, Bogotá (03-07-2011).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0771,
+  "lat": 4.5937,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3292,
+ "vertices": 4999,
+ "bytes": 40137,
+ "triangulos_cerca": 20727,
+ "bytes_cerca": 215408
+}

@@ -1,0 +1,59 @@
+{
+ "hito": "Iglesia de Egipto",
+ "archivo": "egipto.glb.gz",
+ "archivo_cerca": "egipto-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": 250,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 587214, 587212, 587213, 587210, 587211",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno del templo y la casa parroquial y saliente de la torre de 5,8 m, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas de torre, naves y casas por proporción con el ancho de la torre en Iglesia de Nuestra Señora de Egipto - 2.jpg; atrio a unos 9 m de la plazuela por la baranda y un carro en la misma foto; costado norte de franjas blancas y rojas con 5 tramos de ventanas pareadas por Iglesia de Egipto, Bogotá.JPG.",
+  "Supuesto: medidas en planta del atrio y la escalinata, que no están en Catastro; costado sur igual al norte y parte de atrás sin detalle."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Iglesia de Nuestra Señora de Egipto - 2.jpg; Iglesia de Egipto.JPG; Iglesia de Ntra Sra de Egipto - Exterior.jpg; Iglesia de Egipto, Bogotá.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0686,
+  "lat": 4.5935,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2556,
+ "bytes": 24752,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 90667
+}

@@ -102,4 +102,14 @@ revisar('las teselas del radio caben en maxTeselas', !!op && nTes <= +op[4], `${
 revisar('copas lejanas: un punto por árbol del censo, sin inventar ninguno', /drawArrays\(gl\.POINTS, 0, t\.n\)/.test(fuenteA));
 revisar('copas lejanas: con ahorro de datos no se bajan', /saveData \? 0/.test(fuenteA));
 revisar('copas lejanas: si no compilan, quedan los árboles de cerca', /pl = null; console\.warn/.test(fuenteA));
+
+// Hitos modelados: un árbol del censo que cae bajo una cubierta no se dibuja; el de al lado sí.
+{
+  const cat = { hitos: [{ lon: -74.1, lat: 4.6, sombra: [{ alto: 12, anillo: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }, { alto: 2, anillo: [[20, -10], [40, -10], [40, 10], [20, 10]] }] }] };
+  const T = A.techosDe(cat), g = 1 / 111000;
+  revisar('árbol bajo la cubierta de un hito: no se dibuja', A.bajoTecho(-74.1, 4.6, T));
+  revisar('árbol junto al hito o sobre un piso bajo: se dibuja', !A.bajoTecho(-74.1 + 14 * g, 4.6, T) && !A.bajoTecho(-74.1 + 30 * g, 4.6, T));
+  { const real = require('../site/hitos/catalogo.json'), c = real.hitos.find((h) => h.id === 'cementerio-central'); revisar('Cementerio Central: los árboles del centro se quedan', !A.bajoTecho(c.lon, c.lat, A.techosDe(real))); }
+  revisar('sin catálogo no se quita ningún árbol', A.techosDe(null).length === 0 && A.sinTapados([1, 2], 0, 0, 4096, []).length === 2);
+}
 cierre('Árboles');

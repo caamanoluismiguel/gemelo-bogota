@@ -290,7 +290,8 @@
       r.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].n.length - b[2].n.length || a[2].n.localeCompare(b[2].n));
       for (const [, , o] of r) {
         if (salida.length >= 8) break;
-        const k = limpio(o.nombre) + '|' + (o.clase === 'barrio' || o.clase === 'sector' ? o.detalle : '');
+        // Una estación no se pierde porque un edificio se llame igual (Museo Nacional).
+        const k = limpio(o.nombre) + '|' + (o.clase === 'estacion' ? 'estacion' : o.clase === 'barrio' || o.clase === 'sector' ? o.detalle : '');
         if (vistos.has(limpio(o.nombre)) && o.clase === 'calle') continue;
         if (vistos.has(k)) continue;
         vistos.add(k); vistos.add(limpio(o.nombre));

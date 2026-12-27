@@ -1,41 +1,71 @@
 {
  "hito": "Plaza de toros La Santamaría",
- "archivo": "santamaria.glb",
- "fecha": "2026-11-25",
- "autor": "Bogotwin (modelado en código: pipelines/hitos/modelar.js)",
+ "archivo": "santamaria.glb.gz",
+ "archivo_cerca": "santamaria-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
  "licencia": {
   "nombre": "CC BY 4.0",
   "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
  },
  "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
- "tipo": "modelado a partir de huella y altura (supuesto ilustrativo, no medido)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Adonaí Martínez (ingeniero)",
+   "Eduardo Lascano (ingeniero)",
+   "Santiago de la Mora (fachada)"
+  ],
+  "inicio": null,
+  "fin": 1931,
+  "estilo": "neomudéjar",
+  "materiales": [
+   "ladrillo (fachada)"
+  ],
+  "uso_original": "plaza de toros",
+  "uso_actual": "plaza cultural",
+  "texto": "Adonaí Martínez (ingeniero), Eduardo Lascano (ingeniero), Santiago de la Mora (fachada). 1931",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-plaza-de-toros-de-bogota-precio-en-1928-y-mas-datos",
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-plaza-de-toros-la-santamaria-de-bogota",
+   "https://visitbogota.co/en/what-to-do-in-bogota/culture/plaza-cultural-la-santamaria",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.semana.com/cultura/articulo/8-de-febrero-el-dia-de-la-santamaria/202246/"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 286,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984"
+ },
  "fuentes": [
   {
-   "que": "Huella del anillo y del ruedo (el hueco de la huella)",
-   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), fid 179966",
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 564801",
    "licencia": "CC BY 4.0",
    "url": "https://datosabiertos.bogota.gov.co/"
   },
   {
-   "que": "Plaza de ladrillo de estilo neomudéjar, inaugurada en 1931",
-   "de": "Wikipedia en español, «Plaza de toros de Santamaría»",
-   "url": "https://es.wikipedia.org/wiki/Plaza_de_toros_de_Santamar%C3%ADa"
+   "que": "Medido o citado",
+   "de": "radio exterior de 42,5 m, radio del ruedo de 22,1 m y borde de la terraza, Catastro Bogotá."
   }
  ],
  "supuestos": [
-  "Muro exterior de 15 m de ladrillo con cornisa clara; sin los arcos de herradura.",
-  "Barrera de 1,6 m y graderío de 9 escalones hasta 12 m; galería cubierta de 12 a 15 m.",
-  "El anexo de la huella va a la misma altura del anillo.",
-  "El ruedo es plano y va a lo más alto entre el relieve del ruedo y el del contorno menos 3 m; el relieve del mapa no conoce la excavación de la plaza."
+  "Deducido de fotos: paso de los vanos (unos 7,2 grados) y ancho de la portada, contados en la foto aérea de Rvsdelfin; alturas y arcos de herradura por proporción con ese paso en fotos de Sfabarafe, Dvwoud09 y Peter Angritt; graderías, escaleras rojas, galería y reloj, de la foto aérea.",
+  "Supuesto: que los vanos del costado oriental, tapado por árboles, son iguales a los del occidental; número exacto de gradas; fondo de la portada; altura de la terraza sobre la calle."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo.",
- "cambios": "Huella simplificada (puntos en línea recta quitados) y extruida; formas sencillas sin texturas, color por vértice.",
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Plaza Externa.JPG; File:La Plaza de Toros de Santa Maria.JPG; File:Plaza de Toros - Entrada Principal vista desde abajo.JPG; File:Plaza de Toros - Entrada Principal desde el lado sur este.jpg; File:Centro Cultural - Antigua Plaza de Toros Santa María.JPG; File:Almenas Plaza Cultural la Santamaría.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
-  "lon": -74.0681506,
-  "lat": 4.6128644,
+  "lon": -74.06806,
+  "lat": 4.61305,
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
  },
- "triangulos": 1677,
- "vertices": 2651,
- "bytes": 85636
+ "triangulos": 4545,
+ "vertices": 6987,
+ "bytes": 61568,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 436464
 }

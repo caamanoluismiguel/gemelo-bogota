@@ -1,0 +1,70 @@
+{
+ "hito": "Biblioteca Luis Ángel Arango",
+ "archivo": "luis-angel-arango.glb.gz",
+ "archivo_cerca": "luis-angel-arango-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Esguerra Sáenz Urdaneta Samper",
+   "Germán Samper"
+  ],
+  "inicio": null,
+  "fin": 1958,
+  "estilo": "arquitectura moderna",
+  "materiales": [
+   "concreto",
+   "madera"
+  ],
+  "uso_original": "biblioteca del Banco de la República",
+  "uso_actual": "biblioteca y sala de conciertos",
+  "texto": "Esguerra Sáenz Urdaneta Samper, Germán Samper. 1958",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Luis_%C3%81ngel_Arango_Library",
+   "https://www.archdaily.com/1004773/architecture-classics-luis-angel-arango-library-german-samper",
+   "https://www.banrep.gov.co/es/noticias/la-luis-angel-una-sexagenaria-con-vida-y-cultura-para-rato",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 292,
+  "alcance": "solo la sala de conciertos",
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 1175 del 11 de junio de 2010 (solo la sala de conciertos)"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 607189, 607136, 607190, 607186, 607118, 607197, 607116, 607187, 607188, 607196, 607200, 607117, 607108, 607191, 607193, 607199, 607113, 607107, 607192, 607195, 607198, 607114, 607106, 607104, 607194, 607201, 607115, 607109, 607111, 607105, 607103, 607289, 607284, 607110, 607102, 607290, 607135",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los cuatro cuerpos, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: por proporción con la gente en las fotos: ampliación con muros ciegos de 8 a 10 m sobre la carrera 4 (BLAA costado oriental.JPG) y de unos 12 m sobre la carrera 5, más baja (BLAA occidental.JPG, Costado suroccidental BLAA.jpg), todo a un mismo nivel de cubierta, 5,9 m sobre la entrada de la calle 11; por eso los 6 a 10 pisos de Catastro no se levantan sobre ese nivel. Sala de conciertos con dos franjas de celosía de madera, machón y torre de vidrio (Sala de conciertos LiusAngel Arango.JPG); bloque claro sobre base negra, alero y bóveda (Entrada principal BLAA.jpg, Filas en la entrada.jpg); edificio de esquina con dos niveles de vidrio y piso alto, hasta 13,8 m (Minerva 2 - Bogotá.jpg y Filas en la entrada.jpg). Las calles bajan unos 5 m hacia la carrera 5 y 4 m hacia el norte según el relieve del visor, y los muros siguen hasta allá.",
+  "Supuesto: lugar exacto de portales y ventanas a lo largo de las carreras, reparto de las claraboyas, caseta de la cubierta y costados norte, sin foto. El tono de cada placa de piedra es solo indicativo."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Sala de conciertos LiusAngel Arango.JPG; Biblioteca Luis Ángel Arango (Bogotá) 01.JPG; Entrada principal BLAA.jpg; Filas en la entrada.jpg; BLAA occidental.JPG; Costado suroccidental BLAA.jpg; BLAA costado oriental.JPG; Biblioteca LAA carrera Cuarta.JPG; Minerva 2 - Bogotá.jpg; Hemeroteca Biblioteca Luis Angel Arango, Bogota.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07284,
+  "lat": 4.59721,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2907,
+ "vertices": 4637,
+ "bytes": 40882,
+ "triangulos_cerca": 10568,
+ "bytes_cerca": 124079
+}

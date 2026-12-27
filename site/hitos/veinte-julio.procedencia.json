@@ -1,0 +1,66 @@
+{
+ "hito": "Santuario del Divino Niño",
+ "archivo": "veinte-julio.glb.gz",
+ "archivo_cerca": "veinte-julio-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Giovanni Buscaglione (Sociedad Salesiana)"
+  ],
+  "inicio": 1937,
+  "fin": 1942,
+  "estilo": "ecléctico",
+  "materiales": [
+   "ladrillo a la vista",
+   "cemento (decoración)"
+  ],
+  "uso_original": "templo",
+  "uso_actual": "santuario",
+  "texto": "Giovanni Buscaglione (Sociedad Salesiana). 1937 a 1942",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://mail.culturarecreacionydeporte.gov.co/sites/default/files/2026-02/20243300349113_anexo_ficha_de_valoracion_individual-iglesia_20_de_julio.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 2146866, 2146867, 2146865, 2146864",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del templo, el ábside, el patio y la casa salesiana, y ancho de 25,3 m, Catastro Bogotá (UAECD, CC BY 4.0), construcciones 2146866, 2146867, 2146865 y 2146864."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas (torre de 28 m con el asta, linterna de 22,5 m, nave de 14,9 m), ocho tramos de vanos, nártex, torre y linterna, por proporción sobre las fachadas y cortes dibujados en la ficha de valoración individual del IDPC, https://mail.culturarecreacionydeporte.gov.co/sites/default/files/2026-02/20243300349113_anexo_ficha_de_valoracion_individual-iglesia_20_de_julio.pdf , cotejadas con su foto de la fachada; las escalas de los dibujos difieren entre sí hasta en un 15 %. Cubiertas en la imagen satelital World Imagery (Esri).",
+  "Supuesto: grueso de la torre, reparto de vanos en los costados de la casa salesiana y el colegio que no salen en la foto, forma simplificada del ábside y de la capilla posterior, y fachada hacia el patio sin vanos."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.09552,
+  "lat": 4.56824,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2948,
+ "vertices": 4519,
+ "bytes": 43460,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 185737
+}

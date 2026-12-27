@@ -1,0 +1,67 @@
+{
+ "hito": "Basílica del Voto Nacional",
+ "archivo": "voto-nacional.glb.gz",
+ "archivo_cerca": "voto-nacional-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Julián Lombana",
+   "Francisco Olaya",
+   "Antonio Stoute"
+  ],
+  "inicio": 1881,
+  "fin": 1938,
+  "estilo": "clásico",
+  "materiales": null,
+  "uso_original": "templo",
+  "uso_actual": "templo (basílica menor)",
+  "texto": "Julián Lombana, Francisco Olaya, Antonio Stoute. 1881 a 1938 (otras fuentes dan 1918 como final)",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/por-que-es-importante-la-restauracion-de-la-iglesia-del-voto-nacional",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.semana.com/cultura/articulo/la-iglesia-del-voto-nacional-renace-bogota/556508"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 161,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Resolución 1402 del 16 de junio de 2012"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 657322",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la basílica, frente de 27 m, cuerpo de fachada de 5,5 m de fondo y crucero, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: vanos, columnas y alturas de la fachada por proporción con ese frente en «Fachada principal 3c», «Panorámica 3» y «Basílica del Voto Nacional.JPG»; cúpula y linterna en «Cúpula exterior» y su altura frente a la torre en «Bogotá - Basílica del Voto Nacional.JPG».",
+  "Supuesto: centro exacto de la cúpula sobre el crucero, muros laterales de la nave y costados que tapan los vecinos. Estatuas y escudos van como masa, sin rasgos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Basílica del Voto Nacional - Fachada principal 3c.jpg; Basílica del Voto Nacional - Panorámica 3.jpg; Basílica del Voto Nacional - Cúpula exterior.jpg; Basílica del Voto Nacional - Fachada detalle 1c.jpg; Basílica del Voto Nacional - Fachada principal 3f.jpg; Basílica del Voto Nacional.JPG; Bogotá - Basílica del Voto Nacional.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.08241,
+  "lat": 4.60233,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 10637,
+ "bytes": 95845,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 440212
+}

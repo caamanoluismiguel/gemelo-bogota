@@ -1,0 +1,65 @@
+{
+ "hito": "Biblioteca El Tintal",
+ "archivo": "tintal.glb.gz",
+ "archivo_cerca": "tintal-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Daniel Bermúdez (Bermúdez Arquitectos)"
+  ],
+  "inicio": null,
+  "fin": 2001,
+  "estilo": null,
+  "materiales": [
+   "concreto"
+  ],
+  "uso_original": "planta de transferencia de basuras",
+  "uso_actual": "biblioteca pública",
+  "texto": "Daniel Bermúdez (Bermúdez Arquitectos). 2001",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/la-biblioteca-el-tintal-era-una-planta-de-procesamiento-de-basuras",
+   "https://www.archdaily.com/1004774/architecture-classics-biblioteca-el-tintal-bermudez-arquitectos"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 1474582, 1474583",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la nave y del cuerpo de cabeza redonda, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, diez cajas curvas por costado, siete lucernarios (cuatro y tres), ventanas redondas y vidrieras, por escala de fotos de Commons de noviembre contra la planta. ArchDaily: viaducto de 75 m y siete lucernarios que miran al norte.",
+  "Supuesto: ancho, pendiente, apoyos y jardineras del viaducto, cúpula ovalada del centro, testero suroriental y parte baja del costado suroccidental, tapada por árboles."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Biblioteca El Tintal.jpg; File:Facade of a historic building in Bogotá, Colombia..jpg; File:Facade of a historic building in Bogotá, Colombia. (16913).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.15481,
+  "lat": 4.64307,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2258,
+ "vertices": 3261,
+ "bytes": 29612,
+ "triangulos_cerca": 5663,
+ "bytes_cerca": 67369
+}

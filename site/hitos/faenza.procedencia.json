@@ -1,0 +1,71 @@
+{
+ "hito": "Teatro Faenza",
+ "archivo": "faenza.glb.gz",
+ "archivo_cerca": "faenza-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Ernesto González Concha (ingeniero)",
+   "Arturo Tapia (dirección de obra)"
+  ],
+  "inicio": 1922,
+  "fin": 1924,
+  "estilo": "art nouveau",
+  "materiales": [
+   "hormigón armado",
+   "yeso",
+   "ladrillo a la vista"
+  ],
+  "uso_original": "teatro y cine",
+  "uso_actual": "teatro (Universidad Central)",
+  "texto": "Ernesto González Concha (ingeniero), Arturo Tapia (dirección de obra). 1922 a 1924",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://revistas.utadeo.edu.co/index.php/RLT/article/download/499/487/1659",
+   "https://www.eltiempo.com/bogota/teatro-faenza-la-historia-de-deterioro-y-redencion-de-este-lugar-de-bogota-3330386",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf",
+   "https://www.ucentral.edu.co/sites/default/files/imagenes-ucentral/vicerrectoria-administrativa/auditorios/faenza/8-8-2024-linea-tiempo-faenza.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 299,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610168, 610218, 610217",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del cuerpo de fachada y de la sala, Catastro Bogotá (610168, 610218, 610217)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: arco, vanos, ático y remates, por proporción con los 18,65 m de frente en \"Teatro Faenza 1\", \"Fachada del Teatro Faenza en Bogotá\" y \"El teatro Faenza en restructuracción\" (Commons).",
+  "Supuesto: tejados, costados y fondo de la sala, y el remate de la esquina occidental, tomado igual al oriental."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Teatro Faenza 1.jpg; Fachada del Teatro Faenza en Bogotá.jpg; El teatro Faenza en restructuracción - panoramio.jpg; Teatro Faenza bajo el cielo gris.JPG; Art Nouveau.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06948,
+  "lat": 4.60749,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2681,
+ "bytes": 24654,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 75990
+}

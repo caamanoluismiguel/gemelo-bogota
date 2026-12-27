@@ -1,0 +1,66 @@
+{
+ "hito": "Torres Atrio",
+ "archivo": "atrio.glb.gz",
+ "archivo_cerca": "atrio-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Rogers Stirk Harbour + Partners",
+   "El Equipo Mazzanti"
+  ],
+  "inicio": 2015,
+  "fin": 2019,
+  "estilo": null,
+  "materiales": [
+   "concreto y acero"
+  ],
+  "uso_original": "oficinas",
+  "uso_actual": "oficinas",
+  "texto": "Rogers Stirk Harbour + Partners, El Equipo Mazzanti. 2015 a 2019",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://www.archdaily.com/1114723/atrios-north-tower-topped-out-in-bogota",
+   "https://www.skyscrapercenter.com/building/atrio-north-tower/18880"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610500, 610501, 610499, 610510, 610519, 611312",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la torre con sus columnas de esquina, plataforma y marquesinas, Catastro Bogotá. CITADO: 201,6 m de altura y 43 pisos, CTBUH (skyscrapercenter.com/building/atrio-north-tower/18880); otras fuentes dan 44 o 46 pisos (ArchDaily, Catastro: 46). Obra 2015-2019, RSHP y El Equipo Mazzanti."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alto de cada prisma (125 a 151 m el suroccidental, 160 a 185 m el nororiental, más el núcleo), de los nervios (131 m) y del corte triangular de la base (36 m), por proporción en fotos de 2019 de Felipe Restrepo Acosta.",
+  "Supuesto: nervio suroriental y esquina nororiental, iguales a los que se ven del otro lado; módulo de las diagonales de 28 m; alto de las marquesinas (9 m); interior del vestíbulo; piso a piso uniforme de 4,2 m."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Atrio Bogotá agst 2019.jpg; File:2019 Bogotá - Torre Atrio - Avenida Caracas con calle 26.jpg; File:At 2 Bog agt 2019.jpg; File:2019 Bogotá - Edificio Torre Atrio y estación de TransMilenio Calle 26.jpg; File:At Bog agt 2019.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07178,
+  "lat": 4.61631,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 5901,
+ "vertices": 9938,
+ "bytes": 80014,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 364311
+}

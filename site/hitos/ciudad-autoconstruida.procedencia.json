@@ -1,0 +1,58 @@
+{
+ "hito": "Museo de la Ciudad Autoconstruida",
+ "archivo": "ciudad-autoconstruida.glb.gz",
+ "archivo_cerca": "ciudad-autoconstruida-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la planta de © colaboradores de OpenStreetMap (ODbL 1.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": null,
+  "uso_actual": null,
+  "texto": null,
+  "estado": "sin confirmar",
+  "fuentes": []
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Planta",
+   "de": "© colaboradores de OpenStreetMap",
+   "licencia": "ODbL 1.0",
+   "url": "https://www.openstreetmap.org/copyright"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "contorno de 26 m por 13 m en el extremo ancho, de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); Catastro Bogotá aún muestra las casas que había antes."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: bandas, vidrios corridos, voladizo del extremo oriental, jardineras, patio y domo en la foto aérea de cerosetenta.uniandes.edu.co; frente de la plaza alta en la foto de revistaaxxis.com.co. Altura de unos 12 m hasta el antepecho y 15 m con el domo, por proporción con la gente y los pisos en esas fotos: no hay cifra publicada.",
+  "Supuesto: costado sur, casi oculto por la estación, y sus gradas; fondo del patio; borde de la plaza alta, que en la realidad sigue la ladera; orden de los colores del domo por el lado que la foto no muestra. El suelo z = 0 es la plaza baja del oriente; la entrada de la plaza alta queda unos 7 m más arriba."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.159,
+  "lat": 4.55,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1212,
+ "vertices": 1774,
+ "bytes": 18400,
+ "triangulos_cerca": 3270,
+ "bytes_cerca": 43050
+}

@@ -1,0 +1,62 @@
+{
+ "hito": "Iglesia de San Diego",
+ "archivo": "san-diego.glb.gz",
+ "archivo_cerca": "san-diego-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": null,
+  "inicio": 1606,
+  "fin": null,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "recoleta franciscana",
+  "uso_actual": "parroquia",
+  "texto": "Recoleta fundada en 1606",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://visitbogota.co/en/what-to-do-in-bogota/culture/san-diego-parish",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 258,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610302, 610303, 610304, 610305, 610306",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de iglesia, capillas, claustro y anexos, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: aleros, cumbreras y espadaña por proporción en la foto Iglesia San Diego - sur, con la cámara ubicada sobre la planta de Catastro (error cercano a 1 m); forma de los techos en las aéreas desde el hotel Tequendama; portada en la foto de vista lateral.",
+  "Supuesto: alturas de los anexos del norte y ventanas de sus patios, simplificadas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Iglesia San Diego - sur.JPG; File:Iglesia de San Diego desde hotel Tequendama.JPG; File:Iglesia de San Diego 3.jpg; File:Iglesia de San Diego en Bogotá.JPG; File:Iglesia de San Diego en Bogotá, vista lateral.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06992,
+  "lat": 4.61272,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1500,
+ "vertices": 2806,
+ "bytes": 24565,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 84422
+}

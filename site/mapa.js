@@ -857,9 +857,10 @@
     const alArboles = (si) => {
       if (!si) { if (arboles) arboles.apagar(mapa); return; }
       // Después de la luz: las hojas usan el mismo cielo.
-      Promise.all([bajarArboles(), B.esperaLuz ? B.esperaLuz().catch(() => {}) : null]).then(() => {
+      Promise.all([bajarArboles(), B.esperaLuz ? B.esperaLuz().catch(() => {}) : null,
+        arboles ? null : Promise.race([fetch('hitos/catalogo.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 4000))])]).then(([, , cat]) => {
         if (!vistaCalle) return;
-        if (!arboles) arboles = B.arboles.crear({ url: B.mapaApi.teselaUrl('arboles-bogota.pmtiles'), alFallar: (m) => console.warn('Árboles apagados:', m) });
+        if (!arboles) arboles = B.arboles.crear({ url: B.mapaApi.teselaUrl('arboles-bogota.pmtiles'), techos: B.arboles.techosDe(cat), alFallar: (m) => console.warn('Árboles apagados:', m) });
         arboles.prender(mapa);
       }).catch(() => {});
     };

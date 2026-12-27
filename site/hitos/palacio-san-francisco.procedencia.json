@@ -1,0 +1,70 @@
+{
+ "hito": "Palacio de San Francisco",
+ "archivo": "palacio-san-francisco.glb.gz",
+ "archivo_cerca": "palacio-san-francisco-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gastón Lelarge",
+   "Arturo Jaramillo",
+   "Alberto Manrique"
+  ],
+  "inicio": 1917,
+  "fin": 1933,
+  "estilo": "republicano, neorrenacentista",
+  "materiales": [
+   "piedra tallada (fachada)"
+  ],
+  "uso_original": "sede de la Gobernación de Cundinamarca",
+  "uso_actual": null,
+  "texto": "Gastón Lelarge, Arturo Jaramillo, Alberto Manrique. 1917 a 1933",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/en/node/265151",
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/los-palacios-mas-antiguos-de-bogota-planes-turisticos-febrero-2025",
+   "https://www.cundinamarca.gov.co/noticias/culmina-limpieza-de-fachada-del-palacio-san-francisco-edificio-iconico-de-cundinamarca-en-bogota",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 216,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 606598, 607487, 607488, 607497",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta, resaltos de la fachada y patios, Catastro Bogotá (606598, 607487, 607488, 607497)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas y tamaño de vanos y columnas, por proporción con el cuerpo de 6,8 m de ancho, en \"Edificio de la Gobernación de Cundinamarca 1\" y \"2\" (Commons); costado oriental y volumen alto de atrás, en \"Iglesia de San Francisco. Bogotá\" (Commons).",
+  "Supuesto: cubiertas, patios, costado occidental y piso alto junto a la iglesia más allá de lo que se ve; las figuras del frontón son esquemáticas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Edificio de la Gobernación de Cundinamarca 1.jpg; Edificio de la Gobernación de Cundinamarca 2.jpg; Iglesia de San Francisco. Bogotá.jpg; Iglesia de San Francisco, Bogotá.JPG",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07363,
+  "lat": 4.60215,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 6000,
+ "vertices": 11188,
+ "bytes": 92031,
+ "triangulos_cerca": 30000,
+ "bytes_cerca": 430190
+}

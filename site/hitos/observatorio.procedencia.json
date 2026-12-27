@@ -1,0 +1,65 @@
+{
+ "hito": "Observatorio Astronómico",
+ "archivo": "observatorio.glb.gz",
+ "archivo_cerca": "observatorio-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Fray Domingo de Petrés"
+  ],
+  "inicio": 1802,
+  "fin": 1803,
+  "estilo": null,
+  "materiales": null,
+  "uso_original": "observatorio astronómico",
+  "uso_actual": "patrimonio científico (Observatorio Astronómico Nacional, Universidad Nacional)",
+  "texto": "Fray Domingo de Petrés. 1802 a 1803",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://bogota.gov.co/historico-alcaldia/observatorio-astronomico-una-obra-para-el-pensamiento-y-la-ciencia",
+   "https://raccefyn.co/index.php/raccefyn/article/download/3583/5354/40237",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 279,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 1584 del 11 de agosto de 1975"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 601433",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del octágono y de la torre de la escalera, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, cuerpos, vanos, recuadros, jarrones y cúpula por proporción con los 11 m del octágono en fotos de Commons (2012 y 2022); vanos de la torre según la foto de 1886.",
+  "Supuesto: caras del octágono que tapan los árboles, iguales a las visibles."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Observatorio astronómico de Bogotá 1.jpg; Observatorio Astronómico Nacional 2.jpg; Observatorio Astronómico Nacional - Bogota.jpg; Observatorio astronómico de Bogotá 4.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0775,
+  "lat": 4.59618,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 716,
+ "vertices": 1284,
+ "bytes": 12478,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 82509
+}

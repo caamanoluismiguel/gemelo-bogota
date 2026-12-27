@@ -1,0 +1,64 @@
+{
+ "hito": "Monumento a Banderas",
+ "archivo": "banderas.glb.gz",
+ "archivo_cerca": "banderas-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la planta de © colaboradores de OpenStreetMap (ODbL 1.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Alonso Neira Martínez (escultor)"
+  ],
+  "inicio": null,
+  "fin": 1948,
+  "estilo": null,
+  "materiales": [
+   "concreto"
+  ],
+  "uso_original": "monumento de la IX Conferencia Panamericana",
+  "uso_actual": "monumento",
+  "texto": "Alonso Neira Martínez (escultor). 1948",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.eltiempo.com/bogota/restauracion-al-monumento-a-las-banderas-369832"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Planta",
+   "de": "© colaboradores de OpenStreetMap",
+   "licencia": "ODbL 1.0",
+   "url": "https://www.openstreetmap.org/copyright"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "posición de las veinte astas, del centro y de los jardines radiales, de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); el monumento no está en Catastro. CITADO: astas de 25 m, 1948, del escultor Alonso Neira Martínez (eltiempo.com/bogota/restauracion-al-monumento-a-las-banderas-369832); 120 figuras en veinte columnas (bogota.gov.co). Se toman los 25 m desde el piso de la plaza."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: pedestal de unos 5 m, tres coronas de hojas, gradas, asta central de unos 29 m y orden de las banderas (alfabético, en el sentido del reloj, con Argentina junto al paso peatonal del oriente), por proporción y lectura de las fotos aéreas de bogota.gov.co.",
+  "Supuesto: tamaño, viento y tono de las telas, que van en franjas lisas, sin escudos ni estrellas; plantas de cada jardín, que cambian con el tiempo. Las figuras femeninas van simplificadas, todas iguales y sin rasgos: no son un retrato de la escultura. No se modelan volutas ni inscripciones."
+ ],
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.148,
+  "lat": 4.6313,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 6113,
+ "bytes": 49686,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 233001
+}

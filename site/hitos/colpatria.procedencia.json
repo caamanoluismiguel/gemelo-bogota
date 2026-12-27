@@ -1,40 +1,69 @@
 {
  "hito": "Torre Colpatria",
- "archivo": "colpatria.glb",
- "fecha": "2026-11-25",
- "autor": "Bogotwin (modelado en código: pipelines/hitos/modelar.js)",
+ "archivo": "colpatria.glb.gz",
+ "archivo_cerca": "colpatria-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
  "licencia": {
   "nombre": "CC BY 4.0",
   "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
  },
  "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
- "tipo": "modelado a partir de huella y altura (supuesto ilustrativo, no medido)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Obregón Valenzuela",
+   "Pizano Pradilla Caro Restrepo Ltda."
+  ],
+  "inicio": 1974,
+  "fin": 1978,
+  "estilo": "Movimiento Moderno",
+  "materiales": [
+   "concreto reforzado",
+   "ladrillo pañetado",
+   "vidrio bronce ahumado"
+  ],
+  "uso_original": "comercio y oficinas",
+  "uso_actual": "comercio, oficinas y mirador",
+  "texto": "Obregón Valenzuela, Pizano Pradilla Caro Restrepo Ltda. 1974 a 1978",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102007006.pdf",
+   "https://www.archdaily.com/1003686/architecture-classics-colpatria-to-obregon-y-valenzuela-and-cia-ltda"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001 (Bien de Interés Cultural)"
+ },
  "fuentes": [
   {
-   "que": "Huella de la torre y del remate",
-   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), fid 153239 y 154534",
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 153239, 154534",
    "licencia": "CC BY 4.0",
    "url": "https://datosabiertos.bogota.gov.co/"
   },
   {
-   "que": "Alto total de 196 m, 50 pisos, terminada en 1978",
-   "de": "Wikipedia en español, «Torre Colpatria» (cita a SkyscraperPage)",
-   "url": "https://es.wikipedia.org/wiki/Torre_Colpatria"
+   "que": "Medido o citado",
+   "de": "planta, Catastro Bogotá. Alto de 196 m, publicado por ArchDaily."
   }
  ],
  "supuestos": [
-  "Cuerpo hasta 186 m, remate octogonal hasta 192 m y helipuerto hasta 196 m: el reparto es un supuesto; el total es el dato publicado.",
-  "Aletas verticales claras cada 2,6 m sobre fachada de vidrio gris azulado: forma conocida de la fachada, medidas supuestas.",
-  "El modelo no trae ventanas, pisos ni luces; de noche el visor le dibuja ventanas prendidas (supuesto)."
+  "Deducido de fotos: aletas y bandas de piso, contadas en fotos de Commons.",
+  "Supuesto: reparto del remate entre 186 y 196 m."
  ],
- "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo.",
- "cambios": "Huella simplificada (puntos en línea recta quitados) y extruida; formas sencillas sin texturas, color por vértice.",
+ "referencias_visuales": "Fotos de las páginas citadas arriba, solo para mirar la forma; ninguna foto va dentro del modelo.",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
  "origen": {
   "lon": -74.0702368,
   "lat": 4.6109538,
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
  },
- "triangulos": 307,
- "vertices": 605,
- "bytes": 20120
+ "triangulos": 686,
+ "vertices": 938,
+ "bytes": 9385,
+ "triangulos_cerca": 2196,
+ "bytes_cerca": 24325
 }

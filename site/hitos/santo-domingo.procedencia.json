@@ -1,0 +1,65 @@
+{
+ "hito": "Biblioteca y teatro Julio Mario Santo Domingo",
+ "archivo": "santo-domingo.glb.gz",
+ "archivo_cerca": "santo-domingo-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Daniel Bermúdez (Bermúdez Arquitectos)"
+  ],
+  "inicio": null,
+  "fin": 2010,
+  "estilo": null,
+  "materiales": [
+   "concreto a la vista (claro; rojizo en los teatros)"
+  ],
+  "uso_original": "biblioteca pública y teatro",
+  "uso_actual": "biblioteca pública y teatro",
+  "texto": "Daniel Bermúdez (Bermúdez Arquitectos). 2010",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://visitbogota.co/en/what-to-do-in-bogota/culture/julio-mario-santo-domingo-public-library",
+   "https://www.archdaily.com/1006043/architecture-classics-julio-mario-santo-domingo-cultural-center-bermudez-arquitectos"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 269559, 269560, 271285, 269558, 269557",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de los cinco cuerpos y su giro, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas, terraza de acceso a 3,2 m, columnas de la fachada, pórtico, dos cilindros, torre de la escalera, caja rosada de la esquina, torre de tramoya y seis módulos del costado norte, por escala de fotos de Commons contra la planta.",
+  "Supuesto: contorno del auditorio bajo la cubierta, número y fondo de las gradas con jardín, terraza norte baja y fachada occidental, que se ve poco."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Btá JSD.jpeg; File:Biblioteca JMSD pan tres Btá.jpg; File:Biblioteca Pública Julio Mario Santo Domingo pan, Bogotá-Col.jpeg; File:Biblioteca Julio Mario Santodomingo .jpg; File:Parque Babaria y la biblioteca JMSD Bogotá N.jpg; File:En la mañana bjsd Btá.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06263,
+  "lat": 4.75661,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 2237,
+ "vertices": 3444,
+ "bytes": 31506,
+ "triangulos_cerca": 4941,
+ "bytes_cerca": 61874
+}

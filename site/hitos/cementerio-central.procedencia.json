@@ -1,0 +1,67 @@
+{
+ "hito": "Cementerio Central",
+ "archivo": "cementerio-central.glb.gz",
+ "archivo_cerca": "cementerio-central-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Julián Lombana (portada)"
+  ],
+  "inicio": null,
+  "fin": 1836,
+  "estilo": "republicano",
+  "materiales": [
+   "ladrillo"
+  ],
+  "uso_original": "cementerio",
+  "uso_actual": "cementerio",
+  "texto": "Julián Lombana (portada). 1836",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/intervencion-de-la-fachara-del-cementerio-central-por-el-idpc",
+   "https://ninos.kiddle.co/Cementerio_Central_de_Bogot%C3%A1",
+   "https://www.mincultura.gov.co/direcciones/patrimonio-y-memoria/Documents/BICNAL-LICBIC/LISTA%20DE%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%20DEL%20%C3%81MBITO%20NACIONAL_marzo2026.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": 192,
+  "alcance": null,
+  "nota": null,
+  "declaratoria": "Nacional: Decreto 2390 del 28 de septiembre de 1984 (modificada por Res. 4311 de 2018 y 0905 de 2020)"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 611014",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la galería elíptica, saliente de 8,6 m de la portada y planta de la capilla, Catastro Bogotá."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alturas y composición de la portada (fotos «Cementerio Central de Bogotá 02» y «Alameda central»), de la capilla («Parte Central 2») y de la galería por dentro y por fuera («Alameda central» y «Cementerio Central de Bogotá 05»).",
+  "Supuesto: ritmo parejo de columnas en toda la vuelta, muros laterales y posterior de la capilla. No se modelan mausoleos ni tumbas."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Cementerio Central de Bogotá 02.jpg; Cementerio Central de Bogotá 05.jpg; Cementerio Central. Alameda central.jpg; Cementerio Central. Parte Central 2.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0748629,
+  "lat": 4.6163724,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 3000,
+ "vertices": 5462,
+ "bytes": 48940,
+ "triangulos_cerca": 14000,
+ "bytes_cerca": 214577
+}

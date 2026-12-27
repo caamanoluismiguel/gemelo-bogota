@@ -1,0 +1,66 @@
+{
+ "hito": "Centro de Memoria, Paz y Reconciliación",
+ "archivo": "centro-memoria.glb.gz",
+ "archivo_cerca": "centro-memoria-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Juan Pablo Ortiz Arquitectos"
+  ],
+  "inicio": null,
+  "fin": 2012,
+  "estilo": null,
+  "materiales": [
+   "concreto (con apariencia de tapia pisada)"
+  ],
+  "uso_original": "centro de memoria",
+  "uso_actual": "Centro de Memoria, Paz y Reconciliación",
+  "texto": "Juan Pablo Ortiz Arquitectos. 2012",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://www.archdaily.com/590840/memory-peace-and-reconciliation-center-juan-pablo-ortiz-arquitectos",
+   "https://www.goethe.de/ins/co/es/kul/kde/fot/21112745.html",
+   "https://www.redalyc.org/pdf/3416/341633874013.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 633500, 633501, 633502",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta del prisma (7 por 26 m), del cuerpo hundido y del espejo de piedras, Catastro Bogotá (UAECD, CC BY 4.0). Altura de 12 m de la torre visible: dato publicado en la revista DEARQ."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: los 12 m se cuentan desde las piedras, como indica la proporción con los 26 m de largo en la foto casi frontal; lugar de las ventanas del oriente (esa foto) y del occidente (foto de 2018, corregida la perspectiva); puerta alta de madera.",
+  "Supuesto: nivel de la calle (0,6 m bajo las piedras), vidriera del cuerpo hundido y largo de los muros bajos de acero."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:2018 Bogotá Centro de Memoria Histórica.jpg; File:Centro de Memoria, Paz y Reconciliación 02.jpg; File:Centro de Memoria, Paz y Reconciliación 13.jpg; File:Centro de Memoria, Paz y Reconciliación 06.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.07674,
+  "lat": 4.6188,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 807,
+ "vertices": 1147,
+ "bytes": 11618,
+ "triangulos_cerca": 5207,
+ "bytes_cerca": 59902
+}

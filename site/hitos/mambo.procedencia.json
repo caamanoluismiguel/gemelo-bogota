@@ -1,0 +1,67 @@
+{
+ "hito": "Museo de Arte Moderno",
+ "archivo": "mambo.glb.gz",
+ "archivo_cerca": "mambo-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Rogelio Salmona"
+  ],
+  "inicio": 1978,
+  "fin": 1985,
+  "estilo": "Movimiento Moderno (vertiente organicista)",
+  "materiales": [
+   "ladrillo a la vista",
+   "madera",
+   "adoquín de ladrillo"
+  ],
+  "uso_original": "museo (dotacional)",
+  "uso_actual": "Museo de Arte Moderno de Bogotá",
+  "texto": "Rogelio Salmona. 1978 a 1985",
+  "estado": "confirmado",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__003102016006.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 610287, 610284, 610285, 610286, 610288, 610289, 610290",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta con sus quiebres, Catastro Bogotá (UAECD, CC BY 4.0)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: alto de 13,5 m del muro occidental por proporción con sus 32 m en la foto Mercado de Pulgas San Alejo; torreón y gradas de la misma foto; fachada norte, terraza y lucernario de la aérea del Parque Bicentenario de ProtoplasmaKid.",
+  "Supuesto: altura del cuerpo oriental y del lucernario, largo del lucernario hacia el sur; costados sur y oriente van lisos porque no hay foto."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. File:Mercado de Pulgas San Alejo.jpg; File:Vista aérea Bogotá - 24 - Parque Bicentenario.jpg; File:Bogota torre Colpatria - panoramio (1).jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.06933,
+  "lat": 4.61022,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 808,
+ "vertices": 1094,
+ "bytes": 12425,
+ "triangulos_cerca": 2865,
+ "bytes_cerca": 35812
+}

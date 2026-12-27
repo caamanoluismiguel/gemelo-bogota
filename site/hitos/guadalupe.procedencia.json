@@ -1,0 +1,66 @@
+{
+ "hito": "Santuario de Guadalupe",
+ "archivo": "guadalupe.glb.gz",
+ "archivo_cerca": "guadalupe-cerca.glb.gz",
+ "fecha": "2026-12-27",
+ "autor": "Bogotwin (modelado en Blender por código: pipelines/hitos/piloto)",
+ "licencia": {
+  "nombre": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+ },
+ "atribucion": "Bogotwin, a partir de la huella de UAECD, Catastro Bogotá (CC BY 4.0)",
+ "tipo": "modelado a partir de huella y fotos (supuesto ilustrativo, no medido)",
+ "arquitectura": {
+  "arquitectos": [
+   "Gustavo Arcila Uribe (escultura de la Virgen)"
+  ],
+  "inicio": null,
+  "fin": null,
+  "estilo": null,
+  "materiales": [
+   "ladrillo",
+   "teja de barro"
+  ],
+  "uso_original": "santuario",
+  "uso_actual": "santuario y turismo",
+  "texto": "Gustavo Arcila Uribe (escultura de la Virgen). conjunto de 1935 a 1945",
+  "estado": "fuente secundaria",
+  "fuentes": [
+   "https://sisbic.idpc.gov.co/Fichas_606/Ficha__101405000018.pdf"
+  ]
+ },
+ "patrimonio": {
+  "lista_nacional": null,
+  "alcance": null,
+  "nota": "sin registro encontrado con ese nombre",
+  "declaratoria": "Distrital: Decreto 606 de 2001"
+ },
+ "fuentes": [
+  {
+   "que": "Huella",
+   "de": "UAECD, Catastro Bogotá, construcciones (CONST_V2), 575822",
+   "licencia": "CC BY 4.0",
+   "url": "https://datosabiertos.bogota.gov.co/"
+  },
+  {
+   "que": "Medido o citado",
+   "de": "planta de la ermita y sus ampliaciones, frente de 8,7 m, Catastro Bogotá. Estatua de 15 m: ficha del IDPC (sisbic.idpc.gov.co/Fichas_606/Ficha__101405000018.pdf)."
+  }
+ ],
+ "supuestos": [
+  "Deducido de fotos: frente blanco que sirve de base, puerta, pilastras y proporción de la estatua frente a esos 8,7 m en «Ilgesia de Ntra Sra de Guadalupe - 2a.jpg»; muro de ladrillo, ventanas y alero en «Bog - Ermita de Guadalupe.JPG».",
+  "Supuesto: espalda de la figura, costado nororiental y techos de las ampliaciones blancas. También es supuesto el basamento que la asienta en la ladera. La figura va simplificada, sin rasgos."
+ ],
+ "referencias_visuales": "Fotos de Wikimedia Commons, solo para mirar la forma; ninguna foto va dentro del modelo. Cerro de Guadalupe - Ilgesia de Ntra Sra de Guadalupe - 2a.jpg; Bog - Ermita de Guadalupe.JPG; Cerro de Guadalupe - Ilgesia de Ntra Sra de Guadalupe - 7a.jpg",
+ "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
+ "origen": {
+  "lon": -74.0544,
+  "lat": 4.5919,
+  "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
+ },
+ "triangulos": 1321,
+ "vertices": 2241,
+ "bytes": 21865,
+ "triangulos_cerca": 6000,
+ "bytes_cerca": 84765
+}
