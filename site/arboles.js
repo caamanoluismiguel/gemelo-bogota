@@ -302,10 +302,10 @@ void main() {
   vec3 cielo = vec3(u_luz.y * (0.72 + 0.28 * n.z));
   if (u_con_env > 0.5) {
     vec3 e = cieloEnv(normalize(vec3(n.x, -n.y, max(n.z, 0.0) + 0.35)), 0.8), todo = cieloEnv(vec3(0.0, 0.0, 1.0), 1.0);
-    cielo *= mix(vec3(1.0), clamp(e / max(dot(todo, vec3(0.333)), 1e-3), vec3(0.5), vec3(1.6)), 0.55 * (1.0 - u_luz.z));
+    cielo *= mix(vec3(1.0), clamp(e / max(dot(todo, vec3(0.333)), 1e-3), vec3(0.5), vec3(1.6)), 0.35 * (1.0 - u_luz.z));
   }
-  float dentro = mix(0.72, 1.0, v_alto), hueco = mix(1.0, smoothstep(0.12, 0.6, g * 0.6 + hoja * 0.4), 0.55 * medio);
-  vec3 base = v_color * (1.0 + 0.3 * (hoja - 0.5) + 0.25 * (g - 0.5) * medio);
+  float dentro = mix(0.72, 1.0, v_alto), hueco = mix(1.0, smoothstep(0.12, 0.6, g * 0.6 + hoja * 0.4), 0.42 * medio);
+  vec3 base = v_color * 1.12 * (1.0 + 0.3 * (hoja - 0.5) + 0.25 * (g - 0.5) * medio);
   vec3 c = base * (cielo + dif) * dentro * v_ao * hueco;
   float contra = pow(max(dot(V, u_sol), 0.0), 3.0), fina = 0.35 + 0.65 * (1.0 - abs(dot(normalize(v_normal), V)));
   c += copa * v_color * vec3(1.45, 1.4, 0.55) * u_luz.x * (0.72 * contra * fina + 0.16 * max(-ns, 0.0)) * mix(0.6, 1.15, hoja) * v_ao;
@@ -429,7 +429,9 @@ void main() {
   vec3 e = vec3(q * 0.9, sqrt(max(1.0 - 0.81 * r * r, 0.0)));
   vec3 n = normalize(u_der * e.x + u_arr * e.y + u_ojo * e.z);
   float dif = max(dot(n, u_sol), 0.0) * u_luz.x;
-  vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.66, 0.96, 0.5 * q.y + 0.5);
+  vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.5, 0.86, 0.5 * q.y + 0.5);
+  // Grumos de hojas, mientras la copa mida unos píxeles.
+  c *= 1.0 + 0.5 * smoothstep(6.0, 16.0, v_px) * (fract(sin(dot(floor(gl_PointCoord * 7.0 + v_giro), vec2(12.9898, 78.233))) * 43758.5453) - 0.6);
   c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
   c = mix(c, c * vec3(0.8, 0.88, 1.05), u_luz.z);
   c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_luz.z), u_bruma.a * (1.0 - exp(-max(length(v_mirada) - u_lejos_m.x, 0.0) / u_lejos_m.y)));

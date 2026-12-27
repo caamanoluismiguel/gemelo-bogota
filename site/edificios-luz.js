@@ -669,13 +669,15 @@ void main() {
     float esLadrillo = step(0.3, (max(v_base.r, max(v_base.g, v_base.b)) - min(v_base.r, min(v_base.g, v_base.b))) / max(v_base.r, 0.01)) * (1.0 - u_noche), sm = fract(v_semilla * 0.137) * 40.0;
     muro *= material(v_u, v_h, sm, w, esLadrillo);
     // Relieve: la luz sobre cada pieza según hacia dónde se inclina, y el brillo según su aspereza. Se
-    // va cuando un píxel cubre más de unos 10 cm: de ahí en adelante solo queda el promedio.
-    float px = max(w.x, w.y), relieve = u_con_mat * (1.0 - smoothstep(0.035, 0.13, px));
+    // va cuando un píxel cubre más de lo que mide: de ahí en adelante solo queda el promedio.
+    float px = max(w.x, w.y), relieve = u_con_mat * (1.0 - smoothstep(0.3, 0.8, px)), fino = 1.0 - smoothstep(0.05, 0.2, px);
     if (relieve > 0.01) {
       float capa = esLadrillo > 0.5 ? 0.0 : hC < 0.6 ? 1.0 : 2.0;
       vec2 pm = vec2(v_u, v_h);
       if (capa < 0.5) pm.x += 0.06 * azar(vec3(sm, 3.0, 5.0)); else pm += sm;
-      vec4 m = leerMat(pm, capa);
+      // Dos escalas: la pieza (hiladas, poros) y, cuatro veces más grande, lo disparejo del muro entero.
+      vec4 m = leerMat(pm, capa) * vec4(fino, fino, 1.0, fino), g = leerMat(pm / 4.0 + 0.3, 1.0);
+      m.xy += g.xy * 1.6; m.z = clamp(m.z + (g.z - 0.87) * 1.5, 0.3, 1.0);
       vec3 N0 = vec3(nO, 0.0), N = normalize(vec3(nO + T * m.x, m.y));
       float d0 = dot(N0, u_sol3), dn = dot(N, u_sol3), sol = u_con_env * step(0.01, u_sol3.z) * (1.0 - tapaSol) * smoothstep(0.0, 0.08, d0);
       float parte = 0.62 * sol, rel = clamp(max(dn, 0.0) / max(d0, 0.12), 0.35, 1.9);
