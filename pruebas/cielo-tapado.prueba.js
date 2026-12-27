@@ -16,7 +16,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'site', 'cielo-tapado.js'
 revisar('dice que es aspecto y qué supone', /Es aspecto/.test(src) && /3 m por piso \(supuesto\)/.test(src));
 revisar('no pide cuadros por su cuenta', !/requestAnimationFrame|setInterval/.test(src));
 const mapa = fs.readFileSync(path.join(__dirname, '..', 'site', 'mapa.js'), 'utf8');
-revisar('se baja con la luz y, si falta, la luz sigue', /traerJs\('cielo-tapado\.js'\)\.catch/.test(mapa));
+revisar('se baja con la luz y, si falta, la luz sigue', /\['cielo-tapado\.js'[^\]]*\]\.map\(\(f\) => traerJs\(f\)\.catch\(\(\) => \{\}\)\)/.test(mapa));
 const hitos = fs.readFileSync(path.join(__dirname, '..', 'site', 'hitos.js'), 'utf8');
 revisar('los hitos entran al mapa de alturas', /modelos\.set\(op\.id, paraAlturas\)/.test(hitos));
 const luz = fs.readFileSync(path.join(__dirname, '..', 'site', 'edificios-luz.js'), 'utf8');

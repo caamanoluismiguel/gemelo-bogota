@@ -1040,6 +1040,7 @@ void main() {
         if (tapado && op.tinte) {
           const sol = solActual(), p = paleta(sol.altura, sol.intensidad, sol.azimut, sol.aire, sol.escalaAireM);
           tapado.cielo.bruma = p.bruma; tapado.cielo.alto = p.cieloAlto; tapado.cielo.brillo = sol.intensidad < 0.75 ? 0 : 1;
+          tapado.sombraLejos = mapa.getLayer('sombras') || mapa.getLayer('sombras-edificios') ? 0.36 : 0;
           ponerLluvia();
           tapado.componer(caminoCamara(), sol);
         }

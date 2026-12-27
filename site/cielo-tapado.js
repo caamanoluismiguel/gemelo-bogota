@@ -225,16 +225,21 @@ uniform float u_ladoC;
 uniform vec3 u_bruma;      // color del horizonte y del cielo alto a esa hora
 uniform vec3 u_alto_cielo;
 uniform vec4 u_sol;        // hacia el sol (x al este, y al sur, z arriba) y cuánto brilla
+uniform float u_sombraLejos;
 out vec4 color;
 ${GLSL}
 float azar2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float onda(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azar2(i), azar2(i + vec2(1.0, 0.0)), f.x), mix(azar2(i + vec2(0.0, 1.0)), azar2(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
   vec2 gx = dFdx(v_m), gy = dFdy(v_m);
-  float c = leerTapado(v_m, gx, gy).r;
+  vec4 tp = leerTapado(v_m, gx, gy);
+  float c = tp.r;
   // Al pie de un muro solo se ve medio cielo: esa mitad es la sombra de contacto.
   float k = mix(1.0, smoothstep(-0.1, 1.0, c), u_fuerza);
   k = mix(k * k * 0.25 + k * 0.75, 1.0, step(0.999, k));
+  // La sombra de los edificios la dibuja sombras-capa.js hasta unos 600 m; de ahí en adelante sale de
+  // este mapa de alturas, para que la ciudad lejana no quede plana.
+  k *= 1.0 - u_sombraLejos * sombraEn(tp, 0.3) * smoothstep(260.0, 620.0, length(v_m)) * step(0.0001, u_sol.w);
   vec3 suma = vec3(0.0);
   vec2 uc = v_m * u_tapUC.x + u_tapUC.yz, ul = v_m * u_tapUL.x + u_tapUL.yz;
   float agua = mix(textureGrad(u_tapB, ul, gx * u_tapUL.x, gy * u_tapUL.x).b * tapDentro(ul), textureGrad(u_tapA, uc, gx * u_tapUC.x, gy * u_tapUC.x).b, tapDentro(uc)) * min(1.0, u_fuerza * 1.2);
@@ -524,6 +529,7 @@ void main() {
           gl.uniform3fv(u.u_alto_cielo, h.alto);
           gl.uniform4f(u.u_sol, solAhora[0] / ns, solAhora[1] / ns, solAhora[2] / ns, solAhora[2] > 0 ? api.cielo.brillo : 0);
           gl.uniform1f(u.u_camara_alto, mapa.transform.getCameraAltitude ? mapa.transform.getCameraAltitude() : 300);
+          gl.uniform1f(u.u_sombraLejos, solAhora[2] > 0 ? api.sombraLejos : 0);
           const mLado = mapas[0].lado;
           gl.uniform1f(u.u_ladoC, mLado);
           gl.uniform2f(u.u_ola, (mapas[0].org[0] / mapas[0].S * mLado) % 1024, (mapas[0].org[1] / mapas[0].S * mLado) % 1024);
@@ -569,7 +575,7 @@ void main() {
     };
 
     const api = {
-      estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85,
+      estado: est, componer, usar, capaPiso, fuerzaPiso: 0.85, sombraLejos: 0.36,
       lluvia: [],                              // pluviómetros con lluvia reciente: { x, y (Mercator), f }
       cielo: { bruma: [0.78, 0.84, 0.9], alto: [0.45, 0.65, 0.85], brillo: 1 },   // lo pone edificios-luz.js en cada cuadro
       AGUA,

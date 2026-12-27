@@ -34,13 +34,14 @@ vec4 pantalla(vec3 p) {
 }`;
   const GOTA_V = COMUN + `
 uniform float u_f;
+uniform float u_escala;   // desde el aire la caja crece con la altura, para que la lluvia se siga viendo
 void main() {
   int e = gl_VertexID; vec2 k = vec2(float(e & 1), float(e >> 1));
-  vec3 r = azar(float(gl_InstanceID)), cae = vec3(0.9, 0.5, -8.0 - 1.5 * r.x);
+  vec3 r = azar(float(gl_InstanceID)), cae = vec3(0.9, 0.5, -8.0 - 1.5 * r.x) * u_escala;
   vec3 p = mod(r * u_caja + cae * u_t - u_lugar, u_caja) - 0.5 * u_caja;
   p += u_ejeF * 0.42 * u_caja.x;
   vec4 a = pantalla(p), b = pantalla(p - cae * 0.08);
-  float lejos = length(p);
+  float lejos = length(p) / u_escala;
   if (min(a.w, b.w) < u_np.x * 1.02 || lejos < 1.2) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
   vec2 dir = normalize((a.xy / a.w - b.xy / b.w) / u_px + 1e-5), lado = vec2(-dir.y, dir.x) * u_px * clamp(11.0 / lejos, 0.8, 2.4);
   vec4 c = mix(a, b, k.y);
@@ -128,8 +129,9 @@ void main() {
           if (u.u_S) gl.uniform3fv(u.u_S, CIELO.haciaSol(sol.altura, sol.azimut));
           gl.uniform1f(u.u_f, fuerza); gl.uniform3fv(u.u_color, color); gl.uniform1f(u.u_mota, mota);
         };
+        const escala = Math.min(4, Math.max(1, (alt - (t.elevation || 0)) / 70)), caja = CAJA_G.map((v) => v * escala);
         const de = 1 - 0.75 * Math.min(1, Math.max(0, -sol.altura / 6));
-        if (est.gotas) { pon(pr.gota, CAJA_G, Math.min(1, 0.4 + f), [0.82 * de, 0.87 * de, 0.93 * de], 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, est.gotas); }
+        if (est.gotas) { pon(pr.gota, caja, Math.min(1, 0.4 + f), [0.82 * de, 0.87 * de, 0.93 * de], 0); gl.uniform1f(pr.gota.u.u_escala, escala); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, est.gotas); }
         if (est.motas) { const h = op.hora(), s = h ? h.sol : [1, 0.85, 0.6], k = Math.max(...s, 1e-3); pon(pr.mota, CAJA_M, m, s.map((v) => Math.min(1, 0.25 + v / k)), 1); gl.drawArrays(gl.POINTS, 0, est.motas); }
         gl.bindVertexArray(null);
         gl.depthRange(0, 1);

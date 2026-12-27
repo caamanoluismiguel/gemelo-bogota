@@ -53,7 +53,7 @@ revisar('tronco y ' + A.LOBULOS + ' lóbulos en la copa', A.LOBULOS >= 3 && A.LO
 const fuenteArb = fs.readFileSync(path.join(__dirname, '..', 'site', 'arboles.js'), 'utf8');
 revisar('cada forma arma sus lóbulos distinto (palma, conífera, eucalipto, redonda)', /palma: penacho/.test(fuenteArb) && /conífera: pisos/.test(fuenteArb) && /eucalipto: grumos/.test(fuenteArb) && /redonda: un cuerpo y tres grumos/.test(fuenteArb));
 revisar('borde roto fijo por árbol y sin ruido de tiempo', /q \*= 1\.0 \+ 0\.2 \* ruido/.test(fuenteArb) && !/u_tiempo/.test(fuenteArb));
-revisar('de lejos queda un solo lóbulo y las manchas se van por píxel', /else rad \*= 1\.0 - lod;/.test(fuenteArb) && /fwidth\(v_q\.x\)/.test(fuenteArb));
+revisar('de lejos queda un solo lóbulo y las hojas se van por píxel', /else rad \*= 1\.0 - lod;/.test(fuenteArb) && /cerca = copa \* \(1\.0 - smoothstep\(0\.05, 0\.14, ancho\)\)/.test(fuenteArb));
 const ms = A.mallaSombra();
 revisar('mancha de sombra: 8 triángulos', ms.indices.length === 24);
 
