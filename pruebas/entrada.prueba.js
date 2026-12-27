@@ -46,7 +46,7 @@ a.terminar(0.4);
 revisar('si alguien frena el vuelo, la cámara se queda donde la dejó', a.saltos.length === 1 && a.mapa.transformCameraUpdate === null);
 const m = abrir({ movil: true, ancho: 412, alto: 800 });
 m.ids['entrada-lugares'].hijos[0].click();
-revisar('en el teléfono parado, el encuadre alto', m.vuelos[0].center === L[0].alta.centro);
+revisar('en el teléfono parado, el encuadre alto', m.vuelos[0].center.join() === L[0].alta.centro.join());
 const g = abrir({ ancho: 2560, alto: 1600 });
 revisar('en pantallas altas acerca lo justo para que la foto sea la misma, sin pasar de 17,5', L.every((l) => g.B.entrada.encuadre(l).vista.zoom === Math.min(17.5, l.ancha.zoom + 1)));
 const hora = (estado) => { const e = Object.assign({ activo: true }, estado); const x = abrir({ sol: { estado: e, ponerHora: (q) => { e.ahora = false; e.min = q; } } }); return { e, tocar: (n) => { x.ids['entrada-lugares'].hijos[n].click(); x.terminar(1); } }; };
