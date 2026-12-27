@@ -153,6 +153,7 @@ uniform vec3 u_antesY;
 uniform vec3 u_antesP;    // m entre las dos posiciones
 uniform vec4 u_neblina;   // color de la bruma lejana y cuánta
 uniform vec2 u_ola;
+uniform float u_velo;     // lluvia medida cerca: el aire se cierra
 uniform vec3 u_solN;      // hacia el sol en planta y qué tan de noche
 float lumi(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 vec3 L(vec2 uv) { return textureLod(u_img, uv, 0.0).rgb; }
@@ -235,6 +236,10 @@ void main() {
 #ifdef CON_TAP
   if (u_np.z > 0.0 && d < u_np.z) c = reflejar(c, d);
 #endif
+  if (u_velo > 0.0) {
+    float z = d < u_np.z ? lejosM(d) : 20000.0;
+    c = mix(c, mix(vec3(0.62, 0.65, 0.68), u_neblina.rgb, 0.4) * (0.35 + 0.65 * smoothstep(0.02, 0.5, u_neblina.g)), u_velo * 0.72 * (1.0 - exp(-z / 1500.0)));
+  }
   if (u_neblina.a > 0.0 && d < u_np.z) {
     // Los cerros y la Sabana a lo lejos toman el color del cielo de ese lado, como los edificios.
     vec3 D = rayo(v_uv);
@@ -390,6 +395,7 @@ void main() {
         }
         est.mueve = mueve;
         un(u, 'u_mueve', mueve);
+        un(u, 'u_velo', hondo ? api.lluvia(cam) : 0);
         un(u, 'u_ola', [(cam.x / k) % 1024, (cam.y / k) % 1024]);
         if (op.tapado) { op.tapado.usar(u, cam); if (!hondo && u.u_tap) gl.uniform1f(u.u_tap, 0); }
         antes = { x: cam.x, y: cam.y, alt, e }; tAntes = ahora;
@@ -422,6 +428,7 @@ void main() {
     const api = {
       capa, estado: est, soltar,
       camara: op.camara, sol: op.sol, hora: op.hora || (() => null), bruma: op.bruma || (() => [0.78, 0.84, 0.9]),
+      lluvia: op.lluvia || (() => 0),
       nivel: () => { const C = raiz.Bogotwin && raiz.Bogotwin.calidad; return C && C.efectos ? C.efectos() : 2; }
     };
     return api;

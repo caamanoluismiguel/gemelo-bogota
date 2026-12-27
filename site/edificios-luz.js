@@ -1434,7 +1434,7 @@ void main() {
           if (cielo && PA && !m.getLayer('particulas')) m.addLayer(PA.crear(m, gl, { camara: caminoCamara, sol: solActual, hora: cielo.hora, lluvia: () => (tapado ? tapado.lluvia : []), alcance: TAPADO ? TAPADO.ALCANCE : [1200, 2800],
             nivel: () => (C && C.efectos ? C.efectos() : 2) }).capa, antes);
           if (cielo && A && !m.getLayer('acabado')) {
-            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora, cielo, bruma: () => cielo.bruma });
+            acabado = A.crear(m, gl, { tapado, camara: caminoCamara, sol: solActual, hora: cielo.hora, cielo, bruma: () => cielo.bruma, lluvia: (c) => (PA && tapado ? PA.lluviaAqui(tapado.lluvia, c, TAPADO.ALCANCE) : 0) });
             m.addLayer(acabado.capa, antes);
           }
           ordenar();

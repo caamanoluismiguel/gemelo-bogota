@@ -21,7 +21,7 @@ const v = (ms, n = 60) => Array.from({ length: n }, () => ms);
   revisar('si al subir vuelve a ir lento, espera el doble', [1, 2, 3].every((i) => r.movimiento(v(15), 41000 + i * 15000) === 1) && r.movimiento(v(15), 102000) === 0);
 }
 revisar('la resolución nunca baja de 0,75 en una pantalla normal ni se inventa puntos', C.razon(1, 4) === 0.75 && Math.abs(C.razon(3, 4) - 1.65) < 1e-9 && C.razon(0.5, 3) === 0.5);
-revisar('primero se quitan efectos y después nitidez', C.PASOS[0].join() === '1,2' && C.PASOS[1].join() === '1,1' && C.PASOS.every((p, i) => !i || (p[0] <= C.PASOS[i - 1][0] && p[1] <= C.PASOS[i - 1][1])) && C.crearRegla(1).paso() === 1;
+revisar('primero se quitan efectos y después nitidez', C.PASOS[0].join() === '1,2' && C.PASOS[1].join() === '1,1' && C.PASOS.every((p, i) => !i || (p[0] <= C.PASOS[i - 1][0] && p[1] <= C.PASOS[i - 1][1])) && C.crearRegla(1).paso() === 1);
 const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
 revisar('carga después de mapa.js y antes de la entrada', html.indexOf('src="calidad.js"') > html.indexOf('src="mapa.js"') && html.indexOf('src="calidad.js"') < html.indexOf('src="entrada.js"'));
 const js = fs.readFileSync(path.join(__dirname, '..', 'site', 'calidad.js'), 'utf8');
