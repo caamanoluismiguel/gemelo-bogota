@@ -12,6 +12,7 @@ DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 15.2, 'altura_tipo': 'deducida'
 COLORES = {'cal': ((240, 239, 234), .95, 0), 'cal-moldura': ((224, 222, 215), .95, 0), 'teja': ((140, 78, 56), .95, 0), 'madera': ((150, 76, 40), .6, 0), 'madera-oscura': ((104, 50, 32), .65, 0),
            'vidrio': ((44, 50, 56), .15, .2), 'vidrio-ambar': ((176, 124, 48), .3, .1), 'ladrillo': ((132, 62, 48), .9, 0), 'piedra': ((196, 180, 142), .95, 0), 'hierro': ((38, 38, 40), .5, .5)}
 m = Marco(-17.23, -29.63, -31.3)           # u de izquierda a derecha por la fachada, v hacia el fondo del templo
+SUELO_EN = [(-14, -32, .2)]   # el atrio, al frente; los muros bajan por la ladera hacia el occidente
 Q = 1.05                                   # nivel del atrio sobre la calle
 cam = lambda u, v, z: (*m(u, v), z)
 CAMARAS = [(cam(1.5, -23, 1.7), cam(2.6, 0, 7), 34), (cam(38, -30, 26), cam(4, 11, 4), 38), (cam(17, -13, 1.7), cam(4.6, 0, 6.6), 38)]
@@ -46,7 +47,7 @@ def hacer(cerca=True):
     # Frente: puerta en arco y ventana alta dentro del frontón
     v1 = arco(1.42, z(2.35), z(3.75), .36, n); v2 = arco(PU, Q, z(2.95), .98, n); v3 = arco(6.75, z(5.35), z(7.0), .66, n)
     ap = [(L, z(7.2)), (6.55, z(8.95)), (3.3, z(7.68)), (3.3, z(7.2)), (0, z(7.2))]
-    horadado(W, 'cal', [(0, -3), (L, -3)] + ap, [(v1, 'vidrio'), (v2, 'madera'), (v3, 'vidrio-ambar')], 0, .35)
+    horadado(W, 'cal', [(0, -7), (L, -7)] + ap, [(v1, 'vidrio'), (v2, 'madera'), (v3, 'vidrio-ambar')], 0, .35)
     for a, b in ((0, PU - 1.2), (PU + 1.2, L)): W.bloque('hierro', a, b, Q, z(.3), .05)
     W.anillo('cal-moldura', PU, z(2.95), .98, .2, .1); [W.bloque('cal-moldura', *q, Q, z(2.95), .1) for q in ((PU - 1.18, PU - .98), (PU + .98, PU + 1.18))]
     W.bloque('piedra', PU - .14, PU + .14, z(4.35), z(4.55), .06)
@@ -83,7 +84,7 @@ def hacer(cerca=True):
         t.bloque('cal-moldura', 0, T, za, za + .18, .1); t.anillo('cal-moldura', T / 2, z(9.55), .42, .13, .06)
         for s in (0, T - .34): t.bloque('cal', s, s + .34, za + .18, z(10.3), .07)
         if cerca: [t.bloque('cal-moldura', s, s + .5, z(9.5), z(9.62), .12) for s in (0, T - .5)]
-        if i == 3: t.rect('cal', 0, T, -3, za, .0)
+        if i == 3: t.rect('cal', 0, T, -7, za, .0)
     for h, h1, v in ((10.3, 10.45, .1), (10.45, 10.6, .22), (10.6, 10.75, .36)) if cerca else ((10.3, 10.75, .3),): M.prisma('cal-moldura', [g(*q) for q in ((-v, -v), (T + v, -v), (T + v, T + v), (-v, T + v))], z(h), z(h1), base=True)
     x, y = g(T / 2, T / 2); revolucion(M, 'cal', x, y, [(1.62, zb), (1.36, zb + .35), (.06, z(14.0)), (0, z(14.02))], 8, math.radians(-31.3 + 22.5))
     for u in (.12, T - .12):
@@ -93,9 +94,9 @@ def hacer(cerca=True):
 
     # Nave, contrafuertes, cúpula y casa cural
     F = 29.2; D = Muro(M, g(L, 0), g(L, F)); I = Muro(M, g(0, F), g(0, T)); H = Muro(M, g(L, F), g(0, F)); ze = z(6.4)
-    D.rect('cal', 0, F, -3, ze, 0); I.rect('cal', 0, I.L, -3, ze, 0); H.rect('cal', 0, L, -3, ze, 0)
+    D.rect('cal', 0, F, -7, ze, 0); I.rect('cal', 0, I.L, -7, ze, 0); H.rect('cal', 0, L, -7, ze, 0)
     dos_aguas(M, 'teja', m, -.45, L + .45, .5, F + .4, ze - .1, 2.05, 'cal', 'v'); M.cara('madera-oscura', [(*g(*q), ze - .12) for q in ((-.45, .5), (-.45, F + .4), (L + .45, F + .4), (L + .45, .5))])
-    for v in (8.6, 14.8): p = [(v, 0), (v + 1.3, 0)]; M.cara('cal', [D.g(v, 1.7, -3), D.g(v + 1.3, 1.7, -3), D.g(v + 1.3, .35, z(5.6)), D.g(v, .35, z(5.6))]); M.cara('cal', [D.g(v, 0, z(5.9)), D.g(v, .35, z(5.6)), D.g(v + 1.3, .35, z(5.6)), D.g(v + 1.3, 0, z(5.9))]); [M.cara('cal', q if k else q[::-1]) for k, s in ((0, v), (1, v + 1.3)) for q in [[D.g(s, 1.7, -3), D.g(s, 0, -3), D.g(s, 0, z(5.9)), D.g(s, .35, z(5.6))]]]
+    for v in (8.6, 14.8): p = [(v, 0), (v + 1.3, 0)]; M.cara('cal', [D.g(v, 1.7, -7), D.g(v + 1.3, 1.7, -7), D.g(v + 1.3, .35, z(5.6)), D.g(v, .35, z(5.6))]); M.cara('cal', [D.g(v, 0, z(5.9)), D.g(v, .35, z(5.6)), D.g(v + 1.3, .35, z(5.6)), D.g(v + 1.3, 0, z(5.9))]); [M.cara('cal', q if k else q[::-1]) for k, s in ((0, v), (1, v + 1.3)) for q in [[D.g(s, 1.7, -7), D.g(s, 0, -7), D.g(s, 0, z(5.9)), D.g(s, .35, z(5.6))]]]
     for v, h in ((6.6, 3.6), (18.6, 3.0), (24, 3.0)): D.bloque('cal-moldura', v - .1, v + 1.2, z(h - .12), z(h + 1.6), .07); D.rect('vidrio', v, v + 1.1, z(h), z(h + 1.5), .1)
     x, y = g(L / 2, 17.6); N = 20 if cerca else 8
     revolucion(M, 'cal', x, y, [(3.35, z(6.8)), (3.35, z(8.35)), (3.5, z(8.4)), (3.5, z(8.52)), (3.2, z(8.55))], N); revolucion(M, 'teja', x, y, cupula(3.2, 2.7, z(8.55), 6 if cerca else 3, .86), N)
@@ -103,7 +104,7 @@ def hacer(cerca=True):
     if cerca:
         for i in range(8): a = math.radians(-31.3 + 22.5 + 45 * i); p, q = [(x + .74 * math.cos(a + e), y + .74 * math.sin(a + e)) for e in (-.24, .24)]; Muro(M, p, q).rect('vidrio', 0, .35, z(11.35), z(11.95), .07)
     def cuerpo(P, h, tapa=None):
-        for a, b in zip(P, P[1:] + P[:1]): Muro(M, a, b).rect('cal', 0, math.dist(a, b), -3, h, 0)
+        for a, b in zip(P, P[1:] + P[:1]): Muro(M, a, b).rect('cal', 0, math.dist(a, b), -7, h, 0)
         if tapa: M.cara(tapa, [(*p, h) for p in P])
     cuerpo([g(11.6, 29.25), g(16.2, 29.3), g(16.2, 41.6), g(5.6, 41.6), g(5.6, 29.3)], z(5.2)); dos_aguas(M, 'teja', m, 5.2, 16.6, 28.9, 42, z(5.1), 2.3, 'cal', 'v')
 
@@ -128,8 +129,8 @@ def hacer(cerca=True):
 
     # Atrio y escalinata de ladrillo
     N = 7 if cerca else 3; W0 = Marco(*g(0, 0), -31.3)
-    for i in range(N): d = 1.3 + 2.6 * (N - 1 - i) / N; h = Q * (i + 1) / N; W.bloque('ladrillo', -.2, L + .4, -.5 if i else -3, h, d, 0)
-    for a, b in ((f1, f0), (f3, f2)): t = Muro(M, a, b); t.bloque('ladrillo', 0, t.L - (.4 if b == f0 else -.6), -3, Q, 3.2)
+    for i in range(N): d = 1.3 + 2.6 * (N - 1 - i) / N; h = Q * (i + 1) / N; W.bloque('ladrillo', -.2, L + .4, -.5 if i else -7, h, d, 0)
+    for a, b in ((f1, f0), (f3, f2)): t = Muro(M, a, b); t.bloque('ladrillo', 0, t.L - (.4 if b == f0 else -.6), -7, Q, 3.2)
     t = Muro(M, f1, f0); a, b = .2, t.L - .7            # reja del antejardín
     for h in (.15, 1.75): t.bloque('hierro', a, b, z(h), z(h + .05), 3.0, 2.95)
     c = int((b - a) / (.22 if cerca else 1.6))

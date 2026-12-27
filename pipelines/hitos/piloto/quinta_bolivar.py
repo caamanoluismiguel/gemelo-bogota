@@ -4,7 +4,7 @@ from piezas import Malla, Muro, Marco, dos_aguas, barra
 
 PROCEDENCIA = ('MEDIDO: plantas de la casa (28 por 16 m, corredor incluido), de su ala trasera y de las dependencias, Catastro Bogotá (576203 a 576207), todas de un piso. '
                'DEDUCIDO: nueve tramos de corredor de 3,1 m, plataforma de 1 m con seis gradas, vanos, baranda, cubierta a cuatro aguas y altura de 7,8 m a la cumbrera, por proporción con ese módulo en la foto antigua de Commons y en las actuales de visitbogota.co, eltiempo.com y pulzo.com. '
-               'SUPUESTO: fachadas traseras, dependencias, pendientes de sus tejados y largo del sendero; el terreno se dejó plano.')
+               'SUPUESTO: fachadas traseras, dependencias, pendientes de sus tejados y largo del sendero; las dependencias van escalonadas con el relieve del mapa.')
 HUELLAS = [576203, 576204, 576205, 576206, 576207]
 FOTOS = ['File:Bogota, residence of Bolivar.jpg', 'File:Cañon antiguo en la casa-museo Quinta de Bolívar..JPG', 'File:Camino de ingreso a la quinta de Bolívar con vertebras de animales.JPG']
 ORIGEN = (-74.06278, 4.60267)
@@ -17,6 +17,7 @@ ZA, ZR = 4.15, 7.8                         # alero y cumbrera
 cam = lambda u, v, z: (*m(u, v), z)
 CAMARAS = [(cam(14, -17.5, 1.7), cam(14, 0, 3.1), 24), (cam(-16, -26, 22), cam(17, 12, 1), 36), (cam(5.5, -13, 1.6), cam(15.5, 1, 3.0), 30)]
 SOL = 250
+SUELO_EN = [(-24.4, -15.7, .9)]   # el frente de la casa; las dependencias bajan o suben con la ladera (dz, del relieve del mapa)
 
 
 def hacer(cerca=True):
@@ -32,7 +33,7 @@ def hacer(cerca=True):
 
     e = (-.75, U + .75, -.75, V + .4); tejado(e, (7.4, 7.9), (U - 7.4, 7.9), ZA, ZR)
     # Plataforma y corredor
-    M.prisma('cal-crema', [g(*q) for q in ((0, 0), (U, 0), (U, V), (0, V))], -3, Q - .12); M.prisma('piedra', [g(*q) for q in ((-.06, -.06), (U + .06, -.06), (U + .06, V), (-.06, V))], Q - .1, Q)
+    M.prisma('cal-crema', [g(*q) for q in ((0, 0), (U, 0), (U, V), (0, V))], -4, Q - .12); M.prisma('piedra', [g(*q) for q in ((-.06, -.06), (U + .06, -.06), (U + .06, V), (-.06, V))], Q - .1, Q)
     n = 6 if cerca else 3
     for i in range(n): h = Q * (n - i) / (n + .0) - .03; x = 2.3 + 2.5 * (i / 6) * (6 / n); y = .42 * (i + 1) * (6 / n); M.prisma('piedra', [g(*q) for q in ((14 - x, -y), (14 + x, -y), (14 + x, 0), (14 - x, 0))], -3 if i == n - 1 else 0, h)
 
@@ -95,19 +96,20 @@ def hacer(cerca=True):
     for r, z0, z1 in ((.42, 6.4, 8.05), (.52, 8.05, 8.2), (.2, 8.2, 8.5), (.11, 8.5, 9.5)): M.prisma('cal-crema', [g(*q) for q in ((x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r))], z0, z1)
 
     # Ala trasera y dependencias
-    def nave(P0, z, eje, alto, me=m):
+    def nave(P0, z, eje, alto, me=m, dz=0):
         u0, u1, v0, v1 = P0; q = [me(u0, v0), me(u1, v0), me(u1, v1), me(u0, v1)]
         for a, b in zip(q, q[1:] + q[:1]):
-            W = Muro(M, a, b); W.rect('cal-crema', 0, W.L, .8, z, 0); W.rect('cal-almagre', 0, W.L, -3, .8, 0); k = int(W.L / 4)
-            for i in range(k if cerca else 0): s = W.L * (i + .5) / k; W.rect('vidrio', s - .5, s + .5, 1.1, 2.5, .05); W.bloque('madera-almagre', s - .62, s + .62, 2.5, 2.62, .08) if cerca else None
-        dos_aguas(M, 'teja', me, u0 - .5, u1 + .5, v0 - .5, v1 + .5, z, alto, 'cal-crema', eje)
-    nave((9.6, 16.9, V + .03, 27.9), 4.0, 'v', 1.8); nave((3.1, 22, 27.95, 36.0), 3.9, 'u', 2.1)
-    r = Marco(-57.76, -38.38, 1.25); nave((0, 56.4, -3.7, 0), 3.0, 'u', 1.1, r); nave((0, 11, -14, -3.75), 3.2, 'v', 2.0, r); nave((42.5, 53.9, -5.5, -3.75), 2.8, 'u', .7, r); nave((1.9, 6.1, 10.2, 19.4), 3.0, 'v', 1.2, r); nave((71.9, 86.7, 7.3, 10.6), 3.0, 'u', 1.1, r)
+            W = Muro(M, a, b); W.rect('cal-crema', 0, W.L, .8 + dz, z + dz, 0); W.rect('cal-almagre', 0, W.L, -4 + dz, .8 + dz, 0); k = int(W.L / 4)
+            for i in range(k if cerca else 0): s = W.L * (i + .5) / k; W.rect('vidrio', s - .5, s + .5, 1.1 + dz, 2.5 + dz, .05); W.bloque('madera-almagre', s - .62, s + .62, 2.5 + dz, 2.62 + dz, .08) if cerca else None
+        dos_aguas(M, 'teja', me, u0 - .5, u1 + .5, v0 - .5, v1 + .5, z + dz, alto, 'cal-crema', eje)
+    nave((9.6, 16.9, V + .03, 27.9), 4.0, 'v', 1.8, dz=1.0); nave((3.1, 22, 27.95, 36.0), 3.9, 'u', 2.1, dz=1.6)
+    r = Marco(-57.76, -38.38, 1.25); [nave((14.1 * i, 14.1 * (i + 1), -3.7, 0), 3.0, 'u', 1.1, r, d) for i, d in enumerate((-2.6, -1.2, .1, 1.5))]
+    nave((0, 11, -14, -3.75), 3.2, 'v', 2.0, r, -2.2); nave((42.5, 53.9, -5.5, -3.75), 2.8, 'u', .7, r, 1.5); nave((1.9, 6.1, 10.2, 19.4), 3.0, 'v', 1.2, r, -3.7); nave((71.9, 86.7, 7.3, 10.6), 3.0, 'u', 1.1, r, 2.2)
 
     # Sendero de losas en damero
-    y0, y1 = -2.5, -15.5; M.prisma('piedra-musgo', [g(*q) for q in ((10.9, y1), (17.1, y1), (17.1, y0), (10.9, y0))], -.5, .04)
-    for a, b in ((10.75, 10.95), (17.05, 17.25)): M.prisma('piedra', [g(*q) for q in ((a, y1), (b, y1), (b, y0), (a, y0))], -.5, .12)
+    y0, y1 = -2.5, -9; M.prisma('piedra-musgo', [g(*q) for q in ((10.9, y1), (17.1, y1), (17.1, y0), (10.9, y0))], -3, .04)
+    for a, b in ((10.75, 10.95), (17.05, 17.25)): M.prisma('piedra', [g(*q) for q in ((a, y1), (b, y1), (b, y0), (a, y0))], -3, .12)
     for a in (13.1, 13.72, 14.34): M.cara('piedra-rosa', [(*g(*q), .075) for q in ((a, y1), (a + .56, y1), (a + .56, y0), (a, y0))])
-    for i in range(16 if cerca else 0):
+    for i in range(8 if cerca else 0):
         for c in (11.42, 12.22, 13.0 + 2.4 - .02, 13.0 + 3.2): v = y0 - .4 - .8 * i; M.cara('piedra-rosa', [(*g(*q), .075) for q in ((c + .15, v - .38), (c + .53, v), (c + .15, v + .38), (c - .23, v))])
     return M

@@ -5,7 +5,7 @@ from piezas import Malla, Muro, Marco, barra
 PROCEDENCIA = ('MEDIDO: planta del bloque (39,8 por 16,3 m), de la torre de ascensores y de los anexos, Catastro Bogotá (563829 a 563834 y 563837), con 12 y 13 pisos declarados. '
                'DEDUCIDO: módulo de 1,8 m (21 vanos al sur, 8 al occidente), once pisos sobre pilotes, volumen vidriado del remate, torre estriada y altura de 42 m, por proporción con ese módulo en las fotos de Commons. '
                'SUPUESTO: fachada oriental, vestíbulo, anexos de un piso y tamaño de la antena.')
-HUELLAS = [563829, 563830, 563831, 563832, 563833, 563834, 563837]
+HUELLAS = [563829, 563830, 563831, 563832, 563833, 563834, 563835, 563836, 563837]
 FOTOS = ['File:Av 13 calle 36 edificio Ecopetrol Bogotá.JPG', 'File:Edi 7 Bog oct 2019.jpg']
 ORIGEN = (-74.06746, 4.62419)
 DATOS = {'procedencia': PROCEDENCIA, 'altura_m': 42.1, 'altura_tipo': 'deducida'}

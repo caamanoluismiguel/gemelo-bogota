@@ -42,7 +42,7 @@
  ],
  "supuestos": [
   "Deducido de fotos: nueve tramos de corredor de 3,1 m, plataforma de 1 m con seis gradas, vanos, baranda, cubierta a cuatro aguas y altura de 7,8 m a la cumbrera, por proporción con ese módulo en la foto antigua de Commons y en las actuales de visitbogota.co, eltiempo.com y pulzo.com.",
-  "Supuesto: fachadas traseras, dependencias, pendientes de sus tejados y largo del sendero; el terreno se dejó plano."
+  "Supuesto: fachadas traseras, dependencias, pendientes de sus tejados y largo del sendero; las dependencias van escalonadas con el relieve del mapa."
  ],
  "referencias_visuales": "Fotos consultadas solo para mirar la forma; ninguna va dentro del modelo. De Wikimedia Commons: File:Bogota, residence of Bolivar.jpg; File:Cañon antiguo en la casa-museo Quinta de Bolívar..JPG; File:Camino de ingreso a la quinta de Bolívar con vertebras de animales.JPG.",
  "cambios": "Huella simplificada; sombra de los rincones en el color de cada vértice; sin texturas.",
@@ -52,8 +52,8 @@
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el suelo"
  },
  "triangulos": 1500,
- "vertices": 2734,
- "bytes": 22270,
+ "vertices": 2831,
+ "bytes": 22664,
  "triangulos_cerca": 6000,
- "bytes_cerca": 79543
+ "bytes_cerca": 79392
 }
