@@ -15,6 +15,7 @@ float suave(vec2 p, vec2 P) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 
 float nube(vec2 uv, float f) { return 0.5 * suave(uv * f, vec2(f)) + 0.27 * suave(uv * f * 2.0 + 0.5, vec2(f * 2.0)) + 0.15 * suave(uv * f * 4.0, vec2(f * 4.0)) + 0.08 * suave(uv * f * 8.0 + 0.5, vec2(f * 8.0)); }`;
   const F = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 v_uv;
 out vec4 color;
 uniform int u_capa;

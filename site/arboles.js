@@ -431,7 +431,7 @@ void main() {
   float dif = max(dot(n, u_sol), 0.0) * u_luz.x;
   vec3 c = v_color * (u_luz.y * (0.75 + 0.25 * n.z) + dif) * mix(0.5, 0.86, 0.5 * q.y + 0.5);
   // Grumos de hojas, mientras la copa mida unos píxeles.
-  c *= 1.0 + 0.5 * smoothstep(6.0, 16.0, v_px) * (fract(sin(dot(floor(gl_PointCoord * 7.0 + v_giro), vec2(12.9898, 78.233))) * 43758.5453) - 0.6);
+  c *= 1.0 + 0.28 * smoothstep(6.0, 16.0, v_px) * sin(q.x * 7.3 + 2.0 * sin(q.y * 5.1 + v_giro)) * sin(q.y * 8.1 + 1.7 * sin(q.x * 4.3 - v_giro));
   c = pow(max(c, vec3(0.0)), vec3(mix(0.82, 1.0, u_luz.z)));
   c = mix(c, c * vec3(0.8, 0.88, 1.05), u_luz.z);
   c = mix(c, brumaHacia(u_bruma.rgb, v_mirada, u_solh, u_luz.z), u_bruma.a * (1.0 - exp(-max(length(v_mirada) - u_lejos_m.x, 0.0) / u_lejos_m.y)));

@@ -125,7 +125,7 @@
 
   // ── Lo que incluyen los sombreadores que leen el cielo ──────────────────
   const GLSL = `
-uniform sampler2D u_env;     // el cielo entero, ya expuesto (puede pasar de 1)
+uniform highp sampler2D u_env;     // el cielo entero, ya expuesto (puede pasar de 1)
 uniform float u_con_env;     // 0: no hay cielo calculado
 uniform vec3 u_sol3;         // hacia el sol: x al este, y al sur, z arriba
 uniform vec3 u_solc;         // color del sol ya expuesto; negro de noche o con el cielo cubierto
@@ -183,6 +183,7 @@ vec3 radiancia(vec3 D, vec3 S, float mie) {
   // En el mapa: R luz del sol que sale de la nube, G luz del cielo, B aire de por medio, A cuánto tapa.
   const RUIDO3_F = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 v_uv;
 out vec4 color;
 uniform float u_w;
@@ -288,6 +289,7 @@ void main() {
   // El mapa que alumbra: aire, nubes, el sol como una mancha y el suelo de la ciudad por debajo.
   const ENV_F = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 v_uv;
 out vec4 color;
 uniform sampler2D u_atm;
@@ -306,6 +308,7 @@ void main() {
   // Lo que se ve: el aire del mapa y las nubes con todo el detalle, solo donde no hay nada delante.
   const VER_F = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 v_uv;
 out vec4 color;
 uniform sampler2D u_atm;

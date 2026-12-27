@@ -43,6 +43,7 @@
 
   const COMUN = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 v_uv;
 out vec4 color;
 uniform sampler2D u_prof;
@@ -108,6 +109,7 @@ void main() {
   // Borra el grano de la muestra sin pasarse de un edificio a otro.
   const LIMPIA_F = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 v_uv;
 out vec4 color;
 uniform sampler2D u_img;
@@ -124,6 +126,7 @@ void main() {
 }`;
   const BRILLO_F = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 v_uv;
 out vec4 color;
 uniform sampler2D u_img;
@@ -225,7 +228,7 @@ void main() {
       vec2 v = (v_uv - antes) * u_mueve;
       float n = length(v / u_px);
       if (n > 2.5) {
-        v *= min(1.0, 26.0 / n) * smoothstep(2.5, 7.0, n);
+        v *= min(1.0, 14.0 / n) * smoothstep(2.5, 7.0, n);
         float r = azarPx(gl_FragCoord.xy) - 0.5;
         vec3 s = c;
         for (int i = 0; i < 6; i++) s += L(clamp(v_uv + v * ((float(i) + 0.5 + r) / 6.0 - 0.5), vec2(0.0), vec2(1.0)));
