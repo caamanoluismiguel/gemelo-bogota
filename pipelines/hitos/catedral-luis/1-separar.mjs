@@ -83,6 +83,16 @@ function soldar(o) {
   return { pos: Float32Array.from(v), idx: Uint32Array.from(idx) };
 }
 
+// Área que mira a cada lado (seis direcciones).
+function porLado(pos, idx) {
+  const r = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < idx.length; i += 3) {
+    const [a, b, c] = [3 * idx[i], 3 * idx[i + 1], 3 * idx[i + 2]], u = [0, 1, 2].map((k) => pos[b + k] - pos[a + k]), v = [0, 1, 2].map((k) => pos[c + k] - pos[a + k]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (let k = 0; k < 3; k++) r[2 * k + (n[k] > 0 ? 0 : 1)] += Math.abs(n[k]) / 2;
+  }
+  return r;
+}
 for (const o of objetos) Object.assign(o, soldar(o));
 const resumen = {};
 for (const [nivel, N] of Object.entries(NIVELES)) {
@@ -93,7 +103,14 @@ for (const [nivel, N] of Object.entries(NIVELES)) {
     if ((t[0] < N.talla || t[1] < N.delgado) && !(/cross (stem|arms)/.test(o.nombre))) continue;
     // Las figuras de bronce y piedra se ven de cerca: medio error.
     const e = /carved|figure|Saint|Immaculate|Crowning/.test(o.nombre) ? N.error * 0.7 : N.error;
-    let [idx] = S.simplify(o.idx, o.pos, 3, 0, Math.min(e, t[0] * 0.12, t[2] > 0.02 ? t[2] * 0.4 : e, /cross (stem|arms)/.test(o.nombre) ? 0.02 : e), ['ErrorAbsolute', 'Prune']);
+    const tope = Math.min(e, t[0] * 0.12, t[2] > 0.02 ? t[2] * 0.4 : e, /cross (stem|arms)/.test(o.nombre) ? 0.02 : e);
+    let idx = null;
+    // Si al simplificar un muro crece, se tapó un hueco (una puerta, una ventana): se prueba con menos error.
+    const muro = o.hi[1] - o.lo[1] > 3 && t[1] > 3, a0 = muro ? porLado(o.pos, o.idx) : null;
+    for (const k of muro ? [1, 0.3, 0.05, 0] : [1]) {
+      idx = k ? S.simplify(o.idx, o.pos, 3, 0, tope * k, ['ErrorAbsolute', 'Prune'])[0] : o.idx;
+      if (!muro || porLado(o.pos, idx).every((v, i) => v <= a0[i] + Math.max(0.25, a0[i] * 0.004))) break;
+    }
     if (!idx.length) continue;
     for (const i of idx) sopa.push(o.pos[3 * i], o.pos[3 * i + 1], o.pos[3 * i + 2]);
     lista.push([o.hito, o.mat, idx.length / 3]);

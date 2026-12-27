@@ -46,8 +46,8 @@
   "lat": 4.5986463,
   "ejes": "x este, y arriba, z sur, en metros; y = 0 en el piso de la plaza"
  },
- "triangulos": 3352,
- "triangulos_cerca": 11892,
- "bytes": 128280,
- "bytes_cerca": 204567
+ "triangulos": 3606,
+ "triangulos_cerca": 12147,
+ "bytes": 134572,
+ "bytes_cerca": 205870
 }

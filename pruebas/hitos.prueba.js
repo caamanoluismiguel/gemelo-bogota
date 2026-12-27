@@ -264,4 +264,8 @@ for (const h of cat.hitos.filter((x) => x.sueloEn && x.tipo !== 'autor')) {
   revisar('los frentes dan a la plaza', f.every((x) => x[1]), f.filter((x) => !x[1]).join());
 }
 
+{
+  const s = [[100, 300], [300, 300], [300, 500], [100, 500]];
+  revisar('la ventana no se mete bajo la barra de lugares', H.lugarVentana(s, 800, 600, 200, 8, 0).correr === 0 && H.lugarVentana(s, 800, 600, 260, 8, 60).correr < 0);
+}
 cierre('Hitos 3D');

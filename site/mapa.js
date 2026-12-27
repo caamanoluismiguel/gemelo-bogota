@@ -1089,7 +1089,8 @@
     const lienzo = mapa.getCanvas(), W = lienzo.clientWidth, H = lienzo.clientHeight;
     const tapa = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-panel')) || 0;
     const tam = pop.getElement().getBoundingClientRect().height + 12;
-    const l = B.hitos3d.lugarVentana(hito.silueta, W, Math.max(tam, H - tapa), tam);
+    const barra = document.getElementById('entrada'), techo = barra ? barra.getBoundingClientRect().bottom : 0;
+    const l = B.hitos3d.lugarVentana(hito.silueta, W, Math.max(tam, H - tapa), tam, undefined, techo);
     if (!l) return;
     if (l.correr) mapa.panBy([0, l.correr], { duration: 0 });
     pop.options.anchor = l.anchor;
