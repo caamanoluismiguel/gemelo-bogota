@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://caamanoluismiguel.github.io; connect-src 'self' https://gemelo-bogota-asistente.caamano-luismiguel.workers.dev https://caamanoluismiguel.github.io; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://gc.zgo.at; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://caamanoluismiguel.github.io; connect-src 'self' https://caamano.goatcounter.com https://gemelo-bogota-asistente.caamano-luismiguel.workers.dev https://caamanoluismiguel.github.io; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- Dirección del Worker de Bogotwin (worker/), sin / al final. Vacía: la capa de buses no se muestra.
      Al llenarla, su origen también va en connect-src de la CSP de arriba. -->
@@ -26,6 +26,7 @@
   integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
+<script defer src="conteo.js"></script>
 <script defer src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"
   integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
 <script defer src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"
